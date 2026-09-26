@@ -1,4 +1,6 @@
-// In dev, Vite proxies /api and /uploads to the Express server. Set VITE_API_URL only if the API lives elsewhere.
+// Always same-origin: in dev Vite proxies /api and /uploads to the Express server, and in production
+// vercel.json rewrites them to the deployed API. Keep it that way: the admin session cookie is
+// SameSite=Strict, so a cross-site VITE_API_URL would break admin sign-in.
 const BASE = import.meta.env.VITE_API_URL || '';
 
 export class ApiError extends Error {
