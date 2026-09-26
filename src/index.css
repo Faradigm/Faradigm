@@ -15,6 +15,7 @@
   --ink:#1E1A33; --ink-heading:#29166F; --ink-muted:#5E5A72; --ink-accent:#9C231B;
   --link:#0070AD; --border:#DCDAE6; --border-control:#7C7894;
   --focus-ring:#0093DD; --action-primary:#29166F; --action-hover:#1A0E4A;
+  --cyan-text:#0071B3; /* brand cyan, deepened to 4.5:1 on white for small text */
 }
 [data-theme="dark"] {
   --surface:#1A0E4A; --surface-alt:#221459; --surface-raised:#29166F;
@@ -22,6 +23,7 @@
   --ink:#FFFFFF; --ink-heading:#FFFFFF; --ink-muted:#BFBCCC; --ink-accent:#F2958A;
   --link:#5CC1F2; --border:#3F3567; --border-control:#8C83B8;
   --focus-ring:#5CC1F2; --action-primary:#FFFFFF; --action-hover:#E9E6F3;
+  --cyan-text:#5CC1F2; /* brighter on the dark surfaces */
 }
 
 @custom-variant short-landscape (@media (max-height: 500px) and (orientation: landscape));
@@ -73,6 +75,14 @@
   --animate-blink: blink 1s steps(1) infinite;
   --animate-fade-up: fade-up .5s ease both;
   --animate-current: current 3.6s cubic-bezier(.45,0,.55,1) 1.8s infinite;
+  --animate-wave: wave 2.2s linear infinite;
+  --animate-grid-move: grid-move 2.4s linear infinite;
+  --animate-shimmer: shimmer 5s ease-in-out infinite;
+  --animate-cell: cell 6s ease-in-out infinite;
+  --animate-sweep: sweep 3.6s ease-in-out infinite alternate;
+  --animate-scan: scan 5s linear infinite;
+  --animate-trace: trace 3.2s linear infinite;
+  --animate-rise: rise 1.9s ease-in infinite;
 
   @keyframes wire-flow { to { stroke-dashoffset: 18; } }
   @keyframes plug-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -83,6 +93,18 @@
   @keyframes wheel { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
   @keyframes marquee { to { transform: translateX(-50%); } }
   @keyframes blink { 50% { opacity: 0; } }
+  /* The ultracapacitor's charge surface slides one wave period; bubbles rise to the surface (--rise) */
+  @keyframes wave { to { transform: translateX(-50px); } }
+  /* Hero: the grid floor streams toward the viewer, a light sweeps the headline */
+  @keyframes grid-move { to { background-position: 0 56px; } }
+  /* "Storage for power" section: battery cells charge and discharge, a gauge marker sweeps its range,
+     a scan line passes over the product photo, a waveform draws itself */
+  @keyframes cell { 0%,100% { transform: scaleX(.16); } 45%,55% { transform: scaleX(1); } }
+  @keyframes sweep { from { left: 2%; } to { left: 98%; } }
+  @keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(420%); } }
+  @keyframes trace { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+  @keyframes shimmer { 0%,15% { background-position: 100% 0; } 85%,100% { background-position: -100% 0; } }
+  @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .75; } 100% { transform: translateY(var(--rise, -60px)); opacity: 0; } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @keyframes current {
     0% { left: 6%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; }
@@ -185,3 +207,8 @@
   /* Pause all hero motion while the hero is off screen */
   .is-paused, .is-paused *, .is-paused *::before, .is-paused *::after { animation-play-state: paused !important; }
 }
+
+/* Accessible cyan text: the brand cyan (#0093DD) is only 3.4:1 on white, below the 4.5:1 small text needs.
+   Text coloured with it follows the nearest theme instead: a deeper cyan on light surfaces, a brighter one
+   on dark. Fills, borders and strokes keep the true brand cyan. (Unlayered, so it wins over the utility.) */
+.text-brand-cyan { color: var(--cyan-text); }

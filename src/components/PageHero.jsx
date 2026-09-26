@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { Children } from 'react';
+import useSeo from '../lib/seo.js';
 import Reveal from './ui/Reveal.jsx';
 import Eyebrow from './ui/Eyebrow.jsx';
 import Rail from './ui/Rail.jsx';
@@ -6,13 +7,13 @@ import { Wrap } from './ui/Layout.jsx';
 
 /**
  * Title band for inner pages: eyebrow, headline, rail, lede. It sits on the same white as the
- * header, so the logo never sits on a mismatched background. Also sets the document title.
+ * header, so the logo never sits on a mismatched background. Also sets the page's title, description
+ * (the lede, or the `description` prop when the lede isn't plain text) and canonical URL.
  */
-export default function PageHero({ eyebrow, title, bold, children }) {
+export default function PageHero({ eyebrow, title, bold, description, noindex, children }) {
   const heading = `${title} ${bold || ''}`.trim();
-  useEffect(() => {
-    document.title = `${heading} | Faradigm® Ultracapacitors`;
-  }, [heading]);
+  const lede = Children.toArray(children).filter((c) => typeof c === 'string').join(' ');
+  useSeo({ title: heading, description: description || lede || undefined, noindex });
   return (
     <section className="relative overflow-hidden border-b bg-surface pt-[128px] pb-[clamp(40px,5vw,64px)] max-sm:pt-[108px]">
       <div

@@ -1,18 +1,44 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
 import Home from './pages/Home.jsx';
-import { ProductsPage, ProductCategory, ProductDetail } from './pages/ProductCatalog.jsx';
-import ProductFaradigm from './pages/ProductFaradigm.jsx';
-import ProductOEM from './pages/ProductOEM.jsx';
-import SolutionsPage from './pages/SolutionsPage.jsx';
-import { WorkIndex, CaseStudy } from './pages/WorkPages.jsx';
 import { ADMIN_BASE } from './lib/admin.js';
-import { AdminGuard, AdminLogin, AdminRoot } from './pages/admin/AdminShell.jsx';
-import { AdminProductForm, AdminProducts } from './pages/admin/AdminProducts.jsx';
-import { AboutPage, NamePage, TrustPage, SupportPage, NewsPage, ContactPage, NotFound } from './pages/CompanyPages.jsx';
+
+// The home page ships in the main bundle; every other page (and the whole admin) is its own chunk,
+// downloaded only when someone opens it.
+const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const catalog = () => import('./pages/ProductCatalog.jsx');
+const ProductsPage = named(catalog, 'ProductsPage');
+const ProductCategory = named(catalog, 'ProductCategory');
+const ProductDetail = named(catalog, 'ProductDetail');
+const ProductFaradigm = lazy(() => import('./pages/ProductFaradigm.jsx'));
+const ProductOEM = lazy(() => import('./pages/ProductOEM.jsx'));
+const SolutionsPage = lazy(() => import('./pages/SolutionsPage.jsx'));
+const work = () => import('./pages/WorkPages.jsx');
+const WorkIndex = named(work, 'WorkIndex');
+const CaseStudy = named(work, 'CaseStudy');
+const company = () => import('./pages/CompanyPages.jsx');
+const AboutPage = named(company, 'AboutPage');
+const NamePage = named(company, 'NamePage');
+const TrustPage = named(company, 'TrustPage');
+const SupportPage = named(company, 'SupportPage');
+const NewsPage = named(company, 'NewsPage');
+const ContactPage = named(company, 'ContactPage');
+const NotFound = named(company, 'NotFound');
+const shell = () => import('./pages/admin/AdminShell.jsx');
+const AdminRoot = named(shell, 'AdminRoot');
+const AdminGuard = named(shell, 'AdminGuard');
+const AdminLogin = named(shell, 'AdminLogin');
+const AdminAccount = named(shell, 'AdminAccount');
+const adminProducts = () => import('./pages/admin/AdminProducts.jsx');
+const AdminProducts = named(adminProducts, 'AdminProducts');
+const AdminProductForm = named(adminProducts, 'AdminProductForm');
+
+// While a page chunk loads: hold the space so the footer doesn't jump up and back down
+const PageLoading = () => <div aria-busy="true" className="min-h-screen" />;
 
 function Layout() {
   return (
@@ -20,7 +46,9 @@ function Layout() {
       <ScrollManager />
       <Header />
       <main>
-        <Outlet />
+        <Suspense fallback={<PageLoading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <ScrollMeter />
@@ -31,6 +59,7 @@ function Layout() {
 
 export default function App() {
   return (
+    <Suspense fallback={<PageLoading />}>
     <Routes>
       {/* The hidden admin. Not linked anywhere; it has no site header, footer or menu. */}
       <Route path={ADMIN_BASE.slice(1)} element={<AdminRoot />}>
@@ -40,6 +69,7 @@ export default function App() {
           <Route path="products" element={<AdminProducts />} />
           <Route path="products/new" element={<AdminProductForm />} />
           <Route path="products/:id" element={<AdminProductForm />} />
+          <Route path="account" element={<AdminAccount />} />
         </Route>
       </Route>
       <Route element={<Layout />}>
@@ -62,5 +92,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

@@ -5,7 +5,10 @@ import {
 } from './plugMath.js';
 
 const mono = 'IBM Plex Mono,monospace';
-const BAR_YS = [282, 258, 234, 210, 186]; // bottom to top
+// The energy window on the cell's front face (cell-local units), and its liquid surface: a wave two
+// periods wider than the window, so sliding it one period (50) left loops seamlessly
+const WIN = { x: 105, y: 186, w: 100, h: 112 };
+const WAVE = `M${WIN.x - 50} 0${'q12.5 -3.2 25 0t25 0'.repeat(4)}V${WIN.h + 10}H${WIN.x - 50}Z`;
 
 /**
  * Hero visual: plug the adapter into the switchboard, flip the switch, and the cell charges
@@ -27,7 +30,8 @@ export default function PlugScene({ running }) {
   const [near, setNear] = useState(false);
   const [idle, setIdle] = useState(true); // the plug bobs until the visitor touches it
   const [burst, setBurst] = useState(0);
-  const [bob, setBob] = useState(0); // idle hover offset, in SVG units (drives both plug and cable end)
+  const cableRef = useRef(null);
+  const flowRef = useRef(null);
   const [pct, setPct] = useState(0);
   const [full, setFull] = useState(false);
 
@@ -104,20 +108,29 @@ export default function PlugScene({ running }) {
     return () => cancelAnimationFrame(raf);
   }, [powered, running]);
 
-  // Idle hint: the plug hovers gently until the visitor touches it
+  // Idle hint: the plug hovers gently until the visitor touches it. The plug and the cable's end move
+  // together (so the cable never detaches), written straight to the SVG each frame rather than through
+  // React state, so the hover doesn't re-render the whole scene 60 times a second.
   useEffect(() => {
-    if (!idle || reduce || !running) {
-      setBob(0);
-      return undefined;
-    }
+    const place = (bob) => {
+      const { x, y } = posRef.current;
+      plugRef.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + bob).toFixed(1)})`);
+      const d = cablePath({ x, y: y + bob });
+      cableRef.current?.setAttribute('d', d);
+      flowRef.current?.setAttribute('d', d);
+    };
+    if (!idle || reduce || !running) return undefined;
     let raf;
     const t0 = performance.now();
     const loop = (now) => {
-      setBob(-3 + 3 * Math.cos(((now - t0) / 2400) * 2 * Math.PI));
+      place(-3 + 3 * Math.cos(((now - t0) / 2400) * 2 * Math.PI));
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      place(0);
+    };
   }, [idle, running]);
 
   // touch-action is not honoured on SVG children in every browser, so also block the scroll here
@@ -190,8 +203,9 @@ export default function PlugScene({ running }) {
 
   const level = pct / 100;
   const { lo, hi } = chargeColors(level);
-  const lit = Math.round(level * BAR_YS.length);
-  const path = cablePath({ x: pos.x, y: pos.y + bob }); // the cable end rides the bob, so it never detaches from the plug
+  // Liquid surface height; at 0% it sits just below the window so no sliver shows
+  const fillTop = level > 0 ? WIN.y + WIN.h * (1 - level) : WIN.y + WIN.h + 4;
+  const path = cablePath(pos);
   // The plug's artwork. The wall switch is drawn after the plug (so Tab reaches the plug first), which would
   // cover the plug while it is moved over the switch; a non-interactive copy is drawn on top while it moves.
   const plugArt = (
@@ -223,7 +237,7 @@ export default function PlugScene({ running }) {
           </li>
         ))}
       </ol>
-      <div className="relative before:absolute before:-inset-x-[6%] before:-inset-y-[8%] before:-z-10 before:bg-[radial-gradient(closest-side,#fff_72%,rgba(255,255,255,0))]">
+      <div className="relative">
         <svg
           ref={svgRef}
           viewBox="0 0 640 400"
@@ -236,9 +250,14 @@ export default function PlugScene({ running }) {
             <linearGradient id="hBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#33217F" /><stop offset=".5" stopColor="#221459" /><stop offset="1" stopColor="#150B3C" /></linearGradient>
             <linearGradient id="hTop" x1="0" y1="1" x2=".35" y2="0"><stop offset="0" stopColor="#43309B" /><stop offset="1" stopColor="#271764" /></linearGradient>
             <linearGradient id="hSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#1C1050" /><stop offset="1" stopColor="#0E0730" /></linearGradient>
-            <linearGradient id="hCharge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={lo} /><stop offset="1" stopColor={hi} /></linearGradient>
-            <radialGradient id="hGlow"><stop offset="0" stopColor={hi} stopOpacity=".42" /><stop offset="1" stopColor={hi} stopOpacity="0" /></radialGradient>
+                        <radialGradient id="hGlow"><stop offset="0" stopColor={hi} stopOpacity=".42" /><stop offset="1" stopColor={hi} stopOpacity="0" /></radialGradient>
             <linearGradient id="hSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0" /><stop offset=".5" stopColor="#FFFFFF" stopOpacity=".16" /><stop offset="1" stopColor="#FFFFFF" stopOpacity="0" /></linearGradient>
+            <linearGradient id="hLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={hi} /><stop offset="1" stopColor={lo} stopOpacity=".85" /></linearGradient>
+            <linearGradient id="hGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#1C1050" /><stop offset=".5" stopColor="#150B3C" /><stop offset="1" stopColor="#1C1050" /></linearGradient>
+            <linearGradient id="hMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8C83B8" /><stop offset=".35" stopColor="#F4F4F8" /><stop offset=".6" stopColor="#C9C4DF" /><stop offset="1" stopColor="#6E6892" /></linearGradient>
+            <linearGradient id="hMetalDark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#4B4478" /><stop offset=".45" stopColor="#A9A3C9" /><stop offset="1" stopColor="#3B3466" /></linearGradient>
+            <linearGradient id="hGloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFFFFF" stopOpacity=".16" /><stop offset="1" stopColor="#FFFFFF" stopOpacity="0" /></linearGradient>
+            <clipPath id="hWinClip"><rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} /></clipPath>
             <clipPath id="hBodyClip"><rect x="90" y="150" width="130" height="170" /></clipPath>
           </defs>
           <path d="M0 350H640" stroke="#DCDAE6" strokeWidth="2" />
@@ -248,32 +267,84 @@ export default function PlugScene({ running }) {
           <g transform="matrix(1.45 0 0 1.45 -90.5 -122)">
             <circle cx="165" cy="232" r="130" fill="url(#hGlow)" style={{ opacity: level * 0.9 }} className="transition-opacity duration-300" />
             <circle cx="165" cy="235" r="96" fill="none" stroke={hi} strokeWidth="3" className={cn('origin-center opacity-0 [transform-box:fill-box]', full && 'animate-full-ring')} />
+
+            {/* Top face with vent slots */}
             <path d="M90 150H220L244 132H114Z" fill="url(#hTop)" />
+            <g stroke="#0E0730" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round">
+              <path d="M150 145l12-9M156 145l12-9M162 145l12-9M168 145l12-9" />
+            </g>
+            <path d="M114 132H244" stroke="#FFFFFF" strokeOpacity=".22" strokeWidth="1" fill="none" />
+
+            {/* Side face with etched circuit traces: they light up and carry current while powered */}
             <path d="M220 150L244 132V302L220 320Z" fill="url(#hSide)" />
+            <g fill="none" strokeWidth="1.1" strokeLinecap="round" stroke={powered ? '#5CC1F2' : '#8C83B8'} strokeOpacity={powered ? 0.75 : 0.22} className="transition-[stroke,stroke-opacity] duration-500">
+              <path d="M225 176l13-9.5V205l-6 4.5V240" className={cn(powered && 'animate-wire-flow [stroke-dasharray:3_6]')} />
+              <path d="M225 222l13-9.5v40l-6 4.5v20l6-4.5v22" className={cn(powered && 'animate-wire-flow [stroke-dasharray:3_6]')} />
+              <path d="M231 160v10M231 300v-14" />
+            </g>
+            <g fill={powered ? '#5CC1F2' : '#8C83B8'} fillOpacity={powered ? 0.9 : 0.3}>
+              <circle cx="232" cy="240" r="1.6" /><circle cx="238" cy="296.5" r="1.6" /><circle cx="231" cy="170" r="1.6" />
+            </g>
+
+            {/* Front face: bevelled body with a glossy edge highlight */}
             <rect x="90" y="150" width="130" height="170" fill="url(#hBody)" />
+            <rect x="92.5" y="152.5" width="125" height="165" fill="none" stroke="#FFFFFF" strokeOpacity=".07" />
+            <rect x="93" y="153" width="9" height="164" fill="url(#hGloss)" />
             <rect x="90" y="150" width="130" height="34" fill="#FFFFFF" fillOpacity=".05" />
-            <path d="M122 136h18l6-5h-18zM180 136h18l6-5h-18z" fill="#F4F4F8" />
-            <rect x="122" y="118" width="18" height="18" fill="#C9C4DF" /><rect x="180" y="118" width="18" height="18" fill="#C9C4DF" />
-            <path d="M140 118l6-5v18l-6 5zM198 118l6-5v18l-6 5z" fill="#8C83B8" />
-            <text x="131" y="110" textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="15" fill="#0093DD">+</text>
-            <text x="189" y="110" textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="16" fill="#0093DD">−</text>
+
+            {/* Machined terminals: + and − posts that glow when powered */}
+            {[131, 189].map((cx, i) => (
+              <g key={cx}>
+                <ellipse cx={cx} cy="137" rx="12" ry="4" fill="#0E0730" fillOpacity=".55" />
+                <ellipse cx={cx} cy="135" rx="10.5" ry="3.6" fill="url(#hMetalDark)" />
+                <rect x={cx - 7.5} y="117" width="15" height="18" fill="url(#hMetal)" />
+                <path d={`M${cx - 7.5} 123h15M${cx - 7.5} 127h15`} stroke="#6E6892" strokeOpacity=".45" strokeWidth=".8" />
+                <ellipse cx={cx} cy="117" rx="7.5" ry="2.8" fill="#F4F4F8" />
+                <ellipse cx={cx} cy="117" rx="3.2" ry="1.2" fill={powered ? (i ? '#5CC1F2' : hi) : '#B7B1D3'} className="transition-[fill] duration-300" />
+                {powered && <ellipse cx={cx} cy="117" rx="9" ry="3.6" fill="none" stroke={i ? '#5CC1F2' : hi} strokeOpacity=".5" className="animate-pulse" />}
+              </g>
+            ))}
+            <text x="131" y="106" textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="15" fill="#0093DD">+</text>
+            <text x="189" y="106" textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="16" fill="#0093DD">−</text>
+
             <text x="155" y="169" textAnchor="middle" fontFamily="Archivo,Arial" fontStyle="italic" fontWeight="800" fontSize="11" letterSpacing="1" fill="#FFFFFF">FARADIGM®</text>
             <text x="155" y="179" textAnchor="middle" fontFamily={mono} fontWeight="500" fontSize="5.5" letterSpacing="2" fill="#BFBCCC">ULTRACAPACITOR</text>
-            <g fill="#FFFFFF" fillOpacity=".04" stroke="#FFFFFF" strokeOpacity=".08">
-              {BAR_YS.map((y) => <rect key={y} x="105" y={y} width="100" height="18" />)}
-            </g>
-            <g>
-              {BAR_YS.map((y, i) => (
-                <rect key={y} x="105" y={y} width="100" height="18" fill="url(#hCharge)" className={cn('transition-opacity duration-200', i < lit ? 'opacity-100' : 'opacity-[.12]')} />
+
+            {/* Energy window: a glass column whose charge rises like liquid, with a moving surface and bubbles */}
+            <rect x={WIN.x - 2} y={WIN.y - 2} width={WIN.w + 4} height={WIN.h + 4} fill="#0B0626" stroke="#FFFFFF" strokeOpacity=".14" />
+            <g clipPath="url(#hWinClip)">
+              <rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} fill="url(#hGlass)" />
+              <g transform={`translate(0 ${fillTop.toFixed(2)})`}>
+                <path d={WAVE} fill="url(#hLiquid)" className="animate-wave" />
+                <path d={WAVE} fill="none" stroke="#FFFFFF" strokeOpacity=".45" strokeWidth="1" className="animate-wave" />
+              </g>
+              {powered && !full && level > 0.06 && [118, 136, 152, 171, 190].map((x, i) => (
+                <circle key={x} cx={x} cy={WIN.y + WIN.h - 4} r={i % 2 ? 1.1 : 1.6} fill="#FFFFFF" fillOpacity=".7" className="animate-rise" style={{ '--rise': `${-(level * WIN.h - 10)}px`, animationDelay: `${i * 0.37}s` }} />
               ))}
+              {/* Glass reflection */}
+              <path d={`M${WIN.x + 6} ${WIN.y}h14l-26 ${WIN.h}h-14z`} fill="#FFFFFF" fillOpacity=".05" />
             </g>
-            <text x="105" y="314" fontFamily={mono} fontWeight="500" fontSize="8" letterSpacing="1.2" fill="#BFBCCC">CHARGE</text>
-            <text x="205" y="315" textAnchor="end" fontFamily={mono} fontWeight="500" fontSize="11" fill={lo}>{pct}%</text>
+            {/* Level ticks: four divisions, and a scale on the right edge */}
+            <g stroke="#FFFFFF" strokeOpacity=".16">
+              {[1, 2, 3, 4].map((k) => <path key={k} d={`M${WIN.x} ${WIN.y + (WIN.h * k) / 5}h${WIN.w}`} strokeDasharray="2 3" />)}
+            </g>
+            <g stroke={hi} strokeOpacity=".8" strokeWidth="1.2">
+              {[0, 1, 2, 3, 4, 5].map((k) => <path key={k} d={`M${WIN.x + WIN.w + 4} ${WIN.y + (WIN.h * k) / 5}h${k % 5 ? 3 : 5}`} />)}
+            </g>
+
+            {/* LCD readout */}
+            <rect x="103" y="303" width="104" height="13" fill="#0B0626" stroke="#FFFFFF" strokeOpacity=".1" />
+            <circle cx="109" cy="309.5" r="1.8" fill={full ? hi : powered ? '#1FB978' : '#5E5A72'} className={cn(powered && !full && 'animate-pulse')} />
+            <text x="114" y="312" fontFamily={mono} fontWeight="500" fontSize="6.5" letterSpacing="1.2" fill="#8C83B8">{full ? 'FULL' : powered ? 'CHARGING' : 'SOC'}</text>
+            <text x="203" y="313" textAnchor="end" fontFamily={mono} fontWeight="500" fontSize="10" fill={lo}>{pct}%</text>
+
             <g clipPath="url(#hBodyClip)"><rect x="20" y="150" width="70" height="170" fill="url(#hSheen)" className={cn(powered && 'animate-sheen')} /></g>
             <path d="M90 150H220" stroke="#FFFFFF" strokeOpacity=".4" strokeWidth="1.5" fill="none" />
             <path d="M220 150V320M220 150L244 132" stroke="#FFFFFF" strokeOpacity=".2" strokeWidth="1.5" fill="none" />
-            <path d="M114 132H244M90 150V320" stroke="#FFFFFF" strokeOpacity=".12" strokeWidth="1.5" fill="none" />
+            <path d="M90 150V320" stroke="#FFFFFF" strokeOpacity=".12" strokeWidth="1.5" fill="none" />
+            {/* Charging when powered: the input port glows */}
             <path d="M228 282l12-9v14l-12 9z" fill="#0E0730" stroke="#0093DD" strokeWidth="1.2" />
+            <path d="M231 283.5l6-4.5v6l-6 4.5z" fill={plugged ? '#5CC1F2' : '#29166F'} className={cn('transition-[fill] duration-300', powered && 'animate-pulse')} />
           </g>
 
           {/* Wall switchboard */}
@@ -294,8 +365,8 @@ export default function PlugScene({ running }) {
           </g>
 
           {/* Cable from the cell's input port to the adapter plug; the dashes carry current toward the cell */}
-          <path d={path} fill="none" stroke="#1A0E4A" strokeWidth="6" strokeLinecap="round" />
-          <path d={path} fill="none" stroke="#5CC1F2" strokeWidth="2" strokeLinecap="round" className={cn('[stroke-dasharray:6_12] transition-opacity duration-300', powered ? 'animate-wire-flow opacity-100' : 'opacity-0')} />
+          <path ref={cableRef} d={path} fill="none" stroke="#1A0E4A" strokeWidth="6" strokeLinecap="round" />
+          <path ref={flowRef} d={path} fill="none" stroke="#5CC1F2" strokeWidth="2" strokeLinecap="round" className={cn('[stroke-dasharray:6_12] transition-opacity duration-300', powered ? 'animate-wire-flow opacity-100' : 'opacity-0')} />
           <g className={cn('transition-opacity duration-[400ms]', powered && 'opacity-0')}>
             <text x="320" y="384" textAnchor="middle" fontFamily={mono} fontWeight="500" fontSize="12" letterSpacing="1.5" fill="#5E5A72">
               {stage === 2 ? 'STEP 2 · FLIP THE SWITCH ↗' : 'STEP 1 · DRAG OR TAP THE PLUG →'}
@@ -304,7 +375,7 @@ export default function PlugScene({ running }) {
 
           <g
             ref={plugRef}
-            transform={`translate(${pos.x.toFixed(1)} ${(pos.y + bob).toFixed(1)})`}
+            transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`}
             tabIndex={0}
             role="button"
             aria-label="Adapter plug. Press Enter to plug it into the socket, or to unplug it."
@@ -322,6 +393,8 @@ export default function PlugScene({ running }) {
 
           {/* The wall switch comes after the plug so Tab reaches step 1 (plug) before step 2 (switch) */}
           <g transform="matrix(.72 0 0 .72 167.6 29.52)">
+            {/* The I / O legend sits outside the switch itself, so the switch's accessible name is just its label */}
+            <text aria-hidden="true" x="560" y="258" textAnchor="middle" fontFamily={mono} fontWeight="500" fontSize="8" fill="#5E5A72">I / O</text>
             <g
               tabIndex={0}
               role="switch"
@@ -334,12 +407,11 @@ export default function PlugScene({ running }) {
               <rect x="528" y="150" width="72" height="122" fill="transparent" />
               <rect x="540" y="176" width="40" height="68" rx="2" fill="#FFFFFF" stroke="#29166F" strokeWidth="2" className="group-focus-visible/rocker:stroke-focus group-focus-visible/rocker:stroke-3" />
               <rect x="546" y={switchOn ? 210 : 182} width="28" height="28" fill="#29166F" />
-              <text x="560" y="258" textAnchor="middle" fontFamily={mono} fontWeight="500" fontSize="8" fill="#5E5A72">I / O</text>
               <circle cx="560" cy="168" r="3.5" fill={switchOn ? '#0093DD' : '#DCDAE6'} />
             </g>
           </g>
           {!idle && !plugged && (
-            <g aria-hidden="true" pointerEvents="none" transform={`translate(${pos.x.toFixed(1)} ${(pos.y + bob).toFixed(1)})`}>
+            <g aria-hidden="true" pointerEvents="none" transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`}>
               {plugArt}
             </g>
           )}

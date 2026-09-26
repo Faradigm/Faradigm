@@ -121,7 +121,7 @@ export function ContactPage() {
 export function NotFound() {
   return (
     <>
-      <PageHero eyebrow="Error 404" title="Page not found." />
+      <PageHero eyebrow="Error 404" title="Page not found." noindex />
       <Section>
         <Wrap>
           <p className="mb-6 text-muted">That page doesn't exist, or it has moved.</p>

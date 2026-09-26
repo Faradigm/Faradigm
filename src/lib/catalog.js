@@ -1,5 +1,4 @@
 import { createContext, createElement, useContext, useEffect, useMemo, useState } from 'react';
-import { categories as staticCategories, products as staticProducts } from '../data/catalog.js';
 import { fetchProducts } from './api.js';
 
 // ---- pure helpers (work on one product) ---------------------------------------------------------
@@ -30,8 +29,10 @@ export function quickFacts(p) {
 export const isPlainSpec = (s) => !s.columns || (s.columns.length === 2 && s.columns[0] === 'Parameter' && s.columns[1] === 'Value');
 
 // ---- building the catalogue from a flat product list -------------------------------------------
-const fromStatic = () =>
-  staticProducts.map((p, i) => {
+// The bundled catalogue (~110 KB) is only needed when the API is unreachable, so it is fetched on demand
+const fromStatic = async () => {
+  const { categories: staticCategories, products: staticProducts } = await import('../data/catalog.js');
+  return staticProducts.map((p, i) => {
     const fam = staticCategories.find((c) => c.slug === p.family);
     const grp = fam.groups.find((g) => g.slug === p.group);
     return {
@@ -39,6 +40,7 @@ const fromStatic = () =>
       image: `/products/${p.slug}.webp`, curves: p.hasCurves ? `/products/${p.slug}-curves.webp` : '', description: '',
     };
   });
+};
 
 /** Families -> groups -> model slugs, in first-seen order (the products arrive sorted by `order`). */
 export function buildCatalog(list) {
@@ -81,7 +83,10 @@ export function CatalogProvider({ children }) {
       last = Date.now();
       fetchProducts()
         .then((items) => alive && setState({ status: 'ready', list: items }))
-        .catch(() => alive && setState((s) => (s.status === 'ready' ? s : { status: 'fallback', list: fromStatic() })));
+        .catch(async () => {
+          const list = await fromStatic().catch(() => []); // offline too: nothing to show
+          if (alive) setState((s) => (s.status === 'ready' ? s : { status: 'fallback', list }));
+        });
     };
     load();
     // Pick up admin changes when the visitor returns to the tab

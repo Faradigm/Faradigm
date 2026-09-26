@@ -63,6 +63,7 @@ export function AdminGuard() {
             <nav aria-label="Admin" className="flex gap-1">
               <NavLink to={`${ADMIN_BASE}/products/new`} className={tab}>Add product</NavLink>
               <NavLink to={`${ADMIN_BASE}/products`} end className={tab}>All products</NavLink>
+              <NavLink to={`${ADMIN_BASE}/account`} className={tab}>Account</NavLink>
             </nav>
           </div>
           <div className="flex items-center gap-3 text-sm text-muted">
@@ -124,7 +125,7 @@ export function AdminLogin() {
         </label>
         <label className="mb-4 block text-sm font-semibold text-ink">
           <span className="mb-1.5 block">Authenticator code <span className="font-normal text-muted">(only if 2FA is enabled)</span></span>
-          <input name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="d{6}" value={values.totp} onChange={onChange} className={inputClass} />
+          <input name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="\d{6}" value={values.totp} onChange={onChange} className={inputClass} />
         </label>
         <label className="mb-5 flex items-center gap-2 text-sm text-muted">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password
@@ -134,5 +135,92 @@ export function AdminLogin() {
         <span className="mk tl" aria-hidden="true" /><span className="mk tr" aria-hidden="true" /><span className="mk bl" aria-hidden="true" /><span className="mk br" aria-hidden="true" />
       </form>
     </main>
+  );
+}
+
+/**
+ * The signed-in admin's own account: change the username, email and/or password. The server saves it
+ * to the database and signs out every other session; the current password is always required.
+ */
+export function AdminAccount() {
+  const { admin, setState, sessionEnded } = useAdmin();
+  const blank = { username: admin?.username || '', email: admin?.email || '', newPassword: '', confirm: '', currentPassword: '' };
+  const [values, setValues] = useState(blank);
+  const [fields, setFields] = useState({});
+  const [message, setMessage] = useState(null); // { ok, text }
+  const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
+
+  useEffect(() => { document.title = 'Account · Admin'; }, []);
+
+  const onChange = (e) => {
+    setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
+    setFields((f) => ({ ...f, [e.target.name]: undefined }));
+  };
+  const unchanged = values.username.trim().toLowerCase() === admin?.username && values.email.trim().toLowerCase() === admin?.email && !values.newPassword;
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    setMessage(null);
+    if (values.newPassword !== values.confirm) {
+      setFields({ confirm: 'The two new passwords do not match.' });
+      return;
+    }
+    setBusy(true);
+    try {
+      const { confirm, ...body } = values; // eslint-disable-line no-unused-vars
+      const a = await api.updateAccount(body);
+      setState({ status: 'in', admin: a });
+      setValues({ ...blank, username: a.username, email: a.email });
+      setFields({});
+      setMessage({ ok: true, text: `Saved. Other signed-in sessions have been signed out.${body.newPassword ? ' Use your new password next time you sign in.' : ''}` });
+    } catch (err) {
+      if (sessionEnded(err)) return;
+      setFields(err.fields || {});
+      setMessage({ ok: false, text: err.message });
+      setValues((v) => ({ ...v, currentPassword: '' }));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const field = (name, label, props = {}, hint) => (
+    <label className="mb-5 block text-sm font-semibold text-ink">
+      <span className="mb-1.5 block">{label}</span>
+      <input name={name} value={values[name]} onChange={onChange} aria-invalid={Boolean(fields[name])} className={cn(inputClass, fields[name] && 'border-brand-red')} {...props} />
+      {fields[name] ? <span className="mt-1.5 block text-[13px] font-normal text-brand-red">{fields[name]}</span> : hint && <span className="mt-1.5 block text-[13px] font-normal text-muted">{hint}</span>}
+    </label>
+  );
+  const pw = show ? 'text' : 'password';
+
+  return (
+    <div className="max-w-[560px]">
+      <h1 className="mb-1 text-[1.8rem]">Account</h1>
+      <p className="mb-8 text-muted">Change the details you sign in with. Saving signs out every other session.</p>
+      <form onSubmit={onSubmit} noValidate className="reg border bg-surface p-8 max-sm:p-5">
+        <h2 className="mb-5 font-mono text-xs font-medium tracking-[.16em] text-muted uppercase">Sign-in details</h2>
+        {field('username', 'Username', { autoComplete: 'username', required: true, maxLength: 60 }, 'Letters, numbers, dot, dash or underscore. 3–60 characters.')}
+        {field('email', 'Email', { type: 'email', autoComplete: 'email', required: true, maxLength: 254 })}
+
+        <h2 className="mt-8 mb-5 border-t pt-6 font-mono text-xs font-medium tracking-[.16em] text-muted uppercase">New password <span className="normal-case tracking-normal">(leave blank to keep the current one)</span></h2>
+        {field('newPassword', 'New password', { type: pw, autoComplete: 'new-password', maxLength: 128 }, 'At least 10 characters.')}
+        {field('confirm', 'Confirm new password', { type: pw, autoComplete: 'new-password', maxLength: 128 })}
+
+        <h2 className="mt-8 mb-5 border-t pt-6 font-mono text-xs font-medium tracking-[.16em] text-muted uppercase">Confirm it's you</h2>
+        {field('currentPassword', 'Current password', { type: pw, autoComplete: 'current-password', required: true }, 'Required for any change. 10 wrong attempts lock the account for 30 minutes.')}
+        <label className="mb-6 flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show passwords
+        </label>
+
+        {message && (
+          <p role={message.ok ? 'status' : 'alert'} className={cn('mb-5 border-l-4 px-3 py-2 text-sm text-ink', message.ok ? 'border-[#1FB978] bg-[#E3F7EE]' : 'border-brand-red bg-red-100')}>
+            {message.text}
+          </p>
+        )}
+        <button type="submit" disabled={busy || unchanged || !values.currentPassword} className={btnPrimary}>{busy ? 'Saving…' : 'Save changes'}</button>
+        <span className="mk tl" aria-hidden="true" /><span className="mk tr" aria-hidden="true" /><span className="mk bl" aria-hidden="true" /><span className="mk br" aria-hidden="true" />
+      </form>
+    </div>
   );
 }

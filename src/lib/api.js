@@ -39,6 +39,7 @@ export const admin = {
   login: (creds) => request('/api/admin/login', json('POST', creds)).then((d) => d.admin),
   logout: () => request('/api/admin/logout', json('POST')),
   me: () => request('/api/admin/me').then((d) => d.admin),
+  updateAccount: (body) => request('/api/admin/account', json('PUT', body)).then((d) => d.admin),
   list: () => request('/api/admin/products').then((d) => d.items),
   get: (id) => request(`/api/admin/products/${id}`).then((d) => d.item),
   create: (p) => request('/api/admin/products', json('POST', p)).then((d) => d.item),

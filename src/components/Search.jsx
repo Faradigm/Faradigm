@@ -75,6 +75,8 @@ export default function Search({ className, onNavigate }) {
           type="search"
           value={q}
           placeholder="Search"
+          role="combobox"
+          aria-autocomplete="list"
           aria-label="Search the site"
           aria-expanded={showList}
           aria-controls={listId}

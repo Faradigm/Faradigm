@@ -246,11 +246,10 @@ export default function Header() {
       onMouseLeave={() => canHover() && hoverOut()}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHover(null)}
       className={cn(
-        // The blur lives on ::before: backdrop-filter on the header itself would become the
-        // containing block for the fixed-position mobile drawer.
-        'fixed inset-x-0 top-0 z-50 py-4 transition-[box-shadow,padding] duration-300 before:absolute before:inset-0 before:-z-10 before:bg-white/88 before:opacity-0 before:backdrop-blur-[14px] before:transition-opacity before:duration-300',
-        (scrolled || hover !== null) && 'before:opacity-100',
-        scrolled && 'py-2 shadow-[0_1px_0_var(--border)]',
+        // A solid bar with a hairline underneath. The fill lives on ::before (not the header itself) so the
+        // header never becomes the containing block for the fixed-position mobile drawer.
+        'fixed inset-x-0 top-0 z-50 py-4 shadow-[0_1px_0_var(--border)] transition-[padding] duration-300 before:absolute before:inset-0 before:-z-10 before:bg-surface',
+        scrolled && 'py-2',
       )}
     >
       <MenuCard open={open} swap={swap} box={{ ...(geo[current] || { left: 0, width: 0 }), height: cardH }} />

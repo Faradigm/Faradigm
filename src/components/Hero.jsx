@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import mapImage from '../assets/mmap-locations.webp';
+import heroBg from '../assets/hero-bg.webp';
 import { heroCallouts, heroChecks } from '../data/content.js';
 import { cn, finePointer, hasIntersectionObserver, prefersReducedMotion } from '../lib/env.js';
 import Reveal from './ui/Reveal.jsx';
@@ -13,6 +13,15 @@ const icons = {
   pulse: <path d="M3 12h4l3-8 4 16 3-8h4" />,
   medal: <><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></>,
 };
+
+/** A sci-fi grid floor in perspective, streaming toward the viewer and fading into the horizon. */
+function GridFloor() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[46%] overflow-hidden [perspective:520px] [mask-image:linear-gradient(to_top,#000_10%,transparent_85%)]">
+      <div className="absolute inset-x-[-50%] bottom-0 h-[220%] origin-bottom animate-grid-move [transform:rotateX(64deg)] bg-[linear-gradient(rgba(0,147,221,.28)_1px,transparent_1px),linear-gradient(90deg,rgba(0,147,221,.28)_1px,transparent_1px)] bg-[length:56px_56px] opacity-70" />
+    </div>
+  );
+}
 
 export default function Hero() {
   const heroRef = useRef(null);
@@ -59,15 +68,18 @@ export default function Hero() {
         !visible && 'is-paused',
       )}
     >
+      {/* Background photo (a battery energy storage site), faded behind a white veil so everything on it stays readable:
+          strongest behind the headline on the left, lighter on the right, and blending into the next section below */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-contain bg-right bg-no-repeat opacity-[.16] max-md:bg-center max-md:opacity-[.14]"
-        style={{ backgroundImage: `url(${mapImage})` }}
+        className="absolute inset-0 -z-20 bg-cover bg-center"
+        style={{ backgroundImage: `url(${heroBg})` }}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--surface)_0%,rgba(255,255,255,.94)_40%,rgba(255,255,255,.6)_75%,rgba(255,255,255,.35)_100%),linear-gradient(0deg,var(--surface-alt)_0%,transparent_26%)] max-md:bg-[linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.82)_60%,var(--surface-alt))]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(255,255,255,.93)_0%,rgba(255,255,255,.88)_45%,rgba(255,255,255,.72)_100%),linear-gradient(0deg,var(--surface-alt)_0%,transparent_22%)] max-md:bg-[linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.84)_60%,var(--surface-alt))]"
       />
+      <GridFloor />
       <div ref={fieldRef} aria-hidden="true" className="efield" />
 
       <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] items-center gap-14 max-lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] max-lg:gap-8 max-md:grid-cols-1 max-md:gap-12 *:min-w-0">
@@ -82,7 +94,11 @@ export default function Hero() {
             <span className="text-accent transition-[background-size] delay-700 duration-[1200ms] ease-[cubic-bezier(.2,.7,.2,1)] [background:linear-gradient(var(--color-brand-cyan),var(--color-brand-cyan))_0_92%/0_4px_no-repeat] group-data-[in]/reveal:[background-size:100%_4px]">
               paradigm change
             </span>{' '}
-            in energy storage.
+            in{' '}
+            {/* A band of cyan light sweeps across the words every few seconds */}
+            <span className="animate-shimmer bg-[linear-gradient(100deg,var(--ink-heading)_40%,var(--color-brand-cyan)_50%,var(--ink-heading)_60%)] bg-[length:200%_100%] bg-clip-text pr-[.08em] text-transparent">
+              energy storage.
+            </span>
           </Reveal>
           <Rail short />
           <Reveal as="p" delay={2} className="mb-10 max-w-[560px] text-xl leading-[30px] text-muted">

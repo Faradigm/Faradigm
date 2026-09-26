@@ -5,8 +5,10 @@ export const cases = [
   {
     slug: 'mil-grade-ultracapacitors',
     tag: 'Defence',
-    image: kranking, alt: 'MIL grade KranKing ultracapacitor module', width: 533, height: 373, contain: true,
+    image: kranking, alt: 'MIL grade KranKing ultracapacitor module', width: 1400, height: 979, contain: true,
     title: 'MIL Grade Ultracapacitors',
+    // Headline figure for the case card (from the points below)
+    stat: { value: 'JS55555', label: 'MIL grade qualified' },
     sub: 'Qualified by the Indian Army as a jump-start device for Class A vehicles.',
     points: [
       'JS55555 qualified',
@@ -18,8 +20,10 @@ export const cases = [
   {
     slug: 'project-uplift',
     tag: 'Infrastructure',
-    image: uplift, alt: 'Project UPLIFT ultracapacitor cabinet for elevators', width: 464, height: 618,
+    image: uplift, alt: 'Project UPLIFT ultracapacitor cabinet for elevators', width: 1086, height: 1448, contain: true,
     title: 'Project UPLIFT',
+    stat: { value: '>25%', label: 'Energy savings in high-rise elevators' },
+    partners: ['IIT Bombay', 'Johnson Lifts, Chennai', 'DST, Govt. of India'],
     sub: 'Ultracapacitor Powered Lift, built with IIT Bombay and M/s Johnson Lifts, Chennai.',
     points: [
       'More than 25% energy savings in high-rise elevators',

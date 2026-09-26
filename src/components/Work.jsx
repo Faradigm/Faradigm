@@ -4,36 +4,44 @@ import { cn } from '../lib/env.js';
 import Reveal from './ui/Reveal.jsx';
 import SectionHead from './ui/SectionHead.jsx';
 import { Section, Wrap } from './ui/Layout.jsx';
+import usePauseOffscreen from '../hooks/usePauseOffscreen.js';
 
-const tempCell = 'border border-l-4 bg-surface px-[18px] py-4';
-const tempFigure = 'block font-mono text-[1.6rem] leading-[1.15] font-medium text-heading';
+// Cyan corner brackets for the image frame
+const brackets =
+  'after:pointer-events-none after:absolute after:inset-3 after:z-[2] after:[background:linear-gradient(#0093DD,#0093DD)_left_top/20px_2px_no-repeat,linear-gradient(#0093DD,#0093DD)_left_top/2px_20px_no-repeat,linear-gradient(#0093DD,#0093DD)_right_top/20px_2px_no-repeat,linear-gradient(#0093DD,#0093DD)_right_top/2px_20px_no-repeat,linear-gradient(#0093DD,#0093DD)_left_bottom/20px_2px_no-repeat,linear-gradient(#0093DD,#0093DD)_left_bottom/2px_20px_no-repeat,linear-gradient(#0093DD,#0093DD)_right_bottom/20px_2px_no-repeat,linear-gradient(#0093DD,#0093DD)_right_bottom/2px_20px_no-repeat]';
 
-/** −30 °C to +50 °C, with 0 °C marked at 37.5% along the scale */
+/** Field-tested range: −30 °C to +50 °C on a cold-to-hot bar, 0 °C marked, with a marker sweeping across it. */
 function TempRange() {
-  const label = 'absolute top-[18px] font-mono text-[11px] text-muted';
   return (
-    <div aria-hidden="true" className="relative col-span-full mt-1 h-[34px]">
-      <div className="absolute inset-x-0 top-1.5 h-1.5 bg-[linear-gradient(90deg,var(--color-brand-cyan),var(--color-navy-100)_50%,var(--color-brand-red))]" />
-      <div className="absolute top-px left-[37.5%] h-4 w-0.5 bg-brand-navy" />
-      <span className={cn(label, 'left-0')}>−30 °C</span>
-      <span className={cn(label, 'left-[37.5%] -translate-x-1/2')}>0 °C</span>
-      <span className={cn(label, 'right-0')}>+50 °C</span>
+    <div className="mt-6 border bg-surface-raised px-5 py-4">
+      <div className="flex justify-between font-mono text-[10px] font-medium tracking-[.16em] text-muted uppercase">
+        <span>Field tested</span><span>Himalayas → Rajasthan</span>
+      </div>
+      <div aria-hidden="true" className="relative mt-4 h-1.5 bg-[linear-gradient(90deg,#5CC1F2,#0093DD_30%,#DCDAE6_45%,#F5A635_70%,#C12D20)]">
+        <span className="absolute top-1/2 left-[37.5%] h-4 w-0.5 -translate-y-1/2 bg-brand-navy" />
+        <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 animate-sweep border-2 border-white bg-brand-navy" />
+      </div>
+      <div className="relative mt-3 flex justify-between font-mono text-sm font-medium text-heading">
+        <span>−30 °C<small className="block font-sans text-xs font-normal text-muted">Northern Command</small></span>
+        <span aria-hidden="true" className="absolute left-[37.5%] -translate-x-1/2 text-xs text-muted">0 °C</span>
+        <span className="text-right">+50 °C<small className="block font-sans text-xs font-normal text-muted">Southern Command</small></span>
+      </div>
     </div>
   );
 }
 
 /** One case study: image beside the story. `flip` puts the image on the right on wide screens. */
-export function CaseCard({ c, flip = false, link = false }) {
+export function CaseCard({ c, n, flip = false, link = false }) {
   return (
     <Reveal
       as="article"
       className={cn(
-        'group mb-8 grid grid-cols-2 overflow-hidden border bg-surface-alt hover:border-brand-cyan max-md:grid-cols-1',
+        'group mb-8 grid grid-cols-2 overflow-hidden border bg-surface transition-colors duration-300 hover:border-brand-cyan max-md:grid-cols-1',
         flip && 'md:*:first:order-2',
       )}
     >
-      <div className={cn('relative min-h-[380px] overflow-hidden bg-surface-panel max-md:min-h-[300px] max-sm:min-h-[240px]', c.contain && 'bg-surface')}>
-        <span className="absolute top-5 left-5 z-[1] rounded-pill bg-brand-navy px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[.14em] text-white uppercase">{c.tag}</span>
+      <div data-theme={c.contain ? undefined : 'dark'} className={cn('relative min-h-[420px] overflow-hidden bg-surface-panel max-md:min-h-[300px] max-sm:min-h-[240px]', brackets, c.contain && 'bg-[linear-gradient(145deg,#EEF1F7,#DCE2EE)]')}>
+        {c.contain && <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(41,22,111,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(41,22,111,.06)_1px,transparent_1px)] bg-[length:24px_24px]" />}
         <img
           src={c.image}
           alt={c.alt}
@@ -41,35 +49,54 @@ export function CaseCard({ c, flip = false, link = false }) {
           height={c.height}
           loading="lazy"
           decoding="async"
-          className={cn('absolute inset-0 size-full transition-transform duration-[800ms] group-hover:scale-105', c.contain ? 'object-contain p-9 mix-blend-multiply' : 'object-cover')}
+          className={cn(
+            'absolute inset-0 size-full transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105',
+            c.contain ? 'object-contain p-12 mix-blend-multiply' : 'object-cover',
+          )}
         />
+        {!c.contain && <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(26,14,74,.15),transparent_40%,rgba(26,14,74,.55))]" />}
+        {/* A scan line passes over the photo on hover */}
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 z-[1] h-1/3 -translate-y-full bg-[linear-gradient(180deg,transparent,rgba(0,147,221,.12)_80%,rgba(0,147,221,.4))] opacity-0 group-hover:animate-scan group-hover:opacity-100" />
+        <div className="absolute top-6 right-6 left-6 z-[3] flex items-center justify-between">
+          <span className="rounded-pill bg-brand-navy px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[.14em] text-white uppercase">{c.tag}</span>
+          {n && <span className={cn('font-mono text-[11px] font-medium tracking-[.2em]', c.contain ? 'text-heading' : 'text-white')}>CASE {n}</span>}
+        </div>
       </div>
-      <div className="flex flex-col justify-center p-[clamp(32px,4.4vw,56px)]">
+
+      <div className="flex flex-col justify-center p-[clamp(28px,4.4vw,56px)]">
         <h3 className="mb-2 text-[clamp(1.5rem,2.6vw,2rem)]">{c.title}</h3>
         <p className="mb-6 text-muted">{c.sub}</p>
-        <ul>
-          {c.points.map((p) => (
-            <li key={p} className="flex gap-3.5 border-b py-[13px] text-[15px] leading-normal last:border-b-0 before:mt-1.5 before:size-[9px] before:shrink-0 before:bg-brand-cyan">
+
+        {c.stat && (
+          <div className="mb-6 flex items-end gap-4 border-y py-5">
+            <strong className="font-mono text-[clamp(2rem,4vw,2.8rem)] leading-none font-medium text-heading">{c.stat.value}</strong>
+            <span className="pb-1 font-mono text-[11px] leading-[1.5] tracking-[.12em] text-muted uppercase">{c.stat.label}</span>
+          </div>
+        )}
+
+        <ol className="m-0 grid list-none gap-0 p-0">
+          {c.points.map((p, i) => (
+            <li key={p} className="flex gap-4 border-b py-3 text-[15px] leading-normal last:border-b-0">
+              <span className="mt-0.5 font-mono text-[11px] font-medium text-brand-cyan">{String(i + 1).padStart(2, '0')}</span>
               {p}
             </li>
           ))}
-        </ul>
-        {c.range && (
-          <div className="mt-[22px] grid grid-cols-2 gap-3.5 max-sm:grid-cols-1">
-            <div className={cn(tempCell, 'border-l-brand-cyan')}>
-              <strong className={tempFigure}>−30°C</strong>
-              <span className="text-[13px] text-muted">Northern Command · Himalayan winters</span>
-            </div>
-            <div className={cn(tempCell, 'border-l-brand-red')}>
-              <strong className={tempFigure}>+50°C</strong>
-              <span className="text-[13px] text-muted">Southern Command · Rajasthan desert summer</span>
-            </div>
-            <TempRange />
+        </ol>
+
+        {c.partners && (
+          <div className="mt-5">
+            <span className="font-mono text-[10px] font-medium tracking-[.18em] text-muted uppercase">Built with</span>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {c.partners.map((p) => <li key={p} className="border bg-surface-alt px-3 py-1.5 font-mono text-xs text-heading">{p}</li>)}
+            </ul>
           </div>
         )}
+
+        {c.range && <TempRange />}
+
         {link && (
-          <Link to={`/work/${c.slug}`} className="mt-6 inline-flex items-center gap-2 self-start font-sans text-[15px] font-semibold text-link underline underline-offset-[3px] hover:decoration-2">
-            Read the case study <span aria-hidden="true">→</span>
+          <Link to={`/work/${c.slug}`} className="group/link mt-7 inline-flex items-center gap-3 self-start border border-brand-navy px-5 py-3 font-mono text-xs font-medium tracking-[.16em] text-heading uppercase transition-colors duration-300 hover:bg-brand-navy hover:text-white">
+            Read the case study <span aria-hidden="true" className="transition-transform duration-300 group-hover/link:translate-x-1">→</span>
           </Link>
         )}
       </div>
@@ -78,8 +105,10 @@ export function CaseCard({ c, flip = false, link = false }) {
 }
 
 export default function Work({ headless = false, index = '03' }) {
+  const live = usePauseOffscreen(); // looping animations stop while off screen
   return (
-    <Section id="work" className="bg-surface">
+    <Section ref={live} id="work" className="isolate overflow-hidden bg-surface">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(41,22,111,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(41,22,111,.04)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_30%,#000_25%,transparent_85%)]" />
       <Wrap>
         {!headless && (
           <SectionHead index={index} eyebrow="Our Work" title="Application" bold="engineering.">
@@ -87,7 +116,7 @@ export default function Work({ headless = false, index = '03' }) {
           </SectionHead>
         )}
         {cases.map((c, i) => (
-          <CaseCard key={c.slug} c={c} flip={i % 2 === 0} link />
+          <CaseCard key={c.slug} c={c} n={String(i + 1).padStart(2, '0')} flip={i % 2 === 0} link />
         ))}
       </Wrap>
     </Section>
