@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { buildMenu } from '../data/nav.js';
 import { useCatalog } from '../lib/catalog.js';
 import useScrollValue from '../hooks/useScrollValue.js';
-import { cn } from '../lib/env.js';
+import { cn, prefersReducedMotion as reduce } from '../lib/env.js';
 import Logo from './ui/Logo.jsx';
 import Search from './Search.jsx';
 import { Wrap } from './ui/Layout.jsx';
@@ -25,74 +25,107 @@ function MenuLink({ link, className, children, ...rest }) {
 }
 
 const panelLink =
-  'group/l flex items-center gap-0 py-1.5 text-[15px] leading-snug text-muted transition-colors duration-150 before:h-0.5 before:w-0 before:shrink-0 before:bg-brand-cyan before:transition-[width,margin] before:duration-200 hover:text-ink hover:before:mr-2 hover:before:w-3';
+  'group/l flex items-center gap-0 py-1.5 text-[15px] leading-snug text-muted transition-colors duration-150 before:h-0.5 before:w-0 before:shrink-0 before:bg-brand-cyan before:transition-[width,margin] before:duration-300 before:ease-[cubic-bezier(.16,1,.3,1)] hover:text-ink hover:before:mr-2 hover:before:w-3';
 const metaClass = 'ml-auto shrink-0 pl-3 font-mono text-[11px] tracking-[.04em] text-muted';
 
 const COL_W = 340; // width of one column in a short dropdown
 const PAGE_W = 1200; // matches --container-page
 const GUTTER = 24;
 
-/**
- * Desktop mega-menu panel: one column per group, heading with a hairline, then its links.
- * Menus with three or more columns span the page; shorter ones are centred under their own
- * nav item (clamped inside the page margins) instead of sitting at the left edge.
- */
 const EASE_OUT = 'ease-[cubic-bezier(.16,1,.3,1)]';
 const OPEN_DELAY = 80; // ms: a pointer just passing over the nav does not flash a menu
-const CLOSE_DELAY = 160; // ms: a short trip outside the menu does not close it
+const CLOSE_DELAY = 180; // ms: a short trip outside the menu does not close it
+
+// Motion. Opening slides the menu down (it unrolls from the navbar's edge); leaving slides it back up.
+const EASE = 'cubic-bezier(.16,1,.3,1)'; // quick start, soft landing
+const EASE_UP = 'cubic-bezier(.4,0,.2,1)'; // rolling back up
+const T_OPEN = reduce ? 0 : 420; // slide down
+const T_CLOSE = reduce ? 0 : 320; // slide up
+const T_MORPH = reduce ? 0 : 380; // card glides between menus
+const T_FADE = reduce ? 0 : 220; // contents cross-fade while it glides
+const MAX_H = () => window.innerHeight - 110;
+// The reveal is a clip from the top edge down; the side/bottom overhang leaves room for the drop shadow
+const CLIP_OPEN = 'inset(0px -48px -64px -48px)';
+const CLIP_SHUT = 'inset(0px -48px 100% -48px)';
+
+/** Where each menu's dropdown sits (viewport px): 3+ columns span the page, shorter ones centre under their item. */
+function measureGeo(menu, anchors) {
+  const vw = document.documentElement.clientWidth;
+  const pageL = Math.max(GUTTER, (vw - PAGE_W) / 2);
+  const pageR = Math.min(vw - GUTTER, (vw + PAGE_W) / 2);
+  return menu.map((item, i) => {
+    if (item.columns.length >= 3) return { left: Math.round(pageL), width: Math.round(pageR - pageL) };
+    const width = Math.min(item.columns.length * COL_W, pageR - pageL);
+    const a = anchors[i]?.getBoundingClientRect();
+    const centre = a ? a.left + a.width / 2 : vw / 2;
+    return { left: Math.round(Math.min(Math.max(centre - width / 2, pageL), pageR - width)), width: Math.round(width) };
+  });
+}
 
 /**
- * `swap` is true when another menu was already open: the new panel then appears in place without
- * sliding, and `anyOpen` hides the others at once, so switching menus never shows two panels.
+ * The shared dropdown card (background, border, shadow). It is one element for every menu, so moving
+ * from one menu to another glides it to the new position and size instead of swapping boxes.
  */
-function Panel({ item, open, swap, anyOpen, close }) {
-  const frame = useRef(null);
-  const narrow = item.columns.length < 3;
-  const [box, setBox] = useState({ width: undefined, left: 0 });
-
-  useLayoutEffect(() => {
-    if (!narrow || !open) return undefined;
-    const place = () => {
-      const vw = document.documentElement.clientWidth;
-      const width = Math.min(item.columns.length * COL_W, vw - GUTTER * 2);
-      const anchor = frame.current?.parentElement?.getBoundingClientRect(); // the nav item's row
-      const centre = anchor ? anchor.left + anchor.width / 2 : vw / 2;
-      // Stay inside the page column (the same edges as the content and the full-width menus)
-      const min = Math.max(GUTTER, (vw - PAGE_W) / 2);
-      const max = Math.min(vw - GUTTER, (vw + PAGE_W) / 2) - width;
-      setBox({ width, left: Math.round(Math.min(Math.max(centre - width / 2, min), Math.max(min, max))) });
-    };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [narrow, open, item.columns.length]);
-
-  if (!item.columns.length) return null; // e.g. Products while the catalogue is still loading
+function MenuCard({ open, swap, box }) {
+  const t = open
+    ? swap
+      ? `left ${T_MORPH}ms ${EASE}, width ${T_MORPH}ms ${EASE}, height ${T_MORPH}ms ${EASE}, clip-path ${T_OPEN}ms ${EASE}`
+      : `clip-path ${T_OPEN}ms ${EASE}, visibility 0s`
+    : `clip-path ${T_CLOSE}ms ${EASE_UP}, visibility 0s linear ${T_CLOSE}ms`;
   return (
     <div
-      ref={frame}
-      className={cn(
-        'absolute inset-x-0 top-full transition-[opacity,translate,visibility] max-md:hidden motion-reduce:transition-none',
-        !narrow && 'px-6',
-        open
-          ? cn('visible translate-y-0 opacity-100', EASE_OUT, swap ? 'duration-150' : 'duration-300')
-          : cn('invisible -translate-y-2 opacity-0 ease-in', anyOpen ? 'duration-0' : 'duration-200'),
-      )}
+      aria-hidden="true"
+      className="pointer-events-none absolute top-full border border-t-4 border-t-brand-cyan bg-surface-raised shadow-modal max-md:hidden"
+      style={{
+        left: box.left,
+        width: box.width,
+        height: box.height,
+        clipPath: open ? CLIP_OPEN : CLIP_SHUT,
+        visibility: open ? 'visible' : 'hidden',
+        transition: t,
+      }}
+    />
+  );
+}
+
+/**
+ * One menu's contents, laid over the shared card. Only the active one is visible and focusable; while the
+ * card glides, the old contents slide out one way and the new ones slide in from the other.
+ */
+function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 }, layerRef, close }) {
+  // Mounted (hidden) from the start, so even the first hover fades in rather than popping
+  if (!item.columns.length) return null; // e.g. Products while the catalogue is still loading
+  const shown = open && index === active;
+  const side = active === null || index === active ? 0 : index < active ? -1 : 1;
+  const gliding = swap && open; // another menu's contents are taking over: cross-fade sideways
+  // Opening/closing: the contents unroll and roll up together with the card (same clip, same timing)
+  const transition = shown
+    ? gliding
+      ? `opacity ${T_FADE}ms ${EASE} ${Math.round(T_FADE / 3)}ms, transform ${T_MORPH}ms ${EASE}, clip-path 0s, visibility 0s`
+      : `clip-path ${T_OPEN}ms ${EASE}, opacity 0s, transform 0s, visibility 0s`
+    : open
+      ? `opacity ${T_FADE}ms ${EASE}, transform ${T_MORPH}ms ${EASE}, clip-path 0s, visibility 0s linear ${T_FADE}ms`
+      : `clip-path ${T_CLOSE}ms ${EASE_UP}, opacity 0s, transform 0s, visibility 0s linear ${T_CLOSE}ms`;
+  return (
+    <div
+      ref={layerRef}
+      inert={!shown}
+      className="absolute top-full max-h-[calc(100vh-110px)] overflow-y-auto px-8 pt-8 pb-6 max-md:hidden"
+      style={{
+        left: geo.left,
+        width: geo.width,
+        clipPath: shown || gliding ? CLIP_OPEN : CLIP_SHUT,
+        opacity: shown || !open ? 1 : 0,
+        transform: shown || !open ? 'none' : `translateX(${side * 24}px)`,
+        visibility: shown ? 'visible' : 'hidden',
+        pointerEvents: shown ? 'auto' : 'none',
+        transition,
+      }}
     >
-      <div className={narrow ? 'relative' : 'mx-auto max-w-page'}>
-      <div
-        style={narrow ? { position: 'absolute', top: 0, left: box.left, width: box.width } : undefined}
-        className="max-h-[calc(100vh-110px)] max-w-full overflow-y-auto border border-t-4 border-t-brand-cyan bg-surface-raised px-8 pt-7 pb-6 shadow-modal"
-      >
       <div className="grid gap-x-10" style={{ gridTemplateColumns: `repeat(${item.columns.length}, minmax(0, 1fr))` }}>
-        {item.columns.map((col, idx) => (
-          <div
-            key={col.title}
-            // Columns rise in one after another as the panel opens
-            style={{ transitionDelay: open ? `${60 + idx * 45}ms` : '0ms' }}
-            className={cn('min-w-0 transition-[opacity,translate] duration-300 motion-reduce:transition-none', EASE_OUT, open ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0')}
-          >
-            <Link to={col.to} onClick={close} className="block border-b pb-4 font-display text-[1.1rem] leading-[1.27] font-semibold text-heading transition-colors hover:text-link">
+        {item.columns.map((col) => (
+          <div key={col.title} className="min-w-0">
+            <Link to={col.to} onClick={close} className="block border-b pb-4 font-display text-[1.1rem] leading-[1.27] font-semibold text-heading transition-colors duration-200 hover:text-link">
               {col.title}
             </Link>
             <ul className="mt-4 grid">
@@ -109,10 +142,7 @@ function Panel({ item, open, swap, anyOpen, close }) {
         ))}
       </div>
       {item.footer && (
-        <ul
-          style={{ transitionDelay: open ? `${60 + item.columns.length * 45}ms` : '0ms' }}
-          className={cn('mt-6 flex flex-wrap items-center gap-x-8 gap-y-1 border-t pt-4 transition-opacity duration-300 motion-reduce:transition-none', open ? 'opacity-100' : 'opacity-0')}
-        >
+        <ul className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-1 border-t pt-4">
           {item.footer.map((l) => (
             <li key={l.label}>
               <MenuLink link={l} onClick={close} className={cn(panelLink, l.strong && 'font-semibold text-link hover:text-heading')}>{l.label}</MenuLink>
@@ -120,8 +150,6 @@ function Panel({ item, open, swap, anyOpen, close }) {
           ))}
         </ul>
       )}
-      </div>
-      </div>
     </div>
   );
 }
@@ -139,15 +167,23 @@ export default function Header() {
   const catalog = useCatalog();
   const menu = useMemo(() => buildMenu(catalog), [catalog]);
   const [drawer, setDrawer] = useState(false); // mobile drawer
-  // desktop: index of the open dropdown, and whether it replaced another open one (see Panel)
+  // desktop: index of the open dropdown, and whether it replaced another open one (see MenuLayer)
   const [{ i: hover, swap }, setMenu] = useState({ i: null, swap: false });
   const [accordion, setAccordion] = useState(null); // mobile: index of the expanded group
   const scrolled = useScrollValue(isScrolled);
   const timer = useRef(null);
+  const anchors = useRef([]); // nav item elements, to centre short dropdowns under them
+  const layers = useRef([]); // each menu's contents, measured for the card height
+  const [last, setLast] = useState(null); // the menu the card shows (kept while it fades out)
+  const [geo, setGeo] = useState([]);
+  const [cardH, setCardH] = useState(0);
+  const current = hover ?? last;
+  const open = hover !== null && Boolean(menu[hover]?.columns.length);
 
   const setHover = (i) => {
     clearTimeout(timer.current);
-    setMenu((m) => (m.i === i ? m : { i, swap: m.i !== null && i !== null }));
+    // Glide only from a menu that actually showed a dropdown; otherwise the card fades in where it belongs
+    setMenu((m) => (m.i === i ? m : { i, swap: m.i !== null && i !== null && Boolean(menu[m.i]?.columns.length) }));
   };
   // Hover intent: open after a short pause (at once when a menu is already open), close after a grace period
   const hoverIn = (i) => {
@@ -160,6 +196,20 @@ export default function Header() {
     timer.current = setTimeout(() => setHover(null), CLOSE_DELAY);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Before paint: place every dropdown, then size the card to the active one, so nothing jumps on screen
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    setLast(hover);
+    const place = () => setGeo(measureGeo(menu, anchors.current));
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open, hover, menu]);
+  useLayoutEffect(() => {
+    const el = current !== null && layers.current[current];
+    if (el) setCardH(Math.min(el.scrollHeight, MAX_H()) + 1); // + the card's bottom border
+  }, [current, geo]);
 
   const closeAll = () => {
     setDrawer(false);
@@ -203,6 +253,7 @@ export default function Header() {
         scrolled && 'py-2 shadow-[0_1px_0_var(--border)]',
       )}
     >
+      <MenuCard open={open} swap={swap} box={{ ...(geo[current] || { left: 0, width: 0 }), height: cardH }} />
       <Wrap className="flex items-center justify-between gap-6">
         <Logo priority />
         <nav aria-label="Primary">
@@ -227,6 +278,7 @@ export default function Header() {
             {menu.map((item, i) => (
               <div
                 key={item.label}
+                ref={(el) => { anchors.current[i] = el; }}
                 onMouseEnter={() => canHover() && hoverIn(i)}
                 onFocus={() => window.innerWidth > 920 && setHover(i)}
                 className="max-md:border-b"
@@ -259,7 +311,7 @@ export default function Header() {
                     <Chevron open={accordion === i} />
                   </button>
                 </div>
-                <Panel item={item} open={hover === i} swap={swap} anyOpen={hover !== null} close={closeAll} />
+                <MenuLayer item={item} index={i} active={current} open={open} swap={swap} geo={geo[i]} layerRef={(el) => { layers.current[i] = el; }} close={closeAll} />
                 {/* Mobile: the same groups as an accordion inside the drawer */}
                 {/* grid-rows 0fr -> 1fr animates to the content's real height */}
                 <div
