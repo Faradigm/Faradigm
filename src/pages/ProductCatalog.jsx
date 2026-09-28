@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Button from '../components/ui/Button.jsx';
 import Rail from '../components/ui/Rail.jsx';
+import LazyVideo from '../components/ui/LazyVideo.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 import { curvesUrl, isPlainSpec, photoUrl, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
@@ -222,6 +223,17 @@ export function ProductDetail() {
                 <li key={f} className="flex gap-3.5 border-b py-3.5 text-[15px] leading-normal text-ink before:mt-2 before:size-[9px] before:shrink-0 before:bg-brand-cyan">{f}</li>
               ))}
             </ul>
+          </Wrap>
+        </Section>
+      )}
+
+      {p.video && (
+        <Section className="pb-0">
+          <Wrap>
+            <Reveal><h2 className="mb-6 text-[clamp(1.5rem,2.8vw,2rem)]">Product video</h2></Reveal>
+            <Reveal className="border bg-surface-raised p-4">
+              <LazyVideo src={p.video} title={`${p.model} product video`} />
+            </Reveal>
           </Wrap>
         </Section>
       )}

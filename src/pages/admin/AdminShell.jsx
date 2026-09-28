@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { admin as api, ApiError } from '../../lib/api.js';
 import { ADMIN_BASE } from '../../lib/admin.js';
 import { cn } from '../../lib/env.js';
-import { Wrap } from '../../components/ui/Layout.jsx';
+import logo from '../../assets/logo-small.webp';
 
 const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
@@ -52,32 +52,133 @@ export function AdminGuard() {
     setState({ status: 'out', admin: null });
     navigate(`${ADMIN_BASE}/login`, { replace: true });
   };
-  const tab = ({ isActive }) => cn('rounded-control px-3 py-2 text-sm font-medium text-muted hover:text-ink', isActive && 'bg-surface-highlight text-heading');
+  return <AdminFrame admin={admin} signOut={signOut} />;
+}
+
+const NAV = [
+  { to: '', label: 'Dashboard', end: true, icon: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z' },
+  { to: '/products', label: 'Products', end: true, icon: 'M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10' },
+  { to: '/products/new', label: 'Add product', end: true, icon: 'M12 5v14M5 12h14' },
+  { to: '/account', label: 'Account', end: true, icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
+];
+/**
+ * The Faradigm logo on a white plate (its navy lettering would vanish on the dark sidebar), with an
+ * "Admin" tag. Same file the public header uses, so it is usually already cached.
+ */
+function AdminBrand({ compact = false }) {
+  return (
+    <Link to={ADMIN_BASE} aria-label="Faradigm admin dashboard" className={cn('group flex items-center', compact ? 'gap-2.5' : 'flex-col items-stretch gap-2')}>
+      <span className={cn('flex items-center justify-center rounded-control bg-white ring-brand-cyan ring-offset-2 ring-offset-brand-navy-deep transition-shadow group-hover:ring-2 group-focus-visible:ring-2', compact ? 'h-9 px-2' : 'h-[60px] px-3')}>
+        <img src={logo} alt="Faradigm®" width="300" height="100" decoding="async" className={cn('w-auto', compact ? 'h-7' : 'h-11')} />
+      </span>
+      <span className={cn('font-mono text-[10.5px] font-medium tracking-[.2em] text-brand-cyan uppercase', !compact && 'text-center')}>{compact ? 'Admin' : 'Admin panel'}</span>
+    </Link>
+  );
+}
+
+const Icon = ({ d, className }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('size-[18px] shrink-0 fill-none stroke-current stroke-[1.8]', className)} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+);
+
+/** Sidebar on desktop; on phones a top bar whose menu button opens the same links. */
+function AdminFrame({ admin, signOut }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]); // close the phone menu after navigating
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+  // The public site clips sideways overflow on <body>, which turns it into its own scroll box and stops
+  // anything position:sticky from sticking. The admin has no such overflow, so switch that off here.
+  useEffect(() => {
+    document.documentElement.classList.add('admin-page');
+    return () => document.documentElement.classList.remove('admin-page');
+  }, []);
+
+  const link = ({ isActive }) =>
+    cn('flex items-center gap-3 rounded-control px-3 py-2.5 text-[15px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white', isActive && 'bg-white/15 text-white');
+
+  const nav = (
+    <>
+      <nav aria-label="Admin" className="grid gap-1">
+        {NAV.map((n) => (
+          <NavLink key={n.label} to={`${ADMIN_BASE}${n.to}`} end={n.end} className={link}>
+            <Icon d={n.icon} />{n.label}
+          </NavLink>
+        ))}
+        <a href="/" target="_blank" rel="noopener" className={link({ isActive: false })}>
+          <Icon d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />View site
+        </a>
+      </nav>
+      <div className="mt-auto border-t border-white/15 pt-4">
+        <p className="mb-3 flex items-center gap-2.5 px-1 text-sm text-white/80">
+          <span className="grid size-8 place-items-center rounded-full bg-brand-cyan font-semibold text-white uppercase">{admin?.username?.[0] || '?'}</span>
+          <span className="min-w-0 truncate">{admin?.username}</span>
+        </p>
+        <button type="button" onClick={signOut} className="flex w-full cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 text-[15px] font-medium text-white/70 hover:bg-white/10 hover:text-white">
+          <Icon d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11" />Sign out
+        </button>
+      </div>
+    </>
+  );
 
   return (
-    <div className="min-h-screen bg-surface-alt">
-      <header className="border-b bg-surface">
-        <Wrap className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="flex items-center gap-6">
-            <span className="font-display text-lg font-extrabold text-heading italic">Faradigm® <span className="font-mono text-xs font-medium tracking-[.14em] text-brand-cyan not-italic uppercase">Admin</span></span>
-            <nav aria-label="Admin" className="flex gap-1">
-              <NavLink to={`${ADMIN_BASE}/products/new`} className={tab}>Add product</NavLink>
-              <NavLink to={`${ADMIN_BASE}/products`} end className={tab}>All products</NavLink>
-              <NavLink to={`${ADMIN_BASE}/account`} className={tab}>Account</NavLink>
-            </nav>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-muted">
-            <span>{admin?.username}</span>
-            <button type="button" onClick={signOut} className={btnGhost}>Sign out</button>
-          </div>
-        </Wrap>
+    <div className="min-h-screen bg-surface-alt lg:pl-[240px]">
+      {/* Fixed to the window, so it never scrolls with the page; scrolls on its own if the window is very short */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col gap-8 overflow-y-auto overscroll-contain bg-brand-navy-deep px-4 py-6 lg:flex">
+        <AdminBrand />
+        {nav}
+      </aside>
+      <header className="sticky top-0 z-30 bg-brand-navy-deep lg:hidden">
+        <div className="flex items-center justify-between px-4 py-3">
+          <AdminBrand compact />
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="admin-menu" className="grid size-10 cursor-pointer place-items-center rounded-control text-white hover:bg-white/10">
+            <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+            <Icon d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} className="size-6" />
+          </button>
+        </div>
+        {open && <div id="admin-menu" className="flex max-h-[calc(100dvh-64px)] flex-col gap-4 overflow-y-auto overscroll-contain border-t border-white/15 px-4 pt-3 pb-5">{nav}</div>}
       </header>
-      <Wrap className="py-8"><Outlet /></Wrap>
+      <main className="min-w-0 px-8 py-8 max-lg:px-5 max-sm:px-4 max-sm:py-6">
+        <div className="mx-auto max-w-[1180px]"><Outlet /></div>
+      </main>
     </div>
   );
 }
 
-/** The hidden login: username, email and password. On success it goes to the add-product page. */
+/** Success / error line used across the admin. Success messages fade out on their own. */
+export function Notice({ note, onClear }) {
+  useEffect(() => {
+    if (note?.kind !== 'ok' || !onClear) return undefined;
+    const t = setTimeout(onClear, 6000);
+    return () => clearTimeout(t);
+  }, [note, onClear]);
+  if (!note?.text) return null;
+  return (
+    <p role={note.kind === 'error' ? 'alert' : 'status'} className={cn('mb-5 flex items-start justify-between gap-3 border-l-4 px-3 py-2.5 text-sm text-ink', note.kind === 'error' ? 'border-brand-red bg-red-100' : 'border-[#1FB978] bg-[#E3F7EE]')}>
+      <span>{note.text}</span>
+      {onClear && <button type="button" onClick={onClear} aria-label="Dismiss" className="cursor-pointer px-1 text-muted hover:text-ink">✕</button>}
+    </p>
+  );
+}
+
+/** Page title row shared by every admin page. */
+export function PageHead({ title, sub, children }) {
+  return (
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="text-[clamp(1.5rem,3vw,1.9rem)] leading-tight">{title}</h1>
+        {sub && <p className="mt-1 mb-0 text-[15px] text-muted">{sub}</p>}
+      </div>
+      {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
+    </div>
+  );
+}
+
+/** The hidden login: username, email and password. On success it goes to the dashboard. */
 export function AdminLogin() {
   const { status, setState } = useAdmin();
   const navigate = useNavigate();
@@ -88,7 +189,7 @@ export function AdminLogin() {
 
   useEffect(() => { document.title = 'Sign in'; }, []);
   if (status === 'checking') return null;
-  if (status === 'in') return <Navigate to={`${ADMIN_BASE}/products/new`} replace />;
+  if (status === 'in') return <Navigate to={ADMIN_BASE} replace />;
 
   const onChange = (e) => setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
   const onSubmit = async (e) => {
@@ -99,7 +200,7 @@ export function AdminLogin() {
     try {
       const a = await api.login(values);
       setState({ status: 'in', admin: a });
-      navigate(`${ADMIN_BASE}/products/new`, { replace: true });
+      navigate(ADMIN_BASE, { replace: true });
     } catch (err) {
       setError(err.message);
       setValues((v) => ({ ...v, password: '', totp: '' }));
@@ -111,6 +212,7 @@ export function AdminLogin() {
   return (
     <main className="grid min-h-screen place-items-center bg-surface-alt px-4">
       <form onSubmit={onSubmit} className="reg w-full max-w-[420px] border bg-surface p-8">
+        <img src={logo} alt="Faradigm®" width="300" height="100" className="mb-6 h-12 w-auto" />
         <h1 className="mb-1 text-[1.6rem]">Admin sign in</h1>
         <p className="mb-6 text-sm text-muted">Enter your username, email and password.</p>
         {['username', 'email'].map((name) => (
@@ -196,8 +298,7 @@ export function AdminAccount() {
 
   return (
     <div className="max-w-[560px]">
-      <h1 className="mb-1 text-[1.8rem]">Account</h1>
-      <p className="mb-8 text-muted">Change the details you sign in with. Saving signs out every other session.</p>
+      <PageHead title="Account" sub="Change the details you sign in with. Saving signs out every other session." />
       <form onSubmit={onSubmit} noValidate className="reg border bg-surface p-8 max-sm:p-5">
         <h2 className="mb-5 font-mono text-xs font-medium tracking-[.16em] text-muted uppercase">Sign-in details</h2>
         {field('username', 'Username', { autoComplete: 'username', required: true, maxLength: 60 }, 'Letters, numbers, dot, dash or underscore. 3–60 characters.')}

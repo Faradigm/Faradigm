@@ -7,8 +7,23 @@ import {
 const mono = 'IBM Plex Mono,monospace';
 // The energy window on the cell's front face (cell-local units), and its liquid surface: a wave two
 // periods wider than the window, so sliding it one period (50) left loops seamlessly
-const WIN = { x: 105, y: 186, w: 100, h: 112 };
+// LIFT makes the cell taller: its bottom (and the cable port) stay put, the top rises by LIFT
+const LIFT = 14;
+const TOP = 150 - LIFT; // top edge of the front face
+const WIN = { x: 105, y: 186 - LIFT, w: 100, h: 112 + LIFT };
 const WAVE = `M${WIN.x - 50} 0${'q12.5 -3.2 25 0t25 0'.repeat(4)}V${WIN.h + 10}H${WIN.x - 50}Z`;
+
+// First-visit hints. A "ghost" plug glides along this arc from where the plug rests into the socket,
+// showing what to do; a dashed guide with an arrowhead traces the same route.
+const ARC = { x: 402, y: 176 }; // control point of the ghost's curve REST -> SOCKET
+const GUIDE = `M${REST.x + 4} ${REST.y - 30}Q${ARC.x + 8} ${ARC.y + 16} ${SOCKET.x - 26} ${SOCKET.y + 18}`;
+const DEMO_MS = 4200; // one demonstration: appear, glide, "click" into the socket, fade, pause
+const onArc = (t) => ({
+  x: (1 - t) ** 2 * REST.x + 2 * (1 - t) * t * ARC.x + t ** 2 * SOCKET.x,
+  y: (1 - t) ** 2 * REST.y + 2 * (1 - t) * t * ARC.y + t ** 2 * SOCKET.y,
+});
+// The HTML labels are placed over the drawing in % of its box (viewBox 0 -18 640 418)
+const at = (x, y) => ({ left: `${(x / 640) * 100}%`, top: `${((y + 18) / 418) * 100}%` });
 
 /**
  * Hero visual: plug the adapter into the switchboard, flip the switch, and the cell charges
@@ -29,6 +44,11 @@ export default function PlugScene({ running }) {
   const [dragging, setDragging] = useState(false);
   const [near, setNear] = useState(false);
   const [idle, setIdle] = useState(true); // the plug bobs until the visitor touches it
+  // Hints for first-time visitors: shown until they have done each step once, then never again
+  const [touched, setTouched] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const ghostRef = useRef(null);
+  const ghostCableRef = useRef(null);
   const [burst, setBurst] = useState(0);
   const cableRef = useRef(null);
   const flowRef = useRef(null);
@@ -37,6 +57,8 @@ export default function PlugScene({ running }) {
 
   const powered = plugged && switchOn;
   const stage = !plugged ? 1 : !switchOn ? 2 : 3;
+  const hintPlug = !touched && !plugged;
+  const hintSwitch = plugged && !switchOn && !flipped;
 
   const move = useCallback((p) => {
     posRef.current = p;
@@ -62,6 +84,7 @@ export default function PlugScene({ running }) {
 
   const plugIn = useCallback(() => {
     move({ ...SOCKET });
+    setTouched(true);
     setPlugged(true);
     setIdle(false);
     setBurst((n) => n + 1);
@@ -133,6 +156,32 @@ export default function PlugScene({ running }) {
     };
   }, [idle, running]);
 
+  // The ghost demonstration: fade in on the plug, glide along the arc, press into the socket, fade out,
+  // pause, repeat. Written straight to the SVG each frame (no React re-render); only while visible.
+  useEffect(() => {
+    const g = ghostRef.current;
+    if (!hintPlug || reduce || !running || !g) return undefined;
+    let raf;
+    const t0 = performance.now() + 700; // a short beat before the first demonstration
+    const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+    const loop = (now) => {
+      const t = Math.max(0, now - t0) % DEMO_MS;
+      const travel = ease(Math.min(1, Math.max(0, (t - 450) / 1500)));
+      const opacity = now < t0 ? 0 : t < 450 ? t / 450 : t < 2500 ? 1 : t < 3000 ? 1 - (t - 2500) / 500 : 0;
+      const press = t > 1950 && t < 2350 ? 0.8 : 1; // the fingertip "clicks" the plug home
+      const { x, y } = onArc(travel);
+      g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      g.setAttribute('opacity', (opacity * 0.9).toFixed(2));
+      // the ghost drags its own wire from the cell's port, exactly like the real cable
+      ghostCableRef.current?.setAttribute('d', cablePath({ x, y }));
+      ghostCableRef.current?.setAttribute('opacity', (opacity * 0.9).toFixed(2));
+      g.querySelector('[data-tap]')?.setAttribute('transform', `translate(16 14) scale(${press})`);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [hintPlug, running]);
+
   // touch-action is not honoured on SVG children in every browser, so also block the scroll here
   useEffect(() => {
     const el = plugRef.current;
@@ -165,6 +214,7 @@ export default function PlugScene({ running }) {
     if (plugged) setPlugged(false);
     setDragging(true);
     setIdle(false);
+    setTouched(true);
   };
   const onPointerMove = (e) => {
     if (!dragging) return;
@@ -186,6 +236,7 @@ export default function PlugScene({ running }) {
   const onPlugKey = (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
+    setTouched(true);
     if (plugged) {
       setPlugged(false);
       goHome();
@@ -194,7 +245,10 @@ export default function PlugScene({ running }) {
       tween(SOCKET, plugIn);
     }
   };
-  const flip = () => setSwitchOn((on) => !on);
+  const flip = () => {
+    setFlipped(true);
+    setSwitchOn((on) => !on);
+  };
   const onSwitchKey = (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
@@ -218,7 +272,7 @@ export default function PlugScene({ running }) {
     </g>
   );
   const display = powered ? `IN ${pct}% · ON` : switchOn ? '230 V~ · NO LOAD' : '230 V~ · OFF';
-  const message = stage === 1 ? 'Unplugged.' : stage === 2 ? 'Plugged in. Turn the switch on to charge.' : 'Switched on. The ultracapacitor is charging.';
+  const message = stage === 1 ? 'Unplugged. Drag or press the plug to connect it to the socket.' : stage === 2 ? 'Plugged in. Turn the switch on to charge.' : 'Switched on. The ultracapacitor is charging.';
   const steps = ['1 · Plug in', '2 · Switch on', '3 · Charging'];
 
   return (
@@ -240,7 +294,7 @@ export default function PlugScene({ running }) {
       <div className="relative">
         <svg
           ref={svgRef}
-          viewBox="0 0 640 400"
+          viewBox="0 -18 640 418"
           role="group"
           aria-labelledby="sceneTitle"
           className="block h-auto w-full overflow-visible select-none [-webkit-tap-highlight-color:transparent]"
@@ -258,25 +312,25 @@ export default function PlugScene({ running }) {
             <linearGradient id="hMetalDark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#4B4478" /><stop offset=".45" stopColor="#A9A3C9" /><stop offset="1" stopColor="#3B3466" /></linearGradient>
             <linearGradient id="hGloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFFFFF" stopOpacity=".16" /><stop offset="1" stopColor="#FFFFFF" stopOpacity="0" /></linearGradient>
             <clipPath id="hWinClip"><rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} /></clipPath>
-            <clipPath id="hBodyClip"><rect x="90" y="150" width="130" height="170" /></clipPath>
+            <clipPath id="hBodyClip"><rect x="90" y={TOP} width="130" height={320 - TOP} /></clipPath>
           </defs>
           <path d="M0 350H640" stroke="#DCDAE6" strokeWidth="2" />
           <ellipse cx="148" cy="346" rx="138" ry="9" fill="#29166F" fillOpacity=".08" />
 
           {/* Ultracapacitor: top and side faces behind, front face over them */}
           <g transform="matrix(1.45 0 0 1.45 -90.5 -122)">
-            <circle cx="165" cy="232" r="130" fill="url(#hGlow)" style={{ opacity: level * 0.9 }} className="transition-opacity duration-300" />
-            <circle cx="165" cy="235" r="96" fill="none" stroke={hi} strokeWidth="3" className={cn('origin-center opacity-0 [transform-box:fill-box]', full && 'animate-full-ring')} />
+            <circle cx="165" cy={232 - LIFT / 2} r="130" fill="url(#hGlow)" style={{ opacity: level * 0.9 }} className="transition-opacity duration-300" />
+            <circle cx="165" cy={235 - LIFT / 2} r="96" fill="none" stroke={hi} strokeWidth="3" className={cn('origin-center opacity-0 [transform-box:fill-box]', full && 'animate-full-ring')} />
 
             {/* Top face with vent slots */}
-            <path d="M90 150H220L244 132H114Z" fill="url(#hTop)" />
+            <path d={`M90 ${TOP}H220L244 ${TOP - 18}H114Z`} fill="url(#hTop)" />
             <g stroke="#0E0730" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round">
-              <path d="M150 145l12-9M156 145l12-9M162 145l12-9M168 145l12-9" />
+              <path d={`M150 ${TOP - 5}l12-9M156 ${TOP - 5}l12-9M162 ${TOP - 5}l12-9M168 ${TOP - 5}l12-9`} />
             </g>
-            <path d="M114 132H244" stroke="#FFFFFF" strokeOpacity=".22" strokeWidth="1" fill="none" />
+            <path d={`M114 ${TOP - 18}H244`} stroke="#FFFFFF" strokeOpacity=".22" strokeWidth="1" fill="none" />
 
             {/* Side face with etched circuit traces: they light up and carry current while powered */}
-            <path d="M220 150L244 132V302L220 320Z" fill="url(#hSide)" />
+            <path d={`M220 ${TOP}L244 ${TOP - 18}V302L220 320Z`} fill="url(#hSide)" />
             <g fill="none" strokeWidth="1.1" strokeLinecap="round" stroke={powered ? '#5CC1F2' : '#8C83B8'} strokeOpacity={powered ? 0.75 : 0.22} className="transition-[stroke,stroke-opacity] duration-500">
               <path d="M225 176l13-9.5V205l-6 4.5V240" className={cn(powered && 'animate-wire-flow [stroke-dasharray:3_6]')} />
               <path d="M225 222l13-9.5v40l-6 4.5v20l6-4.5v22" className={cn(powered && 'animate-wire-flow [stroke-dasharray:3_6]')} />
@@ -287,14 +341,14 @@ export default function PlugScene({ running }) {
             </g>
 
             {/* Front face: bevelled body with a glossy edge highlight */}
-            <rect x="90" y="150" width="130" height="170" fill="url(#hBody)" />
-            <rect x="92.5" y="152.5" width="125" height="165" fill="none" stroke="#FFFFFF" strokeOpacity=".07" />
-            <rect x="93" y="153" width="9" height="164" fill="url(#hGloss)" />
-            <rect x="90" y="150" width="130" height="34" fill="#FFFFFF" fillOpacity=".05" />
+            <rect x="90" y={TOP} width="130" height={320 - TOP} fill="url(#hBody)" />
+            <rect x="92.5" y={TOP + 2.5} width="125" height={315 - TOP} fill="none" stroke="#FFFFFF" strokeOpacity=".07" />
+            <rect x="93" y={TOP + 3} width="9" height={314 - TOP} fill="url(#hGloss)" />
+            <rect x="90" y={TOP} width="130" height="34" fill="#FFFFFF" fillOpacity=".05" />
 
             {/* Machined terminals: + and − posts that glow when powered */}
             {[131, 189].map((cx, i) => (
-              <g key={cx}>
+              <g key={cx} transform={`translate(0 ${-LIFT})`}>
                 <ellipse cx={cx} cy="137" rx="12" ry="4" fill="#0E0730" fillOpacity=".55" />
                 <ellipse cx={cx} cy="135" rx="10.5" ry="3.6" fill="url(#hMetalDark)" />
                 <rect x={cx - 7.5} y="117" width="15" height="18" fill="url(#hMetal)" />
@@ -304,11 +358,11 @@ export default function PlugScene({ running }) {
                 {powered && <ellipse cx={cx} cy="117" rx="9" ry="3.6" fill="none" stroke={i ? '#5CC1F2' : hi} strokeOpacity=".5" className="animate-pulse" />}
               </g>
             ))}
-            <text x="131" y="106" textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="15" fill="#0093DD">+</text>
-            <text x="189" y="106" textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="16" fill="#0093DD">−</text>
+            <text x="131" y={106 - LIFT} textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="15" fill="#0093DD">+</text>
+            <text x="189" y={106 - LIFT} textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="16" fill="#0093DD">−</text>
 
-            <text x="155" y="169" textAnchor="middle" fontFamily="Archivo,Arial" fontStyle="italic" fontWeight="800" fontSize="11" letterSpacing="1" fill="#FFFFFF">FARADIGM®</text>
-            <text x="155" y="179" textAnchor="middle" fontFamily={mono} fontWeight="500" fontSize="5.5" letterSpacing="2" fill="#BFBCCC">ULTRACAPACITOR</text>
+            <text x="155" y={169 - LIFT} textAnchor="middle" fontFamily="Archivo,Arial" fontStyle="italic" fontWeight="800" fontSize="11" letterSpacing="1" fill="#FFFFFF">FARADIGM®</text>
+            <text x="155" y={179 - LIFT} textAnchor="middle" fontFamily={mono} fontWeight="500" fontSize="5.5" letterSpacing="2" fill="#BFBCCC">ULTRACAPACITOR</text>
 
             {/* Energy window: a glass column whose charge rises like liquid, with a moving surface and bubbles */}
             <rect x={WIN.x - 2} y={WIN.y - 2} width={WIN.w + 4} height={WIN.h + 4} fill="#0B0626" stroke="#FFFFFF" strokeOpacity=".14" />
@@ -338,10 +392,10 @@ export default function PlugScene({ running }) {
             <text x="114" y="312" fontFamily={mono} fontWeight="500" fontSize="6.5" letterSpacing="1.2" fill="#8C83B8">{full ? 'FULL' : powered ? 'CHARGING' : 'SOC'}</text>
             <text x="203" y="313" textAnchor="end" fontFamily={mono} fontWeight="500" fontSize="10" fill={lo}>{pct}%</text>
 
-            <g clipPath="url(#hBodyClip)"><rect x="20" y="150" width="70" height="170" fill="url(#hSheen)" className={cn(powered && 'animate-sheen')} /></g>
-            <path d="M90 150H220" stroke="#FFFFFF" strokeOpacity=".4" strokeWidth="1.5" fill="none" />
-            <path d="M220 150V320M220 150L244 132" stroke="#FFFFFF" strokeOpacity=".2" strokeWidth="1.5" fill="none" />
-            <path d="M90 150V320" stroke="#FFFFFF" strokeOpacity=".12" strokeWidth="1.5" fill="none" />
+            <g clipPath="url(#hBodyClip)"><rect x="20" y={TOP} width="70" height={320 - TOP} fill="url(#hSheen)" className={cn(powered && 'animate-sheen')} /></g>
+            <path d={`M90 ${TOP}H220`} stroke="#FFFFFF" strokeOpacity=".4" strokeWidth="1.5" fill="none" />
+            <path d={`M220 ${TOP}V320M220 ${TOP}L244 ${TOP - 18}`} stroke="#FFFFFF" strokeOpacity=".2" strokeWidth="1.5" fill="none" />
+            <path d={`M90 ${TOP}V320`} stroke="#FFFFFF" strokeOpacity=".12" strokeWidth="1.5" fill="none" />
             {/* Charging when powered: the input port glows */}
             <path d="M228 282l12-9v14l-12 9z" fill="#0E0730" stroke="#0093DD" strokeWidth="1.2" />
             <path d="M231 283.5l6-4.5v6l-6 4.5z" fill={plugged ? '#5CC1F2' : '#29166F'} className={cn('transition-[fill] duration-300', powered && 'animate-pulse')} />
@@ -367,11 +421,34 @@ export default function PlugScene({ running }) {
           {/* Cable from the cell's input port to the adapter plug; the dashes carry current toward the cell */}
           <path ref={cableRef} d={path} fill="none" stroke="#1A0E4A" strokeWidth="6" strokeLinecap="round" />
           <path ref={flowRef} d={path} fill="none" stroke="#5CC1F2" strokeWidth="2" strokeLinecap="round" className={cn('[stroke-dasharray:6_12] transition-opacity duration-300', powered ? 'animate-wire-flow opacity-100' : 'opacity-0')} />
-          <g className={cn('transition-opacity duration-[400ms]', powered && 'opacity-0')}>
+          <g className={cn('transition-opacity duration-[400ms]', (powered || hintPlug || hintSwitch) && 'opacity-0')}>
             <text x="320" y="384" textAnchor="middle" fontFamily={mono} fontWeight="500" fontSize="12" letterSpacing="1.5" fill="#5E5A72">
               {stage === 2 ? 'STEP 2 · FLIP THE SWITCH ↗' : 'STEP 1 · DRAG OR TAP THE PLUG →'}
             </text>
           </g>
+
+          {/* First-visit hint: the route to the socket, and a ghost plug with a fingertip that shows the move */}
+          {hintPlug && (
+            <g aria-hidden="true" pointerEvents="none">
+              <path d={GUIDE} fill="none" stroke="#0093DD" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 6" className="animate-hint-dash" />
+              <path d={`M${SOCKET.x - 26} ${SOCKET.y + 18}l-12 1.5M${SOCKET.x - 26} ${SOCKET.y + 18}l-4 11`} stroke="#0093DD" strokeWidth="2.5" strokeLinecap="round" />
+              <g transform={`translate(${SOCKET.x} ${SOCKET.y})`}>
+                <circle r="26" fill="none" stroke="#0093DD" strokeWidth="2" className="origin-center animate-hint-ring [transform-box:fill-box]" />
+              </g>
+              {!reduce && (
+                <path ref={ghostCableRef} d={cablePath(REST)} opacity="0" fill="none" stroke="#1A0E4A" strokeOpacity=".4" strokeWidth="6" strokeLinecap="round" />
+              )}
+              {!reduce && (
+                <g ref={ghostRef} opacity="0">
+                  <g opacity=".5">{plugArt}</g>
+                  <g data-tap="" transform="translate(16 14)">
+                    <circle r="11" fill="#FFFFFF" fillOpacity=".92" stroke="#29166F" strokeWidth="2" />
+                    <circle r="4.5" fill="#0093DD" />
+                  </g>
+                </g>
+              )}
+            </g>
+          )}
 
           <g
             ref={plugRef}
@@ -386,6 +463,13 @@ export default function PlugScene({ running }) {
             onPointerCancel={onDrop}
             onKeyDown={onPlugKey}
           >
+            {hintPlug && (
+              <g pointerEvents="none">
+                <circle r="30" fill="#0093DD" fillOpacity=".1" />
+                <circle r="30" fill="none" stroke="#0093DD" strokeWidth="2.5" className="origin-center animate-hint-ring [transform-box:fill-box]" />
+                <circle r="30" fill="none" stroke="#0093DD" strokeWidth="2" className="origin-center animate-hint-ring [animation-delay:.8s] [transform-box:fill-box]" />
+              </g>
+            )}
             <g>
               {plugArt}
             </g>
@@ -405,17 +489,41 @@ export default function PlugScene({ running }) {
               onKeyDown={onSwitchKey}
             >
               <rect x="528" y="150" width="72" height="122" fill="transparent" />
+              {hintSwitch && (
+                <g pointerEvents="none">
+                  <rect x="532" y="168" width="56" height="84" rx="6" fill="#0093DD" fillOpacity=".12" />
+                  <rect x="532" y="168" width="56" height="84" rx="6" fill="none" stroke="#0093DD" strokeWidth="3" className="origin-center animate-hint-ring [transform-box:fill-box]" />
+                </g>
+              )}
               <rect x="540" y="176" width="40" height="68" rx="2" fill="#FFFFFF" stroke="#29166F" strokeWidth="2" className="group-focus-visible/rocker:stroke-focus group-focus-visible/rocker:stroke-3" />
               <rect x="546" y={switchOn ? 210 : 182} width="28" height="28" fill="#29166F" />
               <circle cx="560" cy="168" r="3.5" fill={switchOn ? '#0093DD' : '#DCDAE6'} />
             </g>
           </g>
+          {/* While the plug is being moved, a non-interactive copy of the cable and plug is drawn on top, so
+              neither slips behind the wall switch (which is drawn later for keyboard order) */}
           {!idle && !plugged && (
-            <g aria-hidden="true" pointerEvents="none" transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`}>
-              {plugArt}
+            <g aria-hidden="true" pointerEvents="none">
+              <path d={path} fill="none" stroke="#1A0E4A" strokeWidth="6" strokeLinecap="round" />
+              <g transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`}>{plugArt}</g>
             </g>
           )}
         </svg>
+        {/* First-visit labels: what to do next. Hidden from screen readers (the status line below says it). */}
+        {hintPlug && (
+          <span aria-hidden="true" style={{ ...at(REST.x + 36, REST.y - 26), right: '1%' }} className="pointer-events-none absolute z-10 flex animate-hint-float items-center gap-2 rounded-control bg-brand-navy px-3 py-2 font-sans text-[13px] leading-tight font-semibold text-white shadow-[0_6px_18px_rgba(26,14,74,.28)] max-sm:px-2.5 max-sm:py-1.5 max-sm:text-[11.5px] w-fit">
+            <span className="absolute top-1/2 -left-1 size-2.5 -translate-y-1/2 rotate-45 bg-brand-navy" />
+            <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand-cyan" />
+            Drag the plug into the socket
+          </span>
+        )}
+        {hintSwitch && (
+          <span aria-hidden="true" style={{ top: at(0, 256).top, right: '2%', maxWidth: '46%' }} className="pointer-events-none absolute z-10 flex animate-hint-float items-center gap-2 rounded-control bg-brand-navy px-3 py-2 font-sans text-[13px] leading-tight font-semibold text-white shadow-[0_6px_18px_rgba(26,14,74,.28)] max-sm:px-2.5 max-sm:py-1.5 max-sm:text-[11.5px] w-fit">
+            <span className="absolute -top-1 right-[18%] size-2.5 rotate-45 bg-brand-navy" />
+            <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand-cyan" />
+            Now flip the switch on
+          </span>
+        )}
         <p className="sr-only" role="status" aria-live="polite">{message}</p>
       </div>
     </>

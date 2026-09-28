@@ -36,6 +36,7 @@ const AdminAccount = named(shell, 'AdminAccount');
 const adminProducts = () => import('./pages/admin/AdminProducts.jsx');
 const AdminProducts = named(adminProducts, 'AdminProducts');
 const AdminProductForm = named(adminProducts, 'AdminProductForm');
+const AdminDashboard = named(adminProducts, 'AdminDashboard');
 
 // While a page chunk loads: hold the space so the footer doesn't jump up and back down
 const PageLoading = () => <div aria-busy="true" className="min-h-screen" />;
@@ -65,7 +66,7 @@ export default function App() {
       <Route path={ADMIN_BASE.slice(1)} element={<AdminRoot />}>
         <Route path="login" element={<AdminLogin />} />
         <Route element={<AdminGuard />}>
-          <Route index element={<Navigate to="products/new" replace />} />
+          <Route index element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />
           <Route path="products/new" element={<AdminProductForm />} />
           <Route path="products/:id" element={<AdminProductForm />} />

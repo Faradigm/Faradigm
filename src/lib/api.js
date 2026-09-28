@@ -51,4 +51,25 @@ export const admin = {
     form.append('file', file);
     return request('/api/admin/upload', { method: 'POST', headers: { 'X-Requested-With': 'faradigm-admin' }, body: form }).then((d) => d.url);
   },
+  /** Uploads a video straight to Cloudinary with a one-time signature from our API. onProgress gets 0-100. */
+  uploadVideo: async (file, onProgress) => {
+    const { signature, apiKey, cloudName, maxBytes, ...params } = await request('/api/admin/video-signature', json('POST'));
+    if (file.size > maxBytes) throw new ApiError(`The video is over ${Math.round(maxBytes / 1048576)} MB. Please trim or export it smaller.`);
+    const form = new FormData();
+    Object.entries({ ...params, signature, api_key: apiKey }).forEach(([k, v]) => form.append(k, v));
+    form.append('file', file);
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest(); // fetch() can't report upload progress
+      xhr.open('POST', `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/video/upload`);
+      xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
+      xhr.onerror = () => reject(new ApiError('The upload failed. Check your connection and try again.'));
+      xhr.onload = () => {
+        let data = {};
+        try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+        if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) resolve(data.secure_url);
+        else reject(new ApiError(data.error?.message || 'The video could not be uploaded.'));
+      };
+      xhr.send(form);
+    });
+  },
 };

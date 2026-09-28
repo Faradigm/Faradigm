@@ -77,7 +77,7 @@ export default function Hero() {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(255,255,255,.93)_0%,rgba(255,255,255,.88)_45%,rgba(255,255,255,.72)_100%),linear-gradient(0deg,var(--surface-alt)_0%,transparent_22%)] max-md:bg-[linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.84)_60%,var(--surface-alt))]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(255,255,255,.84)_0%,rgba(255,255,255,.76)_45%,rgba(255,255,255,.56)_100%),linear-gradient(0deg,var(--surface-alt)_0%,transparent_22%)] max-md:bg-[linear-gradient(180deg,rgba(255,255,255,.84),rgba(255,255,255,.76)_60%,var(--surface-alt))]"
       />
       <GridFloor />
       <div ref={fieldRef} aria-hidden="true" className="efield" />

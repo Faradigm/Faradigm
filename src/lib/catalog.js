@@ -9,6 +9,14 @@ import { fetchProducts } from './api.js';
 export const optimize = (url, width) =>
   url && url.startsWith('https://res.cloudinary.com/') ? url.replace('/image/upload/', `/image/upload/f_auto,q_auto${width ? `,w_${width}` : ''}/`) : url;
 
+// Product videos: the compressed MP4 and poster frame Cloudinary builds at upload. These transformation
+// strings must match VIDEO_TRANSFORM / POSTER_TRANSFORM in server/src/lib/uploads.js, so the ready-made copy is served.
+const VIDEO_T = 'ac_aac,c_limit,h_1920,q_auto:good,vc_h264,w_1920';
+const POSTER_T = 'c_limit,h_1280,q_auto,so_0,w_1280';
+const cloudVideo = (url, t, ext) => (url && url.startsWith('https://res.cloudinary.com/') ? url.replace('/video/upload/', `/video/upload/${t}/`).replace(/\.\w+$/, ext) : '');
+export const videoUrl = (url) => cloudVideo(url, VIDEO_T, '.mp4');
+export const posterUrl = (url) => cloudVideo(url, POSTER_T, '.jpg');
+
 export const photoUrl = (p, width) => optimize(p.image || `/products/${p.slug}.webp`, width);
 export const curvesUrl = (p, width) => optimize(p.curves || '', width);
 
