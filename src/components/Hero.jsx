@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import heroBg from '../assets/hero-bg.webp';
+import heroBgSmall from '../assets/hero-bg-sm.webp';
 import { heroCallouts, heroChecks } from '../data/content.js';
 import { cn, finePointer, hasIntersectionObserver, prefersReducedMotion } from '../lib/env.js';
 import Reveal from './ui/Reveal.jsx';
@@ -18,7 +19,7 @@ const icons = {
 function GridFloor() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[46%] overflow-hidden [perspective:520px] [mask-image:linear-gradient(to_top,#000_10%,transparent_85%)]">
-      <div className="absolute inset-x-[-50%] bottom-0 h-[220%] origin-bottom animate-grid-move [transform:rotateX(64deg)] bg-[linear-gradient(rgba(0,147,221,.28)_1px,transparent_1px),linear-gradient(90deg,rgba(0,147,221,.28)_1px,transparent_1px)] bg-[length:56px_56px] opacity-70" />
+      <div className="absolute inset-x-[-50%] bottom-0 h-[220%] origin-bottom animate-grid-move [transform:rotateX(64deg)] will-change-transform bg-[linear-gradient(rgba(0,147,221,.28)_1px,transparent_1px),linear-gradient(90deg,rgba(0,147,221,.28)_1px,transparent_1px)] bg-[length:56px_56px] opacity-70" />
     </div>
   );
 }
@@ -68,16 +69,16 @@ export default function Hero() {
         !visible && 'is-paused',
       )}
     >
-      {/* Background photo (a battery energy storage site), faded behind a white veil so everything on it stays readable:
+      {/* Background photo (a battery energy storage site); phones get a smaller copy. It sits behind a white veil so everything on it stays readable:
           strongest behind the headline on the left, lighter on the right, and blending into the next section below */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-cover bg-center"
-        style={{ backgroundImage: `url(${heroBg})` }}
+        className="absolute inset-0 -z-20 bg-cover bg-center bg-(image:--hero-bg) max-sm:bg-(image:--hero-bg-sm)"
+        style={{ '--hero-bg': `url(${heroBg})`, '--hero-bg-sm': `url(${heroBgSmall})` }}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(255,255,255,.84)_0%,rgba(255,255,255,.76)_45%,rgba(255,255,255,.56)_100%),linear-gradient(0deg,var(--surface-alt)_0%,transparent_22%)] max-md:bg-[linear-gradient(180deg,rgba(255,255,255,.84),rgba(255,255,255,.76)_60%,var(--surface-alt))]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(255,255,255,.88)_0%,rgba(255,255,255,.81)_45%,rgba(255,255,255,.63)_100%),linear-gradient(0deg,var(--surface-alt)_0%,transparent_22%)] max-md:bg-[linear-gradient(180deg,rgba(255,255,255,.87),rgba(255,255,255,.8)_60%,var(--surface-alt))]"
       />
       <GridFloor />
       <div ref={fieldRef} aria-hidden="true" className="efield" />

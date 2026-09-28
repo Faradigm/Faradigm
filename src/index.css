@@ -103,7 +103,8 @@
   /* The ultracapacitor's charge surface slides one wave period; bubbles rise to the surface (--rise) */
   @keyframes wave { to { transform: translateX(-50px); } }
   /* Hero: the grid floor streams toward the viewer, a light sweeps the headline */
-  @keyframes grid-move { to { background-position: 0 56px; } }
+  /* Moved with transform (one 56px tile per loop) so the browser composites it instead of repainting the floor every frame */
+  @keyframes grid-move { from { transform: rotateX(64deg) translateY(0); } to { transform: rotateX(64deg) translateY(56px); } }
   /* "Storage for power" section: battery cells charge and discharge, a gauge marker sweeps its range,
      a scan line passes over the product photo, a waveform draws itself */
   @keyframes cell { 0%,100% { transform: scaleX(.16); } 45%,55% { transform: scaleX(1); } }
@@ -212,6 +213,20 @@
     -webkit-mask-image: radial-gradient(circle 150px at var(--fx,72%) var(--fy,45%), #000, transparent 75%);
     mask-image: radial-gradient(circle 150px at var(--fx,72%) var(--fy,45%), #000, transparent 75%);
   }
+
+  /* Loading skeletons (components/ui/Skeleton.jsx): grey blocks with a soft light sweeping across. The sweep
+     moves with transform, so it never repaints the page. The skeleton fades in after a beat, so fast loads skip it. */
+  .skel { position: relative; overflow: hidden; background: var(--surface-highlight); border-radius: var(--radius-control); }
+  .skel::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+    animation: skel-sweep 1.5s ease-in-out infinite;
+  }
+  [data-theme="dark"] .skel { background: rgba(255,255,255,.09); }
+  [data-theme="dark"] .skel::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent); }
+  .skel-in { animation: skel-in .3s ease .15s both; }
+  @keyframes skel-sweep { to { transform: translateX(100%); } }
+  @keyframes skel-in { from { opacity: 0; } to { opacity: 1; } }
 
   /* Pause all hero motion while the hero is off screen */
   .is-paused, .is-paused *, .is-paused *::before, .is-paused *::after { animation-play-state: paused !important; }

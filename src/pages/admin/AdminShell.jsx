@@ -4,6 +4,7 @@ import { admin as api, ApiError } from '../../lib/api.js';
 import { ADMIN_BASE } from '../../lib/admin.js';
 import { cn } from '../../lib/env.js';
 import logo from '../../assets/logo-small.webp';
+import { AdminFrameSkel, AdminLoginSkel } from '../../components/ui/Skeleton.jsx';
 
 const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
@@ -44,7 +45,7 @@ export function AdminRoot() {
 export function AdminGuard() {
   const { status, admin, setState } = useAdmin();
   const navigate = useNavigate();
-  if (status === 'checking') return null;
+  if (status === 'checking') return <AdminFrameSkel />;
   if (status === 'out') return <Navigate to={`${ADMIN_BASE}/login`} replace />;
 
   const signOut = async () => {
@@ -188,7 +189,7 @@ export function AdminLogin() {
   const [show, setShow] = useState(false);
 
   useEffect(() => { document.title = 'Sign in'; }, []);
-  if (status === 'checking') return null;
+  if (status === 'checking') return <AdminLoginSkel />;
   if (status === 'in') return <Navigate to={ADMIN_BASE} replace />;
 
   const onChange = (e) => setValues((v) => ({ ...v, [e.target.name]: e.target.value }));

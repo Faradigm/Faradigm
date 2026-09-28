@@ -38,7 +38,6 @@ export default function PlugScene({ running }) {
   const tweenRaf = useRef(null);
   const charge = useRef({ level: 0, hold: 0 });
 
-  const [pos, setPos] = useState({ ...REST });
   const [plugged, setPlugged] = useState(false);
   const [switchOn, setSwitchOn] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -52,17 +51,58 @@ export default function PlugScene({ running }) {
   const [burst, setBurst] = useState(0);
   const cableRef = useRef(null);
   const flowRef = useRef(null);
-  const [pct, setPct] = useState(0);
   const [full, setFull] = useState(false);
+  const [bubbling, setBubbling] = useState(false);
+  // Refs for what changes every frame. Charging and dragging write these straight to the SVG, so React
+  // only re-renders the scene when something actually changes state (plugged, switched, full), never per frame.
+  const flags = useRef({ full: false, bubbling: false, near: false });
+  const liquidRef = useRef(null);
+  const glowRef = useRef(null);
+  const pctRef = useRef(null);
+  const lcdRef = useRef(null);
+  const bubblesRef = useRef(null);
+  const topCableRef = useRef(null);
+  const topPlugRef = useRef(null);
 
   const powered = plugged && switchOn;
   const stage = !plugged ? 1 : !switchOn ? 2 : 3;
   const hintPlug = !touched && !plugged;
   const hintSwitch = plugged && !switchOn && !flipped;
 
+  // Plug position (plus the idle hover offset): the plug, its on-top copy and every cable path move together
+  const paintPos = useCallback((p, bob = 0) => {
+    const t = `translate(${p.x.toFixed(1)} ${(p.y + bob).toFixed(1)})`;
+    plugRef.current?.setAttribute('transform', t);
+    topPlugRef.current?.setAttribute('transform', t);
+    const d = cablePath({ x: p.x, y: p.y + bob });
+    cableRef.current?.setAttribute('d', d);
+    flowRef.current?.setAttribute('d', d);
+    topCableRef.current?.setAttribute('d', d);
+  }, []);
   const move = useCallback((p) => {
     posRef.current = p;
-    setPos(p);
+    paintPos(p);
+  }, [paintPos]);
+  const setNearOnce = useCallback((v) => {
+    if (flags.current.near === v) return;
+    flags.current.near = v;
+    setNear(v);
+  }, []);
+
+  // Charge level: liquid height, glow, readouts and the red -> amber -> green colour (CSS variables)
+  const paintCharge = useCallback((level, poweredNow) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const { lo, hi } = chargeColors(level);
+    svg.style.setProperty('--hi', hi);
+    svg.style.setProperty('--lo', lo);
+    const top = level > 0 ? WIN.y + WIN.h * (1 - level) : WIN.y + WIN.h + 4;
+    liquidRef.current?.setAttribute('transform', `translate(0 ${top.toFixed(2)})`);
+    if (glowRef.current) glowRef.current.style.opacity = (level * 0.9).toFixed(3);
+    const pct = Math.round(level * 100);
+    if (pctRef.current) pctRef.current.textContent = `${pct}%`;
+    if (lcdRef.current && poweredNow) lcdRef.current.textContent = `IN ${pct}% · ON`;
+    bubblesRef.current?.style.setProperty('--rise', `${-(level * WIN.h - 10)}px`);
   }, []);
 
   useEffect(() => () => cancelAnimationFrame(tweenRaf.current), []);
@@ -94,12 +134,17 @@ export default function PlugScene({ running }) {
   // Charge loop: fill 0 -> 100%, flash, hold, then start again from 0 while power flows.
   // Sleeps when nothing is moving; re-runs when power or visibility changes.
   useEffect(() => {
+    const s = charge.current;
+    const f = flags.current;
+    // State changes only on the few moments that change the markup, never on every frame
+    const setFullOnce = (v) => { if (f.full !== v) { f.full = v; setFull(v); } };
+    const setBubblingOnce = (v) => { if (f.bubbling !== v) { f.bubbling = v; setBubbling(v); } };
     if (reduce) {
-      setPct(powered ? 100 : 0);
+      s.level = powered ? 1 : 0;
+      paintCharge(s.level, powered);
       return undefined;
     }
     if (!running) return undefined;
-    const s = charge.current;
     let raf;
     let last = performance.now();
     const loop = (now) => {
@@ -110,38 +155,33 @@ export default function PlugScene({ running }) {
           s.hold -= dt;
           if (s.hold <= 0) {
             s.level = 0;
-            setFull(false);
+            setFullOnce(false);
           }
         } else {
           s.level = Math.min(1, s.level + dt / CHARGE_MS);
           if (s.level >= 1) {
             s.hold = HOLD_MS;
-            setFull(true);
+            setFullOnce(true);
           }
         }
       } else {
         s.hold = 0;
-        setFull(false);
+        setFullOnce(false);
         s.level = Math.max(0, s.level - dt / DRAIN_MS);
       }
-      setPct(Math.round(s.level * 100));
+      setBubblingOnce(powered && s.level > 0.06);
+      paintCharge(s.level, powered);
       if (powered || s.level > 0) raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [powered, running]);
+  }, [powered, running, paintCharge]);
 
   // Idle hint: the plug hovers gently until the visitor touches it. The plug and the cable's end move
   // together (so the cable never detaches), written straight to the SVG each frame rather than through
   // React state, so the hover doesn't re-render the whole scene 60 times a second.
   useEffect(() => {
-    const place = (bob) => {
-      const { x, y } = posRef.current;
-      plugRef.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + bob).toFixed(1)})`);
-      const d = cablePath({ x, y: y + bob });
-      cableRef.current?.setAttribute('d', d);
-      flowRef.current?.setAttribute('d', d);
-    };
+    const place = (bob) => paintPos(posRef.current, bob);
     if (!idle || reduce || !running) return undefined;
     let raf;
     const t0 = performance.now();
@@ -154,7 +194,7 @@ export default function PlugScene({ running }) {
       cancelAnimationFrame(raf);
       place(0);
     };
-  }, [idle, running]);
+  }, [idle, running, paintPos]);
 
   // The ghost demonstration: fade in on the plug, glide along the arc, press into the socket, fade out,
   // pause, repeat. Written straight to the SVG each frame (no React re-render); only while visible.
@@ -222,14 +262,14 @@ export default function PlugScene({ running }) {
     if (Math.hypot(e.clientX - d.down.x, e.clientY - d.down.y) > 8) d.moved = true;
     const p = toSvg(e);
     const next = { x: Math.max(24, Math.min(616, p.x + d.grab.x)), y: Math.max(24, Math.min(330, p.y + d.grab.y)) };
-    setNear(isNear(next));
+    setNearOnce(isNear(next));
     move(next);
   };
   const onDrop = () => {
     if (!dragging) return;
     const d = drag.current;
     setDragging(false);
-    setNear(false);
+    setNearOnce(false);
     if (!d.moved) return d.wasPlugged ? goHome() : tween(SOCKET, plugIn); // a tap toggles
     return isNear(posRef.current) ? plugIn() : goHome();
   };
@@ -255,10 +295,12 @@ export default function PlugScene({ running }) {
     flip();
   };
 
-  const level = pct / 100;
+  const level = charge.current.level;
+  const pct = Math.round(level * 100);
   const { lo, hi } = chargeColors(level);
   // Liquid surface height; at 0% it sits just below the window so no sliver shows
   const fillTop = level > 0 ? WIN.y + WIN.h * (1 - level) : WIN.y + WIN.h + 4;
+  const pos = posRef.current;
   const path = cablePath(pos);
   // The plug's artwork. The wall switch is drawn after the plug (so Tab reaches the plug first), which would
   // cover the plug while it is moved over the switch; a non-interactive copy is drawn on top while it moves.
@@ -298,15 +340,16 @@ export default function PlugScene({ running }) {
           role="group"
           aria-labelledby="sceneTitle"
           className="block h-auto w-full overflow-visible select-none [-webkit-tap-highlight-color:transparent]"
+          style={{ '--hi': hi, '--lo': lo }}
         >
           <title id="sceneTitle">Faradigm ultracapacitor wired to a wall switchboard. Plug the adapter into the socket, then turn the switch on to charge the cell.</title>
           <defs>
             <linearGradient id="hBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#33217F" /><stop offset=".5" stopColor="#221459" /><stop offset="1" stopColor="#150B3C" /></linearGradient>
             <linearGradient id="hTop" x1="0" y1="1" x2=".35" y2="0"><stop offset="0" stopColor="#43309B" /><stop offset="1" stopColor="#271764" /></linearGradient>
             <linearGradient id="hSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#1C1050" /><stop offset="1" stopColor="#0E0730" /></linearGradient>
-                        <radialGradient id="hGlow"><stop offset="0" stopColor={hi} stopOpacity=".42" /><stop offset="1" stopColor={hi} stopOpacity="0" /></radialGradient>
+                        <radialGradient id="hGlow"><stop offset="0" stopOpacity=".42" style={{ stopColor: 'var(--hi)' }} /><stop offset="1" stopOpacity="0" style={{ stopColor: 'var(--hi)' }} /></radialGradient>
             <linearGradient id="hSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0" /><stop offset=".5" stopColor="#FFFFFF" stopOpacity=".16" /><stop offset="1" stopColor="#FFFFFF" stopOpacity="0" /></linearGradient>
-            <linearGradient id="hLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={hi} /><stop offset="1" stopColor={lo} stopOpacity=".85" /></linearGradient>
+            <linearGradient id="hLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--hi)' }} /><stop offset="1" stopOpacity=".85" style={{ stopColor: 'var(--lo)' }} /></linearGradient>
             <linearGradient id="hGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#1C1050" /><stop offset=".5" stopColor="#150B3C" /><stop offset="1" stopColor="#1C1050" /></linearGradient>
             <linearGradient id="hMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8C83B8" /><stop offset=".35" stopColor="#F4F4F8" /><stop offset=".6" stopColor="#C9C4DF" /><stop offset="1" stopColor="#6E6892" /></linearGradient>
             <linearGradient id="hMetalDark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#4B4478" /><stop offset=".45" stopColor="#A9A3C9" /><stop offset="1" stopColor="#3B3466" /></linearGradient>
@@ -319,8 +362,8 @@ export default function PlugScene({ running }) {
 
           {/* Ultracapacitor: top and side faces behind, front face over them */}
           <g transform="matrix(1.45 0 0 1.45 -90.5 -122)">
-            <circle cx="165" cy={232 - LIFT / 2} r="130" fill="url(#hGlow)" style={{ opacity: level * 0.9 }} className="transition-opacity duration-300" />
-            <circle cx="165" cy={235 - LIFT / 2} r="96" fill="none" stroke={hi} strokeWidth="3" className={cn('origin-center opacity-0 [transform-box:fill-box]', full && 'animate-full-ring')} />
+            <circle ref={glowRef} cx="165" cy={232 - LIFT / 2} r="130" fill="url(#hGlow)" style={{ opacity: level * 0.9 }} />
+            <circle cx="165" cy={235 - LIFT / 2} r="96" fill="none" style={{ stroke: 'var(--hi)' }} strokeWidth="3" className={cn('origin-center opacity-0 [transform-box:fill-box]', full && 'animate-full-ring')} />
 
             {/* Top face with vent slots */}
             <path d={`M90 ${TOP}H220L244 ${TOP - 18}H114Z`} fill="url(#hTop)" />
@@ -354,8 +397,8 @@ export default function PlugScene({ running }) {
                 <rect x={cx - 7.5} y="117" width="15" height="18" fill="url(#hMetal)" />
                 <path d={`M${cx - 7.5} 123h15M${cx - 7.5} 127h15`} stroke="#6E6892" strokeOpacity=".45" strokeWidth=".8" />
                 <ellipse cx={cx} cy="117" rx="7.5" ry="2.8" fill="#F4F4F8" />
-                <ellipse cx={cx} cy="117" rx="3.2" ry="1.2" fill={powered ? (i ? '#5CC1F2' : hi) : '#B7B1D3'} className="transition-[fill] duration-300" />
-                {powered && <ellipse cx={cx} cy="117" rx="9" ry="3.6" fill="none" stroke={i ? '#5CC1F2' : hi} strokeOpacity=".5" className="animate-pulse" />}
+                <ellipse cx={cx} cy="117" rx="3.2" ry="1.2" style={{ fill: powered ? (i ? '#5CC1F2' : 'var(--hi)') : '#B7B1D3' }} />
+                {powered && <ellipse cx={cx} cy="117" rx="9" ry="3.6" fill="none" style={{ stroke: i ? '#5CC1F2' : 'var(--hi)' }} strokeOpacity=".5" className="animate-pulse" />}
               </g>
             ))}
             <text x="131" y={106 - LIFT} textAnchor="middle" fontFamily="Archivo,Arial" fontWeight="800" fontSize="15" fill="#0093DD">+</text>
@@ -368,13 +411,15 @@ export default function PlugScene({ running }) {
             <rect x={WIN.x - 2} y={WIN.y - 2} width={WIN.w + 4} height={WIN.h + 4} fill="#0B0626" stroke="#FFFFFF" strokeOpacity=".14" />
             <g clipPath="url(#hWinClip)">
               <rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} fill="url(#hGlass)" />
-              <g transform={`translate(0 ${fillTop.toFixed(2)})`}>
+              <g ref={liquidRef} transform={`translate(0 ${fillTop.toFixed(2)})`}>
                 <path d={WAVE} fill="url(#hLiquid)" className="animate-wave" />
                 <path d={WAVE} fill="none" stroke="#FFFFFF" strokeOpacity=".45" strokeWidth="1" className="animate-wave" />
               </g>
-              {powered && !full && level > 0.06 && [118, 136, 152, 171, 190].map((x, i) => (
-                <circle key={x} cx={x} cy={WIN.y + WIN.h - 4} r={i % 2 ? 1.1 : 1.6} fill="#FFFFFF" fillOpacity=".7" className="animate-rise" style={{ '--rise': `${-(level * WIN.h - 10)}px`, animationDelay: `${i * 0.37}s` }} />
-              ))}
+              <g ref={bubblesRef} style={{ '--rise': `${-(level * WIN.h - 10)}px` }}>
+                {powered && !full && bubbling && [118, 136, 152, 171, 190].map((x, i) => (
+                  <circle key={x} cx={x} cy={WIN.y + WIN.h - 4} r={i % 2 ? 1.1 : 1.6} fill="#FFFFFF" fillOpacity=".7" className="animate-rise" style={{ animationDelay: `${i * 0.37}s` }} />
+                ))}
+              </g>
               {/* Glass reflection */}
               <path d={`M${WIN.x + 6} ${WIN.y}h14l-26 ${WIN.h}h-14z`} fill="#FFFFFF" fillOpacity=".05" />
             </g>
@@ -382,15 +427,15 @@ export default function PlugScene({ running }) {
             <g stroke="#FFFFFF" strokeOpacity=".16">
               {[1, 2, 3, 4].map((k) => <path key={k} d={`M${WIN.x} ${WIN.y + (WIN.h * k) / 5}h${WIN.w}`} strokeDasharray="2 3" />)}
             </g>
-            <g stroke={hi} strokeOpacity=".8" strokeWidth="1.2">
+            <g style={{ stroke: 'var(--hi)' }} strokeOpacity=".8" strokeWidth="1.2">
               {[0, 1, 2, 3, 4, 5].map((k) => <path key={k} d={`M${WIN.x + WIN.w + 4} ${WIN.y + (WIN.h * k) / 5}h${k % 5 ? 3 : 5}`} />)}
             </g>
 
             {/* LCD readout */}
             <rect x="103" y="303" width="104" height="13" fill="#0B0626" stroke="#FFFFFF" strokeOpacity=".1" />
-            <circle cx="109" cy="309.5" r="1.8" fill={full ? hi : powered ? '#1FB978' : '#5E5A72'} className={cn(powered && !full && 'animate-pulse')} />
+            <circle cx="109" cy="309.5" r="1.8" style={{ fill: full ? 'var(--hi)' : powered ? '#1FB978' : '#5E5A72' }} className={cn(powered && !full && 'animate-pulse')} />
             <text x="114" y="312" fontFamily={mono} fontWeight="500" fontSize="6.5" letterSpacing="1.2" fill="#8C83B8">{full ? 'FULL' : powered ? 'CHARGING' : 'SOC'}</text>
-            <text x="203" y="313" textAnchor="end" fontFamily={mono} fontWeight="500" fontSize="10" fill={lo}>{pct}%</text>
+            <text ref={pctRef} x="203" y="313" textAnchor="end" fontFamily={mono} fontWeight="500" fontSize="10" style={{ fill: 'var(--lo)' }}>{`${pct}%`}</text>
 
             <g clipPath="url(#hBodyClip)"><rect x="20" y={TOP} width="70" height={320 - TOP} fill="url(#hSheen)" className={cn(powered && 'animate-sheen')} /></g>
             <path d={`M90 ${TOP}H220`} stroke="#FFFFFF" strokeOpacity=".4" strokeWidth="1.5" fill="none" />
@@ -406,7 +451,7 @@ export default function PlugScene({ running }) {
             <rect x="420" y="84" width="196" height="210" fill="#FFFFFF" stroke="#29166F" strokeWidth="2" />
             <g stroke="#0093DD" strokeWidth="1.6"><path d="M430 98h8M434 94v8" /><path d="M598 98h8M602 94v8" /><path d="M430 280h8M434 276v8" /><path d="M598 280h8M602 276v8" /></g>
             <rect x="438" y="108" width="160" height="30" fill="#1A0E4A" />
-            <text x="448" y="128" fontFamily={mono} fontWeight="500" fontSize="11" letterSpacing="1" fill={switchOn ? '#5CC1F2' : '#8C83B8'}>{display}</text>
+            <text ref={lcdRef} x="448" y="128" fontFamily={mono} fontWeight="500" fontSize="11" letterSpacing="1" fill={switchOn ? '#5CC1F2' : '#8C83B8'}>{display}</text>
             <rect x="438" y="150" width="160" height="126" fill="#F4F4F8" stroke="#DCDAE6" />
             <g transform="translate(486 210)">
               <g className={cn('opacity-0 transition-opacity duration-200', near && 'opacity-100')}>
@@ -504,8 +549,8 @@ export default function PlugScene({ running }) {
               neither slips behind the wall switch (which is drawn later for keyboard order) */}
           {!idle && !plugged && (
             <g aria-hidden="true" pointerEvents="none">
-              <path d={path} fill="none" stroke="#1A0E4A" strokeWidth="6" strokeLinecap="round" />
-              <g transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`}>{plugArt}</g>
+              <path ref={topCableRef} d={path} fill="none" stroke="#1A0E4A" strokeWidth="6" strokeLinecap="round" />
+              <g ref={topPlugRef} transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`}>{plugArt}</g>
             </g>
           )}
         </svg>

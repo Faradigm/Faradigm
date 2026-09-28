@@ -9,6 +9,7 @@ import Rail from '../components/ui/Rail.jsx';
 import LazyVideo from '../components/ui/LazyVideo.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
+import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
 import { curvesUrl, isPlainSpec, photoUrl, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
 
 const grid = 'grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0';
@@ -66,7 +67,7 @@ export function ProductsPage() {
           </nav>
         </Wrap>
       </Section>
-      {status === 'loading' && <Section><Wrap><p className="text-muted" role="status">Loading products…</p></Wrap></Section>}
+      {status === 'loading' && <div role="status" aria-busy="true" className="skel-in"><span className="sr-only">Loading products…</span><FamilySkel /><FamilySkel /></div>}
       {categories.map((c) => (
         <Section key={c.slug} id={c.slug}>
           <Wrap>
@@ -97,7 +98,7 @@ export function ProductCategory() {
   const { categoryBySlug } = useCatalog();
   const status = useCatalogStatus();
   const family = categoryBySlug(slug);
-  if (!family) return status === 'loading' ? <Loading /> : <Navigate to="/products" replace />;
+  if (!family) return status === 'loading' ? <CategorySkel /> : <Navigate to="/products" replace />;
   return (
     <>
       <PageHero eyebrow="Products" title={family.title}>{family.blurb}.</PageHero>
@@ -152,9 +153,6 @@ function SpecTable({ sections }) {
   );
 }
 
-function Loading() {
-  return <Section className="pt-[160px]"><Wrap><p className="text-muted" role="status">Loading…</p></Wrap></Section>;
-}
 
 /** /products/:slug — one product: photo, headline figures, advantages, features, curves, full spec table. */
 export function ProductDetail() {
@@ -162,7 +160,7 @@ export function ProductDetail() {
   const { productBySlug, familyOf, groupOf, modelsOf } = useCatalog();
   const status = useCatalogStatus();
   const p = productBySlug(slug);
-  if (!p) return status === 'loading' ? <Loading /> : <Navigate to="/products" replace />;
+  if (!p) return status === 'loading' ? <ProductDetailSkel /> : <Navigate to="/products" replace />;
   const family = familyOf(p);
   const group = groupOf(p);
   const related = modelsOf(group).filter((x) => x.slug !== p.slug).slice(0, 3);

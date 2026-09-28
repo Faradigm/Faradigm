@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { photoUrl, useCatalog } from '../../lib/catalog.js';
+import { FeaturedSkel } from '../ui/Skeleton.jsx';
+import { photoUrl, useCatalog, useCatalogStatus } from '../../lib/catalog.js';
 import { cn } from '../../lib/env.js';
 import ProductCard from '../ProductCard.jsx';
 import Button from '../ui/Button.jsx';
@@ -74,7 +75,8 @@ export default function FeaturedProducts() {
     .map((c) => c.groups.map((g) => modelsOf(g)[0]).find(Boolean))
     .filter(Boolean)
     .slice(0, COUNT);
-  if (!picks.length) return null; // catalogue still loading
+  const status = useCatalogStatus();
+  if (!picks.length) return status === 'loading' ? <FeaturedSkel /> : null; // skeleton while the catalogue loads
 
   return (
     <Section ref={live} id="featured-products" data-theme="dark" className="isolate overflow-hidden bg-brand-navy-deep">

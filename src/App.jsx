@@ -6,6 +6,7 @@ import ScrollManager from './components/ScrollManager.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
 import Home from './pages/Home.jsx';
 import { ADMIN_BASE } from './lib/admin.js';
+import { AdminFrameSkel, PageSkeleton } from './components/ui/Skeleton.jsx';
 
 // The home page ships in the main bundle; every other page (and the whole admin) is its own chunk,
 // downloaded only when someone opens it.
@@ -38,8 +39,9 @@ const AdminProducts = named(adminProducts, 'AdminProducts');
 const AdminProductForm = named(adminProducts, 'AdminProductForm');
 const AdminDashboard = named(adminProducts, 'AdminDashboard');
 
-// While a page chunk loads: hold the space so the footer doesn't jump up and back down
-const PageLoading = () => <div aria-busy="true" className="min-h-screen" />;
+// While a page's code downloads: a skeleton shaped like that page (it also holds the space, so the footer
+// doesn't jump up and back down). The admin gets its own frame skeleton.
+const RouteLoading = () => (window.location.pathname.startsWith(ADMIN_BASE) ? <AdminFrameSkel /> : <PageSkeleton />);
 
 function Layout() {
   return (
@@ -47,7 +49,7 @@ function Layout() {
       <ScrollManager />
       <Header />
       <main>
-        <Suspense fallback={<PageLoading />}>
+        <Suspense fallback={<PageSkeleton />}>
           <Outlet />
         </Suspense>
       </main>
@@ -60,7 +62,7 @@ function Layout() {
 
 export default function App() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<RouteLoading />}>
     <Routes>
       {/* The hidden admin. Not linked anywhere; it has no site header, footer or menu. */}
       <Route path={ADMIN_BASE.slice(1)} element={<AdminRoot />}>

@@ -4,6 +4,7 @@ import { admin as api } from '../../lib/api.js';
 import { ADMIN_BASE } from '../../lib/admin.js';
 import { buildCatalog, optimize, photoUrl, posterUrl } from '../../lib/catalog.js';
 import { cn } from '../../lib/env.js';
+import { AdminDashSkel, AdminFormSkel, AdminListSkel } from '../../components/ui/Skeleton.jsx';
 import { btn, btnDanger, btnGhost, btnPrimary, inputClass, Notice, PageHead, useAdmin } from './AdminShell.jsx';
 
 const StatusPill = ({ status }) => (
@@ -77,7 +78,7 @@ export function AdminDashboard() {
         <Link to={`${ADMIN_BASE}/products/new`} className={btnPrimary}>+ Add product</Link>
       </PageHead>
       <Notice note={error ? { kind: 'error', text: error } : null} />
-      {!stats ? <p className="text-muted">Loading…</p> : (
+      {!stats ? <AdminDashSkel /> : (
         <>
           <div className="mb-8 grid grid-cols-4 gap-4 max-md:grid-cols-2">
             {tile('Products', stats.total, `${ADMIN_BASE}/products`)}
@@ -238,7 +239,7 @@ export function AdminProducts() {
         {has === 'video' && <button type="button" onClick={() => setParam('has', '')} className={cn(btnGhost, 'min-h-9')}>With video ✕</button>}
       </div>
 
-      {!items ? <p className="text-muted">Loading…</p> : shown.length === 0 ? (
+      {!items ? <AdminListSkel /> : shown.length === 0 ? (
         <div className="border bg-surface px-6 py-12 text-center text-muted">
           {items.length === 0 ? <>No products yet. <Link to={`${ADMIN_BASE}/products/new`} className="text-link">Add the first one</Link>.</> : 'No products match these filters.'}
         </div>
@@ -498,7 +499,7 @@ export function AdminProductForm() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  if (!form) return <p className="text-muted">{note.text || 'Loading…'}</p>;
+  if (!form) return note.text ? <Notice note={note} /> : <AdminFormSkel />;
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const family = categories.find((c) => c.slug === fam);
   const setField = (name) => (e) => set({ [name]: e.target.value });
