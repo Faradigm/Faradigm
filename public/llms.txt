@@ -1,0 +1,26 @@
+# Faradigm® Ultracapacitors
+
+> Faradigm® Ultracapacitors Pvt. Ltd. builds energy storage in India: MIL grade JS55555 qualified ultracapacitors, EV charging and energy storage power modules, and battery energy storage systems. Incorporated in 2017, a 100% subsidiary of Aartech Solonics Limited. Trusted by the Indian Army and DRDO labs.
+
+The site is a single-page app: every page below needs JavaScript to render. Every public URL, including each product model, is listed in /sitemap.xml.
+
+## Products
+
+- [All products](https://faradigm.vercel.app/products): power modules and ultracapacitors, grouped by family; every model has its own page at /products/<model-slug>
+- [Faradigm® Ultracapacitors](https://faradigm.vercel.app/products/faradigm-ultracapacitors): low cost, prismatic, aqueous electrolyte ultracapacitors with one of the lowest ESR in the industry
+- [Other Ultracapacitor OEMs](https://faradigm.vercel.app/products/oem-ultracapacitors): OEM ultracapacitors integrated case by case
+
+## Solutions and work
+
+- [Applications](https://faradigm.vercel.app/solutions/proven): proven capabilities, under-the-radar and defence applications
+- [Application engineering](https://faradigm.vercel.app/work): case studies
+- [MIL Grade Ultracapacitors (KranKing)](https://faradigm.vercel.app/work/mil-grade-ultracapacitors): qualified by the Indian Army as a jump-start device for Class A vehicles
+- [Project UPLIFT](https://faradigm.vercel.app/work/project-uplift): energy savings in high-rise elevators
+
+## Company
+
+- [About](https://faradigm.vercel.app/about)
+- [Service support](https://faradigm.vercel.app/support)
+- [News](https://faradigm.vercel.app/news)
+- [Contact](https://faradigm.vercel.app/contact): enquiry form; email info@faradigm.com, phone +91-9993091164
+- Address: 35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046, India

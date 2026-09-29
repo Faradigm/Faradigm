@@ -110,7 +110,8 @@ export default function Work({ headless = false, index = '03' }) {
     <Section ref={live} id="work" className="isolate overflow-hidden bg-surface">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(41,22,111,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(41,22,111,.04)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_30%,#000_25%,transparent_85%)]" />
       <Wrap>
-        {!headless && (
+        {/* On its own page the page hero is the heading; a hidden h2 keeps the outline h1 → h2 → h3 */}
+        {headless ? <h2 className="sr-only">Case studies</h2> : (
           <SectionHead index={index} eyebrow="Our Work" title="Application" bold="engineering.">
             Proven in the harshest conditions and in everyday infrastructure.
           </SectionHead>

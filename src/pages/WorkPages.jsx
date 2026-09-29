@@ -30,6 +30,7 @@ export function CaseStudy() {
       </PageHero>
       <Section className="bg-surface">
         <Wrap>
+          <h2 className="sr-only">Case study</h2>
           <CaseCard c={c} />
           {others.length > 0 && (
             <Reveal className="mt-4">

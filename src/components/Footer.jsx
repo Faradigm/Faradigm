@@ -17,7 +17,7 @@ export default function Footer() {
           </div>
           {footerColumns.map((col) => (
             <div key={col.title}>
-              <h3 className={heading}>{col.title}</h3>
+              <h2 className={heading}>{col.title}</h2>
               <ul>
                 {col.links.map((l) => (
                   <li key={l.label} className="mb-2.5">
@@ -28,7 +28,7 @@ export default function Footer() {
             </div>
           ))}
           <div>
-            <h3 className={heading}>Get in touch</h3>
+            <h2 className={heading}>Get in touch</h2>
             <ul>
               <li className="mb-2.5"><a href={`mailto:${site.email}`} className={link}>{site.email}</a></li>
               <li className="mb-2.5"><a href={site.phoneHref} className={link}>{site.phoneDisplay}</a></li>

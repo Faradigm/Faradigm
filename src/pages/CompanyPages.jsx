@@ -82,6 +82,7 @@ export function NewsPage() {
       </PageHero>
       <Section>
         <Wrap>
+          <h2 className="sr-only">Milestones</h2>
           <ol className="grid gap-6">
             {milestones.map((m, i) => (
               <Reveal as="li" key={m.id} id={m.id} delay={i} className="grid grid-cols-[160px_1fr] gap-8 border bg-surface-raised p-8 max-sm:grid-cols-1 max-sm:gap-3">

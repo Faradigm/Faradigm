@@ -103,7 +103,7 @@ export default function WhyUltracapacitors() {
         <Reveal className="mt-16">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h3 className="m-0 text-[1.4rem]">Where they are used</h3>
-            <Link to="/solutions/proven" className="group font-mono text-xs font-medium tracking-[.16em] text-link uppercase">
+            <Link to="/solutions/proven" className="group inline-block py-2 font-mono text-xs font-medium tracking-[.16em] text-link uppercase">
               All applications <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-1">→</span>
             </Link>
           </div>

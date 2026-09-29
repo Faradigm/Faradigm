@@ -52,6 +52,8 @@
 </script>
 <!-- The header logo is only requested once the app script has run; preloading it starts the download with the page -->
 <link rel="preload" as="image" type="image/webp" href="/src/assets/logo-small.webp" fetchpriority="high">
+<!-- The opening intro's logo is the first big paint on every page load -->
+<link rel="preload" as="image" type="image/webp" href="/brand/faradigm-logo-colour-1360.webp" imagesrcset="/brand/faradigm-logo-colour-720.webp 720w, /brand/faradigm-logo-colour-1360.webp 1360w" imagesizes="(max-width: 600px) 78vw, min(54vw, 680px)" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-italic-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/plex-sans-latin.woff2" crossorigin>
 </head>

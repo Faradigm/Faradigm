@@ -232,7 +232,39 @@
      colour proportion (25 : 10 : 5) and cut at the logo's italic angle sweep across white, uncovering the
      official logo with a forward-leaning wipe. Flat: no glows or shadows. Then the brand line. About 3.9 s, then a short fade. */
   .intro { position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: #FFFFFF; cursor: pointer; }
-  .intro-out { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+  /* OUT (about 1.6 s): the brand line drops back into its masks and the logo wipes off forward, then the
+     shutter runs again in reverse order (Red, Cyan, then Navy). The Navy block drags the white screen
+     away behind it (.intro-wipe), uncovering the home page, which settles into place (html.intro-leaving). */
+  .intro-out { background: transparent; pointer-events: none; cursor: default; }
+  .intro-out .intro-center { z-index: 2; }
+  .intro-out .intro-logo { animation: intro-lean-out .5s cubic-bezier(.55,0,.25,1) both; }
+  .intro-out .intro-word > span { animation: intro-drop .38s cubic-bezier(.6,0,.8,.4) both; animation-delay: 0s !important; }
+  .intro-out .intro-word:nth-child(3) > span { animation-delay: .05s !important; } /* child 1 is the sr-only line */
+  .intro-out .intro-word:nth-child(4) > span { animation-delay: .1s !important; }
+  .intro-out .intro-sub { animation: intro-untrack .35s ease-in both; }
+  .intro-out .intro-skip, .intro-out .intro-progress { opacity: 0; transition: opacity .2s ease; }
+  .intro-out .intro-b1 { display: none; }
+  .intro-out .intro-b2 { z-index: 3; animation: intro-o2 .95s cubic-bezier(.6,0,.3,1) .32s both; }
+  .intro-out .intro-b3 { z-index: 3; animation: intro-o3 .9s cubic-bezier(.6,0,.3,1) .22s both; }
+  /* Navy block with the white screen fixed to its leading (right) edge, moving as one piece */
+  .intro-wipe { position: absolute; top: -2%; bottom: -2%; left: 0; width: 305vw; transform: translateX(-72vw); will-change: transform; visibility: hidden; }
+  .intro-out .intro-wipe { visibility: visible; animation: intro-wipe 1.1s cubic-bezier(.7,0,.25,1) .45s both; }
+  .intro-wipe-white { position: absolute; inset: 0 0 0 54vw; background: #FFFFFF; clip-path: polygon(15.5vw 0, 100% 0, 100% 100%, 0 100%); }
+  .intro-wipe-navy { position: absolute; inset: 0 auto 0 0; width: 70vw; background: var(--color-brand-navy); clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%); }
+  /* While the intro covers the page, the page's own animations hold their first frame: no hidden work on
+     slow phones, and the hero's entrance plays as the wipe uncovers it */
+  html.intro-playing main *, html.intro-playing main *::before, html.intro-playing main *::after { animation-play-state: paused !important; }
+  html.intro-leaving main { animation: intro-settle 1.1s cubic-bezier(.2,.7,.2,1) .5s backwards; }
+  @keyframes intro-lean-out {
+    from { clip-path: polygon(-25% 0, 125% 0, 105% 100%, -25% 100%); }
+    to { clip-path: polygon(125% 0, 125% 0, 105% 100%, 105% 100%); }
+  }
+  @keyframes intro-drop { from { transform: none; } to { transform: translateY(-110%) skewX(-8deg); } }
+  @keyframes intro-untrack { from { opacity: 1; letter-spacing: .16em; } to { opacity: 0; letter-spacing: .4em; } }
+  @keyframes intro-o2 { from { transform: translateX(-110%) } to { transform: translateX(300%) } }
+  @keyframes intro-o3 { from { transform: translateX(-110%) } to { transform: translateX(570%) } }
+  @keyframes intro-wipe { from { transform: translateX(-72vw); } to { transform: translateX(102vw); } }
+  @keyframes intro-settle { from { transform: translateY(28px) scale(.985); } to { transform: none; } }
   /* Logo and brand line, centred together. The gap keeps the logo's 2 X hero clear space (X = ⊕ ≈ 20% of logo height). */
   .intro-center {
     position: absolute; left: 50%; top: 49%; transform: translate(-50%, -50%); width: min(54vw, 680px);

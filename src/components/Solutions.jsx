@@ -39,7 +39,7 @@ export default function Solutions({ tab, headless = false }) {
   return (
     <Section id="applications" className="bg-surface-alt">
       <Wrap>
-        {!headless && <SectionHead index="04" eyebrow="Our Capabilities" title="We know this:" bold="applications." />}
+        {headless ? <h2 className="sr-only">Application categories</h2> : <SectionHead index="04" eyebrow="Our Capabilities" title="We know this:" bold="applications." />}
 
         <Reveal
           role="tablist"

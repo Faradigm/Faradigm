@@ -91,7 +91,7 @@ export default function FeaturedProducts() {
         </div>
         <Reveal className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
           <Button to="/products" arrow>View all products</Button>
-          <Link to="/contact" className="font-mono text-xs font-medium tracking-[.16em] text-link uppercase hover:text-heading">Need a custom module? →</Link>
+          <Link to="/contact" className="inline-block py-2 font-mono text-xs font-medium tracking-[.16em] text-link uppercase hover:text-heading">Need a custom module? →</Link>
         </Reveal>
       </Wrap>
     </Section>

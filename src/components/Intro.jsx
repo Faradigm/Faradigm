@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { prefersReducedMotion } from '../lib/env.js';
-import logo from '../assets/faradigm-logo-colour.webp';
 
-const PLAY_MS = 3900; // the shutter and the logo, then a short fade (see .intro-* in index.css)
-const FADE_MS = 450;
+const PLAY_MS = 3900; // the shutter and the logo (see .intro-* in index.css)
+const OUT_MS = 1600; // the reverse shutter and the white wipe that uncovers the page
 
 // Plays every time the site is opened or refreshed (the layout mounts once per page load, so moving between
 // pages inside the site never replays it). Skipped for visitors who ask their device for reduced motion.
@@ -13,7 +12,8 @@ const shouldPlay = () => !prefersReducedMotion;
  * Opening intro, "Colour shutter": three solid blocks cut at the logo's italic angle (Navy, Cyan, Red,
  * sized to the brand's colour proportion) sweep across a white screen and uncover the official full-colour
  * logo. Flat, no glows, the artwork itself is never retyped or recoloured (Brand guidelines v1.0).
- * The page loads underneath; "Skip intro", any key, click or tap ends it at once.
+ * The page loads underneath; "Skip intro", any key, click or tap jumps straight to the exit, where the
+ * shutter runs back across and the Navy block pulls the white screen away to uncover the page.
  */
 export default function Intro() {
   const [phase, setPhase] = useState(() => (shouldPlay() ? 'play' : 'done')); // play -> out -> done
@@ -25,6 +25,7 @@ export default function Intro() {
       const root = document.documentElement;
       const prev = root.style.overflow;
       root.style.overflow = 'hidden'; // no scrolling the page behind the intro (any key skips it)
+      root.classList.add('intro-playing'); // the page's own animations wait (and cost nothing) until the exit
       const timer = setTimeout(finish, PLAY_MS);
       const onKey = () => finish();
       window.addEventListener('keydown', onKey);
@@ -32,11 +33,17 @@ export default function Intro() {
         clearTimeout(timer);
         window.removeEventListener('keydown', onKey);
         root.style.overflow = prev;
+        root.classList.remove('intro-playing');
       };
     }
     if (phase === 'out') {
-      const timer = setTimeout(() => setPhase('done'), FADE_MS);
-      return () => clearTimeout(timer);
+      const root = document.documentElement;
+      root.classList.add('intro-leaving'); // the page settles into place as the wipe uncovers it
+      const timer = setTimeout(() => setPhase('done'), OUT_MS);
+      return () => {
+        clearTimeout(timer);
+        root.classList.remove('intro-leaving');
+      };
     }
     return undefined;
   }, [phase, finish]);
@@ -53,11 +60,22 @@ export default function Intro() {
     >
       <div className="intro-center">
         <div className="intro-logo">
-          <img src={logo} alt="FaraDigm®" width="1440" height="292" fetchPriority="high" decoding="async" />
+          {/* Two sizes in public/brand (preloaded in index.html): 720 w for phones, 1360 w for wide or dense screens */}
+          <img
+            src="/brand/faradigm-logo-colour-1360.webp"
+            srcSet="/brand/faradigm-logo-colour-720.webp 720w, /brand/faradigm-logo-colour-1360.webp 1360w"
+            sizes="(max-width: 600px) 78vw, min(54vw, 680px)"
+            alt="FaraDigm®"
+            width="1360"
+            height="276"
+            fetchPriority="high"
+            decoding="async"
+          />
         </div>
         {/* Brand line: headline in Archivo 800 italic (each word rises out of a mask), sub-line in Plex Mono */}
         <div className="intro-copy">
-          <p className="intro-head" aria-label="Energy, stored fast.">
+          <p className="intro-head">
+            <span className="sr-only">Energy, stored fast.</span>
             {['Energy,', 'stored', 'fast.'].map((w, i) => (
               <span key={w} className="intro-word" aria-hidden="true"><span style={{ animationDelay: `${1.75 + i * 0.14}s` }}>{w}</span></span>
             ))}
@@ -68,6 +86,7 @@ export default function Intro() {
       <div className="intro-block intro-b1" aria-hidden="true" />
       <div className="intro-block intro-b2" aria-hidden="true" />
       <div className="intro-block intro-b3" aria-hidden="true" />
+      <div className="intro-wipe" aria-hidden="true"><div className="intro-wipe-white" /><div className="intro-wipe-navy" /></div>
       <button type="button" className="intro-skip" onClick={finish}>Skip intro</button>
       <span className="intro-progress" aria-hidden="true" />
     </div>

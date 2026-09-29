@@ -104,6 +104,8 @@ export function ProductCategory() {
       <PageHero eyebrow="Products" title={family.title}>{family.blurb}.</PageHero>
       <Section>
         <Wrap>
+          {/* The page hero is the family's h1; the group titles below are h3 (as on /products) */}
+          <h2 className="sr-only">{family.title} models</h2>
           <Groups family={family} />
           <Reveal className="mt-14 flex flex-wrap gap-4">
             <Button href={site.catalogUrl} target="_blank" rel="noopener" arrow>Product catalogue (PDF)</Button>

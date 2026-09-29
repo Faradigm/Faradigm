@@ -21,11 +21,17 @@ export function AdminRoot() {
   const [state, setState] = useState({ status: 'checking', admin: null });
 
   useEffect(() => {
-    const meta = document.createElement('meta');
-    meta.name = 'robots';
-    meta.content = 'noindex,nofollow';
-    document.head.appendChild(meta);
-    return () => meta.remove();
+    // One robots tag, switched to noindex (a second tag next to the site's "index, follow" reads as a conflict)
+    let meta = document.head.querySelector('meta[name="robots"]');
+    const added = !meta;
+    if (added) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      document.head.appendChild(meta);
+    }
+    const prev = meta.content;
+    meta.content = 'noindex, nofollow';
+    return () => (added ? meta.remove() : (meta.content = prev));
   }, []);
 
   useEffect(() => {

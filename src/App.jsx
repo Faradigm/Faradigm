@@ -48,8 +48,16 @@ function Layout() {
   return (
     <>
       <ScrollManager />
+      {/* First Tab stop: keyboard and screen-reader users jump past the menu. Focuses <main> without touching the URL. */}
+      <a
+        href="#main"
+        onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[1100] focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-heading focus:outline-2 focus:outline-brand-cyan"
+      >
+        Skip to content
+      </a>
       <Header />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Suspense fallback={<PageSkeleton />}>
           <Outlet />
         </Suspense>

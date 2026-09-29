@@ -22,6 +22,7 @@ export default function ProductOEM() {
 
       <Section>
         <Wrap>
+          <h2 className="sr-only">OEM partners</h2>
           <div className="grid grid-cols-3 gap-7 max-md:grid-cols-2 max-sm:grid-cols-1">
             {oemChips.map((name, i) => {
               const id = slugify(name);
