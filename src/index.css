@@ -228,6 +228,59 @@
   @keyframes skel-sweep { to { transform: translateX(100%); } }
   @keyframes skel-in { from { opacity: 0; } to { opacity: 1; } }
 
+  /* Opening intro (components/Intro.jsx), "Colour shutter". Navy, Cyan and Red blocks sized to the brand's
+     colour proportion (25 : 10 : 5) and cut at the logo's italic angle sweep across white, uncovering the
+     official logo with a forward-leaning wipe. Flat: no glows or shadows. Then the brand line. About 3.9 s, then a short fade. */
+  .intro { position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: #FFFFFF; cursor: pointer; }
+  .intro-out { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+  /* Logo and brand line, centred together. The gap keeps the logo's 2 X hero clear space (X = ⊕ ≈ 20% of logo height). */
+  .intro-center {
+    position: absolute; left: 50%; top: 49%; transform: translate(-50%, -50%); width: min(54vw, 680px);
+    display: flex; flex-direction: column; align-items: center; gap: min(4.4vw, 56px);
+  }
+  .intro-logo { width: 100%; animation: intro-lean 1.05s cubic-bezier(.55,0,.25,1) .9s both; }
+  .intro-copy { display: grid; justify-items: center; gap: 12px; text-align: center; }
+  .intro-head {
+    margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .28em;
+    font: italic 800 clamp(22px, 2.6vw, 34px)/1.15 var(--font-display); letter-spacing: -.01em; color: var(--color-brand-navy);
+  }
+  .intro-word { display: inline-block; overflow: hidden; padding: 0 .06em .08em; }
+  .intro-word > span { display: inline-block; animation: intro-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+  .intro-sub {
+    margin: 0; font: 500 12px/16px var(--font-mono); text-transform: uppercase; color: #5E5A72;
+    animation: intro-track 1s cubic-bezier(.2,.7,.2,1) 2.3s both;
+  }
+  .intro-logo img { display: block; width: 100%; height: auto; }
+  .intro-block { position: absolute; top: -2%; bottom: -2%; left: 0; clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%); will-change: transform; }
+  .intro-b1 { width: 70vw; background: var(--color-brand-navy); animation: intro-s1 1.5s cubic-bezier(.45,0,.3,1) both; }
+  .intro-b2 { width: 34vw; background: var(--color-brand-cyan); animation: intro-s2 1.45s cubic-bezier(.45,0,.3,1) .22s both; }
+  .intro-b3 { width: 18vw; background: var(--color-brand-red); animation: intro-s3 1.4s cubic-bezier(.45,0,.3,1) .4s both; }
+  .intro-skip {
+    position: absolute; right: max(16px, 3vw); bottom: max(20px, 4vh); cursor: pointer;
+    font: 600 14px/1 var(--font-sans); color: var(--color-brand-navy); background: #FFFFFF;
+    border: 2px solid #7C7894; border-radius: 2px; padding: 12px 18px;
+  }
+  .intro-skip:hover { background: var(--color-navy-100); }
+  .intro-skip:focus-visible { outline: 2px solid var(--color-brand-cyan); outline-offset: 2px; }
+  .intro-progress {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--color-brand-cyan);
+    transform-origin: left; animation: intro-progress 3.9s linear both;
+  }
+  @keyframes intro-s1 { from { transform: translateX(-60%) } to { transform: translateX(210%) } }
+  @keyframes intro-s2 { from { transform: translateX(-110%) } to { transform: translateX(400%) } }
+  @keyframes intro-s3 { from { transform: translateX(-110%) } to { transform: translateX(720%) } }
+  @keyframes intro-lean {
+    from { clip-path: polygon(-25% 0, -5% 0, -25% 100%, -25% 100%); }
+    to { clip-path: polygon(-25% 0, 125% 0, 105% 100%, -25% 100%); }
+  }
+  @keyframes intro-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes intro-rise { from { transform: translateY(105%) skewX(-8deg); } to { transform: none; } }
+  @keyframes intro-track { from { opacity: 0; letter-spacing: .6em; } to { opacity: 1; letter-spacing: .16em; } }
+  @media (max-width: 600px) {
+    .intro-center { width: 78vw; gap: 26px; }
+    .intro-sub { font-size: 11px; }
+  }
+
   /* Pause all hero motion while the hero is off screen */
   .is-paused, .is-paused *, .is-paused *::before, .is-paused *::after { animation-play-state: paused !important; }
 }

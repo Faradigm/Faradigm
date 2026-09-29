@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
+import Intro from './components/Intro.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
 import Home from './pages/Home.jsx';
 import { ADMIN_BASE } from './lib/admin.js';
@@ -56,6 +57,7 @@ function Layout() {
       <Footer />
       <ScrollMeter />
       <ToTop />
+      <Intro />
     </>
   );
 }

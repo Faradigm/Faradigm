@@ -183,7 +183,7 @@ export function PageHead({ title, sub, children }) {
 export function AdminLogin() {
   const { status, setState } = useAdmin();
   const navigate = useNavigate();
-  const [values, setValues] = useState({ username: '', email: '', password: '', totp: '' });
+  const [values, setValues] = useState({ username: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
@@ -204,7 +204,7 @@ export function AdminLogin() {
       navigate(ADMIN_BASE, { replace: true });
     } catch (err) {
       setError(err.message);
-      setValues((v) => ({ ...v, password: '', totp: '' }));
+      setValues((v) => ({ ...v, password: '' }));
     } finally {
       setBusy(false);
     }
@@ -225,10 +225,6 @@ export function AdminLogin() {
         <label className="mb-2 block text-sm font-semibold text-ink">
           <span className="mb-1.5 block">Password</span>
           <input name="password" type={show ? 'text' : 'password'} autoComplete="current-password" required value={values.password} onChange={onChange} className={inputClass} />
-        </label>
-        <label className="mb-4 block text-sm font-semibold text-ink">
-          <span className="mb-1.5 block">Authenticator code <span className="font-normal text-muted">(only if 2FA is enabled)</span></span>
-          <input name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="\d{6}" value={values.totp} onChange={onChange} className={inputClass} />
         </label>
         <label className="mb-5 flex items-center gap-2 text-sm text-muted">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password
