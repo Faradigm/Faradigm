@@ -135,15 +135,20 @@ export default function Contact({ headless = false, index = '06' }) {
     }
 
     const payload = { ...trimmed, message: compose(trimmed.message, topic) };
+    // Opened before the request: browsers block a new tab once the click has been awaited on
+    const chat = window.open(whatsappLink(payload), '_blank');
+    if (chat) chat.opener = null;
     setSending(true);
     setStatus(null);
     try {
       await submitEnquiry(payload);
-      setStatus({
-        kind: 'ok',
-        text: `Thanks, ${trimmed.name}! Your enquiry has reached our team and we will reply by email. In a hurry? `,
-        link: { href: whatsappLink(payload), label: 'Message us on WhatsApp' },
-      });
+      setStatus(chat
+        ? { kind: 'ok', text: `Thanks, ${trimmed.name}! Your enquiry has reached our team. WhatsApp has opened with your message ready, just press send there.` }
+        : {
+            kind: 'ok',
+            text: `Thanks, ${trimmed.name}! Your enquiry has reached our team. Your browser blocked WhatsApp from opening: `,
+            link: { href: whatsappLink(payload), label: 'Open WhatsApp' },
+          });
       setValues(empty);
       setTopic('');
     } catch (err) {
