@@ -1,5 +1,6 @@
 import PageHero from '../components/PageHero.jsx';
 import About from '../components/About.jsx';
+import AartechParent from '../components/AartechParent.jsx';
 import Equation from '../components/Equation.jsx';
 import Trust from '../components/Trust.jsx';
 import Testimonials from '../components/Testimonials.jsx';
@@ -16,6 +17,7 @@ export function AboutPage() {
     <>
       <PageHero eyebrow="About Us" title="A decade of energy storage," bold="one clear focus." />
       <About headless />
+      <AartechParent />
       <Partner />
     </>
   );

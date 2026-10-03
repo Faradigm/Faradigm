@@ -98,7 +98,7 @@ export function ProductCategory() {
   const { categoryBySlug } = useCatalog();
   const status = useCatalogStatus();
   const family = categoryBySlug(slug);
-  if (!family) return status === 'loading' ? <CategorySkel /> : <Navigate to="/products" replace />;
+  if (!family) return status === 'loading' || status === 'cached' ? <CategorySkel /> : <Navigate to="/products" replace />;
   return (
     <>
       <PageHero eyebrow="Products" title={family.title}>{family.blurb}.</PageHero>
@@ -162,7 +162,7 @@ export function ProductDetail() {
   const { productBySlug, familyOf, groupOf, modelsOf } = useCatalog();
   const status = useCatalogStatus();
   const p = productBySlug(slug);
-  if (!p) return status === 'loading' ? <ProductDetailSkel /> : <Navigate to="/products" replace />;
+  if (!p) return status === 'loading' || status === 'cached' ? <ProductDetailSkel /> : <Navigate to="/products" replace />;
   const family = familyOf(p);
   const group = groupOf(p);
   const related = modelsOf(group).filter((x) => x.slug !== p.slug).slice(0, 3);

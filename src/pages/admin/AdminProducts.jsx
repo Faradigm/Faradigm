@@ -144,6 +144,28 @@ export function AdminDashboard() {
 // ---- list -------------------------------------------------------------------------------------
 
 const SORTS = { order: 'Site order', updated: 'Recently edited', name: 'Name A–Z' };
+const PAGE_SIZE = 10;
+
+/** Page numbers to show: always the first and last, the current one with a neighbour each side, gaps as '…'. */
+const pageList = (page, pages) => {
+  const want = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  return want.flatMap((n, i) => (i && n - want[i - 1] > 1 ? ['…', n] : [n]));
+};
+
+function Pager({ page, pages, onPage }) {
+  if (pages < 2) return null;
+  const item = 'grid min-h-9 min-w-9 place-items-center rounded-control border px-2 text-sm font-medium';
+  return (
+    <nav aria-label="Product pages" className="flex flex-wrap items-center gap-1.5">
+      <button type="button" disabled={page === 1} onClick={() => onPage(page - 1)} className={cn(btnGhost, 'min-h-9 px-3')}>← Prev</button>
+      {pageList(page, pages).map((n, i) => (n === '…'
+        ? <span key={`gap-${i}`} className="px-1 text-muted">…</span>
+        : <button key={n} type="button" aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)}
+            className={cn(item, n === page ? 'border-action bg-action text-surface' : 'cursor-pointer border-line-control text-heading hover:bg-surface-highlight')}>{n}</button>))}
+      <button type="button" disabled={page === pages} onClick={() => onPage(page + 1)} className={cn(btnGhost, 'min-h-9 px-3')}>Next →</button>
+    </nav>
+  );
+}
 
 export function AdminProducts() {
   const { sessionEnded } = useAdmin();
@@ -165,7 +187,8 @@ export function AdminProducts() {
   // Filters live in the URL, so the dashboard can link straight to "waiting" and the back button works
   const setParam = (k, v) => {
     const next = new URLSearchParams(location.search);
-    if (v && v !== 'all' && !(k === 'sort' && v === 'order')) next.set(k, v); else next.delete(k);
+    if (k !== 'page') next.delete('page'); // a new filter starts again from page 1
+    if (v && v !== 'all' && !(k === 'sort' && v === 'order') && !(k === 'page' && Number(v) === 1)) next.set(k, v); else next.delete(k);
     navigate({ search: next.toString() }, { replace: true });
   };
 
@@ -185,6 +208,18 @@ export function AdminProducts() {
     if (sort === 'updated') return [...list].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
     return list;
   }, [items, q, status, family, sort, has]);
+  // Only one page of rows is drawn (and so only its thumbnails load); a page past the end shows the last one
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const page = Math.min(pages, Math.max(1, Number.parseInt(params.get('page'), 10) || 1));
+  const paged = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const goToPage = (n) => {
+    setParam('page', String(n));
+    document.getElementById('product-list')?.scrollIntoView({ block: 'start' });
+  };
+  const search = (v) => {
+    setQ(v);
+    if (params.get('page')) setParam('page', '');
+  };
 
   const act = async (p, fn, ok) => {
     setNote({ kind: '', text: '' }); setWorking(p._id);
@@ -219,7 +254,7 @@ export function AdminProducts() {
       </PageHead>
       <Notice note={note.text ? note : error ? { kind: 'error', text: error } : null} onClear={clearNote} />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3 border bg-surface p-3">
+      <div id="product-list" className="mb-4 flex scroll-mt-20 flex-wrap items-center gap-3 border bg-surface p-3">
         <div role="group" aria-label="Filter by status" className="flex rounded-control bg-surface-alt p-1">
           {[['all', 'All'], ['published', 'Live'], ['draft', 'Waiting']].map(([k, label]) => (
             <button key={k} type="button" aria-pressed={status === k} onClick={() => setParam('status', k)}
@@ -228,7 +263,7 @@ export function AdminProducts() {
             </button>
           ))}
         </div>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, description or category…" aria-label="Search products" className={cn(inputClass, 'min-w-[200px] flex-1 py-2')} />
+        <input type="search" value={q} onChange={(e) => search(e.target.value)} placeholder="Search name, description or category…" aria-label="Search products" className={cn(inputClass, 'min-w-[200px] flex-1 py-2')} />
         <select value={family} onChange={(e) => setParam('family', e.target.value)} aria-label="Filter by family" className={cn(inputClass, 'w-auto py-2 max-sm:w-full')}>
           <option value="">All families</option>
           {families.map((f) => <option key={f.slug} value={f.slug}>{f.title}</option>)}
@@ -254,7 +289,7 @@ export function AdminProducts() {
                 </tr>
               </thead>
               <tbody>
-                {shown.map((p) => (
+                {paged.map((p) => (
                   <tr key={p._id} className="border-b last:border-b-0 hover:bg-surface-alt/60">
                     <td className="px-4 py-3">
                       <Link to={`${ADMIN_BASE}/products/${p._id}`} className="group flex items-center gap-3.5">
@@ -275,7 +310,7 @@ export function AdminProducts() {
           </div>
           {/* Phones: cards */}
           <ul className="grid gap-3 md:hidden">
-            {shown.map((p) => (
+            {paged.map((p) => (
               <li key={p._id} className="border bg-surface p-4">
                 <Link to={`${ADMIN_BASE}/products/${p._id}`} className="mb-3 flex items-start gap-3">
                   <Thumb p={p} />
@@ -289,7 +324,13 @@ export function AdminProducts() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-muted">Showing {shown.length} of {items.length}</p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 text-sm text-muted">
+              Showing {(page - 1) * PAGE_SIZE + 1}–{(page - 1) * PAGE_SIZE + paged.length} of {shown.length}
+              {shown.length !== items.length && ` (${items.length} in total)`}
+            </p>
+            <Pager page={page} pages={pages} onPage={goToPage} />
+          </div>
         </>
       )}
     </>

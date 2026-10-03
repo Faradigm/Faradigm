@@ -2,10 +2,10 @@
 
 export const site = {
   email: 'info@faradigm.com',
-  phoneDisplay: '+91-9993091164',
-  phoneHref: 'tel:+919993091164',
-  phonePlain: '+91 99930 91164',
-  whatsappNumber: '919993091164',
+  phoneDisplay: '+91-9893021884',
+  phoneHref: 'tel:+919893021884',
+  phonePlain: '+91 98930 21884',
+  whatsappNumber: '919893021884',
   aartech: 'https://aartechsolonics.com',
   catalogUrl: 'https://drive.google.com/file/d/1CkhKqALkdmjtrk54uxH1q2ukWXxK3CEm/view?usp=sharing',
   addressLine: '35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046, India',
@@ -140,3 +140,52 @@ export const footerColumns = [
     ],
   },
 ];
+
+// Parent company, from aartechsolonics.com/about (Oct 2026). Photos and logos are copied into public/aartech.
+export const aartech = {
+  intro:
+    'Aartech Solonics was founded in 1982 with the aim of becoming an "Application Engineering Specialist" company, and it won major business with that approach. It became a public limited company in 1992. Indian government agencies and policymakers in other countries rely on it to bring the right techniques to the problems in front of them.',
+  figures: [
+    { id: 'founded', value: '1982', label: 'Founded' },
+    { id: 'public', value: '1992', label: 'Public limited company' },
+    { id: 'ipo', value: '2019', label: 'Listed through an IPO' },
+    { id: 'main', value: '2023', label: 'Main Board listing' },
+  ],
+  vision: 'To become a globally recognized Indian multi-national multi-domain multi-technology oriented enterprise delighting every associated stakeholder.',
+  mission: 'To solve real world problems primarily in the field of engineering applications by providing specialized products, services and solutions to the end user by taking entrepreneurial risk in new technologies.',
+  values: [
+    'Integrity',
+    'Relentless Dedication and Risk Taking',
+    'Process Centric Operations',
+    'Quality Centric',
+    'Collaboration',
+    'Profit in Business Growth',
+    'Benefits for Larger Community',
+  ],
+  history: [
+    { year: '1982', text: 'Established as a corporation', img: '/aartech/history/1982.webp' },
+    { year: '1988', text: 'Initiated Mandideep Unit operations', img: '/aartech/history/1988.webp' },
+    { year: '1992', text: 'Attained Public Limited Company status', img: '/aartech/history/1992.webp' },
+    { year: '2005', text: 'Expanded to Parwanoo Unit operations', img: '/aartech/history/2005.webp' },
+    { year: '2009', text: 'Executed a 1:6 bonus issue', img: '/aartech/history/2009.webp' },
+    { year: '2010', text: 'Established the AAR Centre for Techno-entrepreneurship, a DSIR approved R&D lab', img: '/aartech/history/2010.webp' },
+    { year: '2017', text: 'Founded AIC - Aartech Solonics Pvt. Ltd. and Faradigm® Ultracapacitors Pvt. Ltd.', img: '/aartech/history/2017.webp', faradigm: true },
+    { year: '2019', text: 'Went public through an IPO', img: '/aartech/history/2019.webp' },
+    { year: '2022', text: 'Winner of iDEX', img: '/aartech/history/2022.webp' },
+    { year: '2023', text: 'Main Board listing', img: '/aartech/history/2023.jpg' },
+  ],
+  team: [
+    { name: 'Amit Anil Raje', role: 'Chairman & Managing Director', img: '/aartech/team/amit-raje.webp', bio: "B.Tech. in Electrical Engineering, IIT Bombay ('95), and MSEE in Power Systems & Power Electronics, University of Minnesota, USA ('97). Over 25 years of international professional experience; Senior Member of IEEE, USA." },
+    { name: 'Arati Nath', role: 'Director & Chief Executive Officer', img: '/aartech/team/arati-nath.webp', bio: 'B.Com, Pune University, and PGDBA in Finance, Welingkar Institute of Management. 18+ years of experience, including roles at SICOM, ICICI and Bank of America.' },
+    { name: 'Sanjeev Kumar', role: 'Middle Management Executive', img: '/aartech/team/sanjeev-kumar.webp', bio: 'Sales specialist in military applications, with a background in marketing, shaping solutions around the requirements of the armed forces.' },
+  ],
+  partners: [
+    { name: 'J. Schneider Elektrotechnik', logo: '/aartech/partners/j-schneider.svg' },
+    { name: 'Relematika', logo: '/aartech/partners/relematika.svg' },
+  ],
+  film: { href: 'https://www.youtube.com/watch?v=WQwEJQkiu4U', poster: '/aartech/film.webp' },
+  office: '"Ashirwad", E2/57, Arera Colony, Bhopal, Madhya Pradesh 462016, India',
+  tollFreeDisplay: '1800 419 9409',
+  tollFreeHref: 'tel:18004199409',
+  listings: 'Listed on BSE and NSE',
+};

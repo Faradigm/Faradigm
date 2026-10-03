@@ -81,24 +81,56 @@ export function buildCatalog(list) {
 }
 
 // ---- context: the live catalogue -----------------------------------------------------------------
-// status: 'loading' (nothing shown yet, so unpublished products can never flash), 'ready' (from the API),
+// status: 'loading' (nothing shown yet, so unpublished products can never flash), 'cached' (the last API
+// list from this browser, shown while the fresh one loads), 'ready' (from the API),
 // or 'fallback' (API unreachable: the bundled catalogue is shown so the site still works).
 const CatalogContext = createContext(buildCatalog([]));
 const CatalogStatus = createContext('loading');
 
+// The last list the API returned. A returning visitor sees it at once while the fresh copy loads,
+// so products no longer wait on the API round trip; the fresh copy replaces it a moment later.
+const CACHE_KEY = 'faradigm:catalog:v1';
+const readCache = () => {
+  try {
+    const list = JSON.parse(localStorage.getItem(CACHE_KEY));
+    return Array.isArray(list) && list.length ? list : null;
+  } catch {
+    return null;
+  }
+};
+const writeCache = (list) => {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+  } catch {
+    // storage full or blocked: the site still works, just without the instant start
+  }
+};
+
+// Started when this module loads rather than after the first render, to win back the mount time
+let firstRequest = fetchProducts();
+firstRequest.catch(() => {}); // handled in the provider; this only stops an "unhandled rejection" warning
+
 export function CatalogProvider({ children }) {
-  const [state, setState] = useState({ status: 'loading', list: [] });
+  const [state, setState] = useState(() => {
+    const cached = readCache();
+    return cached ? { status: 'cached', list: cached } : { status: 'loading', list: [] };
+  });
 
   useEffect(() => {
     let alive = true;
     let last = 0;
     const load = () => {
       last = Date.now();
-      fetchProducts()
-        .then((items) => alive && setState({ status: 'ready', list: items }))
+      const request = firstRequest || fetchProducts();
+      firstRequest = null;
+      request
+        .then((items) => {
+          writeCache(items);
+          if (alive) setState({ status: 'ready', list: items });
+        })
         .catch(async () => {
           const list = await fromStatic().catch(() => []); // offline too: nothing to show
-          if (alive) setState((s) => (s.status === 'ready' ? s : { status: 'fallback', list }));
+          if (alive) setState((s) => (s.status === 'ready' || s.status === 'cached' ? s : { status: 'fallback', list }));
         });
     };
     load();
