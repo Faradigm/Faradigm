@@ -33,6 +33,7 @@ export const submitEnquiry = (payload) => request('/api/contact', json('POST', p
 
 // ---- public catalogue ----------------------------------------------------------------------
 export const fetchProducts = () => request('/api/products', { cache: 'no-store' }).then((d) => d.items);
+export const fetchTeam = () => request('/api/team', { cache: 'no-store' }).then((d) => d.items);
 
 // ---- admin (needs the session cookie; state-changing calls send X-Requested-With) -----------------
 export const admin = {
@@ -46,10 +47,18 @@ export const admin = {
   update: (id, p) => request(`/api/admin/products/${id}`, json('PUT', p)).then((d) => d.item),
   setStatus: (id, status) => request(`/api/admin/products/${id}/status`, json('PATCH', { status })).then((d) => d.item),
   remove: (id) => request(`/api/admin/products/${id}`, json('DELETE')),
-  upload: (file) => {
+  team: {
+    list: () => request('/api/admin/team').then((d) => d.items),
+    create: (m) => request('/api/admin/team', json('POST', m)).then((d) => d.item),
+    update: (id, m) => request(`/api/admin/team/${id}`, json('PUT', m)).then((d) => d.item),
+    remove: (id) => request(`/api/admin/team/${id}`, json('DELETE')),
+    reorder: (ids) => request('/api/admin/team/order', json('PUT', { ids })).then((d) => d.items),
+  },
+  /** kind 'team' stores the image in the team folder on Cloudinary; anything else goes with the products. */
+  upload: (file, kind) => {
     const form = new FormData();
     form.append('file', file);
-    return request('/api/admin/upload', { method: 'POST', headers: { 'X-Requested-With': 'faradigm-admin' }, body: form }).then((d) => d.url);
+    return request(`/api/admin/upload${kind === 'team' ? '?kind=team' : ''}`, { method: 'POST', headers: { 'X-Requested-With': 'faradigm-admin' }, body: form }).then((d) => d.url);
   },
   /** Uploads a video straight to Cloudinary with a one-time signature from our API. onProgress gets 0-100. */
   uploadVideo: async (file, onProgress) => {

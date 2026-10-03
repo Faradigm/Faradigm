@@ -268,7 +268,7 @@ export const AdminFormSkel = () => (
 export function AdminFrameSkel() {
   const { pathname } = useLocation();
   if (pathname.startsWith(`${ADMIN_BASE}/login`)) return <AdminLoginSkel />;
-  const body = pathname.endsWith('/products') ? <AdminListSkel /> : /\/products\/.+/.test(pathname) ? <AdminFormSkel /> : <AdminDashSkel />;
+  const body = pathname.endsWith('/products') || pathname.endsWith('/team') ? <AdminListSkel /> : /\/products\/.+/.test(pathname) ? <AdminFormSkel /> : <AdminDashSkel />;
   return (
     <div className="min-h-screen bg-surface-alt lg:pl-[240px]">
       <aside aria-hidden="true" className="fixed inset-y-0 left-0 hidden w-[240px] flex-col gap-8 bg-brand-navy-deep px-4 py-6 lg:flex">

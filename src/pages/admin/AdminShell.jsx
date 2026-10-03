@@ -68,6 +68,7 @@ const NAV = [
   { to: '', label: 'Dashboard', end: true, icon: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z' },
   { to: '/products', label: 'Products', end: true, icon: 'M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10' },
   { to: '/products/new', label: 'Add product', end: true, icon: 'M12 5v14M5 12h14' },
+  { to: '/team', label: 'Team', end: true, icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7M22 21a7 7 0 00-4.5-6.5' },
   { to: '/account', label: 'Account', end: true, icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
 ];
 /**

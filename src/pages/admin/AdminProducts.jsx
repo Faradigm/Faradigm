@@ -344,7 +344,7 @@ const withKey = (o) => ({ ...o, _k: ++uid });
 const blankSpec = () => withKey({ section: '', columns: ['Parameter', 'Value'], rows: [['', '']] });
 const blank = () => ({ model: '', sub: '', description: '', image: '', curves: '', video: '', familyTitle: '', groupTitle: '', groupBlurb: '', advantages: [], features: [], specs: [blankSpec()], status: 'draft' });
 
-const Label = ({ children, hint, error }) => (
+export const Label = ({ children, hint, error }) => (
   <span className="mb-1.5 block text-sm font-semibold text-ink">{children}{hint && <span className="ml-2 font-normal text-muted">{hint}</span>}{error && <span role="alert" className="mt-1 block font-normal text-brand-red">{error}</span>}</span>
 );
 const Card = ({ id, title, sub, children }) => (
@@ -358,7 +358,7 @@ const SECTIONS = [['basics', 'Basics'], ['category', 'Category'], ['specs', 'Spe
 // What gets saved, without the editor-only keys, so "unsaved changes" compares like with like
 const snapshot = (f, fam, grp) => JSON.stringify([f, fam, grp], (k, v) => (k === '_k' ? undefined : v));
 
-function ImageField({ label, value, onChange, error, onError }) {
+export function ImageField({ label, value, onChange, error, onError, kind, hint = 'JPG, PNG or WebP, up to 5 MB' }) {
   const [busy, setBusy] = useState(false);
   const { sessionEnded } = useAdmin();
   const pick = async (e) => {
@@ -366,7 +366,7 @@ function ImageField({ label, value, onChange, error, onError }) {
     e.target.value = '';
     if (!file) return;
     setBusy(true);
-    try { onChange(await api.upload(file)); onError(''); } catch (err) { if (!sessionEnded(err)) onError(err.message); } finally { setBusy(false); }
+    try { onChange(await api.upload(file, kind)); onError(''); } catch (err) { if (!sessionEnded(err)) onError(err.message); } finally { setBusy(false); }
   };
   return (
     <div>
@@ -379,7 +379,7 @@ function ImageField({ label, value, onChange, error, onError }) {
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} disabled={busy} className="sr-only" aria-label={label} />
           </label>
           {value && <button type="button" onClick={() => onChange('')} className={btnDanger}>Remove</button>}
-          <span className="text-xs text-muted">JPG, PNG or WebP, up to 5 MB</span>
+          <span className="text-xs text-muted">{hint}</span>
         </div>
       </div>
     </div>

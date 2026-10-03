@@ -39,6 +39,7 @@ const adminProducts = () => import('./pages/admin/AdminProducts.jsx');
 const AdminProducts = named(adminProducts, 'AdminProducts');
 const AdminProductForm = named(adminProducts, 'AdminProductForm');
 const AdminDashboard = named(adminProducts, 'AdminDashboard');
+const AdminTeam = named(() => import('./pages/admin/AdminTeam.jsx'), 'AdminTeam');
 
 // While a page's code downloads: a skeleton shaped like that page (it also holds the space, so the footer
 // doesn't jump up and back down). The admin gets its own frame skeleton.
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="products" element={<AdminProducts />} />
           <Route path="products/new" element={<AdminProductForm />} />
           <Route path="products/:id" element={<AdminProductForm />} />
+          <Route path="team" element={<AdminTeam />} />
           <Route path="account" element={<AdminAccount />} />
         </Route>
       </Route>

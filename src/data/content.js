@@ -177,14 +177,14 @@ export const aartech = {
   team: [
     { name: 'Amit Anil Raje', role: 'Chairman & Managing Director', img: '/aartech/team/amit-raje.webp', bio: "B.Tech. in Electrical Engineering, IIT Bombay ('95), and MSEE in Power Systems & Power Electronics, University of Minnesota, USA ('97). Over 25 years of international professional experience; Senior Member of IEEE, USA." },
     { name: 'Arati Nath', role: 'Director & Chief Executive Officer', img: '/aartech/team/arati-nath.webp', bio: 'B.Com, Pune University, and PGDBA in Finance, Welingkar Institute of Management. 18+ years of experience, including roles at SICOM, ICICI and Bank of America.' },
-    { name: 'Sanjeev Kumar', role: 'Middle Management Executive', img: '/aartech/team/sanjeev-kumar.webp', bio: 'Sales specialist in military applications, with a background in marketing, shaping solutions around the requirements of the armed forces.' },
+    { name: 'Sanjeev Kumar', role: 'CRO', img: '/aartech/team/sanjeev-kumar.webp', bio: 'Sales specialist in military applications, with a background in marketing, shaping solutions around the requirements of the armed forces.' },
   ],
   partners: [
     { name: 'J. Schneider Elektrotechnik', logo: '/aartech/partners/j-schneider.svg' },
     { name: 'Relematika', logo: '/aartech/partners/relematika.svg' },
   ],
   film: { href: 'https://www.youtube.com/watch?v=WQwEJQkiu4U', poster: '/aartech/film.webp' },
-  office: '"Ashirwad", E2/57, Arera Colony, Bhopal, Madhya Pradesh 462016, India',
+  office: '"Ashirwad" E2/57, Arera Colony, Bhopal, Madhya Pradesh (M.P.) India 462016',
   tollFreeDisplay: '1800 419 9409',
   tollFreeHref: 'tel:18004199409',
   listings: 'Listed on BSE and NSE',
