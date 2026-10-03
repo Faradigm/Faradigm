@@ -17,7 +17,12 @@ const cloudVideo = (url, t, ext) => (url && url.startsWith('https://res.cloudina
 export const videoUrl = (url) => cloudVideo(url, VIDEO_T, '.mp4');
 export const posterUrl = (url) => cloudVideo(url, POSTER_T, '.jpg');
 
-export const photoUrl = (p, width) => optimize(p.image || `/products/${p.slug}.webp`, width);
+// Bundled photos (public/products/) ship a 640px copy in card/ for anything that asks for 640px or less.
+export const photoUrl = (p, width) => {
+  const url = p.image || `/products/${p.slug}.webp`;
+  const bundled = url.match(/^\/products\/([\w-]+\.webp)$/);
+  return bundled && width && width <= 640 ? `/products/card/${bundled[1]}` : optimize(url, width);
+};
 export const curvesUrl = (p, width) => optimize(p.curves || '', width);
 
 /** "60KW@1500V EV DC Charging Power Module" -> "60KW@1500V" (empty when the line has no such prefix) */
