@@ -544,6 +544,7 @@ export function AdminProductForm() {
   return (
     <form id="product-form" onSubmit={save} noValidate className="max-lg:pb-20">
       <PageHead
+        onBack={leave}
         title={id ? form.model || 'Edit product' : 'Add product'}
         sub={id ? `${saved?.status === 'published' ? 'Live on the site' : 'Waiting (hidden from the site)'}${saved?.updatedAt ? ` · last saved ${ago(saved.updatedAt)}` : ''}` : 'Fill in the details, then save it as waiting or publish it.'}
       >

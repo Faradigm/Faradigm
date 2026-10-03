@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { admin as api, ApiError } from '../../lib/api.js';
 import { ADMIN_BASE } from '../../lib/admin.js';
 import { cn } from '../../lib/env.js';
@@ -8,6 +8,8 @@ import { AdminFrameSkel, AdminLoginSkel } from '../../components/ui/Skeleton.jsx
 
 const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
+// True when the previous history entry is an admin page, so "Back" can step back to it
+const BackContext = createContext(false);
 
 export const inputClass =
   'w-full rounded-control border border-line-control bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted focus:border-focus focus:outline-2 focus:outline-offset-0 focus:outline-focus';
@@ -90,7 +92,21 @@ const Icon = ({ d, className }) => (
 /** Sidebar on desktop; on phones a top bar whose menu button opens the same links. */
 function AdminFrame({ admin, signOut }) {
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
+  const navType = useNavigationType();
+  // The admin pages visited in this tab, oldest first, kept in step with the browser history
+  const trail = useRef([]);
+  const seen = useRef(null);
+  if (seen.current !== key) {
+    seen.current = key;
+    const t = trail.current;
+    if (navType === 'PUSH') t.push(key);
+    else if (navType === 'REPLACE' && t.length) t[t.length - 1] = key;
+    else {
+      const at = t.lastIndexOf(key);
+      trail.current = at >= 0 ? t.slice(0, at + 1) : [key]; // back/forward, or a fresh load
+    }
+  }
   useEffect(() => setOpen(false), [pathname]); // close the phone menu after navigating
   useEffect(() => {
     if (!open) return undefined;
@@ -150,7 +166,7 @@ function AdminFrame({ admin, signOut }) {
         {open && <div id="admin-menu" className="flex max-h-[calc(100dvh-64px)] flex-col gap-4 overflow-y-auto overscroll-contain border-t border-white/15 px-4 pt-3 pb-5">{nav}</div>}
       </header>
       <main className="min-w-0 px-8 py-8 max-lg:px-5 max-sm:px-4 max-sm:py-6">
-        <div className="mx-auto max-w-[1180px]"><Outlet /></div>
+        <div className="mx-auto max-w-[1180px]"><BackContext.Provider value={trail.current.length > 1}><Outlet /></BackContext.Provider></div>
       </main>
     </div>
   );
@@ -172,11 +188,39 @@ export function Notice({ note, onClear }) {
   );
 }
 
+/** One level up, for when there is no earlier admin page to step back to: product -> Products -> Dashboard. */
+const parentOf = (pathname) => {
+  const rest = pathname.slice(ADMIN_BASE.length).replace(/\/+$/, '');
+  if (!rest) return null;
+  return /^\/products\/.+/.test(rest) ? `${ADMIN_BASE}/products` : ADMIN_BASE;
+};
+
+/** Goes back to the admin page you came from, else one level up. onBack can cancel it (e.preventDefault()). */
+function BackLink({ onBack }) {
+  const canStepBack = useContext(BackContext);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const parent = parentOf(pathname);
+  if (!canStepBack && !parent) return null;
+  const go = (e) => {
+    onBack?.(e);
+    if (e.defaultPrevented) return;
+    if (canStepBack) navigate(-1);
+    else navigate(parent, { replace: true }); // replace, so the next Back keeps going up instead of returning here
+  };
+  return (
+    <button type="button" onClick={go} className="mb-2 inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-link hover:underline">
+      <span aria-hidden="true">←</span> Back
+    </button>
+  );
+}
+
 /** Page title row shared by every admin page. */
-export function PageHead({ title, sub, children }) {
+export function PageHead({ title, sub, onBack, children }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
+        <BackLink onBack={onBack} />
         <h1 className="text-[clamp(1.5rem,3vw,1.9rem)] leading-tight">{title}</h1>
         {sub && <p className="mt-1 mb-0 text-[15px] text-muted">{sub}</p>}
       </div>
