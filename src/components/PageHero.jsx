@@ -4,6 +4,7 @@ import Reveal from './ui/Reveal.jsx';
 import Eyebrow from './ui/Eyebrow.jsx';
 import Rail from './ui/Rail.jsx';
 import { Wrap } from './ui/Layout.jsx';
+import BackLink from './ui/BackLink.jsx';
 
 /**
  * Title band for inner pages: eyebrow, headline, rail, lede. It sits on the same white as the
@@ -22,6 +23,7 @@ export default function PageHero({ eyebrow, title, bold, description, noindex, c
       />
       <Wrap className="relative">
         <Reveal className="max-w-[900px]">
+          <BackLink className="mb-5 max-sm:mb-4" />
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <h1 className="text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.06] font-extrabold tracking-[-.025em] italic [overflow-wrap:anywhere]">
             {title} {bold && <b className="font-extrabold text-accent">{bold}</b>}
