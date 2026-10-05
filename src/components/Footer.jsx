@@ -39,6 +39,10 @@ export default function Footer() {
         <div className="flex flex-wrap justify-between gap-4 border-t py-6 text-sm">
           <span>Copyright © {new Date().getFullYear()} Faradigm® Ultracapacitors Pvt. Ltd. All rights reserved.</span>
           <span>Faradigm® is a registered trademark of Aartech Solonics Limited.</span>
+          <nav aria-label="Legal" className="flex gap-6">
+            <Link to="/privacy-policy" className={link}>Privacy Policy</Link>
+            <Link to="/terms-of-service" className={link}>Terms of Service</Link>
+          </nav>
         </div>
       </Wrap>
     </footer>

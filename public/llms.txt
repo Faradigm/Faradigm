@@ -23,4 +23,6 @@ The site is a single-page app: every page below needs JavaScript to render. Ever
 - [Service support](https://faradigm.vercel.app/support)
 - [News](https://faradigm.vercel.app/news)
 - [Contact](https://faradigm.vercel.app/contact): enquiry form; email info@faradigm.com, phone +91-9893021884
+- [Privacy Policy](https://faradigm.vercel.app/privacy-policy): what the site collects (contact form only, no analytics or tracking) and how to have it deleted
+- [Terms of Service](https://faradigm.vercel.app/terms-of-service)
 - Address: 35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046, India

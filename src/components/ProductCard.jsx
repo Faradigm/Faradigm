@@ -1,19 +1,30 @@
 import { Link } from 'react-router-dom';
-import { photoUrl, powerTag } from '../lib/catalog.js';
+import { CARD_W, DETAIL_W, photoUrl, powerTag, warmImage } from '../lib/catalog.js';
 import Reveal from './ui/Reveal.jsx';
 
-/** A catalogue product: photo, model, one-line description. The whole card opens the detail page. */
-export default function ProductCard({ product: p, delay = 0 }) {
+/**
+ * A catalogue product: photo, model, one-line description. The whole card opens the detail page.
+ * `eager` for the first cards on a page: they are on screen at once, so they skip lazy loading.
+ */
+export default function ProductCard({ product: p, delay = 0, eager = false }) {
+  // A touch or hover usually comes 100-300ms before the tap lands: start the detail photo then
+  const warm = () => warmImage(photoUrl(p, DETAIL_W));
   return (
     <Reveal delay={delay % 3} className="h-full">
       <Link
         to={`/products/${p.slug}`}
+        onPointerEnter={warm}
+        onTouchStart={warm}
+        onFocus={warm}
         className="group relative flex h-full flex-col overflow-hidden border bg-surface-raised transition-colors duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full"
       >
         <img
-          src={photoUrl(p, 640)}
+          src={photoUrl(p, CARD_W)}
           alt={p.sub ? `${p.model} — ${p.sub}` : p.model}
-          loading="lazy"
+          width="640"
+          height="360"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : 'auto'}
           decoding="async"
           className="aspect-[16/9] w-full bg-surface-alt object-cover object-top transition-transform duration-[600ms] group-hover:scale-[1.03]"
         />

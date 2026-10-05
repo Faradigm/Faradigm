@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { site } from '../data/content.js';
 import { ApiError, submitEnquiry } from '../lib/api.js';
 import { cn } from '../lib/env.js';
@@ -227,7 +227,7 @@ export default function Contact({ headless = false, index = '06' }) {
               />
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-[18px] border-t pt-5">
-                <small className="max-w-[340px] text-[13px] text-muted">Your message goes straight to our team. Prefer chat? WhatsApp us on {site.phonePlain}.</small>
+                <small className="max-w-[340px] text-[13px] text-muted">Your message goes straight to our team. Prefer chat? WhatsApp us on {site.phonePlain}. See how we handle your details in our <Link to="/privacy-policy" className="underline underline-offset-[3px] hover:text-ink">Privacy Policy</Link>.</small>
                 <Button type="submit" variant="accent" arrow lean disabled={sending} className="max-sm:w-full disabled:cursor-wait disabled:opacity-70">
                   {sending ? 'Sending…' : 'Send enquiry'}
                 </Button>

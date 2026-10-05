@@ -30,6 +30,9 @@ const SupportPage = named(company, 'SupportPage');
 const NewsPage = named(company, 'NewsPage');
 const ContactPage = named(company, 'ContactPage');
 const NotFound = named(company, 'NotFound');
+const legal = () => import('./pages/LegalPages.jsx');
+const PrivacyPage = named(legal, 'PrivacyPage');
+const TermsPage = named(legal, 'TermsPage');
 const shell = () => import('./pages/admin/AdminShell.jsx');
 const AdminRoot = named(shell, 'AdminRoot');
 const AdminGuard = named(shell, 'AdminGuard');
@@ -104,6 +107,8 @@ export default function App() {
         <Route path="support" element={<SupportPage />} />
         <Route path="news" element={<NewsPage />} />
         <Route path="contact" element={<ContactPage />} />
+        <Route path="privacy-policy" element={<PrivacyPage />} />
+        <Route path="terms-of-service" element={<TermsPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import Technology from '../components/Technology.jsx';
@@ -9,8 +10,9 @@ import Rail from '../components/ui/Rail.jsx';
 import LazyVideo from '../components/ui/LazyVideo.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
+import { cn } from '../lib/env.js';
 import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
-import { curvesUrl, isPlainSpec, photoUrl, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
+import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
 
 const grid = 'grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0';
 
@@ -29,9 +31,10 @@ function CatalogueBanner() {
   );
 }
 
-function Groups({ family }) {
+/** `eager`: this family is at the top of the page, so its first row of photos loads straight away. */
+function Groups({ family, eager = false }) {
   const { modelsOf } = useCatalog();
-  return family.groups.map((g) => (
+  return family.groups.map((g, gi) => (
     <div key={g.slug} id={g.slug} className="mb-14 last:mb-0">
       <Reveal>
         <h3 className="text-[clamp(1.3rem,2.4vw,1.7rem)]">{g.title}</h3>
@@ -39,7 +42,7 @@ function Groups({ family }) {
         <Rail className="mb-8 mt-4" />
       </Reveal>
       <div className={grid}>
-        {modelsOf(g).map((p, i) => <ProductCard key={p.slug} product={p} delay={i} />)}
+        {modelsOf(g).map((p, i) => <ProductCard key={p.slug} product={p} delay={i} eager={eager && gi === 0 && i < 3} />)}
       </div>
     </div>
   ));
@@ -68,14 +71,14 @@ export function ProductsPage() {
         </Wrap>
       </Section>
       {status === 'loading' && <div role="status" aria-busy="true" className="skel-in"><span className="sr-only">Loading products…</span><FamilySkel /><FamilySkel /></div>}
-      {categories.map((c) => (
+      {categories.map((c, ci) => (
         <Section key={c.slug} id={c.slug}>
           <Wrap>
             <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <h2 className="text-[clamp(1.8rem,3.6vw,2.6rem)] italic">{c.title}</h2>
               <Link to={`/products/category/${c.slug}`} className="font-semibold text-link underline underline-offset-[3px] hover:decoration-2">View this family →</Link>
             </Reveal>
-            <Groups family={c} />
+            <Groups family={c} eager={ci === 0} />
           </Wrap>
         </Section>
       ))}
@@ -106,7 +109,7 @@ export function ProductCategory() {
         <Wrap>
           {/* The page hero is the family's h1; the group titles below are h3 (as on /products) */}
           <h2 className="sr-only">{family.title} models</h2>
-          <Groups family={family} />
+          <Groups family={family} eager />
           <Reveal className="mt-14 flex flex-wrap gap-4">
             <Button href={site.catalogUrl} target="_blank" rel="noopener" arrow>Product catalogue (PDF)</Button>
             <Button to="/products" variant="secondary">All products</Button>
@@ -156,6 +159,29 @@ function SpecTable({ sections }) {
 }
 
 
+/**
+ * The product page's main image: not faded in, fetched first, and its box sized up front. Until the
+ * sharp copy arrives, the card copy (already cached from the list the visitor tapped) shows underneath.
+ */
+function DetailPhoto({ p }) {
+  const src = photoUrl(p, DETAIL_W);
+  const [loaded, setLoaded] = useState(() => isWarm(src)); // already downloaded: no placeholder needed
+  return (
+    <div className="reg border bg-surface-alt bg-cover bg-top" style={loaded ? undefined : { backgroundImage: `url("${photoUrl(p, CARD_W)}")` }}>
+      <img
+        src={src}
+        alt={p.sub ? `${p.model} — ${p.sub}` : p.model}
+        width="1320"
+        height="708"
+        fetchPriority="high"
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        className={cn('block h-auto w-full transition-opacity duration-300', !loaded && 'opacity-0')}
+      />
+    </div>
+  );
+}
+
 /** /products/:slug — one product: photo, headline figures, advantages, features, curves, full spec table. */
 export function ProductDetail() {
   const { slug } = useParams();
@@ -174,9 +200,7 @@ export function ProductDetail() {
 
       <Section className="pb-0">
         <Wrap className="grid grid-cols-[1.15fr_.85fr] items-start gap-[clamp(28px,4vw,56px)] max-md:grid-cols-1 *:min-w-0">
-          <Reveal className="reg border bg-surface-alt">
-            <img src={photoUrl(p, 1100)} alt={p.sub ? `${p.model} — ${p.sub}` : p.model} className="block h-auto w-full" />
-          </Reveal>
+          <DetailPhoto key={p.slug} p={p} />
           <Reveal delay={1}>
             <dl className="m-0 grid grid-cols-2 gap-px border bg-line max-sm:grid-cols-1">
               {facts.map(([k, v]) => (

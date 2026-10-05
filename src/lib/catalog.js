@@ -25,6 +25,22 @@ export const photoUrl = (p, width) => {
 };
 export const curvesUrl = (p, width) => optimize(p.curves || '', width);
 
+// The detail page's photo (1100 asks for the full-size file); cards ask for 640.
+export const DETAIL_W = 1100;
+export const CARD_W = 640;
+
+/** Starts downloading an image now, so it is already in the browser cache when an <img> asks for it. */
+const warmed = new Map();
+export const warmImage = (src) => {
+  if (!src || warmed.has(src)) return;
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = src;
+  warmed.set(src, img);
+};
+/** True once a warmed image has fully downloaded (so it can be shown without a placeholder). */
+export const isWarm = (src) => !!warmed.get(src)?.complete && warmed.get(src).naturalWidth > 0;
+
 /** "60KW@1500V EV DC Charging Power Module" -> "60KW@1500V" (empty when the line has no such prefix) */
 export const powerTag = (p) => {
   const tag = ((p.sub || '').match(/^\d+(\.\d+)?\s?KW(@[\w/]+)?/i)?.[0] || '').replace(/\s/g, '');
@@ -108,6 +124,17 @@ const writeCache = (list) => {
 
 // Started when this module loads rather than after the first render, to win back the mount time
 let firstRequest = fetchProducts();
+
+// Opened straight on a product page (a shared link, a phone coming back): the photo would otherwise wait
+// for the page chunk and the product list. Fetch it alongside them: the exact URL when this browser has
+// the list cached, else the bundled file every slug ships with.
+{
+  const slug = typeof location !== 'undefined' && location.pathname.match(/^\/products\/(?!category\/)([\w-]+)\/?$/)?.[1];
+  if (slug) {
+    const p = readCache()?.find((x) => x.slug === slug);
+    warmImage(p ? photoUrl(p, DETAIL_W) : `/products/${slug}.webp`);
+  }
+}
 firstRequest.catch(() => {}); // handled in the provider; this only stops an "unhandled rejection" warning
 
 export function CatalogProvider({ children }) {

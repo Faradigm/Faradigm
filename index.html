@@ -50,6 +50,8 @@
   "parentOrganization": { "@type": "Organization", "name": "Aartech Solonics Limited", "url": "https://aartechsolonics.com" }
 }
 </script>
+<!-- Product photos uploaded through the admin come from Cloudinary: open the connection early -->
+<link rel="preconnect" href="https://res.cloudinary.com">
 <!-- The header logo is only requested once the app script has run; preloading it starts the download with the page -->
 <link rel="preload" as="image" type="image/webp" href="/src/assets/logo-small.webp" fetchpriority="high">
 <!-- The opening intro's logo is the first big paint on every page load -->
