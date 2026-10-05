@@ -208,7 +208,6 @@ export default function ProductShowcase() {
               {techFeatures.slice(0, 4).map((f) => <li key={f} className={check}>{f}</li>)}
             </ul>
             <div className="flex flex-wrap gap-4">
-              <Button to="/products/faradigm-ultracapacitors" arrow>View the ultracapacitors</Button>
               <Button to="/contact?product=Faradigm%20Ultracapacitors" variant="secondary">Request a quote</Button>
             </div>
           </Feature>
@@ -226,7 +225,6 @@ export default function ProductShowcase() {
               ))}
             </dl>
             <div className="flex flex-wrap gap-4">
-              <Button to="/work/mil-grade-ultracapacitors" arrow>Read the case study</Button>
               <Button to="/contact?product=KranKing" variant="secondary">Request a quote</Button>
             </div>
           </Feature>

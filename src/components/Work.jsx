@@ -117,7 +117,8 @@ export default function Work({ headless = false, index = '03' }) {
           </SectionHead>
         )}
         {cases.map((c, i) => (
-          <CaseCard key={c.slug} c={c} n={String(i + 1).padStart(2, '0')} flip={i % 2 === 0} link />
+          // The "Read the case study" button shows on the /work page only, not in the home page section
+          <CaseCard key={c.slug} c={c} n={String(i + 1).padStart(2, '0')} flip={i % 2 === 0} link={headless} />
         ))}
       </Wrap>
     </Section>
