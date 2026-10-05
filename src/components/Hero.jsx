@@ -85,8 +85,9 @@ export default function Hero() {
 
       <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] items-center gap-14 max-lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] max-lg:gap-8 max-md:grid-cols-1 max-md:gap-12 *:min-w-0">
         <div>
-          <Reveal className="mb-6 inline-flex items-center gap-2 rounded-pill border bg-transparent py-1.5 pr-3.5 pl-1.5 font-mono text-xs tracking-[.06em] text-muted max-xs:text-[12.5px]">
-            <b className="shrink-0 rounded-pill bg-action px-2.5 py-1 font-mono text-[11px] font-medium tracking-[.12em] text-surface uppercase">JS55555</b>
+          {/* One line on every phone: the text shrinks with the screen (down to 9.5px at 320px) instead of wrapping */}
+          <Reveal className="mb-6 inline-flex max-w-full items-center gap-2 rounded-pill border bg-transparent py-1.5 pr-3.5 pl-1.5 font-mono text-xs tracking-[.06em] whitespace-nowrap text-muted max-sm:gap-1.5 max-sm:pr-3 max-sm:text-[clamp(9.5px,2.95vw,12px)] max-sm:tracking-normal">
+            <b className="shrink-0 rounded-pill bg-action px-2.5 py-1 font-mono text-[11px] font-medium tracking-[.12em] text-surface uppercase max-sm:px-2 max-sm:text-[clamp(9px,2.7vw,11px)] max-sm:tracking-[.08em]">JS55555</b>
             MIL grade qualified ultracapacitors
           </Reveal>
           <Reveal as="h1" delay={1} className="mb-6 text-[clamp(2.4rem,4.6vw,3.6rem)] max-xs:text-[2.3rem]">

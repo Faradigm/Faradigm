@@ -26,7 +26,7 @@ export default function ProductCard({ product: p, delay = 0, eager = false }) {
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : 'auto'}
           decoding="async"
-          className="aspect-[16/9] w-full bg-surface-alt object-cover object-top transition-transform duration-[600ms] group-hover:scale-[1.03]"
+          className="aspect-[16/9] w-full bg-white object-contain transition-transform duration-[600ms] group-hover:scale-[1.03]"
         />
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-baseline justify-between gap-3">

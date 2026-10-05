@@ -57,7 +57,7 @@ export default function ExploreGrid() {
                   height="531"
                   loading="lazy"
                   decoding="async"
-                  className="pointer-events-none mx-auto my-auto h-auto w-full max-w-[560px] py-4 mix-blend-multiply transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] [filter:brightness(1.12)_contrast(1.25)] [mask-image:radial-gradient(ellipse_55%_50%_at_50%_58%,#000_50%,transparent_78%)] group-hover:-translate-y-2 group-hover:scale-[1.04]"
+                  className="pointer-events-none mx-auto my-auto h-auto max-h-[300px] w-full max-w-[560px] object-contain py-4 transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-2 group-hover:scale-[1.04]"
                 />
               )}
               <div className="mt-auto flex items-end justify-between gap-4 border-t pt-5">
