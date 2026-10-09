@@ -39,6 +39,24 @@ export const trusted = [
 
 export const heroChecks = ['Made in India', 'Indian Army qualified', 'Trusted by DRDO Labs'];
 
+// The home page film: one scene per picture, in playing order. `img` names a file pair in src/assets/film
+// (a 1920px copy and a 960px "-sm" copy for phones); the first scene uses the site's own hero picture.
+// Pictures from Wikimedia Commons carry the credit their licence asks for.
+const commons = 'https://commons.wikimedia.org/wiki/File:';
+export const filmScenes = [
+  { id: 'storage', label: 'Storage at scale' },
+  { id: 'himalayas', label: 'Himalayas · −30 °C', img: 'himalayas', credit: { by: 'Yann Forget', licence: 'CC BY-SA 3.0', href: `${commons}Military_truck_convoy_on_the_Manali-Leh_Highway,_1.jpg` } },
+  { id: 'rajasthan', label: 'Rajasthan · +50 °C', img: 'rajasthan', credit: { by: 'Timothy A. Gonsalves', licence: 'CC BY-SA 4.0', href: `${commons}Sunset_Sand_Dunes_Jaisalmer_Dec14_DSC_6540.jpg` } },
+  { id: 'elevators', label: 'Elevators', img: 'elevators', credit: { by: 'Harrihealey02', licence: 'CC BY-SA 3.0', href: `${commons}Lift_shaft_of_a_hydraulic_elevator.jpg` } },
+  { id: 'ev', label: 'EV charging', img: 'ev-charging', credit: { by: 'iMahesh', licence: 'CC BY-SA 4.0', href: `${commons}Electric_car_charging_station_in_Begumpet,_Hyderabad.jpg` } },
+  { id: 'ups', label: 'Short duration UPS', img: 'ups', credit: { by: 'BalticServers.com', licence: 'CC BY-SA 3.0', href: `${commons}BalticServers_data_center.jpg` } },
+  { id: 'metro', label: 'Regenerative braking', img: 'metro', credit: { by: 'Historical Trains', licence: 'CC0', href: `${commons}Metro_Line_3_Rake_at_Aarey_Metro_Station.jpg` } },
+  { id: 'drives', label: 'Uninterrupted drives', img: 'drives', credit: { by: 'falco', licence: 'CC0', href: `${commons}Conveyor_system_in_a_factory.jpg` } },
+  { id: 'shutdown', label: 'Safe shutdown systems', img: 'shutdown', credit: { by: 'Magnetic Rahim', licence: 'CC BY-SA 4.0', href: `${commons}Power_plant_control_room.jpg` } },
+  { id: 'fuelcell', label: 'Fuel cell assist', img: 'fuel-cell', credit: { by: 'Syced', licence: 'CC0', href: `${commons}Hydrogen_fuel_cell_bus_in_Daiba.jpg` } },
+  { id: 'wind', label: 'Wind pitch control', img: 'wind', credit: { by: 'Jorge Láscar', licence: 'CC BY 2.0', href: `${commons}Wind_turbine_close-up_(4613873354).jpg` } },
+];
+
 export const heroCallouts = [
   { id: 'c1', title: '≤ 200V', text: 'Two-terminal interface', icon: 'bolt' },
   { id: 'c2', title: 'Low ESR', text: 'Built for pulse power', icon: 'pulse' },

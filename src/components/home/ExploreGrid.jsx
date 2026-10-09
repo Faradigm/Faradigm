@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { applicationTabs } from '../../data/content.js';
-import { photoUrl, useCatalog } from '../../lib/catalog.js';
+import { useCatalog } from '../../lib/catalog.js';
 import { cn } from '../../lib/env.js';
 import Reveal from '../ui/Reveal.jsx';
 import SectionHead from '../ui/SectionHead.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
 import usePauseOffscreen from '../../hooks/usePauseOffscreen.js';
+import ModuleScene from './ModuleScene.jsx';
 
 const tile =
   'group relative isolate flex h-full flex-col overflow-hidden border bg-surface-raised p-7 transition-colors duration-300 hover:border-brand-cyan max-sm:p-6 before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:origin-left before:scale-x-0 before:bg-[linear-gradient(90deg,#0093DD,#6A4BD8)] before:transition-transform before:duration-500 before:ease-[cubic-bezier(.16,1,.3,1)] hover:before:scale-x-100';
@@ -29,13 +30,12 @@ function Explore({ label = 'Explore', light = false }) {
 }
 
 /**
- * "Everything about our technology": a bento grid. Products is the big tile (a floating product photo
- * and the live model count); Solutions streams its applications; Work and Support are compact.
+ * "Everything about our technology": a bento grid. Products is the big tile (a 3D power module you can
+ * turn and open, and the live model count); Solutions streams its applications; Work and Support are compact.
  */
 export default function ExploreGrid() {
   const live = usePauseOffscreen(); // looping animations stop while off screen
   const { products } = useCatalog();
-  const hero = products.find((p) => p.slug === 'mxr150060bl') || products[0];
   const apps = applicationTabs[0].items;
 
   return (
@@ -47,28 +47,22 @@ export default function ExploreGrid() {
         <div className="grid grid-cols-4 grid-rows-[auto_auto] gap-5 max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0">
           {/* 01 Products: the big tile */}
           <Reveal className="col-span-2 row-span-2 max-sm:col-span-1">
-            <Link to="/products" className={cn(tile, 'min-h-[440px] max-sm:min-h-0')}>
+            {/* Not a link as a whole, so turning the model never leaves the page; the catalogue link sits at the bottom */}
+            <div className={cn(tile, 'min-h-[440px] max-sm:min-h-0')}>
               <Head n="01" title="Products" text="Low cost, prismatic, aqueous electrolyte ultracapacitors with one of the lowest ESR in the industry, plus power modules and energy storage." />
-              {hero && (
-                <img
-                  src={photoUrl(hero, 640)}
-                  alt=""
-                  width="990"
-                  height="531"
-                  loading="lazy"
-                  decoding="async"
-                  className="pointer-events-none mx-auto my-auto h-auto max-h-[300px] w-full max-w-[560px] object-contain py-4 transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-2 group-hover:scale-[1.04]"
-                />
-              )}
+              {/* A 3D power module: drag left or right to turn it, the lid lifts as you scroll */}
+              <ModuleScene />
               <div className="mt-auto flex items-end justify-between gap-4 border-t pt-5">
                 {products.length > 0 && (
                   <span className="font-mono text-[11px] tracking-[.14em] text-muted uppercase">
                     <strong className="mr-2 font-mono text-[1.9rem] leading-none font-medium tracking-normal text-heading">{products.length}</strong>models
                   </span>
                 )}
-                <Explore label="View the catalogue" />
+                <Link to="/products" className="ml-auto">
+                  <Explore label="View the catalogue" />
+                </Link>
               </div>
-            </Link>
+            </div>
           </Reveal>
 
           {/* 02 Solutions: applications stream past */}

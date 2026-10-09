@@ -26,7 +26,7 @@ const onArc = (t) => ({
 const at = (x, y) => ({ left: `${(x / 640) * 100}%`, top: `${((y + 18) / 418) * 100}%` });
 
 /**
- * Hero visual: plug the adapter into the switchboard, flip the switch, and the cell charges
+ * Charging demo (Faradigm® Ultracapacitors page): plug the adapter into the switchboard, flip the switch, and the cell charges
  * 0 -> 100% on a loop while power flows (current runs board -> cell). Drag or tap the plug;
  * Enter/Space work on both the plug and the switch. `running` is false while off screen.
  */

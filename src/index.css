@@ -70,14 +70,14 @@
   --animate-burst: burst .6s ease-out;
   --animate-full-ring: full-ring .9s ease-out;
   --animate-sheen: sheen 2.6s ease-in-out infinite;
-  --animate-wheel: wheel 1.8s ease-in-out infinite;
   --animate-marquee: marquee 34s linear infinite;
   --animate-blink: blink 1s steps(1) infinite;
   --animate-fade-up: fade-up .5s ease both;
   --animate-current: current 3.6s cubic-bezier(.45,0,.55,1) 1.8s infinite;
   --animate-wave: wave 2.2s linear infinite;
-  --animate-grid-move: grid-move 2.4s linear infinite;
   --animate-shimmer: shimmer 5s ease-in-out infinite;
+  --animate-film-pan: film-pan 7.5s linear forwards;
+  --animate-film-bar: film-bar 6s linear forwards;
   --animate-cell: cell 6s ease-in-out infinite;
   --animate-sweep: sweep 3.6s ease-in-out infinite alternate;
   --animate-scan: scan 5s linear infinite;
@@ -89,6 +89,9 @@
   --animate-hint-float: hint-float 2.4s ease-in-out infinite;
 
   @keyframes wire-flow { to { stroke-dashoffset: 18; } }
+  /* These animate `scale`/`translate` (not transform) so they line up with the scale-* utilities on the same elements */
+  @keyframes film-pan { from { scale: 1.03; translate: 0; } to { scale: 1.14; translate: -2.5% 0; } }
+  @keyframes film-bar { from { scale: 0 1; } to { scale: 1 1; } }
   @keyframes hint-ring { 0% { transform: scale(.9); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
   @keyframes hint-dash { to { stroke-dashoffset: -16; } }
   @keyframes hint-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -97,14 +100,12 @@
   @keyframes burst { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.8); } }
   @keyframes full-ring { 0% { opacity: .9; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.35); } }
   @keyframes sheen { 0% { transform: translateX(-90px); } 70%,100% { transform: translateX(230px); } }
-  @keyframes wheel { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
   @keyframes marquee { to { transform: translateX(-50%); } }
   @keyframes blink { 50% { opacity: 0; } }
   /* The ultracapacitor's charge surface slides one wave period; bubbles rise to the surface (--rise) */
   @keyframes wave { to { transform: translateX(-50px); } }
   /* Hero: the grid floor streams toward the viewer, a light sweeps the headline */
   /* Moved with transform (one 56px tile per loop) so the browser composites it instead of repainting the floor every frame */
-  @keyframes grid-move { from { transform: rotateX(64deg) translateY(0); } to { transform: rotateX(64deg) translateY(56px); } }
   /* "Storage for power" section: battery cells charge and discharge, a gauge marker sweeps its range,
      a scan line passes over the product photo, a waveform draws itself */
   @keyframes cell { 0%,100% { transform: scaleX(.16); } 45%,55% { transform: scaleX(1); } }
@@ -197,22 +198,6 @@
   .reg > .mk.tr { right: -7px; top: -7px; }
   .reg > .mk.bl { left: -7px; bottom: -7px; }
   .reg > .mk.br { right: -7px; bottom: -7px; }
-
-  /* Hero: a live field grid that follows the pointer, with + nodes on the intersections */
-  .efield {
-    position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background-image: linear-gradient(rgba(41,22,111,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(41,22,111,.09) 1px, transparent 1px);
-    background-size: 48px 48px; background-position: -1px -1px;
-    -webkit-mask-image: radial-gradient(circle 340px at var(--fx,72%) var(--fy,45%), #000 0, rgba(0,0,0,.35) 45%, transparent 72%);
-    mask-image: radial-gradient(circle 340px at var(--fx,72%) var(--fy,45%), #000 0, rgba(0,0,0,.35) 45%, transparent 72%);
-  }
-  .efield::after {
-    content: ""; position: absolute; inset: 0; opacity: .7;
-    background-image: radial-gradient(circle, var(--color-brand-cyan) 1.6px, transparent 2.2px);
-    background-size: 48px 48px; background-position: -24px -24px;
-    -webkit-mask-image: radial-gradient(circle 150px at var(--fx,72%) var(--fy,45%), #000, transparent 75%);
-    mask-image: radial-gradient(circle 150px at var(--fx,72%) var(--fy,45%), #000, transparent 75%);
-  }
 
   /* Loading skeletons (components/ui/Skeleton.jsx): grey blocks with a soft light sweeping across. The sweep
      moves with transform, so it never repaints the page. The skeleton fades in after a beat, so fast loads skip it. */
@@ -313,7 +298,7 @@
     .intro-sub { font-size: 11px; }
   }
 
-  /* Pause all hero motion while the hero is off screen */
+  /* Pause a section's motion while it is off screen (or paused by the visitor) */
   .is-paused, .is-paused *, .is-paused *::before, .is-paused *::after { animation-play-state: paused !important; }
 }
 
