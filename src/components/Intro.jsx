@@ -62,8 +62,8 @@ export default function Intro() {
         <div className="intro-logo">
           {/* Two sizes in public/brand (preloaded in index.html): 720 w for phones, 1360 w for wide or dense screens */}
           <img
-            src="/brand/faradigm-logo-colour-1360.webp"
-            srcSet="/brand/faradigm-logo-colour-720.webp 720w, /brand/faradigm-logo-colour-1360.webp 1360w"
+            src="/brand/faradigm-logo-1360.webp"
+            srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w"
             sizes="(max-width: 600px) 78vw, min(54vw, 680px)"
             alt="FaraDigm®"
             width="1360"

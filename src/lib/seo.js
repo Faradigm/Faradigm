@@ -36,7 +36,7 @@ export default function useSeo({ title, description, fullTitle, noindex = false 
   useEffect(() => {
     const t = fullTitle || (title ? `${title} | ${SITE}` : SITE);
     const d = (description || DEFAULT_DESCRIPTION).replace(/\s+/g, ' ').trim().slice(0, 300);
-    const url = `${window.location.origin}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`;
+    const url = `${import.meta.env.VITE_SITE_URL}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`;
     document.title = t;
     setMeta('name', 'description', d);
     setMeta('property', 'og:title', t);

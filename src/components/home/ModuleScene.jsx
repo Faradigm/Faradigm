@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../lib/env.js';
 
-const LOGO = '/brand/faradigm-logo-colour-1360.webp'; // large enough to stay sharp across the lid
+const LOGO = '/brand/faradigm-logo-1360.webp'; // large enough to stay sharp across the lid
 
 /**
  * The Products tile's 3D power module. The three.js code is fetched only when the tile comes near the
