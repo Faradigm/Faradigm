@@ -15,7 +15,7 @@ export default function Partner() {
             <h2 className="text-[clamp(1.7rem,3.4vw,2.6rem)] text-white italic">
               Let's build the future of <b className="font-extrabold">energy storage</b> together.
             </h2>
-            <p className="mt-4 mb-0 text-[1.02rem] text-[#BFBCCC]">
+            <p className="mt-4 mb-0 text-[1.02rem] text-[#BDBDD3]">
               We are open to strategic partnerships, collaborations and investments. Write to us and we will be happy to explore meaningful engagements.
             </p>
           </div>

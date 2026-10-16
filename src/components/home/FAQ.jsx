@@ -35,7 +35,8 @@ const faqs = [
   {
     q: 'How do I get a quote or start a project?',
     a: 'Share your energy storage pain point with us. Our team dives deep into your application and builds the right solution from technology options across the board. Use the form at the end of this page, or write to info@faradigm.com.',
-    link: { to: '/support', label: 'How we work' },
+    // link: { to: '/support', label: 'How we work' }, // Service Support page is hidden
+    link: { to: '/contact', label: 'Contact us' },
   },
 ];
 

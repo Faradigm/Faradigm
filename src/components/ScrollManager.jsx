@@ -29,14 +29,36 @@ export default function ScrollManager() {
     }
     const id = decodeURIComponent(hash.slice(1));
     let tries = 0;
+    let checks = 0;
     let timer;
+    // Images and sections above the target can still be loading while the smooth scroll runs, which
+    // pushes the target down and leaves it short. Re-check a few times and correct if it moved.
+    const settle = () => {
+      const el = document.getElementById(id);
+      if (!el || checks++ >= 6) return;
+      const off = el.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+      if (Math.abs(off) > 24) el.scrollIntoView({ behavior: checks < 2 ? 'smooth' : 'instant', block: 'start' });
+      timer = setTimeout(settle, 350);
+    };
     const seek = () => {
       const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      else if (tries++ < 30) timer = setTimeout(seek, 50);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        timer = setTimeout(settle, 700);
+      } else if (tries++ < 60) timer = setTimeout(seek, 50);
     };
     seek();
-    return () => clearTimeout(timer);
+    // A user scroll (wheel, touch, keys) stops the corrections so the page never fights them
+    const stop = () => { checks = Infinity; };
+    window.addEventListener('wheel', stop, { passive: true, once: true });
+    window.addEventListener('touchstart', stop, { passive: true, once: true });
+    window.addEventListener('keydown', stop, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchstart', stop);
+      window.removeEventListener('keydown', stop);
+    };
   }, [pathname, hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { applicationTabs } from '../../data/content.js';
-import { slugify } from '../../lib/slug.js';
+// import { slugify } from '../../lib/slug.js'; // used only by the hidden Solutions links
 import Reveal from '../ui/Reveal.jsx';
 import SectionHead from '../ui/SectionHead.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
@@ -28,7 +28,7 @@ function Bar({ value, text, strong, delay }) {
       <div className="h-2 flex-1 bg-white/8">
         <div
           // Grows to its length once the panel is revealed
-          className={`h-full w-0 transition-[width] duration-[1300ms] ease-[cubic-bezier(.16,1,.3,1)] group-data-[in]/reveal:w-[var(--bw)] ${strong ? 'bg-[linear-gradient(90deg,#0093DD,#5CC1F2)] shadow-[0_0_10px_rgba(0,147,221,.8)]' : 'bg-white/30'}`}
+          className={`h-full w-0 transition-[width] duration-[1300ms] ease-[cubic-bezier(.16,1,.3,1)] group-data-[in]/reveal:w-[var(--bw)] ${strong ? 'bg-[linear-gradient(90deg,#0098DE,#5CC4F4)] shadow-[0_0_10px_rgba(0,152,222,.8)]' : 'bg-white/30'}`}
           style={{ '--bw': `${value}%`, transitionDelay: `${delay}s` }}
         />
       </div>
@@ -41,12 +41,12 @@ function Bar({ value, text, strong, delay }) {
 function ComparePanel() {
   return (
     <Reveal delay={2} className="h-full">
-      <div data-theme="dark" className="relative isolate flex h-full flex-col overflow-hidden bg-brand-navy-deep p-7 text-white shadow-[0_40px_80px_-40px_rgba(26,14,74,.6)] max-sm:p-5">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_90%_0%,rgba(0,147,221,.32),transparent_70%),linear-gradient(rgba(92,193,242,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,193,242,.06)_1px,transparent_1px)] bg-[length:auto,24px_24px,24px_24px]" />
+      <div data-theme="dark" className="relative isolate flex h-full flex-col overflow-hidden bg-brand-navy-deep p-7 text-white shadow-[0_40px_80px_-40px_rgba(3,2,47,.6)] max-sm:p-5">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_90%_0%,rgba(0,152,222,.32),transparent_70%),linear-gradient(rgba(92,196,244,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.06)_1px,transparent_1px)] bg-[length:auto,24px_24px,24px_24px]" />
         <div className="flex items-center justify-between border-b border-white/10 pb-4 font-mono text-[10px] font-medium tracking-[.2em] text-white/60 uppercase">
           <span>Ultracapacitor vs battery</span>
           <span className="flex gap-4">
-            <span className="flex items-center gap-1.5"><i className="size-2 bg-brand-cyan shadow-[0_0_6px_#0093DD]" />UC</span>
+            <span className="flex items-center gap-1.5"><i className="size-2 bg-brand-cyan shadow-[0_0_6px_#0098DE]" />UC</span>
             <span className="flex items-center gap-1.5"><i className="size-2 bg-white/30" />Battery</span>
           </span>
         </div>
@@ -73,7 +73,7 @@ export default function WhyUltracapacitors() {
   const apps = applicationTabs[0].items.slice(0, 8);
   return (
     <Section id="why" className="isolate overflow-hidden bg-surface-alt">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(41,22,111,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(41,22,111,.05)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_80%_70%_at_50%_40%,#000_30%,transparent_90%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(6,4,72,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(6,4,72,.05)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_80%_70%_at_50%_40%,#000_30%,transparent_90%)]" />
       <Wrap>
         <SectionHead index="02" eyebrow="Why Faradigm®" title="Power that keeps up" bold="with your application.">
           Where a job needs a burst of power, a long life or a hard environment, an ultracapacitor does what a battery alone cannot.
@@ -83,7 +83,7 @@ export default function WhyUltracapacitors() {
           <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1 *:min-w-0">
             {reasons.map((r, i) => (
               <Reveal key={r.n} delay={i} className="h-full">
-                <div className="group relative flex h-full flex-col overflow-hidden border bg-white/85 p-6 backdrop-blur-sm transition-[translate,border-color] duration-500 ease-[cubic-bezier(.16,1,.3,1)] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:origin-left before:scale-x-0 before:bg-[linear-gradient(90deg,#0093DD,#6A4BD8)] before:transition-transform before:duration-500 hover:-translate-y-1 hover:border-brand-cyan/50 hover:before:scale-x-100">
+                <div className="group relative flex h-full flex-col overflow-hidden border bg-white/85 p-6 backdrop-blur-sm transition-[translate,border-color] duration-500 ease-[cubic-bezier(.16,1,.3,1)] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:origin-left before:scale-x-0 before:bg-[linear-gradient(90deg,#0098DE,#3B38C9)] before:transition-transform before:duration-500 hover:-translate-y-1 hover:border-brand-cyan/50 hover:before:scale-x-100">
                   <div className="flex items-start justify-between">
                     <span className="grid size-12 place-items-center bg-cyan-100 text-brand-cyan transition-colors duration-300 group-hover:bg-brand-cyan group-hover:text-white">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" className="size-6">{r.icon}</svg>
@@ -103,15 +103,17 @@ export default function WhyUltracapacitors() {
         <Reveal className="mt-16">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h3 className="m-0 text-[1.4rem]">Where they are used</h3>
-            <Link to="/solutions/proven" className="group inline-block py-2 font-mono text-xs font-medium tracking-[.16em] text-link uppercase">
-              All applications <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-1">→</span>
+            {/* was /solutions/proven (hidden): the Portfolio shows these applications at work */}
+            <Link to="/work" className="group inline-block py-2 font-mono text-xs font-medium tracking-[.16em] text-link uppercase">
+              See the portfolio <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-1">→</span>
             </Link>
           </div>
           <ul className="grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-xs:grid-cols-1">
             {apps.map((a, i) => (
               <li key={a}>
                 <Link
-                  to={`/solutions/proven#${slugify(a)}`}
+                  /* was: to={`/solutions/proven#${slugify(a)}`} (Solutions page is hidden) */
+                  to="/work"
                   className="group relative flex h-full items-center gap-3 overflow-hidden border bg-surface-raised px-4 py-3.5 text-[15px] font-medium text-ink transition-colors duration-300 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand-cyan before:transition-[width] before:duration-500 before:ease-[cubic-bezier(.16,1,.3,1)] hover:text-white hover:before:w-full"
                 >
                   <span className="relative font-mono text-[11px] text-brand-cyan transition-colors group-hover:text-white/80">{String(i + 1).padStart(2, '0')}</span>

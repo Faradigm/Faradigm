@@ -689,7 +689,7 @@ export function AdminProductForm() {
       </div>
 
       {/* Phones and tablets: the save bar stays pinned to the bottom of the screen */}
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t bg-surface px-5 py-3 shadow-[0_-4px_16px_rgba(26,14,74,.08)] max-sm:px-4 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t bg-surface px-5 py-3 shadow-[0_-4px_16px_rgba(3,2,47,.08)] max-sm:px-4 lg:hidden">
         <button type="submit" disabled={busy} className={btnPrimary}>{saveLabel}</button>
         <Link to={`${ADMIN_BASE}/products`} onClick={leave} className={btnGhost}>Cancel</Link>
         {dirty && <span className="ml-auto text-xs text-[#7A5200]">● Unsaved</span>}

@@ -29,7 +29,7 @@ export function startModule(host, { logoUrl, reduce, onReady }) {
   // soft contact shadow
   const sc = document.createElement('canvas'); sc.width = sc.height = 128;
   const sg = sc.getContext('2d'); const rg = sg.createRadialGradient(64, 64, 2, 64, 64, 64);
-  rg.addColorStop(0, 'rgba(26,14,74,.32)'); rg.addColorStop(1, 'rgba(26,14,74,0)'); sg.fillStyle = rg; sg.fillRect(0, 0, 128, 128);
+  rg.addColorStop(0, 'rgba(3,2,47,.32)'); rg.addColorStop(1, 'rgba(3,2,47,0)'); sg.fillStyle = rg; sg.fillRect(0, 0, 128, 128);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.72; scene.add(shadow);
 
@@ -97,8 +97,8 @@ export function startModule(host, { logoUrl, reduce, onReady }) {
   });
   // inside: power board, capacitors, magnetics, heat sinks
   const inside = new THREE.Group(); unit.add(inside);
-  const board = new THREE.Mesh(new THREE.BoxGeometry(W - 0.3, 0.04, D - 0.5), new THREE.MeshStandardMaterial({ color: 0x1E1660, roughness: 0.6 })); board.position.y = -0.2; inside.add(board);
-  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.42, 24), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x0093DD : 0x2A2A33, metalness: 0.4, roughness: 0.4 })); c.position.set(-1.6 + i * 0.32, 0.03, -0.9); inside.add(c); }
+  const board = new THREE.Mesh(new THREE.BoxGeometry(W - 0.3, 0.04, D - 0.5), new THREE.MeshStandardMaterial({ color: 0x0A0858, roughness: 0.6 })); board.position.y = -0.2; inside.add(board);
+  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.42, 24), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x0098DE : 0x2A2A33, metalness: 0.4, roughness: 0.4 })); c.position.set(-1.6 + i * 0.32, 0.03, -0.9); inside.add(c); }
   for (let i = 0; i < 2; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.6), new THREE.MeshStandardMaterial({ color: 0xB06A3B, metalness: 0.7, roughness: 0.35 })); t.position.set(0.6 + i * 0.95, 0.07, -0.6); inside.add(t); }
   for (const x0 of [-1.4, 0.5]) for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.5, 1.3), alu); f.position.set(x0 + i * 0.12, 0.07, 0.65); inside.add(f); }
 
@@ -197,7 +197,7 @@ export function startModule(host, { logoUrl, reduce, onReady }) {
     if (!reduce) fans.forEach((b, i) => { b.rotation.z -= dt * (9 + i); });
     const kw = 49.6 + Math.sin(t * 0.9) * 0.4;
     dg.fillStyle = '#05060C'; dg.fillRect(0, 0, 256, 128);
-    dg.fillStyle = '#5CC1F2'; dg.font = '500 54px "IBM Plex Mono", monospace'; dg.fillText(kw.toFixed(1), 24, 74);
+    dg.fillStyle = '#5CC4F4'; dg.font = '500 54px "IBM Plex Mono", monospace'; dg.fillText(kw.toFixed(1), 24, 74);
     dg.font = '500 22px "IBM Plex Mono", monospace'; dg.fillText('kW', 186, 74);
     dg.fillStyle = '#7C76A8'; dg.fillText('OUT 1500V', 24, 110); dtex.needsUpdate = true;
     renderer.render(scene, camera);

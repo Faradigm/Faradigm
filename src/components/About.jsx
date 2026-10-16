@@ -31,7 +31,7 @@ const log = [
 function CompanyLog() {
   return (
     <Reveal data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep text-white max-md:order-2 max-md:max-w-[560px]">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(55%_40%_at_100%_0%,rgba(0,147,221,.3),transparent_70%),radial-gradient(45%_35%_at_0%_100%,rgba(106,75,216,.25),transparent_70%),linear-gradient(rgba(92,193,242,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,193,242,.06)_1px,transparent_1px)] bg-[length:auto,auto,24px_24px,24px_24px]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(55%_40%_at_100%_0%,rgba(0,152,222,.3),transparent_70%),radial-gradient(45%_35%_at_0%_100%,rgba(59,56,201,.25),transparent_70%),linear-gradient(rgba(92,196,244,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.06)_1px,transparent_1px)] bg-[length:auto,auto,24px_24px,24px_24px]" />
       <div className="flex items-center justify-between border-b border-white/10 px-7 py-3.5 font-mono text-[10px] font-medium tracking-[.2em] text-white/60 max-sm:px-5">
         <span className="flex items-center gap-2.5"><i className="size-2 rounded-full bg-[#1FB978]" />FARADIGM® · COMPANY LOG</span>
         <span>EST. 2017</span>
@@ -45,7 +45,7 @@ function CompanyLog() {
 
       <ol className="relative m-0 list-none px-7 pt-7 pb-8 max-sm:px-5">
         {/* The timeline line draws itself down once the panel is revealed */}
-        <span aria-hidden="true" className="absolute top-9 bottom-12 left-[calc(1.75rem+5px)] w-px origin-top scale-y-0 bg-[linear-gradient(180deg,#0093DD,rgba(0,147,221,.2))] transition-transform delay-300 duration-[1600ms] ease-[cubic-bezier(.16,1,.3,1)] group-data-[in]/reveal:scale-y-100 max-sm:left-[calc(1.25rem+5px)]" />
+        <span aria-hidden="true" className="absolute top-9 bottom-12 left-[calc(1.75rem+5px)] w-px origin-top scale-y-0 bg-[linear-gradient(180deg,#0098DE,rgba(0,152,222,.2))] transition-transform delay-300 duration-[1600ms] ease-[cubic-bezier(.16,1,.3,1)] group-data-[in]/reveal:scale-y-100 max-sm:left-[calc(1.25rem+5px)]" />
         {log.map((e, i) => (
           <li key={e.title} className="relative grid grid-cols-[11px_minmax(0,1fr)] gap-5 pb-6 last:pb-0">
             <span
@@ -74,7 +74,7 @@ export default function About({ headless = false }) {
   const live = usePauseOffscreen(); // looping animations stop while off screen
   return (
     <Section ref={live} id="about" className="isolate overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(41,22,111,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(41,22,111,.045)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_75%_70%_at_60%_45%,#000_25%,transparent_85%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(6,4,72,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(6,4,72,.045)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_75%_70%_at_60%_45%,#000_25%,transparent_85%)]" />
       <Wrap className="grid grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)] items-center gap-[clamp(40px,6vw,88px)] max-md:grid-cols-1 *:min-w-0">
         <CompanyLog />
 

@@ -233,7 +233,7 @@ export default function Header() {
 
   // Touch tablets (>920px, no hover): the first tap opens the dropdown, the second follows the link
   const onTopClick = (e, i) => {
-    if (window.innerWidth > 920 && !canHover() && hover !== i) {
+    if (!menu[i].plain && window.innerWidth > 920 && !canHover() && hover !== i) {
       e.preventDefault();
       setHover(i);
     }
@@ -259,7 +259,7 @@ export default function Header() {
           <div
             onClick={closeAll}
             className={cn(
-              'fixed inset-0 -z-10 hidden bg-[rgba(26,14,74,.45)] backdrop-blur-sm transition-[opacity,visibility] duration-300',
+              'fixed inset-0 -z-10 hidden bg-[rgba(3,2,47,.45)] backdrop-blur-sm transition-[opacity,visibility] duration-300',
               drawer ? 'max-md:visible max-md:block max-md:opacity-100' : 'max-md:invisible max-md:block max-md:opacity-0',
             )}
           />
@@ -285,9 +285,9 @@ export default function Header() {
                 <div className="flex items-center">
                   <NavLink
                     to={item.to}
+                    end={item.to === '/'}
                     onClick={(e) => onTopClick(e, i)}
-                    aria-haspopup="true"
-                    aria-expanded={hover === i}
+                    {...(!item.plain && { 'aria-haspopup': 'true', 'aria-expanded': hover === i })}
                     className={({ isActive }) =>
                       cn(
                         'relative rounded-control px-3.5 py-2.5 font-sans text-[15px] font-medium text-muted transition-colors duration-200 hover:text-ink max-lg:px-2.5 max-lg:text-sm max-md:flex-1 max-md:px-0 max-md:py-3.5 max-md:text-[17px]',
@@ -300,7 +300,7 @@ export default function Header() {
                   >
                     {item.label}
                   </NavLink>
-                  <button
+                  {!item.plain && <button
                     type="button"
                     aria-label={`${accordion === i ? 'Collapse' : 'Expand'} ${item.label}`}
                     aria-expanded={accordion === i}
@@ -308,7 +308,7 @@ export default function Header() {
                     className="hidden size-11 place-items-center text-muted max-md:grid"
                   >
                     <Chevron open={accordion === i} />
-                  </button>
+                  </button>}
                 </div>
                 <MenuLayer item={item} index={i} active={current} open={open} swap={swap} geo={geo[i]} layerRef={(el) => { layers.current[i] = el; }} close={closeAll} />
                 {/* Mobile: the same groups as an accordion inside the drawer */}

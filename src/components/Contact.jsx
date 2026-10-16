@@ -78,7 +78,7 @@ function DirectLines() {
   ];
   return (
     <Reveal delay={1} data-theme="dark" className="relative isolate h-full overflow-hidden bg-brand-navy-deep text-white">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_100%_0%,rgba(0,147,221,.3),transparent_70%),linear-gradient(rgba(92,193,242,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,193,242,.06)_1px,transparent_1px)] bg-[length:auto,24px_24px,24px_24px]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_100%_0%,rgba(0,152,222,.3),transparent_70%),linear-gradient(rgba(92,196,244,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.06)_1px,transparent_1px)] bg-[length:auto,24px_24px,24px_24px]" />
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-3.5 font-mono text-[10px] font-medium tracking-[.2em] text-white/60">
         <span>DIRECT LINES</span>
         <span>MANDIDEEP · MP · INDIA</span>
@@ -171,7 +171,7 @@ export default function Contact({ headless = false, index = '06' }) {
 
   return (
     <Section id="contact" className="isolate overflow-hidden bg-surface text-ink">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(41,22,111,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(41,22,111,.045)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_80%_70%_at_40%_60%,#000_25%,transparent_85%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(6,4,72,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(6,4,72,.045)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_80%_70%_at_40%_60%,#000_25%,transparent_85%)]" />
       <Wrap>
         {!headless && <SectionHead index={index} eyebrow="Contact Us" title="Tell us about your" bold="application.">
           Whether it's a pain point, an OEM requirement or a partnership idea, our team would love to hear from you.

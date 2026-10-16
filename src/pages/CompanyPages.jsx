@@ -17,7 +17,11 @@ export function AboutPage() {
     <>
       <PageHero eyebrow="About Us" title="A decade of energy storage," bold="one clear focus." />
       <About headless />
+      {/* The Our Name and Testimonials pages are hidden, so their sections live here (About menu: #name, #trusted, #testimonials) */}
+      <Equation />
       <AartechParent />
+      <Trust />
+      <Testimonials index="04" />
       <Partner />
     </>
   );
@@ -59,7 +63,8 @@ export function SupportPage() {
             <h2 className="mb-4 text-[clamp(1.6rem,3vw,2.2rem)]">OEM application support</h2>
             <p className="text-muted">Our application development team will be happy to support your OEM application requirements.</p>
             <div className="mt-6 flex flex-wrap gap-4">
-              <Button to="/solutions/oem" arrow>OEM applications</Button>
+              {/* <Button to="/solutions/oem" arrow>OEM applications</Button> */}
+              <Button to="/contact" arrow>Tell us your requirement</Button>
               <Button to="/products/oem-ultracapacitors" variant="secondary">Other Ultracapacitor OEMs</Button>
             </div>
           </Reveal>

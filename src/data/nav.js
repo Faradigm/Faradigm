@@ -1,17 +1,26 @@
-import { applicationTabs, oemChips, processSteps, site } from './content.js';
+import { site } from './content.js';
+// Used only by the hidden menus below:
+// import { applicationTabs, processSteps } from './content.js';
 import { cases } from './cases.js';
-import { slugify } from '../lib/slug.js';
+// import { slugify } from '../lib/slug.js'; // used only by the hidden Solutions menu
 import { powerTag } from '../lib/catalog.js';
 
 // One entry per top-level menu item. Each has columns for its mega-menu dropdown:
 // a column has a heading (which links to a page) and a list of links.
 // A link is { label, to } for a page in this app, or { label, href } for mailto/tel/external.
 
-const tab = (id) => applicationTabs.find((t) => t.id === id);
-const appLinks = (id) => tab(id).items.map((label) => ({ label, to: `/solutions/${id}#${slugify(label)}` }));
+// Hidden with the Solutions menu:
+// const tab = (id) => applicationTabs.find((t) => t.id === id);
+// const appLinks = (id) => tab(id).items.map((label) => ({ label, to: `/solutions/${id}#${slugify(label)}` }));
 
-/** The mega-menu. The Products columns come from the live catalogue (published products only). */
+/**
+ * The mega-menu. The Products columns come from the live catalogue (published products only).
+ * The site shows five pages: Home, Products, About Us, Portfolio and Contact Us. Solutions, Service Support
+ * and News are commented out below (their pages are kept in the codebase, see App.jsx).
+ * An item with `plain: true` is a simple link with no dropdown.
+ */
 export const buildMenu = ({ categories, products }) => [
+  { label: 'Home', to: '/', plain: true, columns: [] },
   {
     label: 'Products',
     to: '/products',
@@ -32,6 +41,7 @@ export const buildMenu = ({ categories, products }) => [
       { label: 'Project UPLIFT', to: '/work/project-uplift' },
     ],
   },
+  /* Hidden: Solutions
   {
     label: 'Solutions',
     to: '/solutions/proven',
@@ -49,6 +59,7 @@ export const buildMenu = ({ categories, products }) => [
       },
     ],
   },
+  */
   {
     label: 'About Us',
     to: '/about',
@@ -62,17 +73,39 @@ export const buildMenu = ({ categories, products }) => [
           { label: 'Aartech Solonics Ltd. ↗', href: site.aartech },
         ],
       },
-      { title: 'Our Name', to: '/about/name', links: [{ label: 'How Faradigm® was coined', to: '/about/name' }] },
+      // The Our Name and Testimonials pages are hidden; the same sections now sit on the About page
+      // { title: 'Our Name', to: '/about/name', links: [{ label: 'How Faradigm® was coined', to: '/about/name' }] },
+      { title: 'Our Name', to: '/about#name', links: [{ label: 'How Faradigm® was coined', to: '/about#name' }] },
       {
         title: 'Trust',
-        to: '/about/testimonials',
+        to: '/about#trusted',
         links: [
-          { label: 'Trusted & validated by', to: '/about/testimonials#trusted' },
-          { label: 'Testimonials', to: '/about/testimonials#testimonials' },
+          { label: 'Trusted & validated by', to: '/about#trusted' },
+          { label: 'Testimonials', to: '/about#testimonials' },
         ],
       },
     ],
   },
+  {
+    label: 'Portfolio',
+    to: '/work',
+    columns: [
+      {
+        title: 'Case Studies',
+        to: '/work',
+        links: cases.map((c) => ({ label: c.title, meta: c.tag, to: `/work/${c.slug}` })),
+      },
+      {
+        title: 'Products in the field',
+        to: '/products/faradigm-ultracapacitors',
+        links: [
+          { label: 'Faradigm® Ultracapacitors', to: '/products/faradigm-ultracapacitors' },
+          { label: 'Other Ultracapacitor OEMs', to: '/products/oem-ultracapacitors' },
+        ],
+      },
+    ],
+  },
+  /* Hidden: Service Support and News
   {
     label: 'Service Support',
     to: '/support',
@@ -109,6 +142,7 @@ export const buildMenu = ({ categories, products }) => [
       { title: 'Updates', to: '/news#updates', links: [{ label: 'Company announcements', to: '/news#updates' }] },
     ],
   },
+  */
   {
     label: 'Contact Us',
     to: '/contact',

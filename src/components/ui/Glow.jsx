@@ -9,7 +9,7 @@ export default function Glow() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(420px_circle_at_var(--mx,50%)_var(--my,50%),rgba(0,147,221,.11),transparent_60%)] opacity-0 transition-opacity duration-[350ms] group-hover:opacity-100"
+      className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(420px_circle_at_var(--mx,50%)_var(--my,50%),rgba(0,152,222,.11),transparent_60%)] opacity-0 transition-opacity duration-[350ms] group-hover:opacity-100"
     />
   );
 }

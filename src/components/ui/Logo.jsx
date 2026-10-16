@@ -17,9 +17,9 @@ export default function Logo({ plate = false, priority = false, className }) {
         <img
           src={logo}
           alt="Faradigm® logo"
-          width="300"
-          height="100"
-          className={cn('h-9 w-auto max-sm:h-[30px]', !plate && 'mix-blend-multiply')}
+          width="480"
+          height="98"
+          className={cn('h-[30px] w-auto max-sm:h-[29px]', !plate && 'mix-blend-multiply')}
           {...(priority ? { fetchPriority: 'high' } : { loading: 'lazy', decoding: 'async' })}
           onError={() => setFailed(true)}
         />

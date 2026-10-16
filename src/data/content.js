@@ -139,21 +139,32 @@ export const footerColumns = [
       { to: '/work/project-uplift', label: 'Project UPLIFT' },
     ],
   },
+  // Hidden with the Solutions pages:
+  // {
+  //   title: 'Solutions',
+  //   links: [
+  //     { to: '/solutions/proven', label: 'Proven Capabilities' },
+  //     { to: '/solutions/radar', label: 'Under the Radar' },
+  //     { to: '/solutions/defence', label: 'Defence' },
+  //     { to: '/solutions/oem', label: 'OEM Applications' },
+  //   ],
+  // },
   {
-    title: 'Solutions',
+    title: 'Portfolio',
     links: [
-      { to: '/solutions/proven', label: 'Proven Capabilities' },
-      { to: '/solutions/radar', label: 'Under the Radar' },
-      { to: '/solutions/defence', label: 'Defence' },
-      { to: '/solutions/oem', label: 'OEM Applications' },
+      { to: '/work', label: 'All case studies' },
+      { to: '/work/mil-grade-ultracapacitors', label: 'Defence: KranKing' },
+      { to: '/work/project-uplift', label: 'Infrastructure: UPLIFT' },
     ],
   },
   {
     title: 'Company',
     links: [
+      { to: '/', label: 'Home' },
       { to: '/about', label: 'About Us' },
-      { to: '/support', label: 'Service Support' },
-      { to: '/news', label: 'News' },
+      // { to: '/support', label: 'Service Support' },
+      // { to: '/news', label: 'News' },
+      { to: '/contact', label: 'Contact Us' },
       { href: site.aartech, label: 'Aartech Solonics Ltd. ↗', external: true },
     ],
   },

@@ -52,9 +52,9 @@ function ProductWall({ products }) {
         ))}
       </div>
       {/* Keep the foreground readable: a deep vignette, a cyan glow and a fine grid over the wall */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_45%,rgba(26,14,74,.5),rgba(26,14,74,.88)_80%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(40%_35%_at_80%_20%,rgba(0,147,221,.28),transparent_70%),radial-gradient(35%_30%_at_12%_85%,rgba(106,75,216,.25),transparent_70%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(92,193,242,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(92,193,242,.07)_1px,transparent_1px)] bg-[length:48px_48px]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_45%,rgba(3,2,47,.5),rgba(3,2,47,.88)_80%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(40%_35%_at_80%_20%,rgba(0,152,222,.28),transparent_70%),radial-gradient(35%_30%_at_12%_85%,rgba(59,56,201,.25),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(92,196,244,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.07)_1px,transparent_1px)] bg-[length:48px_48px]" />
       <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
       <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
     </div>

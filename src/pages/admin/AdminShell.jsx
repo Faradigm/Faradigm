@@ -79,7 +79,7 @@ function AdminBrand({ compact = false }) {
   return (
     <Link to={ADMIN_BASE} aria-label="Faradigm admin dashboard" className={cn('group flex items-center', compact ? 'gap-2.5' : 'flex-col items-stretch gap-2')}>
       <span className={cn('flex items-center justify-center rounded-control bg-white ring-brand-cyan ring-offset-2 ring-offset-brand-navy-deep transition-shadow group-hover:ring-2 group-focus-visible:ring-2', compact ? 'h-9 px-2' : 'h-[60px] px-3')}>
-        <img src={logo} alt="Faradigm®" width="300" height="100" decoding="async" className={cn('w-auto', compact ? 'h-7' : 'h-11')} />
+        <img src={logo} alt="Faradigm®" width="480" height="98" decoding="async" className={cn('w-auto', compact ? 'h-5' : 'h-7')} />
       </span>
       <span className={cn('font-mono text-[10.5px] font-medium tracking-[.2em] text-brand-cyan uppercase', !compact && 'text-center')}>{compact ? 'Admin' : 'Admin panel'}</span>
     </Link>
@@ -264,7 +264,7 @@ export function AdminLogin() {
   return (
     <main className="grid min-h-screen place-items-center bg-surface-alt px-4">
       <form onSubmit={onSubmit} className="reg w-full max-w-[420px] border bg-surface p-8">
-        <img src={logo} alt="Faradigm®" width="300" height="100" className="mb-6 h-12 w-auto" />
+        <img src={logo} alt="Faradigm®" width="480" height="98" className="mb-6 h-8 w-auto" />
         <h1 className="mb-1 text-[1.6rem]">Admin sign in</h1>
         <p className="mb-6 text-sm text-muted">Enter your username, email and password.</p>
         {['username', 'email'].map((name) => (

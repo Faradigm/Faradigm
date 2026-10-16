@@ -9,7 +9,7 @@ import { caseBySlug, cases } from '../data/cases.js';
 export function WorkIndex() {
   return (
     <>
-      <PageHero eyebrow="Our Work" title="Application" bold="engineering.">
+      <PageHero eyebrow="Portfolio" title="Application" bold="engineering.">
         Proven in the harshest conditions and in everyday infrastructure.
       </PageHero>
       <Work headless />

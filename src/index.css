@@ -10,20 +10,20 @@
 /* ===== Role tokens — the same names flip between light and dark, so `bg-surface`,
    `text-ink` etc. follow whichever data-theme is nearest ===== */
 :root, [data-theme="light"] {
-  --surface:#FFFFFF; --surface-alt:#F4F4F8; --surface-raised:#FFFFFF;
-  --surface-highlight:#E9E6F3; --surface-panel:#1A0E4A;
-  --ink:#1E1A33; --ink-heading:#29166F; --ink-muted:#5E5A72; --ink-accent:#9C231B;
-  --link:#0070AD; --border:#DCDAE6; --border-control:#7C7894;
-  --focus-ring:#0093DD; --action-primary:#29166F; --action-hover:#1A0E4A;
-  --cyan-text:#0071B3; /* brand cyan, deepened to 4.5:1 on white for small text */
+  --surface:#FFFFFF; --surface-alt:#F4F4F9; --surface-raised:#FFFFFF;
+  --surface-highlight:#E6E6F2; --surface-panel:#03022F;
+  --ink:#12112B; --ink-heading:#060448; --ink-muted:#575670; --ink-accent:#B9060B;
+  --link:#0070AA; --border:#DADAE8; --border-control:#75748F;
+  --focus-ring:#0098DE; --action-primary:#060448; --action-hover:#03022F;
+  --cyan-text:#0073AE; /* brand cyan, deepened to 4.5:1 on white for small text */
 }
 [data-theme="dark"] {
-  --surface:#1A0E4A; --surface-alt:#221459; --surface-raised:#29166F;
-  --surface-highlight:#33217F; --surface-panel:#29166F;
-  --ink:#FFFFFF; --ink-heading:#FFFFFF; --ink-muted:#BFBCCC; --ink-accent:#F2958A;
-  --link:#5CC1F2; --border:#3F3567; --border-control:#8C83B8;
-  --focus-ring:#5CC1F2; --action-primary:#FFFFFF; --action-hover:#E9E6F3;
-  --cyan-text:#5CC1F2; /* brighter on the dark surfaces */
+  --surface:#03022F; --surface-alt:#0A0850; --surface-raised:#060448;
+  --surface-highlight:#17146A; --surface-panel:#060448;
+  --ink:#FFFFFF; --ink-heading:#FFFFFF; --ink-muted:#BDBDD3; --ink-accent:#FF5C61; /* logo red, lifted to 4.5:1+ on the dark navy */
+  --link:#5CC4F4; --border:#26245E; --border-control:#8482BA;
+  --focus-ring:#5CC4F4; --action-primary:#FFFFFF; --action-hover:#E6E6F2;
+  --cyan-text:#5CC4F4; /* brighter on the dark surfaces */
 }
 
 @custom-variant short-landscape (@media (max-height: 500px) and (orientation: landscape));
@@ -43,13 +43,13 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
   /* Brand colours are fixed; they never flip with the theme */
-  --color-brand-navy: #29166F;
-  --color-brand-navy-deep: #1A0E4A;
-  --color-brand-red: #9C231B;
-  --color-brand-cyan: #0093DD;
-  --color-navy-100: #E9E6F3;
-  --color-cyan-100: #E3F3FC;
-  --color-red-100: #F6E4E2;
+  --color-brand-navy: #060448;
+  --color-brand-navy-deep: #03022F;
+  --color-brand-red: #B9060B;
+  --color-brand-cyan: #0098DE;
+  --color-navy-100: #E6E6F2;
+  --color-cyan-100: #E2F4FC;
+  --color-red-100: #FBE3E3;
 
   /* The design inherits one 1.625 line-height from <body>; named sizes shouldn't override it */
   --text-xs--line-height: 1.625;
@@ -60,8 +60,8 @@
 
   --radius-control: 2px;
   --radius-pill: 999px;
-  --shadow-popover: 0 4px 16px rgba(26,14,74,.14);
-  --shadow-modal: 0 12px 40px rgba(26,14,74,.22);
+  --shadow-popover: 0 4px 16px rgba(3,2,47,.14);
+  --shadow-modal: 0 12px 40px rgba(3,2,47,.22);
   --container-page: 1200px;
 
   --animate-wire-flow: wire-flow .6s linear infinite;
@@ -264,7 +264,7 @@
   .intro-word { display: inline-block; overflow: hidden; padding: 0 .06em .08em; }
   .intro-word > span { display: inline-block; animation: intro-rise .7s cubic-bezier(.2,.7,.2,1) both; }
   .intro-sub {
-    margin: 0; font: 500 12px/16px var(--font-mono); text-transform: uppercase; color: #5E5A72;
+    margin: 0; font: 500 12px/16px var(--font-mono); text-transform: uppercase; color: #575670;
     animation: intro-track 1s cubic-bezier(.2,.7,.2,1) 2.3s both;
   }
   .intro-logo img { display: block; width: 100%; height: auto; }
@@ -275,7 +275,7 @@
   .intro-skip {
     position: absolute; right: max(16px, 3vw); bottom: max(20px, 4vh); cursor: pointer;
     font: 600 14px/1 var(--font-sans); color: var(--color-brand-navy); background: #FFFFFF;
-    border: 2px solid #7C7894; border-radius: 2px; padding: 12px 18px;
+    border: 2px solid #75748F; border-radius: 2px; padding: 12px 18px;
   }
   .intro-skip:hover { background: var(--color-navy-100); }
   .intro-skip:focus-visible { outline: 2px solid var(--color-brand-cyan); outline-offset: 2px; }
@@ -302,7 +302,7 @@
   .is-paused, .is-paused *, .is-paused *::before, .is-paused *::after { animation-play-state: paused !important; }
 }
 
-/* Accessible cyan text: the brand cyan (#0093DD) is only 3.4:1 on white, below the 4.5:1 small text needs.
+/* Accessible cyan text: the brand cyan (#0098DE) is only 3.4:1 on white, below the 4.5:1 small text needs.
    Text coloured with it follows the nearest theme instead: a deeper cyan on light surfaces, a brighter one
    on dark. Fills, borders and strokes keep the true brand cyan. (Unlayered, so it wins over the utility.) */
 .text-brand-cyan { color: var(--cyan-text); }

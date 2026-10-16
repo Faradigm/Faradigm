@@ -9,7 +9,7 @@ const variants = {
   primary: 'border-action bg-action text-surface hover:border-action-hover hover:bg-action-hover',
   secondary: 'border-action bg-transparent text-heading hover:bg-surface-highlight',
   // The red accent is the sales CTA only — one per layout
-  accent: 'border-brand-red bg-brand-red text-white hover:border-[#7E1C15] hover:bg-[#7E1C15]',
+  accent: 'border-brand-red bg-brand-red text-white hover:border-[#8A0408] hover:bg-[#8A0408]',
 };
 
 const magnetic = finePointer && !prefersReducedMotion;

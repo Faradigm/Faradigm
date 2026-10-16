@@ -35,9 +35,9 @@ export default function Equation() {
   );
 
   return (
-    <section aria-label="Name origin" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep py-[clamp(56px,7vw,88px)] text-white">
+    <section id="name" aria-label="Name origin" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep py-[clamp(56px,7vw,88px)] text-white">
       {/* Dark band: fine cyan grid, cyan and violet glows, a cyan hairline on top */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_85%_40%,rgba(0,147,221,.28),transparent_70%),radial-gradient(40%_65%_at_10%_80%,rgba(106,75,216,.25),transparent_70%),linear-gradient(rgba(92,193,242,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,193,242,.06)_1px,transparent_1px)] bg-[length:auto,auto,32px_32px,32px_32px]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_85%_40%,rgba(0,152,222,.28),transparent_70%),radial-gradient(40%_65%_at_10%_80%,rgba(59,56,201,.25),transparent_70%),linear-gradient(rgba(92,196,244,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.06)_1px,transparent_1px)] bg-[length:auto,auto,32px_32px,32px_32px]" />
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
       <Wrap>
         <div

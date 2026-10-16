@@ -212,7 +212,7 @@ function Team() {
               as="li"
               key={p.id || p.name}
               delay={i * 1.5}
-              className="group relative flex w-[calc((100%_-_2_*_clamp(20px,3vw,32px))/3)] flex-col border bg-surface-raised max-md:w-full transition-[opacity,translate,border-color,box-shadow] duration-300 before:absolute before:top-0 before:left-0 before:z-[2] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-500 before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:shadow-[0_24px_48px_-28px_rgba(26,14,74,.45)] hover:before:w-full"
+              className="group relative flex w-[calc((100%_-_2_*_clamp(20px,3vw,32px))/3)] flex-col border bg-surface-raised max-md:w-full transition-[opacity,translate,border-color,box-shadow] duration-300 before:absolute before:top-0 before:left-0 before:z-[2] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-500 before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:shadow-[0_24px_48px_-28px_rgba(3,2,47,.45)] hover:before:w-full"
             >
               <div className="relative overflow-hidden bg-navy-100">
                 <img
@@ -232,7 +232,7 @@ function Team() {
                   className={`absolute inset-0 origin-top bg-brand-navy-deep transition-transform duration-[900ms] ${ease} group-data-[in]/reveal:scale-y-0`}
                 />
                 {/* A soft navy fade at the foot ties the different photo backdrops together */}
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(0deg,rgba(26,14,74,.35),transparent)]" />
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(0deg,rgba(3,2,47,.35),transparent)]" />
               </div>
               <div className="flex flex-1 flex-col px-6 pt-5 pb-6">
                 <h3 className={`m-0 font-display text-[1.25rem] leading-tight font-semibold text-heading not-italic ${rise}`} style={stagger(i, 0.75, 0.15)}>{p.name}</h3>

@@ -24,7 +24,7 @@ function CatalogueBanner() {
     >
       <div className="max-w-[640px]">
         <h2 className="text-[clamp(1.4rem,2.6vw,2rem)] text-white italic">Product catalogue</h2>
-        <p className="mt-2 mb-0 text-[#BFBCCC]">The full range with specifications, in one PDF.</p>
+        <p className="mt-2 mb-0 text-[#BDBDD3]">The full range with specifications, in one PDF.</p>
       </div>
       <Button href={site.catalogUrl} target="_blank" rel="noopener" arrow>Open the catalogue (PDF)</Button>
     </Reveal>

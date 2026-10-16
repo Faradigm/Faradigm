@@ -80,7 +80,7 @@ export default function Hero() {
       {/* Navy shade: darkest behind the words on the left and along the bottom, lighter on the right so the picture shows */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(26,14,74,.92)_0%,rgba(26,14,74,.68)_42%,rgba(26,14,74,.16)_100%),linear-gradient(0deg,rgba(26,14,74,.85),rgba(26,14,74,0)_48%)] max-md:bg-[linear-gradient(90deg,rgba(26,14,74,.88),rgba(26,14,74,.6)),linear-gradient(0deg,rgba(26,14,74,.9),rgba(26,14,74,0)_60%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,2,47,.92)_0%,rgba(3,2,47,.68)_42%,rgba(3,2,47,.16)_100%),linear-gradient(0deg,rgba(3,2,47,.85),rgba(3,2,47,0)_48%)] max-md:bg-[linear-gradient(90deg,rgba(3,2,47,.88),rgba(3,2,47,.6)),linear-gradient(0deg,rgba(3,2,47,.9),rgba(3,2,47,0)_60%)]"
       />
 
       <Wrap className="pb-14 max-sm:pb-9">

@@ -18,16 +18,18 @@ const ProductCategory = named(catalog, 'ProductCategory');
 const ProductDetail = named(catalog, 'ProductDetail');
 const ProductFaradigm = lazy(() => import('./pages/ProductFaradigm.jsx'));
 const ProductOEM = lazy(() => import('./pages/ProductOEM.jsx'));
-const SolutionsPage = lazy(() => import('./pages/SolutionsPage.jsx'));
+// Hidden for now: the site shows only Home, Products, About, Portfolio (/work) and Contact.
+// The pages below are kept in the codebase; uncomment them (and their routes) to bring them back.
+// const SolutionsPage = lazy(() => import('./pages/SolutionsPage.jsx'));
 const work = () => import('./pages/WorkPages.jsx');
 const WorkIndex = named(work, 'WorkIndex');
 const CaseStudy = named(work, 'CaseStudy');
 const company = () => import('./pages/CompanyPages.jsx');
 const AboutPage = named(company, 'AboutPage');
-const NamePage = named(company, 'NamePage');
-const TrustPage = named(company, 'TrustPage');
-const SupportPage = named(company, 'SupportPage');
-const NewsPage = named(company, 'NewsPage');
+// const NamePage = named(company, 'NamePage');
+// const TrustPage = named(company, 'TrustPage');
+// const SupportPage = named(company, 'SupportPage');
+// const NewsPage = named(company, 'NewsPage');
 const ContactPage = named(company, 'ContactPage');
 const NotFound = named(company, 'NotFound');
 const legal = () => import('./pages/LegalPages.jsx');
@@ -97,15 +99,21 @@ export default function App() {
         <Route path="products/faradigm-ultracapacitors" element={<ProductFaradigm />} />
         <Route path="products/oem-ultracapacitors" element={<ProductOEM />} />
         <Route path="products/:slug" element={<ProductDetail />} />
+        {/* Hidden pages (see the note at the top of this file)
         <Route path="solutions" element={<Navigate to="/solutions/proven" replace />} />
         <Route path="solutions/:tab" element={<SolutionsPage />} />
+        */}
+        {/* Portfolio: the case studies. /portfolio is the friendly address; the pages live under /work */}
+        <Route path="portfolio" element={<Navigate to="/work" replace />} />
         <Route path="work" element={<WorkIndex />} />
         <Route path="work/:slug" element={<CaseStudy />} />
         <Route path="about" element={<AboutPage />} />
+        {/* Hidden pages; their content is folded into About (#name, #trusted, #testimonials)
         <Route path="about/name" element={<NamePage />} />
         <Route path="about/testimonials" element={<TrustPage />} />
         <Route path="support" element={<SupportPage />} />
         <Route path="news" element={<NewsPage />} />
+        */}
         <Route path="contact" element={<ContactPage />} />
         <Route path="privacy-policy" element={<PrivacyPage />} />
         <Route path="terms-of-service" element={<TermsPage />} />

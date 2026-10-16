@@ -38,7 +38,7 @@ export default function Process({ headless = false, index = '02' }) {
           <span
             aria-hidden="true"
             className={cn(
-              'absolute top-[21px] left-[6%] z-[2] size-7 rounded-pill bg-[radial-gradient(circle,#fff_0_4px,rgba(92,193,242,.85)_5px,rgba(0,147,221,.25)_9px,transparent_14px)] opacity-0 max-lg:hidden',
+              'absolute top-[21px] left-[6%] z-[2] size-7 rounded-pill bg-[radial-gradient(circle,#fff_0_4px,rgba(92,196,244,.85)_5px,rgba(0,152,222,.25)_9px,transparent_14px)] opacity-0 max-lg:hidden',
               lit && 'animate-current',
             )}
           />

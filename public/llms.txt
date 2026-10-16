@@ -10,18 +10,20 @@ The site is a single-page app: every page below needs JavaScript to render. Ever
 - [Faradigm® Ultracapacitors](https://faradigm.vercel.app/products/faradigm-ultracapacitors): low cost, prismatic, aqueous electrolyte ultracapacitors with one of the lowest ESR in the industry
 - [Other Ultracapacitor OEMs](https://faradigm.vercel.app/products/oem-ultracapacitors): OEM ultracapacitors integrated case by case
 
-## Solutions and work
+## Portfolio
 
-- [Applications](https://faradigm.vercel.app/solutions/proven): proven capabilities, under-the-radar and defence applications
-- [Application engineering](https://faradigm.vercel.app/work): case studies
+<!-- Hidden page: - [Applications](https://faradigm.vercel.app/solutions/proven): proven capabilities, under-the-radar and defence applications -->
+- [Portfolio](https://faradigm.vercel.app/work): application engineering case studies
 - [MIL Grade Ultracapacitors (KranKing)](https://faradigm.vercel.app/work/mil-grade-ultracapacitors): qualified by the Indian Army as a jump-start device for Class A vehicles
 - [Project UPLIFT](https://faradigm.vercel.app/work/project-uplift): energy savings in high-rise elevators
 
 ## Company
 
 - [About](https://faradigm.vercel.app/about)
+<!-- Hidden pages:
 - [Service support](https://faradigm.vercel.app/support)
 - [News](https://faradigm.vercel.app/news)
+-->
 - [Contact](https://faradigm.vercel.app/contact): enquiry form; email info@faradigm.com, phone +91-9893021884
 - [Privacy Policy](https://faradigm.vercel.app/privacy-policy): what the site collects (contact form only, no analytics or tracking) and how to have it deleted
 - [Terms of Service](https://faradigm.vercel.app/terms-of-service)

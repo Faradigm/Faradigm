@@ -93,7 +93,7 @@ export default function Solutions({ tab, headless = false }) {
                   <div data-theme="dark" className="relative animate-fade-up overflow-hidden bg-surface-panel p-10 text-white max-sm:p-7">
                     <BigFigure value={t.big} animate={touched.current} />
                     <h3 className="mt-3.5 mb-3 text-[1.6rem] text-white">{t.heading}</h3>
-                    <p className="m-0 text-[#BFBCCC]">{t.text}</p>
+                    <p className="m-0 text-[#BDBDD3]">{t.text}</p>
                   </div>
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] content-start gap-3.5 max-sm:grid-cols-1">
                     {t.items ? (
