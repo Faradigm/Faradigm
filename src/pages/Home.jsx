@@ -1,40 +1,31 @@
 import useSeo from '../lib/seo.js';
 import Hero from '../components/Hero.jsx';
-import Stats from '../components/Stats.jsx';
 import Trust from '../components/Trust.jsx';
 import Testimonials from '../components/Testimonials.jsx';
-import Partner from '../components/Partner.jsx';
 import Contact from '../components/Contact.jsx';
-import ProductShowcase from '../components/home/ProductShowcase.jsx';
-import FeaturedProducts from '../components/home/FeaturedProducts.jsx';
-import ExploreGrid from '../components/home/ExploreGrid.jsx';
-import WhyUltracapacitors from '../components/home/WhyUltracapacitors.jsx';
-import FAQ from '../components/home/FAQ.jsx';
-import About from '../components/About.jsx';
+import Areas from '../components/home/Areas.jsx';
+import DCChain from '../components/home/DCChain.jsx';
+import Why from '../components/home/Why.jsx';
 import Equation from '../components/Equation.jsx';
-import Work from '../components/Work.jsx';
 import Process from '../components/Process.jsx';
 
 export default function Home() {
-  useSeo({ fullTitle: 'Faradigm® Ultracapacitors | Energy Storage, Made in India' });
+  useSeo({ fullTitle: 'Faradigm® | Direct Current Specialist: Energy Storage & Power Converters' });
   return (
     <>
       <Hero />
-      <Stats />
       <Trust />
-      <FeaturedProducts />
-      <ProductShowcase />
-      <WhyUltracapacitors />
-      <About />
+      {/* How the range fits together (the DC chain), then why FaraDigm, then what we do */}
+      <DCChain />
+      <Why />
+      <Areas />
+      {/* How we work with a customer, straight after what we make */}
+      <Process index="01" />
+      <Testimonials index="02" />
+      {/* Where the name comes from, just before the enquiry form */}
       <Equation />
-      <ExploreGrid />
-      <Work index="04" />
-      <Process index="05" />
-      <FAQ />
-      <Testimonials index="07" />
-      <Partner />
       {/* Enquiry form on the landing page itself */}
-      <Contact index="08" />
+      <Contact index="03" />
     </>
   );
 }

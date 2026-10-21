@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import heroBg from '../assets/hero-bg.webp';
 import heroBgSmall from '../assets/hero-bg-sm.webp';
-import { filmScenes, heroChecks } from '../data/content.js';
+import { areaNames, filmScenes } from '../data/content.js';
 import { cn, hasIntersectionObserver, prefersReducedMotion } from '../lib/env.js';
 import Reveal from './ui/Reveal.jsx';
 import Rail from './ui/Rail.jsx';
@@ -15,17 +15,17 @@ const sources = filmScenes.map((s) =>
   s.img ? { large: film(s.img), small: film(`${s.img}-sm`) } : { large: heroBg, small: heroBgSmall },
 );
 
-const pad = (n) => String(n).padStart(2, '0');
+// How long each scene shows before the next fades in
+const SCENE_MS = 6000;
 
 /**
  * The home page hero as a short film: full-screen pictures of where FaraDigm storage works cross-fade under
- * a navy shade, each slowly panning, with a progress bar per scene. A scene's bar filling up is what moves
- * the film on, so pausing (the button, or the hero scrolling off screen) freezes the picture and the bar together.
+ * a navy shade, each slowly panning. The film moves on by itself and stops while the hero is off screen;
+ * with reduced motion it stays on the first picture.
  */
 export default function Hero() {
   const heroRef = useRef(null);
   const [visible, setVisible] = useState(true);
-  const [playing, setPlaying] = useState(!prefersReducedMotion);
   // The scene showing, and the one before it (still fading out, so it keeps its pan)
   const [[scene, prev], setScenes] = useState([0, -1]);
   // Scenes whose picture may be downloaded: the current one and the next, so each is ready before its turn
@@ -38,12 +38,17 @@ export default function Hero() {
     return () => io.disconnect();
   }, []);
 
-  const show = (n) => {
-    if (n === scene) return;
-    setScenes([n, scene]);
-    setLoaded((had) => (had.has(n) && had.has((n + 1) % filmScenes.length) ? had : new Set([...had, n, (n + 1) % filmScenes.length])));
-  };
-  const next = () => show((scene + 1) % filmScenes.length);
+  // Next scene after SCENE_MS; the timer restarts from scratch whenever the hero comes back on screen
+  useEffect(() => {
+    if (prefersReducedMotion || !visible) return undefined;
+    const t = setTimeout(() => {
+      const n = (scene + 1) % filmScenes.length;
+      setScenes([n, scene]);
+      setLoaded((had) => (had.has(n) && had.has((n + 1) % filmScenes.length) ? had : new Set([...had, n, (n + 1) % filmScenes.length])));
+    }, SCENE_MS);
+    return () => clearTimeout(t);
+  }, [scene, visible]);
+
   const current = filmScenes[scene];
 
   return (
@@ -51,11 +56,10 @@ export default function Hero() {
       ref={heroRef}
       id="home"
       data-theme="dark"
-      aria-roledescription="carousel"
       aria-label="FaraDigm at work"
       className={cn(
         'relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] max-sm:pt-[100px] short-landscape:min-h-0 short-landscape:pt-[100px]',
-        (!visible || !playing) && 'is-paused',
+        !visible && 'is-paused',
       )}
     >
       {/* The pictures. Only the current one is opaque; the one before it fades out underneath. */}
@@ -85,95 +89,41 @@ export default function Hero() {
 
       <Wrap className="pb-14 max-sm:pb-9">
         <div className="max-w-[660px]">
-          {/* One line on every phone: the text shrinks with the screen (down to 9.5px at 320px) instead of wrapping */}
-          <Reveal className="mb-6 inline-flex max-w-full items-center gap-2 rounded-pill border border-white/30 py-1.5 pr-3.5 pl-1.5 font-mono text-xs tracking-[.06em] whitespace-nowrap text-muted max-sm:gap-1.5 max-sm:pr-3 max-sm:text-[clamp(9.5px,2.95vw,12px)] max-sm:tracking-normal">
-            <b className="shrink-0 rounded-pill bg-action px-2.5 py-1 font-mono text-[11px] font-medium tracking-[.12em] text-brand-navy uppercase max-sm:px-2 max-sm:text-[clamp(9px,2.7vw,11px)] max-sm:tracking-[.08em]">JS55555</b>
-            MIL grade qualified ultracapacitors
+          {/* The three areas: one line on wide screens, stacked one per line on phones (where the dots are dropped) */}
+          <Reveal as="p" className="mt-0 mb-6 inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-pill border border-white/30 px-4 py-1.5 font-mono text-xs leading-5 tracking-[.12em] text-white uppercase max-sm:flex-col max-sm:items-start max-sm:gap-y-0.5 max-sm:rounded-[14px] max-sm:px-3.5 max-sm:py-2 max-sm:text-[10.5px] max-sm:tracking-[.08em]">
+            {areaNames.map((name, i) => (
+              <span key={name} className="inline-flex items-center gap-x-2.5">
+                {i > 0 && <i aria-hidden="true" className="text-[#5CC4F4] not-italic max-sm:hidden">·</i>}
+                {name}
+              </span>
+            ))}
           </Reveal>
-          <Reveal as="h1" delay={1} className="mb-6 text-[clamp(2.5rem,5.2vw,4.4rem)] leading-[1.02] tracking-[-.025em] max-xs:text-[2.3rem]">
-            Ushering a{' '}
-            {/* The key phrase gets a charging underline once the headline is revealed */}
-            <span className="text-accent transition-[background-size] delay-700 duration-[1200ms] ease-[cubic-bezier(.2,.7,.2,1)] [background:linear-gradient(var(--color-brand-cyan),var(--color-brand-cyan))_0_92%/0_4px_no-repeat] group-data-[in]/reveal:[background-size:100%_4px]">
-              paradigm change
-            </span>{' '}
-            in{' '}
-            {/* A band of cyan light sweeps across the words every few seconds */}
-            <span className="animate-shimmer bg-[linear-gradient(100deg,var(--ink-heading)_40%,var(--color-brand-cyan)_50%,var(--ink-heading)_60%)] bg-[length:200%_100%] bg-clip-text pr-[.08em] text-transparent">
-              energy storage.
-            </span>
+          {/* Shown in capitals by CSS; the text itself stays in sentence case, which is what search engines and screen readers get */}
+          <Reveal as="h1" delay={1} className="mb-6 text-[clamp(2.5rem,5.2vw,4.4rem)] leading-[1.02] tracking-[-.025em] uppercase max-xs:text-[2.3rem]">
+            <span className="block">Direct current</span>{' '}
+            <span className="text-accent">specialist</span>
+            <span className="text-brand-cyan">.</span>
           </Reveal>
-          <Rail short />
-          <Reveal as="p" delay={2} className="mb-9 max-w-[560px] text-xl leading-[30px] text-[#E4E1F0] max-sm:text-[1.05rem] max-sm:leading-[1.6]">
-            Ultracapacitors, power modules and energy storage systems, made in India. Trusted by the Indian Army and DRDO labs for pulse power, engine starting and backup power.
+          {/* One rail under the headline, drawn like the logo's: + in the middle, then − */}
+          <Rail short className="mb-6" />
+          <Reveal as="p" delay={2} className="mb-9 max-w-[600px] text-xl leading-[30px] text-[#E4E1F0] max-sm:text-[1.05rem] max-sm:leading-[1.6] [&_b]:font-semibold [&_b]:text-white">
+            One specialist for the whole DC chain: the <b>storage device</b> that holds the energy, the <b>system</b> that puts it to work and the <b>converter</b> that delivers it. Made in India.
           </Reveal>
           <Reveal delay={3} className="flex flex-wrap gap-4">
             <Button to="/products" arrow lean className="max-sm:flex-auto">Explore products</Button>
             <Button to="/contact" variant="secondary" lean className="max-sm:flex-auto">Contact us</Button>
           </Reveal>
-          <Reveal as="ul" delay={3} className="mt-9 flex flex-wrap gap-x-6 gap-y-3 max-sm:mt-7 max-sm:gap-x-[18px] max-sm:gap-y-2.5">
-            {heroChecks.map((c) => (
-              <li key={c} className="inline-flex items-center gap-2.5 text-sm leading-5 text-[#D7D2EE] max-sm:text-[13.5px]">
-                <span className="grid size-5 shrink-0 place-items-center bg-white/10 text-xs font-semibold text-brand-cyan">✓</span>
-                {c}
-              </li>
-            ))}
-          </Reveal>
         </div>
       </Wrap>
 
-      {/* The scene bar: what is showing, whose photo it is, a pause button, and one bar per scene to jump to */}
-      <Wrap className="pb-7 max-sm:pb-6">
-        <div className="mb-2.5 flex items-center gap-x-4 gap-y-1 max-sm:flex-wrap">
-          <button
-            type="button"
-            onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? 'Pause the film' : 'Play the film'}
-            className="grid size-9 shrink-0 place-items-center rounded-full border-[1.5px] border-white/60 text-white transition-colors duration-200 hover:border-white hover:bg-white/10"
-          >
-            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="size-3.5">
-              {playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M5 3l8 5-8 5z" />}
-            </svg>
-          </button>
-          <p aria-live={playing ? 'off' : 'polite'} className="m-0 flex min-w-0 items-baseline gap-3.5 font-mono text-xs leading-tight font-medium tracking-[.14em] text-white uppercase max-sm:text-[11px]">
-            <span className="text-[#B9B2DE]">{pad(scene + 1)} / {pad(filmScenes.length)}</span>
-            <span className="truncate">{current.label}</span>
-          </p>
-          {current.credit && (
-            <a
-              href={current.credit.href}
-              target="_blank"
-              rel="noopener"
-              className="ml-auto font-mono text-[10.5px] tracking-[.04em] text-white/55 transition-colors hover:text-white max-sm:ml-[52px] max-sm:w-full"
-            >
-              Photo: {current.credit.by} · {current.credit.licence}
-            </a>
-          )}
-        </div>
-        <div className="grid gap-2 max-sm:gap-1" style={{ gridTemplateColumns: `repeat(${filmScenes.length}, minmax(0, 1fr))` }}>
-          {filmScenes.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => show(i)}
-              aria-label={`Scene ${i + 1}: ${s.label}`}
-              aria-current={i === scene || undefined}
-              className="group/bar py-2"
-            >
-              <i className="block h-0.5 overflow-hidden bg-white/25 transition-colors group-hover/bar:bg-white/45">
-                <span
-                  key={i === scene ? `run-${scene}` : 'idle'}
-                  onAnimationEnd={i === scene ? next : undefined}
-                  className={cn(
-                    'block h-full origin-left bg-white',
-                    i < scene ? 'scale-x-100' : 'scale-x-0',
-                    // With reduced motion the film stays put: the current bar is simply full
-                    i === scene && (prefersReducedMotion ? 'scale-x-100' : 'animate-film-bar'),
-                  )}
-                />
-              </i>
-            </button>
-          ))}
-        </div>
+      {/* Credit for the photo showing, as its licence asks. The row keeps its height when a scene has no credit,
+          so the words above don't move as the film plays. */}
+      <Wrap className="flex h-10 items-start justify-end">
+        {current.credit && (
+          <a href={current.credit.href} target="_blank" rel="noopener" className="font-mono text-[10.5px] tracking-[.04em] text-white/55 transition-colors hover:text-white">
+            Photo: {current.credit.by} · {current.credit.licence}
+          </a>
+        )}
       </Wrap>
     </section>
   );

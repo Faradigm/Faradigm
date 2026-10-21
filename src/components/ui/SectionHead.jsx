@@ -1,6 +1,7 @@
 import Reveal from './Reveal.jsx';
 import Eyebrow from './Eyebrow.jsx';
 import Rail from './Rail.jsx';
+import SplitWords from './SplitWords.jsx';
 
 /** Eyebrow, headline, rail and optional lede, with a ghost index numeral behind. */
 export default function SectionHead({ index, eyebrow, title, bold, children }) {
@@ -11,7 +12,7 @@ export default function SectionHead({ index, eyebrow, title, bold, children }) {
     >
       <Eyebrow type>{eyebrow}</Eyebrow>
       <h2 className="text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.04] font-extrabold tracking-[-.025em] italic">
-        {title} <b className="font-extrabold">{bold}</b>
+        <SplitWords text={title} /> <b className="font-extrabold"><SplitWords text={bold} start={String(title).split(' ').length} /></b>
       </h2>
       <Rail short />
       {children && <p className="mt-5 text-xl leading-[30px] text-muted">{children}</p>}

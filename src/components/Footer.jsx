@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr] gap-10 pb-14 max-lg:grid-cols-2 max-sm:grid-cols-1 max-sm:gap-8 *:min-w-0">
           <div>
             <Logo plate className="inline-flex" />
-            <p className="mt-[18px] mb-0 max-w-[340px]">Ushering a paradigm change in energy storage. Best-in-class ultracapacitor technologies, made in India.</p>
+            <p className="mt-[18px] mb-0 max-w-[340px]">Direct current specialist. Energy storage devices, energy storage applications and power converters, made in India.</p>
           </div>
           {footerColumns.map((col) => (
             <div key={col.title}>

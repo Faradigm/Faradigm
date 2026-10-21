@@ -13,19 +13,116 @@ export const site = {
     'https://www.google.com/maps/search/?api=1&query=35-A%2F36%2C+Sector+B%2C+Industrial+Area%2C+Mandideep%2C+Madhya+Pradesh+462046',
 };
 
-export const stats = [
-  { id: 'inc', delay: 0, parts: [{ count: 2017 }], caption: 'Incorporated, after almost a decade of work in energy storage' },
+// The three areas FaraDigm works in: the hero badge and the home page area cards use these names
+export const areaNames = ['Energy storage devices', 'Energy storage applications', 'Power converters'];
+
+// The home page areas and the products page range: a short line per area, then its products with a photo,
+// one line and two or three key figures (from the FaraDigm product booklet and company presentation).
+// Photos sit in public/range. `also` names products in the area that have no photo yet.
+// `to` is where the card links: an enquiry with the product filled in, or the catalogue for the power modules.
+const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
+export const areas = [
   {
-    id: 'save', delay: 1,
-    parts: [{ em: '>' }, { count: 25 }, { em: '%' }],
-    caption: 'Energy savings in high-rise elevators with Project UPLIFT',
+    id: 'devices',
+    title: 'Energy Storage Devices',
+    text: 'Power on demand: ultracapacitors that recharge in seconds, built for pulse power and the cold.',
+    also: 'Battery energy storage (BESS)',
+    items: [
+      {
+        id: 'kranking-module', name: 'KranKing ultracapacitor module', tag: 'Engine cranking',
+        img: '/range/kranking-module.webp', w: 640, h: 448, fit: 'contain',
+        text: 'Ultracapacitors that crank IC engines where batteries give up in the cold.',
+        specs: ['12 / 24 V', '>300,000 cycles'],
+      },
+      {
+        id: 'sbatr', name: 'SBATR supercapacitor bank', tag: 'Airborne',
+        img: '/range/sbatr.webp', w: 627, h: 460,
+        text: 'A rugged supercapacitor bank for airborne pulse loads.',
+        specs: ['160 V · 60 F', '≥16 kW pulse', 'JS55555'],
+      },
+    ],
   },
   {
-    id: 'temp', delay: 2,
-    parts: [{ em: '−' }, { count: 30 }, '°', { em: '/' }, '+', { count: 50 }, '°C'],
-    caption: 'Field tested by the Indian Army, from the Himalayas to Rajasthan',
+    id: 'applications',
+    title: 'Energy Storage Applications',
+    text: 'Stored energy put to work: starting tanks in the cold and steadying the grid.',
+    also: 'Silent Overwatch APU',
+    items: [
+      {
+        id: 'kranking-trolley', name: 'KranKing jump starter', tag: 'Defence',
+        img: '/range/kranking-trolley.webp', w: 271, h: 365, fit: 'contain',
+        text: 'Mobile starter for T-72, T-90, Arjun, BMP and TATRA engines.',
+        specs: ['Up to 3000 A', 'Recharges in 60 s'],
+      },
+      {
+        id: 'kranking-afv', name: 'KranKing AFV starter', tag: 'Defence',
+        img: '/range/kranking-afv.webp', w: 565, h: 242, fit: 'contain',
+        text: 'Starts armoured fighting vehicles from −40 °C to +55 °C.',
+        specs: ['2000 A', '250 kJ'],
+      },
+      {
+        id: 'ucess', name: 'UCESS', tag: 'Grid & industry',
+        img: '/range/ucess.webp', w: 548, h: 462,
+        text: 'Containerised ultracapacitor storage for the grid, rail and data centres.',
+        specs: ['Up to 5 MW'],
+      },
+    ],
   },
-  { id: 'volt', delay: 3, parts: [{ count: 200 }, { em: 'V' }], caption: 'Two-terminal interface with no external balancing systems needed' },
+  {
+    id: 'converters',
+    title: 'Power Converters',
+    text: 'Clean, controlled DC from the mains to the load, for labs, factories and the field.',
+    also: 'IGBT rectifiers',
+    items: [
+      {
+        id: 'power-modules', name: 'Power modules', tag: 'Catalogue', to: '/products',
+        img: '/products/card/mxr100050b.webp', w: 640, h: 343, fit: 'contain',
+        text: 'AC-DC and DC-DC modules for EV charging and energy storage.',
+        specs: ['Up to 1500 V', '100 kW'],
+      },
+      {
+        id: 'dc-supply', name: 'DC power supply', tag: 'Industry',
+        img: '/range/dc-supply-90kw.webp', w: 320, h: 585, pos: 'center 35%',
+        text: 'Cabinet DC supplies for test benches, labs and production.',
+        specs: ['1000 V', '50 / 90 kW'],
+      },
+      {
+        id: 'aapm', name: 'AAPM power module', tag: 'Defence',
+        img: '/range/aapm.webp', w: 545, h: 570, pos: 'center 60%',
+        text: 'Patented mobile DC module for vehicles and the field.',
+        specs: ['0–650 A', '>2000 A pulse'],
+      },
+    ],
+  },
+].map((a) => ({ ...a, items: a.items.map((p) => ({ to: enquire(p.name), ...p })) }));
+
+// The home page "Why FaraDigm" section: three points about what the range does, without naming customers or projects
+export const whyProof = [
+  {
+    id: 'extremes', title: 'Built for extremes',
+    text: 'Our systems start heavy vehicles in freezing cold and keep working in desert heat.',
+  },
+  {
+    id: 'steady', title: 'Power that never drops',
+    text: 'When the main supply fails, our storage keeps critical equipment running, and our converters keep the DC clean and steady.',
+  },
+  {
+    id: 'saved', title: 'Energy saved, not wasted',
+    text: 'We capture energy that would otherwise be lost, like a lift on its way down, and put it back to work.',
+  },
+];
+
+// "Where it goes to work": the two moving rows under the Why section. Only work FaraDigm has done: the case studies,
+// DRDO labs and the applications listed as already engineered and delivered. Pictures in public/why (company photos,
+// and two public-domain CC0 photos for braking and drives). `contain` for product shots on a plain background.
+export const whyApps = [
+  { id: 'engine-starting', name: 'Engine starting', contain: true, w: 271, h: 365, text: 'Qualified by the Indian Army as a jump-start device for Class A vehicles.' },
+  { id: 'lifts', name: 'High-rise lifts', contain: true, w: 330, h: 440, text: 'Project UPLIFT: more than 25% energy saved, and rescue during a power failure.' },
+  { id: 'battery-backup', name: 'Battery backup', contain: true, w: 421, h: 249, text: 'FaraDigm® ultracapacitor systems used by DRDO labs as long-life battery backup.' },
+  { id: 'battery-assist', name: 'Battery assist', contain: true, w: 600, h: 420, text: 'Takes the peak load off the battery so it lasts longer.' },
+  { id: 'regenerative-braking', name: 'Regenerative braking', w: 600, h: 338, text: 'Catches braking energy and gives it back on the next start.' },
+  { id: 'drives', name: 'Uninterrupted drives', w: 587, h: 440, text: 'Rides through supply dips so motors keep turning.' },
+  { id: 'fuel-cell', name: 'Fuel cell assist', contain: true, w: 414, h: 395, text: 'Covers the fast load changes a fuel cell cannot follow.' },
 ];
 
 export const trusted = [
@@ -36,8 +133,6 @@ export const trusted = [
   'Johnson Lifts, Chennai',
   'Dept. of Science & Technology, Govt. of India',
 ];
-
-export const heroChecks = ['Made in India', 'Indian Army qualified', 'Trusted by DRDO Labs'];
 
 // The home page film: one scene per picture, in playing order. `img` names a file pair in src/assets/film
 // (a 1920px copy and a 960px "-sm" copy for phones); the first scene uses the site's own hero picture.

@@ -104,7 +104,7 @@ export function CaseCard({ c, n, flip = false, link = false }) {
   );
 }
 
-export default function Work({ headless = false, index = '03' }) {
+export default function Work({ headless = false, index }) {
   const live = usePauseOffscreen(); // looping animations stop while off screen
   return (
     <Section ref={live} id="work" className="isolate overflow-hidden bg-surface">

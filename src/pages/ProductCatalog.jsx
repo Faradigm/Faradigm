@@ -3,13 +3,16 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import Technology from '../components/Technology.jsx';
 import Partner from '../components/Partner.jsx';
+import ExploreGrid from '../components/home/ExploreGrid.jsx';
+import Work from '../components/Work.jsx';
 import ProductCard from '../components/ProductCard.jsx';
+import RangeCard from '../components/RangeCard.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Button from '../components/ui/Button.jsx';
 import Rail from '../components/ui/Rail.jsx';
 import LazyVideo from '../components/ui/LazyVideo.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
-import { site } from '../data/content.js';
+import { areas, site } from '../data/content.js';
 import { cn } from '../lib/env.js';
 import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
 import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
@@ -28,6 +31,32 @@ function CatalogueBanner() {
       </div>
       <Button href={site.catalogUrl} target="_blank" rel="noopener" arrow>Open the catalogue (PDF)</Button>
     </Reveal>
+  );
+}
+
+/** The range beyond the catalogue: storage devices, storage systems and converters, each with its photo. */
+function Range() {
+  return (
+    <Section id="range" className="pb-0">
+      <Wrap>
+        <Reveal className="mb-10">
+          <h2 className="text-[clamp(1.8rem,3.6vw,2.6rem)] italic">Storage, systems &amp; converters</h2>
+          <p className="mt-2 mb-0 text-muted">Built to order. Every card opens an enquiry with the product filled in.</p>
+        </Reveal>
+        {areas.map((a) => (
+          <div key={a.id} className="mb-14 last:mb-0">
+            <Reveal>
+              <h3 className="text-[clamp(1.3rem,2.4vw,1.7rem)]">{a.title}</h3>
+              <p className="mt-1 mb-0 text-muted">{a.text}{a.also && <> Also: {a.also}.</>}</p>
+              <Rail className="mb-8 mt-4" />
+            </Reveal>
+            <div className={grid}>
+              {a.items.filter((p) => p.to !== '/products').map((p, i) => <RangeCard key={p.id} item={p} delay={i} />)}
+            </div>
+          </div>
+        ))}
+      </Wrap>
+    </Section>
   );
 }
 
@@ -54,8 +83,8 @@ export function ProductsPage() {
   const status = useCatalogStatus();
   return (
     <>
-      <PageHero eyebrow="Products" title="Power modules &" bold="ultracapacitors.">
-        EV charging, liquid cooling and energy storage power modules, and Faradigm® ultracapacitors. Every product opens its own page.
+      <PageHero eyebrow="Products" title="Storage, systems &" bold="power converters.">
+        Energy storage devices, the systems built on them and the converters that feed them: from KranKing starters and UCESS to power modules and Faradigm® ultracapacitors.
       </PageHero>
       <Section className="pb-0">
         <Wrap>
@@ -66,10 +95,12 @@ export function ProductsPage() {
                 {c.title}
               </Link>
             ))}
+            <a href="#range" className="rounded-pill border px-4 py-2 font-mono text-xs tracking-[.08em] text-heading uppercase transition-colors hover:border-brand-cyan hover:bg-surface-highlight">Storage &amp; systems</a>
             <a href="#ultracapacitors" className="rounded-pill border px-4 py-2 font-mono text-xs tracking-[.08em] text-heading uppercase transition-colors hover:border-brand-cyan hover:bg-surface-highlight">Ultracapacitors</a>
           </nav>
         </Wrap>
       </Section>
+      <Range />
       {status === 'loading' && <div role="status" aria-busy="true" className="skel-in"><span className="sr-only">Loading products…</span><FamilySkel /><FamilySkel /></div>}
       {categories.map((c, ci) => (
         <Section key={c.slug} id={c.slug}>
@@ -90,6 +121,10 @@ export function ProductsPage() {
         </Wrap>
         <Technology headless />
       </div>
+      {/* Everything about our technology: the turnable power module, applications, about and support */}
+      <ExploreGrid catalogueLink={false} />
+      {/* Portfolio: the products at work (KranKing for the Indian Army, Project UPLIFT) */}
+      <Work />
       <Partner />
     </>
   );

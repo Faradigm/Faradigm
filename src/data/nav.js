@@ -15,7 +15,7 @@ import { powerTag } from '../lib/catalog.js';
 
 /**
  * The mega-menu. The Products columns come from the live catalogue (published products only).
- * The site shows five pages: Home, Products, About Us, Portfolio and Contact Us. Solutions, Service Support
+ * The site shows five pages: Home, Products, About, Portfolio and Contact Us. Solutions, Service Support
  * and News are commented out below (their pages are kept in the codebase, see App.jsx).
  * An item with `plain: true` is a simple link with no dropdown.
  */
@@ -61,7 +61,7 @@ export const buildMenu = ({ categories, products }) => [
   },
   */
   {
-    label: 'About Us',
+    label: 'About',
     to: '/about',
     columns: [
       {
@@ -70,6 +70,7 @@ export const buildMenu = ({ categories, products }) => [
         links: [
           { label: 'About Faradigm®', to: '/about' },
           { label: 'Registered trademark', to: '/about#trademark' },
+          { label: 'Questions', to: '/about#faq' },
           { label: 'Aartech Solonics Ltd. ↗', href: site.aartech },
         ],
       },

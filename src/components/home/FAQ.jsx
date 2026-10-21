@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Reveal from '../ui/Reveal.jsx';
-import SectionHead from '../ui/SectionHead.jsx';
+import Eyebrow from '../ui/Eyebrow.jsx';
+import Rail from '../ui/Rail.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
 
 // Every answer restates something already published elsewhere on this site.
@@ -44,9 +45,13 @@ export default function FAQ() {
   return (
     <Section id="faq" className="bg-surface-alt">
       <Wrap>
-        <SectionHead index="06" eyebrow="Questions" title="Good to know" bold="before you ask.">
-          The short answers to what people ask us first.
-        </SectionHead>
+        {/* No visible headline: the label and one line lead in. The h2 stays for search engines and screen readers. */}
+        <Reveal className="mb-12">
+          <Eyebrow type>Questions</Eyebrow>
+          <h2 className="sr-only">Frequently asked questions</h2>
+          <p className="m-0 max-w-[800px] text-xl leading-[30px] text-muted">The short answers to what people ask us first.</p>
+          <Rail short />
+        </Reveal>
         <div className="max-w-[900px]">
           {faqs.map((f, i) => (
             <Reveal key={f.q} delay={i % 3} className="border-b first:border-t">

@@ -186,20 +186,6 @@ export const ContactSkel = () => (
   </Skeleton>
 );
 
-/** Home page, featured products (dark band): heading and four cards, until the catalogue arrives. */
-export const FeaturedSkel = () => (
-  <Section data-theme="dark" className="bg-brand-navy-deep">
-    <Skeleton label="Loading products">
-      <Wrap>
-        <div className="mb-12"><Bone className="mb-4 h-3.5 w-28" /><Bone className="h-12 w-[55%]" /><Lines count={1} className="mt-5 max-w-[560px]" last="w-full" /></div>
-        <div data-theme="light" className="grid grid-cols-4 gap-6 bg-transparent max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0">
-          {[0, 1, 2, 3].map((i) => <CardSkel key={i} />)}
-        </div>
-      </Wrap>
-    </Skeleton>
-  </Section>
-);
-
 /** Picks the skeleton that matches the page being opened (the lazy page chunks load behind it). */
 export function PageSkeleton() {
   const { pathname } = useLocation();

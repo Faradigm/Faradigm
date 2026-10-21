@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
+import RouteSweep from './components/RouteSweep.jsx';
 import Intro from './components/Intro.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
 import Home from './pages/Home.jsx';
@@ -54,6 +55,7 @@ function Layout() {
   return (
     <>
       <ScrollManager />
+      <RouteSweep />
       {/* First Tab stop: keyboard and screen-reader users jump past the menu. Focuses <main> without touching the URL. */}
       <a
         href="#main"

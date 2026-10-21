@@ -19,7 +19,7 @@ export default function Process({ headless = false, index = '02' }) {
       className="overflow-hidden bg-surface text-ink before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)] before:[background-size:44px_44px] before:[mask-image:linear-gradient(200deg,#000,transparent_62%)]"
     >
       <Wrap className="relative">
-        {headless ? <h2 className="sr-only">How we work</h2> : <SectionHead index={index} eyebrow="How might we address your pain point?" title="We love solving" bold="difficult problems.">
+        {headless ? <h2 className="sr-only">How we work</h2> : <SectionHead index={index} eyebrow="How might we address your pain point?" title="From your idea" bold="to working power.">
           Share your energy storage pain points with us. Our team dives deep into your application and builds the right solution from technology options across the board.
         </SectionHead>}
 

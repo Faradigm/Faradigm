@@ -16,15 +16,20 @@ export function ScrollMeter() {
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none fixed top-1/2 right-[18px] z-[45] flex -translate-y-1/2 flex-col items-center gap-1.5 border bg-white/95 px-1.5 pt-2 pb-1.5 opacity-0 transition-opacity duration-[400ms] max-xl:hidden',
+        'pointer-events-none fixed top-1/2 right-[18px] z-[45] flex -translate-y-1/2 flex-col items-center gap-1.5 px-1.5 pt-2 pb-1.5 opacity-0 transition-opacity duration-[400ms] max-xl:hidden',
         show && 'opacity-100',
       )}
     >
-      <div className="h-[5px] w-2.5 bg-brand-navy" />
-      <div className="relative h-[min(40vh,320px)] w-[18px] overflow-hidden border-2 border-brand-navy bg-white p-0.5 after:absolute after:inset-0 after:bg-[repeating-linear-gradient(0deg,transparent_0_calc(10%_-_2px),#fff_calc(10%_-_2px)_10%)]">
-        <div className="absolute inset-0.5 origin-bottom bg-brand-cyan" style={{ transform: `scaleY(${pct / 100})` }} />
+      <div className="h-[5px] w-2.5 bg-brand-cyan" />
+      <div className="relative h-[min(40vh,320px)] w-[18px] overflow-hidden border-2 border-brand-cyan p-0.5">
+        <div
+          className="absolute inset-0.5"
+          style={{ maskImage: 'repeating-linear-gradient(0deg, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%)' }}
+        >
+          <div className="absolute inset-0 origin-bottom bg-brand-cyan" style={{ transform: `scaleY(${pct / 100})` }} />
+        </div>
       </div>
-      <div className="min-w-11 pt-0.5 text-center font-mono text-[11px] leading-[1.2] font-medium tracking-[.08em] text-brand-navy">
+      <div className="min-w-11 pt-0.5 text-center font-mono text-[11px] leading-[1.2] font-medium tracking-[.08em] text-brand-cyan">
         <small className="block text-[9px] tracking-[.16em] text-muted">SOC</small>
         <span>{pct}%</span>
       </div>

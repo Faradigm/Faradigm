@@ -30,11 +30,12 @@ function Explore({ label = 'Explore', light = false }) {
 }
 
 /**
- * "Everything about our technology": a bento grid. Products is the big tile (a 3D power module you can
+ * "Everything about our technology": a bento grid, shown on the Products page.
+ * `catalogueLink={false}` drops the "View the catalogue" link (it would point at the page it is on). Products is the big tile (a 3D power module you can
  * turn and open, and the live model count); Applications streams where they are used and opens the Portfolio;
  * About and Contact are compact. (Solutions and Service Support pages are hidden, so those tiles now point here.)
  */
-export default function ExploreGrid() {
+export default function ExploreGrid({ index, catalogueLink = true }) {
   const live = usePauseOffscreen(); // looping animations stop while off screen
   const { products } = useCatalog();
   const apps = applicationTabs[0].items;
@@ -43,7 +44,7 @@ export default function ExploreGrid() {
     <Section ref={live} className="isolate overflow-hidden bg-surface-alt">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(6,4,72,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(6,4,72,.05)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_80%_70%_at_50%_45%,#000_30%,transparent_90%)]" />
       <Wrap>
-        <SectionHead index="03" eyebrow="Explore Faradigm®" title="Everything about" bold="our technology." />
+        <SectionHead index={index} eyebrow="Explore Faradigm®" title="Everything about" bold="our technology." />
 
         <div className="grid grid-cols-4 grid-rows-[auto_auto] gap-5 max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0">
           {/* 01 Products: the big tile */}
@@ -59,9 +60,11 @@ export default function ExploreGrid() {
                     <strong className="mr-2 font-mono text-[1.9rem] leading-none font-medium tracking-normal text-heading">{products.length}</strong>models
                   </span>
                 )}
-                <Link to="/products" className="ml-auto">
-                  <Explore label="View the catalogue" />
-                </Link>
+                {catalogueLink && (
+                  <Link to="/products" className="ml-auto">
+                    <Explore label="View the catalogue" />
+                  </Link>
+                )}
               </div>
             </div>
           </Reveal>

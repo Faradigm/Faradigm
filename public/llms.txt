@@ -1,6 +1,8 @@
 # Faradigm® Ultracapacitors
 
-> Faradigm® Ultracapacitors Pvt. Ltd. builds energy storage in India: MIL grade JS55555 qualified ultracapacitors, EV charging and energy storage power modules, and battery energy storage systems. Incorporated in 2017, a 100% subsidiary of Aartech Solonics Limited. Trusted by the Indian Army and DRDO labs.
+> Faradigm® Ultracapacitors Pvt. Ltd. is a direct current specialist, made in India, working in three areas: energy storage devices (MIL grade JS55555 qualified ultracapacitors, supercapacitor banks, battery energy storage systems), energy storage applications (ultracapacitor engine starting systems, ultracapacitor energy storage systems) and power converters (AC-DC and DC-DC power modules, DC power supplies, IGBT rectifiers, EV charging power modules). Incorporated in 2017, a 100% subsidiary of Aartech Solonics Limited. Trusted by the Indian Army and DRDO labs.
+
+Key figures: incorporated 2017; registered office in Arera Colony, Bhopal; energy storage applications up to 5 MW; power converters up to 1500 V and 100 kW (AC-DC and DC-DC).
 
 The site is a single-page app: every page below needs JavaScript to render. Every public URL, including each product model, is listed in /sitemap.xml.
 
@@ -28,3 +30,4 @@ The site is a single-page app: every page below needs JavaScript to render. Ever
 - [Privacy Policy](%SITE_URL%/privacy-policy): what the site collects (contact form only, no analytics or tracking) and how to have it deleted
 - [Terms of Service](%SITE_URL%/terms-of-service)
 - Address: 35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046, India
+- Registered office: Ashirwad, E-2/57, Arera Colony, Bhopal, Madhya Pradesh 462016, India

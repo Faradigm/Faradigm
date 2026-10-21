@@ -71,17 +71,16 @@
   --animate-full-ring: full-ring .9s ease-out;
   --animate-sheen: sheen 2.6s ease-in-out infinite;
   --animate-marquee: marquee 34s linear infinite;
+  --animate-why-drift: why-drift 26s ease-in-out infinite alternate;
   --animate-blink: blink 1s steps(1) infinite;
   --animate-fade-up: fade-up .5s ease both;
   --animate-current: current 3.6s cubic-bezier(.45,0,.55,1) 1.8s infinite;
   --animate-wave: wave 2.2s linear infinite;
   --animate-shimmer: shimmer 5s ease-in-out infinite;
   --animate-film-pan: film-pan 7.5s linear forwards;
-  --animate-film-bar: film-bar 6s linear forwards;
-  --animate-cell: cell 6s ease-in-out infinite;
+  --animate-ken-burns: ken-burns 18s ease-in-out infinite alternate;
   --animate-sweep: sweep 3.6s ease-in-out infinite alternate;
   --animate-scan: scan 5s linear infinite;
-  --animate-trace: trace 3.2s linear infinite;
   --animate-rise: rise 1.9s ease-in infinite;
   /* Hero "how to play" hints: a pulsing halo, a marching guide line and a gently floating label */
   --animate-hint-ring: hint-ring 1.6s ease-out infinite;
@@ -90,8 +89,9 @@
 
   @keyframes wire-flow { to { stroke-dashoffset: 18; } }
   /* These animate `scale`/`translate` (not transform) so they line up with the scale-* utilities on the same elements */
+  /* Home "What we do" banner: a slow push in and drift */
+  @keyframes ken-burns { from { scale: 1; translate: 0; } to { scale: 1.08; translate: 1.5% -1%; } }
   @keyframes film-pan { from { scale: 1.03; translate: 0; } to { scale: 1.14; translate: -2.5% 0; } }
-  @keyframes film-bar { from { scale: 0 1; } to { scale: 1 1; } }
   @keyframes hint-ring { 0% { transform: scale(.9); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
   @keyframes hint-dash { to { stroke-dashoffset: -16; } }
   @keyframes hint-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -101,17 +101,16 @@
   @keyframes full-ring { 0% { opacity: .9; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.35); } }
   @keyframes sheen { 0% { transform: translateX(-90px); } 70%,100% { transform: translateX(230px); } }
   @keyframes marquee { to { transform: translateX(-50%); } }
+  /* Home Why band: the backdrop drifts slowly */
+  @keyframes why-drift { to { transform: scale(1.12) translate(-2%, 2%); } }
   @keyframes blink { 50% { opacity: 0; } }
   /* The ultracapacitor's charge surface slides one wave period; bubbles rise to the surface (--rise) */
   @keyframes wave { to { transform: translateX(-50px); } }
   /* Hero: the grid floor streams toward the viewer, a light sweeps the headline */
   /* Moved with transform (one 56px tile per loop) so the browser composites it instead of repainting the floor every frame */
-  /* "Storage for power" section: battery cells charge and discharge, a gauge marker sweeps its range,
-     a scan line passes over the product photo, a waveform draws itself */
-  @keyframes cell { 0%,100% { transform: scaleX(.16); } 45%,55% { transform: scaleX(1); } }
+  /* A gauge marker sweeps its range; a scan line passes over a product photo */
   @keyframes sweep { from { left: 2%; } to { left: 98%; } }
   @keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(420%); } }
-  @keyframes trace { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
   @keyframes shimmer { 0%,15% { background-position: 100% 0; } 85%,100% { background-position: -100% 0; } }
   @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .75; } 100% { transform: translateY(var(--rise, -60px)); opacity: 0; } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -139,6 +138,10 @@
   --color-action: var(--action-primary);
   --color-action-hover: var(--action-hover);
 }
+
+/* Animatable custom properties for the page-change sweep and the card border current (kept outside the layers) */
+@property --sweep { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --arc { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: hidden; }
@@ -185,6 +188,123 @@
   }
   .rail[data-in]::before, .rail[data-in]::after { transform: none; }
   .rail.short::before { flex: 0 0 clamp(160px, 26vw, 320px); }
+  /* Logo style (Rail terminals): line, + in the middle, −, line. One line, drawn left to right. */
+  .rail.terminals::before, .rail.terminals::after { content: none; }
+  .rail.terminals.short { width: clamp(220px, 34vw, 420px); }
+  .rail.terminals > .ln {
+    flex: 1; height: 4px; background: var(--color-brand-cyan);
+    transform: scaleX(0); transform-origin: left; transition: transform .7s cubic-bezier(.2,.7,.2,1) .25s;
+  }
+  .rail.terminals > .ln:last-child { transition-delay: 1.25s; }
+  .rail.terminals > .nd {
+    display: grid; place-items: center; flex: none; width: 18px; height: 18px;
+    border-radius: 999px; background: var(--color-brand-cyan); color: #fff;
+    font-family: var(--font-sans); font-size: 13px; font-weight: 600; font-style: normal; line-height: 1;
+    transform: scale(0); transition: transform .45s cubic-bezier(.3,1.6,.5,1) .85s;
+  }
+  .rail.terminals > .nd.minus { margin-left: 12px; transition-delay: 1.05s; }
+  .rail.terminals[data-in] > * { transform: none; }
+
+  /* Site-wide motion -------------------------------------------------------------------------------------- */
+  /* Page change (components/RouteSweep.jsx): a current with a spark at its head runs across the top */
+  .route-sweep {
+    position: fixed; top: 0; left: 0; z-index: 1200; height: 3px; width: 100%; pointer-events: none;
+    background: linear-gradient(90deg, var(--color-brand-cyan) var(--sweep), transparent var(--sweep));
+    animation: route-sweep .9s cubic-bezier(.6,0,.2,1) forwards;
+  }
+  .route-sweep::after {
+    content: ""; position: absolute; top: 50%; left: var(--sweep); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 999px;
+    background: #fff; box-shadow: 0 0 0 3px rgba(0,152,222,.4), 0 0 16px 4px rgba(92,196,244,.9);
+    animation: inherit;
+  }
+  @keyframes route-sweep { 0% { --sweep: 0%; opacity: 1; } 75% { --sweep: 100%; opacity: 1; } 100% { --sweep: 100%; opacity: 0; } }
+
+  /* Cards (.charge-card): on hover a current runs round the border */
+  .charge-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: 2px;
+    background: conic-gradient(from var(--arc), transparent 0 62%, #0098DE 80%, #5CC4F4 90%, #fff 92%, transparent 94%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity .3s ease;
+    animation: arc 2.2s linear infinite paused;
+  }
+  .charge-card:hover::after, .charge-card:focus-visible::after { opacity: 1; animation-play-state: running; }
+  @keyframes arc { to { --arc: 360deg; } }
+
+  /* Photos (.wipe) are uncovered top to bottom behind a cyan scan line when their card is revealed */
+  .wipe { position: relative; clip-path: inset(0 0 100% 0); transition: clip-path 1.1s cubic-bezier(.7,0,.2,1) .15s; }
+  .wipe::after {
+    content: ""; position: absolute; inset-inline: 0; top: 0; height: 2px; z-index: 1; pointer-events: none;
+    background: #5CC4F4; box-shadow: 0 0 12px 2px rgba(0,152,222,.8); opacity: 0;
+  }
+  [data-in] .wipe { clip-path: inset(0); }
+  [data-in] .wipe::after { animation: wipe-scan 1.1s cubic-bezier(.7,0,.2,1) .15s; }
+  @keyframes wipe-scan { 0% { top: 0; opacity: 1; } 90% { top: calc(100% - 2px); opacity: 1; } 100% { top: calc(100% - 2px); opacity: 0; } }
+
+  /* Buttons (.charge): a fill sweeps in from the left on hover, like a cell charging */
+  .charge::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: var(--fill, transparent);
+    transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.7,.2,1);
+  }
+  .charge:hover::before, .charge:focus-visible::before { transform: scaleX(1); }
+
+  /* Inner page heroes (PageHero): circuit traces draw in, then current runs and a spark rides the + line */
+  .ph-trace { fill: none; stroke: var(--color-brand-cyan); stroke-width: 2; opacity: .35; stroke-dasharray: 900; stroke-dashoffset: 900; animation: ph-draw 1.6s cubic-bezier(.2,.7,.2,1) .3s forwards; }
+  .ph-trace-n { stroke: var(--color-brand-navy); opacity: .18; animation-delay: .5s; }
+  [data-theme="dark"] .ph-trace-n { stroke: #8482BA; }
+  .ph-current { fill: none; stroke: var(--color-brand-cyan); stroke-width: 2.5; stroke-dasharray: 8 16; opacity: 0; animation: ph-fade .6s ease 1.6s forwards, dc-flow .9s linear infinite; }
+  .ph-pad { fill: var(--surface); stroke: var(--color-brand-cyan); stroke-width: 2; opacity: 0; animation: ph-fade .4s ease 1.4s forwards; }
+  .ph-spark { fill: #fff; filter: drop-shadow(0 0 5px #0098DE) drop-shadow(0 0 2px #5CC4F4); offset-rotate: 0deg; opacity: 0; animation: ph-spark 4.5s linear 1.8s infinite; }
+  @keyframes ph-draw { to { stroke-dashoffset: 0; } }
+  @keyframes ph-fade { to { opacity: 1; } }
+  @keyframes ph-spark { 0% { offset-distance: 0%; opacity: 0; } 5% { opacity: 1; } 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+
+  /* Home "What we do" stage (Areas.jsx): the progress line under the product showing fills over 4.5 s, then the
+     next product comes up; a scan line passes over each new picture */
+  .area-progress { animation: area-progress 4.5s linear forwards; }
+  @keyframes area-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .area-scan { opacity: 0; animation: area-scan 1s cubic-bezier(.7,0,.2,1) .1s; }
+  @keyframes area-scan { 0% { top: 0; opacity: 1; } 90% { top: calc(100% - 2px); opacity: 1; } 100% { top: calc(100% - 2px); opacity: 0; } }
+
+  /* Home "Why FaraDigm" (components/home/Why.jsx). A cyan line draws across in 3 s; each proof point's title rises
+     in as the line passes over it. Below, two rows of pictures glide in opposite directions. */
+  .why-line { transform: scaleX(0); transform-origin: left; }
+  .why-surge[data-in] .why-line { transform: none; transition: transform 3s cubic-bezier(.4,0,.2,1) .3s; }
+  .why-fig { opacity: 0; translate: 0 18px; transition: opacity .6s ease, translate .6s cubic-bezier(.2,.7,.2,1); }
+  .why-surge[data-in] .why-fig { opacity: 1; translate: 0 0; }
+  .why-surge[data-in] li:nth-child(1) .why-fig { transition-delay: .6s; }
+  .why-surge[data-in] li:nth-child(2) .why-fig { transition-delay: 1.5s; }
+  .why-surge[data-in] li:nth-child(3) .why-fig { transition-delay: 2.4s; }
+  @media (max-width: 767.98px) { .why-surge[data-in] li .why-fig { transition-delay: 0s; } }
+  .why-rows { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .why-row { animation: marquee 50s linear infinite; }
+  .why-row-rev { animation-direction: reverse; }
+  .why-rows:hover .why-row, .why-rows:focus-within .why-row { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .why-line { transform: none; } .why-rows { overflow-x: auto; } }
+
+  /* Home "DC chain" (components/home/DCChain.jsx). One 5 s loop: the spark runs the bus in the first 4 s,
+     reaching stage i at i seconds, and each stage's node lights up as it passes (its delay, --d, is i s). */
+  .dc-flow { stroke-dasharray: 10 14; animation: dc-flow .9s linear infinite; }
+  .dc-spark {
+    position: absolute; top: 50%; left: 10%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px;
+    background: #fff; box-shadow: 0 0 0 4px rgba(0,152,222,.35), 0 0 18px 6px rgba(92,196,244,.8);
+    opacity: 0; animation: dc-spark 5s linear infinite;
+  }
+  .dc-vbus {
+    background: repeating-linear-gradient(180deg, #0098DE 0 10px, rgba(92,196,244,.18) 10px 24px);
+    background-size: 100% 24px; animation: dc-vflow .9s linear infinite;
+  }
+  .dc-vspark { top: 0; left: 50%; animation-name: dc-vspark; }
+  .dc-node { animation: dc-hit 5s ease-out var(--d, 0s) infinite; }
+  .dc-chain:not([data-in]) .dc-spark, .dc-chain:not([data-in]) .dc-node { animation: none; }
+  @keyframes dc-flow { to { stroke-dashoffset: -24; } }
+  @keyframes dc-vflow { to { background-position: 0 24px; } }
+  @keyframes dc-spark { 0% { left: 10%; opacity: 0; } 3% { opacity: 1; } 80% { left: 90%; opacity: 1; } 86%, 100% { left: 90%; opacity: 0; } }
+  @keyframes dc-vspark { 0% { top: 0; opacity: 0; } 3% { opacity: 1; } 80% { top: 100%; opacity: 1; } 86%, 100% { top: 100%; opacity: 0; } }
+  @keyframes dc-hit {
+    0% { background: #0098DE; color: #fff; box-shadow: 0 0 0 6px rgba(0,152,222,.25), 0 0 32px rgba(92,196,244,.75); }
+    18%, 100% { background: var(--color-brand-navy); color: #5CC4F4; box-shadow: 0 0 0 0 rgba(0,152,222,0); }
+  }
 
   /* Registration marks — the + node at the corners of engineered panels */
   .reg { position: relative; }

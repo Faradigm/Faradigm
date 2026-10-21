@@ -4,6 +4,7 @@ import AartechParent from '../components/AartechParent.jsx';
 import Equation from '../components/Equation.jsx';
 import Trust from '../components/Trust.jsx';
 import Testimonials from '../components/Testimonials.jsx';
+import FAQ from '../components/home/FAQ.jsx';
 import Process from '../components/Process.jsx';
 import Contact from '../components/Contact.jsx';
 import Partner from '../components/Partner.jsx';
@@ -22,6 +23,8 @@ export function AboutPage() {
       <AartechParent />
       <Trust />
       <Testimonials index="04" />
+      {/* The questions people ask first (moved here from the home page) */}
+      <FAQ />
       <Partner />
     </>
   );
