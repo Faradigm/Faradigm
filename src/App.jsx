@@ -49,7 +49,7 @@ const AdminTeam = named(() => import('./pages/admin/AdminTeam.jsx'), 'AdminTeam'
 
 // While a page's code downloads: a skeleton shaped like that page (it also holds the space, so the footer
 // doesn't jump up and back down). The admin gets its own frame skeleton.
-const RouteLoading = () => (window.location.pathname.startsWith(ADMIN_BASE) ? <AdminFrameSkel /> : <PageSkeleton />);
+const RouteLoading = () => (typeof window !== 'undefined' && window.location.pathname.startsWith(ADMIN_BASE) ? <AdminFrameSkel /> : <PageSkeleton />);
 
 function Layout() {
   return (

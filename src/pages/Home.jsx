@@ -20,12 +20,12 @@ export default function Home() {
       <Why />
       <Areas />
       {/* How we work with a customer, straight after what we make */}
-      <Process index="01" />
-      <Testimonials index="02" />
+      <Process />
+      <Testimonials />
       {/* Where the name comes from, just before the enquiry form */}
       <Equation />
       {/* Enquiry form on the landing page itself */}
-      <Contact index="03" />
+      <Contact />
     </>
   );
 }

@@ -60,6 +60,12 @@ export const admin = {
     form.append('file', file);
     return request(`/api/admin/upload${kind === 'team' ? '?kind=team' : ''}`, { method: 'POST', headers: { 'X-Requested-With': 'faradigm-admin' }, body: form }).then((d) => d.url);
   },
+  /** A product's catalogue PDF; resolves to the URL to save on the product. */
+  uploadPdf: (file) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request('/api/admin/upload-pdf', { method: 'POST', headers: { 'X-Requested-With': 'faradigm-admin' }, body: form }).then((d) => d.url);
+  },
   /** Uploads a video straight to Cloudinary with a one-time signature from our API. onProgress gets 0-100. */
   uploadVideo: async (file, onProgress) => {
     const { signature, apiKey, cloudName, maxBytes, ...params } = await request('/api/admin/video-signature', json('POST'));

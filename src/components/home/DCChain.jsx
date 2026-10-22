@@ -1,13 +1,14 @@
+import { cn } from '../../lib/env.js';
 import Reveal from '../ui/Reveal.jsx';
 import SectionHead from '../ui/SectionHead.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
 import usePauseOffscreen from '../../hooks/usePauseOffscreen.js';
 
-// The chain, in the order the energy flows. `area` ties a stage to the home page area of the same name.
+// The chain, in the order the energy flows. `hi` marks the stage shown highlighted (the storage, FaraDigm's core).
 const STAGES = [
-  { id: 'source', step: 'Source', title: 'Grid, sun or engine', text: 'Power arrives as AC, or from an alternator.', icon: 'M2 12c1.5-5 3.5-5 5 0s3.5 5 5 0 3.5-5 5 0 3.5 5 5 0' },
-  { id: 'convert', step: 'Convert', title: 'Power converters', text: 'Turned into clean, controlled DC.', icon: 'M4 4h16v16H4zM4 20 20 4M6.5 9c.8-1.6 1.7-1.6 2.5 0s1.7 1.6 2.5 0M13 16h5' },
-  { id: 'store', step: 'Store', title: 'Energy storage devices', text: 'Held in ultracapacitors, ready in milliseconds.', icon: 'M10 5v14M14 5v14M3 12h7M14 12h7' },
+  { id: 'source', step: 'Source', title: 'Grid, sun or engine', text: 'Power arrives as AC, or straight from an alternator.', icon: 'M2 12c1.5-5 3.5-5 5 0s3.5 5 5 0 3.5-5 5 0 3.5 5 5 0' },
+  { id: 'convert', step: 'Convert', title: 'Power converters', text: 'AC becomes clean, controlled DC.', icon: 'M4 4h16v16H4zM4 20 20 4M6.5 9c.8-1.6 1.7-1.6 2.5 0s1.7 1.6 2.5 0M13 16h5' },
+  { id: 'store', step: 'Store', title: 'Energy storage devices', text: 'Ultracapacitors hold the energy and release it in milliseconds.', icon: 'M10 5v14M14 5v14M3 12h7M14 12h7', hi: true },
   { id: 'deploy', step: 'Deploy', title: 'Storage applications', text: 'Built into complete, field-ready systems.', icon: 'M13 2 4 14h7l-1 8 9-12h-7z' },
   { id: 'load', step: 'Load', title: 'Your application', text: 'Tanks, grids, rail, data centres and EVs.', icon: 'M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5' },
 ];
@@ -28,7 +29,7 @@ export default function DCChain() {
     <Section ref={live} id="dc-chain" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep text-white">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_80%_10%,rgba(0,152,222,.22),transparent_70%),radial-gradient(40%_60%_at_5%_90%,rgba(59,56,201,.22),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,auto,32px_32px,32px_32px]" />
       <Wrap>
-        <SectionHead eyebrow="The DC chain" title="From the source to the load," bold="one line of DC.">
+        <SectionHead eyebrow="The chain of command" title="One line of DC" bold="from source to load.">
           We build every link: the converter that makes clean DC, the storage that holds it and the system that puts it to work.
         </SectionHead>
 
@@ -54,7 +55,10 @@ export default function DCChain() {
 
           {STAGES.map((s, i) => (
             <li key={s.id} className="relative flex flex-col items-center px-3 text-center max-md:flex-row max-md:items-start max-md:gap-5 max-md:px-0 max-md:text-left">
-              <span className="dc-node relative z-[1] grid size-14 shrink-0 place-items-center border-2 border-brand-cyan bg-brand-navy text-[#5CC4F4]" style={{ '--d': `${i}s` }}>
+              <span
+                className={cn('dc-node relative z-[1] grid size-14 shrink-0 place-items-center border-2 border-brand-cyan', s.hi ? 'dc-node-hi bg-brand-cyan text-white' : 'bg-brand-navy text-[#5CC4F4]')}
+                style={{ '--d': `${i}s` }}
+              >
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="size-7 fill-none stroke-current stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round]">
                   <path d={s.icon} />
                 </svg>
@@ -72,7 +76,7 @@ export default function DCChain() {
 
         <Reveal delay={1} className="mt-[clamp(40px,5vw,56px)] flex justify-center">
           <a href="#areas" className="group inline-flex items-center gap-3 font-mono text-xs font-medium tracking-[.16em] text-white uppercase transition-colors hover:text-[#5CC4F4]">
-            See every link in the range <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-y-0.5">↓</span>
+            Explore every link in the range <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-y-0.5">↓</span>
           </a>
         </Reveal>
       </Wrap>

@@ -266,10 +266,8 @@
   .area-scan { opacity: 0; animation: area-scan 1s cubic-bezier(.7,0,.2,1) .1s; }
   @keyframes area-scan { 0% { top: 0; opacity: 1; } 90% { top: calc(100% - 2px); opacity: 1; } 100% { top: calc(100% - 2px); opacity: 0; } }
 
-  /* Home "Why FaraDigm" (components/home/Why.jsx). A cyan line draws across in 3 s; each proof point's title rises
+  /* Home "Why FaraDigm" (components/home/Why.jsx). The brand rail draws across; each proof point's title rises
      in as the line passes over it. Below, two rows of pictures glide in opposite directions. */
-  .why-line { transform: scaleX(0); transform-origin: left; }
-  .why-surge[data-in] .why-line { transform: none; transition: transform 3s cubic-bezier(.4,0,.2,1) .3s; }
   .why-fig { opacity: 0; translate: 0 18px; transition: opacity .6s ease, translate .6s cubic-bezier(.2,.7,.2,1); }
   .why-surge[data-in] .why-fig { opacity: 1; translate: 0 0; }
   .why-surge[data-in] li:nth-child(1) .why-fig { transition-delay: .6s; }
@@ -280,7 +278,7 @@
   .why-row { animation: marquee 50s linear infinite; }
   .why-row-rev { animation-direction: reverse; }
   .why-rows:hover .why-row, .why-rows:focus-within .why-row { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) { .why-line { transform: none; } .why-rows { overflow-x: auto; } }
+  @media (prefers-reduced-motion: reduce) { .why-rows { overflow-x: auto; } }
 
   /* Home "DC chain" (components/home/DCChain.jsx). One 5 s loop: the spark runs the bus in the first 4 s,
      reaching stage i at i seconds, and each stage's node lights up as it passes (its delay, --d, is i s). */
@@ -296,6 +294,7 @@
   }
   .dc-vspark { top: 0; left: 50%; animation-name: dc-vspark; }
   .dc-node { animation: dc-hit 5s ease-out var(--d, 0s) infinite; }
+  .dc-node-hi { animation-name: dc-hit-hi; } /* the highlighted stage flashes like the others but stays cyan */
   .dc-chain:not([data-in]) .dc-spark, .dc-chain:not([data-in]) .dc-node { animation: none; }
   @keyframes dc-flow { to { stroke-dashoffset: -24; } }
   @keyframes dc-vflow { to { background-position: 0 24px; } }
@@ -304,6 +303,10 @@
   @keyframes dc-hit {
     0% { background: #0098DE; color: #fff; box-shadow: 0 0 0 6px rgba(0,152,222,.25), 0 0 32px rgba(92,196,244,.75); }
     18%, 100% { background: var(--color-brand-navy); color: #5CC4F4; box-shadow: 0 0 0 0 rgba(0,152,222,0); }
+  }
+  @keyframes dc-hit-hi {
+    0% { box-shadow: 0 0 0 6px rgba(0,152,222,.25), 0 0 32px rgba(92,196,244,.75); }
+    18%, 100% { background: var(--color-brand-cyan); color: #fff; box-shadow: 0 0 0 0 rgba(0,152,222,0); }
   }
 
   /* Registration marks — the + node at the corners of engineered panels */

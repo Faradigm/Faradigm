@@ -1,0 +1,97 @@
+// Build step after `vite build` and the server bundle (see package.json "build"): writes every public page
+// to dist/ as real HTML, with its own title, description and canonical link. Search engines, link
+// previews and AI crawlers read the page without running JavaScript; visitors still get the app, which
+// replaces this HTML once it starts (index.html hides it until then, so nothing flashes before the intro).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// React's production server build (the server bundle is loaded below, after this is set)
+process.env.NODE_ENV ??= 'production';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+const ssrDir = path.join(root, 'dist-ssr');
+// Where the build reads the published product list. vercel.json forwards the site's /api here too.
+const API = (process.env.PRERENDER_API_URL || 'https://faradigm-backend-production.up.railway.app').replace(/\/+$/, '');
+
+// The site's fixed pages (keep in step with server/src/routes/sitemap.js)
+const PAGES = [
+  '/',
+  '/products',
+  '/products/faradigm-ultracapacitors',
+  '/products/oem-ultracapacitors',
+  '/work',
+  '/work/mil-grade-ultracapacitors',
+  '/work/project-uplift',
+  '/about',
+  '/contact',
+  '/privacy-policy',
+  '/terms-of-service',
+];
+
+const { render, fromStatic } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
+
+/** The published products from the live API; the bundled catalogue (list pages only) if it can't be reached. */
+async function loadCatalog() {
+  try {
+    const res = await fetch(`${API}/api/products`, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { items } = await res.json();
+    if (!Array.isArray(items) || !items.length) throw new Error('empty product list');
+    return { catalog: { status: 'ready', list: items }, live: true };
+  } catch (err) {
+    console.warn(`[prerender] product API unreachable (${err.message}); using the bundled catalogue, no product pages`);
+    return { catalog: { status: 'fallback', list: await fromStatic() }, live: false };
+  }
+}
+
+const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const text = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/** Puts the page's head values and its HTML into the built index.html. */
+function fill(shell, { html, head }) {
+  let out = shell.replace('<div id="root"></div>', `<div id="root" data-prerendered>${html}</div>`);
+  if (!head) return out;
+  const meta = (key, value) => {
+    const re = new RegExp(`(<meta (?:name|property)="${key}" content=")[^"]*(")`);
+    out = out.replace(re, `$1${attr(value)}$2`);
+  };
+  out = out.replace(/<title>[^<]*<\/title>/, `<title>${text(head.title)}</title>`);
+  if (head.description) {
+    meta('description', head.description);
+    meta('og:description', head.description);
+    meta('twitter:description', head.description);
+  }
+  meta('og:title', head.title);
+  meta('twitter:title', head.title);
+  meta('og:url', head.url);
+  meta('robots', head.robots);
+  out = out.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${attr(head.url)}$2`);
+  return out;
+}
+
+const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+// The empty app shell, for any address that has no page of its own (new products, the admin, 404s)
+fs.writeFileSync(path.join(dist, 'spa.html'), shell);
+
+const { catalog, live } = await loadCatalog();
+const families = [...new Set(catalog.list.map((p) => p.familySlug).filter(Boolean))];
+const routes = [
+  ...PAGES,
+  ...(live ? families.map((f) => `/products/category/${f}`) : []),
+  ...(live ? catalog.list.map((p) => `/products/${p.slug}`) : []),
+];
+
+let written = 0;
+for (const route of routes) {
+  const page = await render(route, catalog);
+  for (const msg of new Set(page.errors)) console.warn(`[prerender] ${route}: ${msg} (this part is rendered in the browser only)`);
+  // /about -> about.html (served at /about by Vercel's cleanUrls and Express's extensions option)
+  const file = route === '/' ? path.join(dist, 'index.html') : path.join(dist, `${route.slice(1)}.html`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, fill(shell, page));
+  written += 1;
+}
+fs.rmSync(ssrDir, { recursive: true, force: true });
+console.log(`[prerender] ${written} pages written to dist/`);

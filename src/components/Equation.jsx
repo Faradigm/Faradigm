@@ -6,7 +6,7 @@ import { Wrap } from './ui/Layout.jsx';
 const half = 'inline-flex transition-transform duration-1000 ease-[cubic-bezier(.2,.7,.2,1)]';
 const op = 'font-semibold text-white/55 not-italic transition-opacity delay-500 duration-500';
 
-/** Name origin: the shared letters light up and merge into FARADIGM®. */
+/** Name origin: FARA(DS) + (PARA)DIGM, the kept letters light up and merge into the FaraDigm® logo. */
 export default function Equation() {
   const [ref, seen] = useInView();
   // The letters both words share get a cyan underline; the rest fade back
@@ -48,17 +48,21 @@ export default function Equation() {
           <span className={cn(op, !seen && 'opacity-0')}>+</span>
           <span className={cn(half, !seen && 'translate-x-10')}>{gone('PARA')}{keep('DIGM')}</span>
           <span className={cn(op, !seen && 'opacity-0')}>=</span>
+          {/* The result is the real logo (full colour on white, as the brand asks), wiped in from the left */}
           <span
             className={cn(
-              'bg-white px-[.36em] py-[.12em] text-brand-navy [clip-path:inset(0)] transition-[clip-path] delay-[1100ms] duration-[900ms] ease-[cubic-bezier(.7,0,.2,1)]',
+              'inline-flex items-center bg-white px-[.4em] py-[.16em] [clip-path:inset(0)] transition-[clip-path] delay-[1100ms] duration-[900ms] ease-[cubic-bezier(.7,0,.2,1)]',
               !seen && '[clip-path:inset(0_100%_0_0)]',
             )}
           >
-            FARADIGM®
+            <img src="/brand/faradigm-logo-720.webp" alt="FaraDigm®" width="720" height="146" loading="lazy" decoding="async" className="block h-[1.1em] w-auto" />
           </span>
         </div>
-        <Reveal as="p" delay={1} className="relative mx-auto mt-8 mb-0 max-w-[760px] text-center text-base leading-[26px] text-white/70">
-          Capacitance is measured in Farads. Thanks to nanotechnology, ultracapacitors reach hundreds and thousands of Farads. That is a <strong className="text-white">paradigm shift</strong> in energy storage, and it is how the name Faradigm® was coined.
+        <Reveal delay={1} className="relative mx-auto mt-10 max-w-[760px] text-center">
+          <p className="m-0 font-display text-[clamp(1.2rem,2.2vw,1.45rem)] leading-[1.3] font-extrabold text-white italic">Farad measures. Paradigm transforms.</p>
+          <p className="mt-3 mb-0 text-base leading-[26px] text-white/70">
+            At Faradigm, we measure your exact requirement and handcraft the perfect solution. As DC Specialists, we don’t just deliver a product, we deliver a <strong className="text-white">paradigm change</strong>.
+          </p>
         </Reveal>
       </Wrap>
     </section>

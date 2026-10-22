@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
@@ -9,12 +9,23 @@ import { CatalogProvider } from './lib/catalog.js';
 // page from the top instead (ScrollManager does the scrolling), so turn the browser's own restore off.
 if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
 
-createRoot(document.getElementById('root')).render(
+const container = document.getElementById('root');
+
+// The build pre-renders each page into #root for search engines (scripts/prerender.mjs); index.html keeps
+// that copy hidden. React replaces it on its first commit, and only then is #root shown again.
+function Shown({ children }) {
+  useLayoutEffect(() => container.removeAttribute('data-prerendered'), []);
+  return children;
+}
+
+createRoot(container).render(
   <StrictMode>
-    <BrowserRouter>
-      <CatalogProvider>
-        <App />
-      </CatalogProvider>
-    </BrowserRouter>
+    <Shown>
+      <BrowserRouter>
+        <CatalogProvider>
+          <App />
+        </CatalogProvider>
+      </BrowserRouter>
+    </Shown>
   </StrictMode>,
 );

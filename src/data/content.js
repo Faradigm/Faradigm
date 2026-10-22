@@ -1,3 +1,4 @@
+import { ADMIN_BASE } from '../lib/admin.js';
 // All site copy lives here so it can be edited without touching components.
 
 export const site = {
@@ -13,8 +14,8 @@ export const site = {
     'https://www.google.com/maps/search/?api=1&query=35-A%2F36%2C+Sector+B%2C+Industrial+Area%2C+Mandideep%2C+Madhya+Pradesh+462046',
 };
 
-// The three areas FaraDigm works in: the hero badge and the home page area cards use these names
-export const areaNames = ['Energy storage devices', 'Energy storage applications', 'Power converters'];
+// The three areas FaraDigm works in: the opening intro and the hero badge use these names
+export const areaNames = ['Energy Storage Devices', 'Energy Storage Applications', 'Power Converters'];
 
 // The home page areas and the products page range: a short line per area, then its products with a photo,
 // one line and two or three key figures (from the FaraDigm product booklet and company presentation).
@@ -96,19 +97,19 @@ export const areas = [
   },
 ].map((a) => ({ ...a, items: a.items.map((p) => ({ to: enquire(p.name), ...p })) }));
 
-// The home page "Why FaraDigm" section: three points about what the range does, without naming customers or projects
+// The home page "Why FaraDigm" section: three reasons to choose FaraDigm (titles are shown in capitals by CSS)
 export const whyProof = [
   {
-    id: 'extremes', title: 'Built for extremes',
-    text: 'Our systems start heavy vehicles in freezing cold and keep working in desert heat.',
+    id: 'core', title: 'DC to the core',
+    text: 'Deep DC expertise runs through everything we build, from conversion to storage to application.',
   },
   {
-    id: 'steady', title: 'Power that never drops',
-    text: 'When the main supply fails, our storage keeps critical equipment running, and our converters keep the DC clean and steady.',
+    id: 'partner', title: 'One partner, every link',
+    text: 'We design and build the entire power chain ourselves, so there are no hand-offs and one team answers for the result.',
   },
   {
-    id: 'saved', title: 'Energy saved, not wasted',
-    text: 'We capture energy that would otherwise be lost, like a lift on its way down, and put it back to work.',
+    id: 'handcrafted', title: 'Handcrafted. Never off-the-shelf.',
+    text: 'Every solution is measured to your requirement and backed by support long after delivery.',
   },
 ];
 
@@ -125,13 +126,13 @@ export const whyApps = [
   { id: 'fuel-cell', name: 'Fuel cell assist', contain: true, w: 414, h: 395, text: 'Covers the fast load changes a fuel cell cannot follow.' },
 ];
 
+// The "Trusted by" strip: each name with its logo (public/trusted, 200 px tall; w and h are the file's size)
 export const trusted = [
-  'Indian Army · Northern Command',
-  'Indian Army · Southern Command',
-  'DRDO Labs',
-  'IIT Bombay',
-  'Johnson Lifts, Chennai',
-  'Dept. of Science & Technology, Govt. of India',
+  { name: 'DRDO', logo: 'drdo', w: 200, h: 200 },
+  { name: 'IIT Bombay', logo: 'iit-bombay', w: 206, h: 200 },
+  { name: 'Dept. of Science & Technology', logo: 'dst', w: 363, h: 200 },
+  { name: 'Indian Army', logo: 'indian-army', w: 263, h: 200 },
+  { name: 'Johnson Lifts', logo: 'johnson-lifts', w: 659, h: 200 },
 ];
 
 // The home page film: one scene per picture, in playing order. `img` names a file pair in src/assets/film
@@ -176,11 +177,12 @@ export const techFeatures = [
 
 export const oemChips = ['Nesscap', 'Maxwell', 'SPSCap', 'Ioxus', 'Skeleton Technologies GmbH', 'Vinatech Co. Ltd.'];
 
+// How we work: four steps whose first letters spell FUPL (each step's box shows its letter)
 export const processSteps = [
-  { n: '01', title: 'Deep Dive', text: 'We study your application needs and the real problem behind them.' },
-  { n: '02', title: 'Solution Architecture', text: 'We design the right architecture using whichever technology fits best.' },
-  { n: '03', title: 'Research, Design & Development', text: 'Industrial research turns the architecture into real engineered hardware.' },
-  { n: '04', title: 'Validation & Testing', text: 'We validate and test the solution thoroughly before it reaches the field.' },
+  { n: '01', title: 'Fathom', text: 'We take the time to understand your needs and challenges, because the right solution starts with the right question.' },
+  { n: '02', title: 'Uncover', text: 'Finding the right technology which fits best for your requirement.' },
+  { n: '03', title: 'Produce', text: 'Lock in your requirement, then bring your product to life, handcrafted, tested and built to perform.' },
+  { n: '04', title: 'Last', text: 'We support every solution well beyond delivery, with installation, maintenance, upgrades and troubleshooting.' },
 ];
 
 export const applicationTabs = [
@@ -216,53 +218,34 @@ export const applicationTabs = [
 export const testimonials = [
   {
     initials: 'CO', delay: 0, name: 'A Commanding Officer', role: 'Southern Command, Indian Army',
-    quote: 'Your Ultracapacitors are a mission critical, life saving technology for Army Officers under combat conditions.',
+    quote: 'Faradigm® Ultracapacitors are mission-critical, life-saving technology for Army officers operating under combat conditions.',
   },
   {
-    initials: 'CE', delay: 1, name: 'Chief Engineer', role: 'DRDO Labs',
-    quote: 'Faradigm® Ultracapacitor Systems as Battery Backup Systems give the long term reliability that I was always looking for as a substitute of Batteries.',
+    initials: 'CE', delay: 1, name: 'Chief Engineer', role: 'DRDO labs',
+    quote: 'Faradigm® Ultracapacitor Systems, used as battery backup, deliver the long-term reliability I was always looking for in a substitute for batteries.',
   },
 ];
 
+// The footer's two link columns (no headings): pages first, then the company
 export const footerColumns = [
-  {
-    title: 'Products',
-    links: [
-      { to: '/products/faradigm-ultracapacitors', label: 'Faradigm® Ultracapacitors' },
-      { to: '/products/oem-ultracapacitors', label: 'Other Ultracapacitor OEMs' },
-      { to: '/work/mil-grade-ultracapacitors', label: 'MIL Grade Ultracapacitors' },
-      { to: '/work/project-uplift', label: 'Project UPLIFT' },
-    ],
-  },
-  // Hidden with the Solutions pages:
-  // {
-  //   title: 'Solutions',
-  //   links: [
-  //     { to: '/solutions/proven', label: 'Proven Capabilities' },
-  //     { to: '/solutions/radar', label: 'Under the Radar' },
-  //     { to: '/solutions/defence', label: 'Defence' },
-  //     { to: '/solutions/oem', label: 'OEM Applications' },
-  //   ],
-  // },
-  {
-    title: 'Portfolio',
-    links: [
-      { to: '/work', label: 'All case studies' },
-      { to: '/work/mil-grade-ultracapacitors', label: 'Defence: KranKing' },
-      { to: '/work/project-uplift', label: 'Infrastructure: UPLIFT' },
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      { to: '/', label: 'Home' },
-      { to: '/about', label: 'About Us' },
-      // { to: '/support', label: 'Service Support' },
-      // { to: '/news', label: 'News' },
-      { to: '/contact', label: 'Contact Us' },
-      { href: site.aartech, label: 'Aartech Solonics Ltd. ↗', external: true },
-    ],
-  },
+  [
+    { to: '/', label: 'Home' },
+    { to: '/products', label: 'Products' },
+    { to: '/work', label: 'Solutions' },
+    { to: `${ADMIN_BASE}/login`, label: 'Admin Portal' },
+  ],
+  [
+    { to: '/about', label: 'About Us' },
+    { to: '/news', label: 'Media' },
+    { to: '/about#leadership', label: 'Leadership' },
+    { to: '/contact', label: 'Career' },
+  ],
+];
+
+// Social links in the footer. An icon only shows once its link is filled in.
+export const social = [
+  { id: 'linkedin', name: 'LinkedIn', href: '' },
+  { id: 'instagram', name: 'Instagram', href: '' },
 ];
 
 // Parent company, from aartechsolonics.com/about (Oct 2026). Photos and logos are copied into public/aartech.
@@ -296,7 +279,7 @@ export const aartech = {
     { year: '2017', text: 'Founded AIC - Aartech Solonics Pvt. Ltd. and Faradigm® Ultracapacitors Pvt. Ltd.', img: '/aartech/history/2017.webp', faradigm: true },
     { year: '2019', text: 'Went public through an IPO', img: '/aartech/history/2019.webp' },
     { year: '2022', text: 'Winner of iDEX', img: '/aartech/history/2022.webp' },
-    { year: '2023', text: 'Main Board listing', img: '/aartech/history/2023.jpg' },
+    { year: '2023', text: 'Main Board listing', img: '/aartech/history/2023.webp' },
   ],
   team: [
     { name: 'Amit Anil Raje', role: 'Chairman & Managing Director', img: '/aartech/team/amit-raje.webp', bio: "B.Tech. in Electrical Engineering, IIT Bombay ('95), and MSEE in Power Systems & Power Electronics, University of Minnesota, USA ('97). Over 25 years of international professional experience; Senior Member of IEEE, USA." },
@@ -304,7 +287,7 @@ export const aartech = {
     { name: 'Sanjeev Kumar', role: 'CRO', img: '/aartech/team/sanjeev-kumar.webp', bio: 'Sales specialist in military applications, with a background in marketing, shaping solutions around the requirements of the armed forces.' },
   ],
   partners: [
-    { name: 'J. Schneider Elektrotechnik', logo: '/aartech/partners/j-schneider.svg' },
+    { name: 'J. Schneider Elektrotechnik', logo: '/aartech/partners/j-schneider.webp' },
     { name: 'Relematika', logo: '/aartech/partners/relematika.svg' },
   ],
   film: { href: 'https://www.youtube.com/watch?v=WQwEJQkiu4U', poster: '/aartech/film.webp' },

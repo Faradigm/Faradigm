@@ -245,7 +245,7 @@ export function AdminProducts() {
       ) : <button type="button" onClick={() => setConfirming(p._id)} className={btnDanger} aria-label={`Delete ${p.model}`}>Delete</button>}
     </div>
   );
-  const tags = (p) => (p.video || p.curves ? <span className="flex gap-1.5">{p.video && <Tag>Video</Tag>}{p.curves && <Tag>Curves</Tag>}</span> : null);
+  const tags = (p) => (p.video || p.curves || p.catalog ? <span className="flex gap-1.5">{p.video && <Tag>Video</Tag>}{p.curves && <Tag>Curves</Tag>}{p.catalog && <Tag>PDF</Tag>}</span> : null);
 
   return (
     <>
@@ -342,7 +342,7 @@ export function AdminProducts() {
 let uid = 0;
 const withKey = (o) => ({ ...o, _k: ++uid });
 const blankSpec = () => withKey({ section: '', columns: ['Parameter', 'Value'], rows: [['', '']] });
-const blank = () => ({ model: '', sub: '', description: '', image: '', curves: '', video: '', familyTitle: '', groupTitle: '', groupBlurb: '', advantages: [], features: [], specs: [blankSpec()], status: 'draft' });
+const blank = () => ({ model: '', sub: '', description: '', image: '', curves: '', video: '', catalog: '', familyTitle: '', groupTitle: '', groupBlurb: '', advantages: [], features: [], specs: [blankSpec()], status: 'draft' });
 
 export const Label = ({ children, hint, error }) => (
   <span className="mb-1.5 block text-sm font-semibold text-ink">{children}{hint && <span className="ml-2 font-normal text-muted">{hint}</span>}{error && <span role="alert" className="mt-1 block font-normal text-brand-red">{error}</span>}</span>
@@ -354,7 +354,7 @@ const Card = ({ id, title, sub, children }) => (
     <div className="mt-5">{children}</div>
   </section>
 );
-const SECTIONS = [['basics', 'Basics'], ['category', 'Category'], ['specs', 'Specifications'], ['extras', 'Advantages & features'], ['video', 'Video'], ['visibility', 'Visibility']];
+const SECTIONS = [['basics', 'Basics'], ['category', 'Category'], ['specs', 'Specifications'], ['extras', 'Advantages & features'], ['video', 'Video'], ['catalog', 'Catalogue PDF'], ['visibility', 'Visibility']];
 // What gets saved, without the editor-only keys, so "unsaved changes" compares like with like
 const snapshot = (f, fam, grp) => JSON.stringify([f, fam, grp], (k, v) => (k === '_k' ? undefined : v));
 
@@ -412,6 +412,53 @@ function VideoField({ value, onChange, error, onError }) {
           <span className="max-w-xs text-xs text-muted">MP4, MOV or WebM, up to 100 MB. It is compressed automatically for the site with no visible loss in quality; long videos can take a few minutes to finish processing after upload.</span>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The product's catalogue PDF: upload one (replacing the old file), paste a link instead, or remove it. */
+function PdfField({ value, onChange, error, onError }) {
+  const [busy, setBusy] = useState(false);
+  const { sessionEnded } = useAdmin();
+  const uploaded = /^\/uploads\/|^https:\/\/res\.cloudinary\.com\//.test(value);
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.type !== 'application/pdf') { onError('Choose a PDF file.'); return; }
+    if (file.size > 10 * 1024 * 1024) { onError('The PDF is over 10 MB. Please compress it and try again.'); return; }
+    setBusy(true);
+    try { onChange(await api.uploadPdf(file)); onError(''); } catch (err) { if (!sessionEnded(err)) onError(err.message); } finally { setBusy(false); }
+  };
+  return (
+    <div className="grid gap-4">
+      <div>
+        <Label error={error} hint="optional, opens from the product page">Catalogue PDF</Label>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className={cn('grid h-28 w-44 place-items-center border text-center text-sm', value ? 'bg-surface-alt' : 'border-dashed text-muted')}>
+            {busy ? 'Uploading…' : value ? <span><b className="block font-mono text-lg text-heading">PDF</b><a href={value} target="_blank" rel="noopener" className="text-link underline underline-offset-[3px]">Open ↗</a></span> : 'No PDF'}
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className={cn(btnGhost, 'cursor-pointer', busy && 'pointer-events-none opacity-70')}>
+              {busy ? 'Uploading…' : value ? 'Replace PDF' : 'Choose PDF'}
+              <input type="file" accept="application/pdf" onChange={pick} disabled={busy} className="sr-only" aria-label="Catalogue PDF" />
+            </label>
+            {value && !busy && <button type="button" onClick={() => onChange('')} className={btnDanger}>Remove</button>}
+            <span className="max-w-xs text-xs text-muted">PDF up to 10 MB. Replacing or removing it deletes the old file once you save.</span>
+          </div>
+        </div>
+      </div>
+      <label className="block">
+        <Label hint="instead of uploading, e.g. a Google Drive share link">Or link to a PDF</Label>
+        <input
+          type="url"
+          value={uploaded ? '' : value}
+          onChange={(e) => { onChange(e.target.value); onError(''); }}
+          placeholder={uploaded ? 'Using the uploaded PDF' : 'https://…'}
+          disabled={busy}
+          className={inputClass}
+        />
+      </label>
     </div>
   );
 }
@@ -653,6 +700,10 @@ export function AdminProductForm() {
 
           <Card id="video" title="Video" sub="Optional. Shown on the product page and loaded only when a visitor scrolls to it.">
             <VideoField value={form.video} onChange={(video) => set({ video })} error={errors.video} onError={(m) => setErrors((x) => ({ ...x, video: m }))} />
+          </Card>
+
+          <Card id="catalog" title="Catalogue PDF" sub="Optional. The product page's datasheet button opens this file; without one it opens the full product catalogue.">
+            <PdfField value={form.catalog} onChange={(catalog) => set({ catalog })} error={errors.catalog} onError={(m) => setErrors((x) => ({ ...x, catalog: m }))} />
           </Card>
 
           <Card id="visibility" title="Visibility">

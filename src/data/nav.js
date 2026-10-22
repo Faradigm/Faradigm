@@ -3,7 +3,8 @@ import { site } from './content.js';
 // import { applicationTabs, processSteps } from './content.js';
 import { cases } from './cases.js';
 // import { slugify } from '../lib/slug.js'; // used only by the hidden Solutions menu
-import { powerTag } from '../lib/catalog.js';
+
+const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
 
 // One entry per top-level menu item. Each has columns for its mega-menu dropdown:
 // a column has a heading (which links to a page) and a list of links.
@@ -14,31 +15,47 @@ import { powerTag } from '../lib/catalog.js';
 // const appLinks = (id) => tab(id).items.map((label) => ({ label, to: `/solutions/${id}#${slugify(label)}` }));
 
 /**
- * The mega-menu. The Products columns come from the live catalogue (published products only).
- * The site shows five pages: Home, Products, About, Portfolio and Contact Us. Solutions, Service Support
- * and News are commented out below (their pages are kept in the codebase, see App.jsx).
+ * The mega-menu. The Products dropdown has three columns: energy storage, power conversion (one link per
+ * product family in the live catalogue, published products only) and defence.
+ * The site shows five pages: Home, Products, About Us, Solutions (the portfolio of work) and Contact Us.
+ * The old Solutions menu, Service Support and News are commented out below (their pages are kept in the
+ * codebase, see App.jsx).
  * An item with `plain: true` is a simple link with no dropdown.
  */
-export const buildMenu = ({ categories, products }) => [
+export const buildMenu = ({ categories }) => [
   { label: 'Home', to: '/', plain: true, columns: [] },
   {
     label: 'Products',
     to: '/products',
-    // One column per product family, as in the catalogue: every model links to its own page
-    columns: categories.map((c) => ({
-      title: c.title,
-      to: `/products/category/${c.slug}`,
-      links: c.groups.flatMap((g) => g.models).map((m) => {
-        const p = products.find((x) => x.slug === m);
-        return { label: p.model, meta: powerTag(p), to: `/products/${p.slug}` };
-      }),
-    })),
+    columns: [
+      {
+        title: 'Energy Storage Solutions',
+        to: '/products#range',
+        links: [
+          { label: '50 kW BESS', to: enquire('50 kW BESS') },
+          { label: '125 kW BESS', to: enquire('125 kW BESS') },
+        ],
+      },
+      {
+        title: 'Power Conversion Solutions',
+        to: '/products',
+        // Each product family in the catalogue opens its own page
+        links: categories.map((c) => ({ label: c.title, to: `/products/category/${c.slug}` })),
+      },
+      {
+        title: 'Defence Solutions',
+        to: '/products#range',
+        links: [
+          { label: 'KranKing', to: '/work/mil-grade-ultracapacitors' },
+          { label: 'AAPM', to: enquire('AAPM power module') },
+        ],
+      },
+    ],
     footer: [
       { label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true },
       { label: 'Faradigm® Ultracapacitors', to: '/products/faradigm-ultracapacitors' },
       { label: 'Other Ultracapacitor OEMs', to: '/products/oem-ultracapacitors' },
       { label: 'KranKing jump-start module', to: '/work/mil-grade-ultracapacitors' },
-      { label: 'Project UPLIFT', to: '/work/project-uplift' },
     ],
   },
   /* Hidden: Solutions
@@ -61,7 +78,7 @@ export const buildMenu = ({ categories, products }) => [
   },
   */
   {
-    label: 'About',
+    label: 'About Us',
     to: '/about',
     columns: [
       {
@@ -81,14 +98,14 @@ export const buildMenu = ({ categories, products }) => [
         title: 'Trust',
         to: '/about#trusted',
         links: [
-          { label: 'Trusted & validated by', to: '/about#trusted' },
+          { label: 'Trusted by', to: '/about#trusted' },
           { label: 'Testimonials', to: '/about#testimonials' },
         ],
       },
     ],
   },
   {
-    label: 'Portfolio',
+    label: 'Solutions',
     to: '/work',
     columns: [
       {

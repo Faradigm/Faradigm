@@ -7,3 +7,4 @@ dist/
 .vite/
 server/uploads/
 server/.mongo-data/
+dist-ssr/

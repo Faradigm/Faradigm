@@ -4,7 +4,7 @@
 
 Key figures: incorporated 2017; registered office in Arera Colony, Bhopal; energy storage applications up to 5 MW; power converters up to 1500 V and 100 kW (AC-DC and DC-DC).
 
-The site is a single-page app: every page below needs JavaScript to render. Every public URL, including each product model, is listed in /sitemap.xml.
+Every page below is served as pre-rendered HTML, so it can be read without running JavaScript. Every public URL, including each product model, is listed in /sitemap.xml.
 
 ## Products
 

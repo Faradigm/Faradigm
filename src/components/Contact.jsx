@@ -10,20 +10,22 @@ import { Section, Wrap } from './ui/Layout.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const rules = {
-  name: { n: '01', label: 'Name', error: 'Please enter your name.', ok: (v) => v.length > 1 },
-  email: { n: '02', label: 'Email address', error: 'Please enter a valid email address.', ok: (v) => EMAIL_RE.test(v) },
-  message: { n: '04', label: 'Message', error: 'Please write a short message.', ok: (v) => v.length > 1 },
+  name: { n: '01', label: 'Full name', error: 'Please enter your full name.', ok: (v) => v.length > 1 },
+  organisation: { n: '02', label: 'Organisation', error: 'Please enter your unit, lab or company.', ok: (v) => v.length > 1 },
+  email: { n: '03', label: 'Email address', error: 'Please enter a valid email address.', ok: (v) => EMAIL_RE.test(v) },
+  message: { n: '05', label: 'Your requirement', error: 'Please describe your requirement.', ok: (v) => v.length > 1 },
 };
-const empty = { name: '', email: '', message: '' };
-// The server accepts 4000 characters; the topic line added on submit needs a little of that
-const MAX_MESSAGE = 3900;
-const TOPICS = ['Request a quote', 'OEM requirement', 'Partnership', 'Technical question'];
+const empty = { name: '', organisation: '', email: '', message: '' };
+// The server accepts 4000 characters; the lines added on submit (organisation, area) need a little of that
+const MAX_MESSAGE = 3800;
+const AREAS = ['Battery Back-up', 'Defence', 'Industrial', 'Custom'];
 
-/** The topic, when one is picked, leads the message so the team sees what it's about at a glance. */
-const compose = (message, topic) => (topic ? `Topic: ${topic}\n\n${message}` : message);
+/** The organisation and the area of interest (when one is picked) lead the message, so the team sees them at a glance. */
+const compose = (message, organisation, area) =>
+  [`Organisation: ${organisation}`, area && `Area of interest: ${area}`].filter(Boolean).join('\n') + `\n\n${message}`;
 
 const whatsappLink = (v) =>
-  `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(`New enquiry from Faradigm site\nName: ${v.name}\nEmail: ${v.email}\nMessage: ${v.message}`)}`;
+  `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(`New enquiry from Faradigm site\nName: ${v.name}\nEmail: ${v.email}\n${v.message}`)}`;
 
 // Fields sit on a quiet surface; focus draws a cyan line along the bottom
 const inputClass =
@@ -65,23 +67,24 @@ const icons = {
   address: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />,
   email: <><rect x="3" y="5" width="18" height="14" rx="1" /><path d="M3 7l9 6 9-6" /></>,
-  whatsapp: <path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20zM9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a3.5 3.5 0 0 1-2-2l1-1-1-2L9 9.5z" />,
+  support: <path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19c0 1.5-2 2-5 2" />,
 };
 
-/** Dark panel of direct contact lines: each row lights up and its arrow slides in on hover. */
+/** Dark panel of contact details: each row lights up and its arrow slides in on hover. */
 function DirectLines() {
   const lines = [
-    { id: 'address', key: 'address', label: 'Address', text: site.addressLine, href: site.mapsHref, external: true },
-    { key: 'phone', label: 'Phone', text: site.phoneDisplay, href: site.phoneHref },
+    { id: 'address', key: 'address', label: 'Office address', text: site.addressLine, href: site.mapsHref, external: true },
+    { key: 'phone', label: 'Phone', text: site.phonePlain, href: site.phoneHref },
     { key: 'email', label: 'Email', text: site.email, href: `mailto:${site.email}` },
-    { key: 'whatsapp', label: 'WhatsApp', text: site.phonePlain, href: `https://wa.me/${site.whatsappNumber}`, external: true },
+    // Technical support opens a WhatsApp chat with the team
+    { key: 'support', label: 'Technical support', text: 'Talk to an engineer', href: `https://wa.me/${site.whatsappNumber}`, external: true },
   ];
   return (
     <Reveal delay={1} data-theme="dark" className="relative isolate h-full overflow-hidden bg-brand-navy-deep text-white">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_100%_0%,rgba(0,152,222,.3),transparent_70%),linear-gradient(rgba(92,196,244,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.06)_1px,transparent_1px)] bg-[length:auto,24px_24px,24px_24px]" />
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-3.5 font-mono text-[10px] font-medium tracking-[.2em] text-white/60">
-        <span>DIRECT LINES</span>
-        <span>MANDIDEEP · MP · INDIA</span>
+        <span>CONTACT DETAILS</span>
+        <span>MON–SAT</span>
       </div>
       <ul className="m-0 list-none p-0">
         {lines.map((l) => (
@@ -108,11 +111,11 @@ function DirectLines() {
   );
 }
 
-export default function Contact({ headless = false, index = '06' }) {
+export default function Contact({ headless = false, index }) {
   // Product pages link here with ?product=MODEL to start the message
   const product = useSearchParams()[0].get('product');
   const [values, setValues] = useState(() => (product ? { ...empty, message: `I would like a quote for ${product.slice(0, 60)}. ` } : empty));
-  const [topic, setTopic] = useState(product ? TOPICS[0] : '');
+  const [topic, setTopic] = useState('');
   const [errors, setErrors] = useState({}); // field name -> message
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState(null); // { kind: 'ok' | 'error', text, link? }
@@ -134,7 +137,8 @@ export default function Contact({ headless = false, index = '06' }) {
       return;
     }
 
-    const payload = { ...trimmed, message: compose(trimmed.message, topic) };
+    const { organisation, ...rest } = trimmed;
+    const payload = { ...rest, message: compose(trimmed.message, organisation, topic) };
     // Opened before the request: browsers block a new tab once the click has been awaited on
     const chat = window.open(whatsappLink(payload), '_blank');
     if (chat) chat.opener = null;
@@ -173,31 +177,33 @@ export default function Contact({ headless = false, index = '06' }) {
     <Section id="contact" className="isolate overflow-hidden bg-surface text-ink">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(6,4,72,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(6,4,72,.045)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:radial-gradient(ellipse_80%_70%_at_40%_60%,#000_25%,transparent_85%)]" />
       <Wrap>
-        {!headless && <SectionHead index={index} eyebrow="Contact Us" title="Tell us about your" bold="application.">
-          Whether it's a pain point, an OEM requirement or a partnership idea, our team would love to hear from you.
+        {!headless && <SectionHead index={index} eyebrow="Contact Us" title="Let’s talk about" bold="your requirement.">
+          Tell us how we can help you.
         </SectionHead>}
 
         <div className="relative grid grid-cols-[1.25fr_.75fr] gap-7 max-md:grid-cols-1 *:min-w-0">
           <Reveal as="form" noValidate onSubmit={onSubmit} className="relative border bg-surface-raised">
             {/* Console header */}
             <div className="flex items-center justify-between border-b px-[clamp(20px,3.2vw,36px)] py-3.5 font-mono text-[10px] font-medium tracking-[.2em] text-muted">
-              <span className="flex items-center gap-2.5"><i className="size-2 bg-brand-cyan" />NEW ENQUIRY</span>
-              <span className="max-sm:hidden">FARADIGM® · ENGINEERING TEAM</span>
+              <span className="flex items-center gap-2.5"><i className="size-2 bg-brand-cyan" />ENQUIRY FORM</span>
+              <span className="max-sm:hidden">FARADIGM ENGINEERING TEAM</span>
             </div>
 
             <div className="p-[clamp(20px,3.2vw,36px)]">
               <div className="grid grid-cols-2 gap-x-5 max-sm:grid-cols-1 max-sm:gap-x-0">
-                <Field name="name" placeholder="Your full name" autoComplete="name" value={values.name} invalid={!!errors.name} error={errors.name} onChange={onChange} />
-                <Field name="email" type="email" placeholder="you@company.com" autoComplete="email" value={values.email} invalid={!!errors.email} error={errors.email} onChange={onChange} />
+                <Field name="name" placeholder="Enter your full name" autoComplete="name" value={values.name} invalid={!!errors.name} error={errors.name} onChange={onChange} />
+                <Field name="organisation" placeholder="Unit, lab or company name" autoComplete="organization" value={values.organisation} invalid={!!errors.organisation} error={errors.organisation} onChange={onChange} />
               </div>
+              {/* The email stays so the team can reply */}
+              <Field name="email" type="email" placeholder="you@company.com" autoComplete="email" value={values.email} invalid={!!errors.email} error={errors.email} onChange={onChange} />
 
-              {/* 03: what it's about (optional) */}
+              {/* 04: area of interest (picking one is optional) */}
               <fieldset className="mb-5 border-0 p-0">
                 <legend className="mb-2 font-mono text-[11px] font-medium tracking-[.16em] text-muted uppercase">
-                  <span className="text-brand-cyan">03</span> / Topic <span className="tracking-normal normal-case">(optional)</span>
+                  <span className="text-brand-cyan">04</span> / Area of interest
                 </legend>
                 <div className="flex flex-wrap gap-2">
-                  {TOPICS.map((t) => (
+                  {AREAS.map((t) => (
                     <button
                       key={t}
                       type="button"
@@ -218,7 +224,7 @@ export default function Contact({ headless = false, index = '06' }) {
               <Field
                 name="message"
                 textarea
-                placeholder="Describe your application or energy storage challenge…"
+                placeholder="Describe your application, operating conditions and the backup time you need, etc."
                 value={values.message}
                 invalid={!!errors.message}
                 error={errors.message}
@@ -227,9 +233,9 @@ export default function Contact({ headless = false, index = '06' }) {
               />
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-[18px] border-t pt-5">
-                <small className="max-w-[340px] text-[13px] text-muted">Your message goes straight to our team. Prefer chat? WhatsApp us on {site.phonePlain}. See how we handle your details in our <Link to="/privacy-policy" className="underline underline-offset-[3px] hover:text-ink">Privacy Policy</Link>.</small>
+                <small className="max-w-[340px] text-[13px] text-muted">Your details are used only to respond to this enquiry. See our <Link to="/privacy-policy" className="underline underline-offset-[3px] hover:text-ink">Privacy Policy</Link>.</small>
                 <Button type="submit" variant="accent" arrow lean disabled={sending} className="max-sm:w-full disabled:cursor-wait disabled:opacity-70">
-                  {sending ? 'Sending…' : 'Send enquiry'}
+                  {sending ? 'Sending…' : 'Send Enquiry'}
                 </Button>
               </div>
 

@@ -5,12 +5,12 @@ import Glow from './ui/Glow.jsx';
 import SectionHead from './ui/SectionHead.jsx';
 import { Section, Wrap } from './ui/Layout.jsx';
 
-export default function Testimonials({ headless = false, index = '05' }) {
+export default function Testimonials({ headless = false, index }) {
   const spot = useSpotlight();
   return (
     <Section id="testimonials" className="py-[clamp(56px,7vw,88px)]">
       <Wrap>
-        {!headless && <SectionHead index={index} eyebrow="Testimonials" title="Trusted where it" bold="matters most." />}
+        {!headless && <SectionHead index={index} eyebrow="Testimonials" title="Trusted where it matters" bold="the most." />}
         <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1 *:min-w-0">
           {testimonials.map((t) => (
             // Flex column so the caption sits on the same line in both cards, whatever the quote length

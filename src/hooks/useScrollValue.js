@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
  * `select` must be a stable (module-level) function.
  */
 export default function useScrollValue(select) {
-  const [value, setValue] = useState(() => (typeof window === 'undefined' ? select(0) : select()));
+  // Pre-rendering at build time has no window: start at the top of the page (0 reads as "not scrolled")
+  const [value, setValue] = useState(() => (typeof window === 'undefined' ? 0 : select()));
 
   useEffect(() => {
     const update = () => setValue(select());

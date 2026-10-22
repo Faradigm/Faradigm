@@ -16,10 +16,9 @@ const parentOf = (pathname) => {
 export default function BackLink({ className = '' }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  // React Router numbers each entry of this visit; 0 means this page opened the visit
-  const canStepBack = (window.history.state?.idx ?? 0) > 0;
   const go = () => {
-    if (canStepBack) navigate(-1);
+    // React Router numbers each entry of this visit; 0 means this page opened the visit
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
     else navigate(parentOf(pathname), { replace: true }); // replace, so the next Back keeps going up instead of returning here
   };
   return (

@@ -248,7 +248,8 @@ export function ProductDetail() {
             {p.description && p.sub && <p className="mt-6 mb-0 whitespace-pre-line text-muted">{p.description}</p>}
             <div className="mt-6 flex flex-wrap gap-4">
               <Button to={`/contact?product=${encodeURIComponent(p.model)}`} arrow>Request a quote</Button>
-              <Button href={site.catalogUrl} target="_blank" rel="noopener" variant="secondary">Catalogue (PDF) ↗</Button>
+              {/* This model's own datasheet when the admin added one; otherwise the full product catalogue */}
+              <Button href={p.catalog || site.catalogUrl} target="_blank" rel="noopener" variant="secondary">{p.catalog ? 'Datasheet (PDF) ↗' : 'Catalogue (PDF) ↗'}</Button>
             </div>
             <p className="mt-5 mb-0 text-sm text-muted">
               {group.title} · <Link to={`/products/category/${family.slug}`} className="text-link underline underline-offset-[3px]">{family.title}</Link>

@@ -59,7 +59,7 @@ export const isPlainSpec = (s) => !s.columns || (s.columns.length === 2 && s.col
 
 // ---- building the catalogue from a flat product list -------------------------------------------
 // The bundled catalogue (~110 KB) is only needed when the API is unreachable, so it is fetched on demand
-const fromStatic = async () => {
+export const fromStatic = async () => {
   const { categories: staticCategories, products: staticProducts } = await import('../data/catalog.js');
   return staticProducts.map((p, i) => {
     const fam = staticCategories.find((c) => c.slug === p.family);
@@ -73,7 +73,7 @@ const fromStatic = async () => {
 
 /** Families -> groups -> model slugs, in first-seen order (the products arrive sorted by `order`). */
 export function buildCatalog(list) {
-  const products = list.map((p) => ({ description: '', curves: '', advantages: [], features: [], specs: [], ...p, family: p.familySlug, group: p.groupSlug }));
+  const products = list.map((p) => ({ description: '', curves: '', catalog: '', advantages: [], features: [], specs: [], ...p, family: p.familySlug, group: p.groupSlug }));
   const categories = [];
   for (const p of products) {
     let fam = categories.find((c) => c.slug === p.familySlug);
@@ -137,8 +137,10 @@ let firstRequest = fetchProducts();
 }
 firstRequest.catch(() => {}); // handled in the provider; this only stops an "unhandled rejection" warning
 
-export function CatalogProvider({ children }) {
+// `initial` is only passed when pre-rendering at build time: the product list to render the pages with.
+export function CatalogProvider({ children, initial }) {
   const [state, setState] = useState(() => {
+    if (initial) return { status: initial.status, list: initial.list };
     const cached = readCache();
     return cached ? { status: 'cached', list: cached } : { status: 'loading', list: [] };
   });

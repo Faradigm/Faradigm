@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
-import { prefersReducedMotion } from '../lib/env.js';
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { areaNames } from '../data/content.js';
+import { cn, prefersReducedMotion } from '../lib/env.js';
 
 const PLAY_MS = 3900; // the shutter and the logo (see .intro-* in index.css)
 const OUT_MS = 1600; // the reverse shutter and the white wipe that uncovers the page
 
 // Plays every time the site is opened or refreshed (the layout mounts once per page load, so moving between
 // pages inside the site never replays it). Skipped for visitors who ask their device for reduced motion.
-const shouldPlay = () => !prefersReducedMotion;
+// Never part of the pre-rendered HTML (no window at build time): it only plays once the app is running.
+const shouldPlay = () => typeof window !== 'undefined' && !prefersReducedMotion;
 
 /**
  * Opening intro, "Colour shutter": three solid blocks cut at the logo's italic angle (Navy, Cyan, Red,
@@ -72,15 +74,25 @@ export default function Intro() {
             decoding="async"
           />
         </div>
-        {/* Brand line: headline in Archivo 800 italic (each word rises out of a mask), sub-line in Plex Mono */}
+        {/* Brand line: headline in Archivo 800 italic (each word rises out of a mask), the last word in red;
+            under it the three areas and Made in India in Plex Mono */}
         <div className="intro-copy">
           <p className="intro-head">
-            <span className="sr-only">Energy, stored fast.</span>
-            {['Energy,', 'stored', 'fast.'].map((w, i) => (
-              <span key={w} className="intro-word" aria-hidden="true"><span style={{ animationDelay: `${1.75 + i * 0.14}s` }}>{w}</span></span>
+            <span className="sr-only">Direct current specialist.</span>
+            {['Direct', 'current', 'specialist.'].map((w, i) => (
+              <span key={w} className="intro-word" aria-hidden="true"><span className={cn(i === 2 && 'text-brand-red')} style={{ animationDelay: `${1.75 + i * 0.14}s` }}>{w}</span></span>
             ))}
           </p>
-          <p className="intro-sub">Ultracapacitors · Made in India</p>
+          {/* The three areas on one line; on phones one per line, without the dots (as in the hero badge) */}
+          <p className="intro-sub">
+            {areaNames.map((name, i) => (
+              <Fragment key={name}>
+                {i > 0 && <span className="max-sm:hidden"> · </span>}
+                <span className="whitespace-nowrap max-sm:block">{name}</span>
+              </Fragment>
+            ))}
+          </p>
+          <p className="intro-sub">Made in India</p>
         </div>
       </div>
       <div className="intro-block intro-b1" aria-hidden="true" />
