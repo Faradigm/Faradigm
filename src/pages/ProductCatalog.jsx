@@ -15,6 +15,7 @@ import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { areas, site } from '../data/content.js';
 import { cn } from '../lib/env.js';
 import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
+import { collectionFamily, powerConversionBySlug } from '../data/powerConversion.js';
 import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
 
 const grid = 'grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0';
@@ -114,7 +115,7 @@ export function ProductsPage() {
         </Section>
       ))}
       <div id="ultracapacitors" className="bg-surface-alt">
-        <Wrap className="pt-[clamp(56px,7vw,88px)]">
+        <Wrap className="pt-[clamp(48px,6vw,80px)]">
           <Reveal>
             <h2 className="text-[clamp(1.8rem,3.6vw,2.6rem)] italic">Faradigm® Ultracapacitors</h2>
           </Reveal>
@@ -130,12 +131,17 @@ export function ProductsPage() {
   );
 }
 
-/** /products/category/:slug — one family with all its groups. */
+/**
+ * /products/category/:slug — one family with all its groups, or one of the Power Conversion collections
+ * from the Products menu (data/powerConversion.js), which gathers groups across families.
+ */
 export function ProductCategory() {
   const { slug } = useParams();
-  const { categoryBySlug } = useCatalog();
+  const { categories, categoryBySlug } = useCatalog();
   const status = useCatalogStatus();
-  const family = categoryBySlug(slug);
+  const collection = powerConversionBySlug(slug);
+  const built = collection && collectionFamily(collection, categories);
+  const family = categoryBySlug(slug) || (built?.groups.length ? built : null);
   if (!family) return status === 'loading' || status === 'cached' ? <CategorySkel /> : <Navigate to="/products" replace />;
   return (
     <>

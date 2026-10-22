@@ -5,9 +5,9 @@ export function Wrap({ className, ...props }) {
   return <div className={cn('mx-auto w-full max-w-page px-6 max-sm:px-[18px]', className)} {...props} />;
 }
 
-/** A page section with the standard fluid vertical padding. */
+/** A page section with the standard fluid vertical padding (two sections meet with at most 160px between them). */
 export function Section({ className, ...props }) {
-  return <section className={cn('py-[clamp(64px,9vw,112px)]', className)} {...props} />;
+  return <section className={cn('py-[clamp(48px,6vw,80px)]', className)} {...props} />;
 }
 
 /** Big italic headline style shared by section titles. */

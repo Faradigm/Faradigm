@@ -113,8 +113,12 @@
       "destination": "https://faradigm-backend-production.up.railway.app/uploads/:path*"
     },
     {
+      "source": "/favicon.ico",
+      "destination": "/favicon.png"
+    },
+    {
       "source": "/((?!api/|uploads/|assets/).*)",
-      "destination": "/spa.html"
+      "destination": "/spa"
     }
   ],
   "headers": [

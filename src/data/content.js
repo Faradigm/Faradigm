@@ -140,6 +140,11 @@ export const trusted = [
 // Pictures from Wikimedia Commons carry the credit their licence asks for.
 const commons = 'https://commons.wikimedia.org/wiki/File:';
 export const filmScenes = [
+  // The film opens on FaraDigm's own range: storage, power supplies and defence units at a power base.
+  // `focus` is the part of the picture kept in view on screens narrower than desktop (phones, tablets): here the
+  // cabinets on the right, so the container's lettering doesn't sit behind the headline. `zoom: 'gentle'`
+  // pushes in from the centre without the sideways pan, so the wide picture stays almost whole in frame.
+  { id: 'showcase', label: 'FaraDigm power base', img: 'showcase', focus: '78% 50%', zoom: 'gentle' },
   { id: 'storage', label: 'Storage at scale' },
   { id: 'himalayas', label: 'Himalayas · −30 °C', img: 'himalayas', credit: { by: 'Yann Forget', licence: 'CC BY-SA 3.0', href: `${commons}Military_truck_convoy_on_the_Manali-Leh_Highway,_1.jpg` } },
   { id: 'rajasthan', label: 'Rajasthan · +50 °C', img: 'rajasthan', credit: { by: 'Timothy A. Gonsalves', licence: 'CC BY-SA 4.0', href: `${commons}Sunset_Sand_Dunes_Jaisalmer_Dec14_DSC_6540.jpg` } },
@@ -215,13 +220,14 @@ export const applicationTabs = [
   },
 ];
 
+// Each quote carries its organisation's logo (public/trusted, the same files as the "Trusted by" strip)
 export const testimonials = [
   {
-    initials: 'CO', delay: 0, name: 'A Commanding Officer', role: 'Southern Command, Indian Army',
+    initials: 'CO', logo: 'indian-army', org: 'Indian Army', w: 263, h: 200, delay: 0, name: 'A Commanding Officer', role: 'Southern Command, Indian Army',
     quote: 'Faradigm® Ultracapacitors are mission-critical, life-saving technology for Army officers operating under combat conditions.',
   },
   {
-    initials: 'CE', delay: 1, name: 'Chief Engineer', role: 'DRDO labs',
+    initials: 'CE', logo: 'drdo', org: 'DRDO', w: 200, h: 200, delay: 1, name: 'Chief Engineer', role: 'DRDO labs',
     quote: 'Faradigm® Ultracapacitor Systems, used as battery backup, deliver the long-term reliability I was always looking for in a substitute for batteries.',
   },
 ];

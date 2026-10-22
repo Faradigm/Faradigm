@@ -6,6 +6,8 @@
 @font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400 600;font-display:swap;src:url("/fonts/plex-sans-latin.woff2") format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/plex-mono-400-latin.woff2") format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/plex-mono-500-latin.woff2") format("woff2")}
+/* Saira ExtraBold Italic (SIL Open Font License), only for the home headline "Direct Current Specialist." */
+@font-face{font-family:"Saira";font-style:italic;font-weight:800;font-display:swap;src:url("/fonts/saira-800-italic-latin.woff2") format("woff2")}
 
 /* ===== Role tokens — the same names flip between light and dark, so `bg-surface`,
    `text-ink` etc. follow whichever data-theme is nearest ===== */
@@ -41,6 +43,8 @@
   --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  /* The home headline's own face: wide and engineered (falls back to the display font) */
+  --font-hero: "Saira", "Archivo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 
   /* Brand colours are fixed; they never flip with the theme */
   --color-brand-navy: #060448;
@@ -78,6 +82,8 @@
   --animate-wave: wave 2.2s linear infinite;
   --animate-shimmer: shimmer 5s ease-in-out infinite;
   --animate-film-pan: film-pan 7.5s linear forwards;
+  /* For a wide picture that should stay (almost) whole in frame: a gentle push in from the centre, no slide */
+  --animate-film-zoom: film-zoom 7.5s linear forwards;
   --animate-ken-burns: ken-burns 18s ease-in-out infinite alternate;
   --animate-sweep: sweep 3.6s ease-in-out infinite alternate;
   --animate-scan: scan 5s linear infinite;
@@ -92,6 +98,7 @@
   /* Home "What we do" banner: a slow push in and drift */
   @keyframes ken-burns { from { scale: 1; translate: 0; } to { scale: 1.08; translate: 1.5% -1%; } }
   @keyframes film-pan { from { scale: 1.03; translate: 0; } to { scale: 1.14; translate: -2.5% 0; } }
+  @keyframes film-zoom { from { scale: 1; } to { scale: 1.06; } }
   @keyframes hint-ring { 0% { transform: scale(.9); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
   @keyframes hint-dash { to { stroke-dashoffset: -16; } }
   @keyframes hint-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -142,6 +149,7 @@
 /* Animatable custom properties for the page-change sweep and the card border current (kept outside the layers) */
 @property --sweep { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @property --arc { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --corner { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: hidden; }
@@ -202,7 +210,22 @@
     font-family: var(--font-sans); font-size: 13px; font-weight: 600; font-style: normal; line-height: 1;
     transform: scale(0); transition: transform .45s cubic-bezier(.3,1.6,.5,1) .85s;
   }
-  .rail.terminals > .nd.minus { margin-left: 12px; transition-delay: 1.05s; }
+  .rail.terminals > .nd.minus { transition-delay: 1.05s; }
+  /* The gap between + and −: open as in the logo, and the same 64px on every rail. Once the rail has drawn in,
+     a spark of current jumps across it from + to −, then rests (about every 2.6 s). Flat: a short cyan dash. */
+  .rail.terminals > .gap { position: relative; flex: none; width: 64px; height: 18px; overflow: hidden; }
+  .rail.terminals > .gap > b {
+    position: absolute; top: 50%; left: 0; width: 14px; height: 4px; margin-top: -2px; border-radius: 2px;
+    background: var(--color-brand-cyan); opacity: 0;
+  }
+  .rail.terminals[data-in] > .gap > b { animation: rail-spark 2.6s cubic-bezier(.5,0,.5,1) 1.6s infinite; }
+  @keyframes rail-spark {
+    0% { transform: translateX(-14px); opacity: 0; }
+    6% { opacity: 1; }
+    30% { transform: translateX(64px); opacity: 1; }
+    31%, 100% { transform: translateX(64px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rail.terminals > .gap > b { display: none; } }
   .rail.terminals[data-in] > * { transform: none; }
 
   /* Site-wide motion -------------------------------------------------------------------------------------- */
@@ -253,6 +276,7 @@
   .ph-trace-n { stroke: var(--color-brand-navy); opacity: .18; animation-delay: .5s; }
   [data-theme="dark"] .ph-trace-n { stroke: #8482BA; }
   .ph-current { fill: none; stroke: var(--color-brand-cyan); stroke-width: 2.5; stroke-dasharray: 8 16; opacity: 0; animation: ph-fade .6s ease 1.6s forwards, dc-flow .9s linear infinite; }
+  @keyframes dc-flow { to { stroke-dashoffset: -24; } }
   .ph-pad { fill: var(--surface); stroke: var(--color-brand-cyan); stroke-width: 2; opacity: 0; animation: ph-fade .4s ease 1.4s forwards; }
   .ph-spark { fill: #fff; filter: drop-shadow(0 0 5px #0098DE) drop-shadow(0 0 2px #5CC4F4); offset-rotate: 0deg; opacity: 0; animation: ph-spark 4.5s linear 1.8s infinite; }
   @keyframes ph-draw { to { stroke-dashoffset: 0; } }
@@ -268,6 +292,168 @@
 
   /* Home "Why FaraDigm" (components/home/Why.jsx). The brand rail draws across; each proof point's title rises
      in as the line passes over it. Below, two rows of pictures glide in opposite directions. */
+  /* How we work, F U P L (components/Process.jsx): a charging line. --p (0 to 1, from the page scroll) runs a
+     current down the centre with a bright head; each step's --fill (0 to 100%) fills its giant outlined letter
+     with cyan from the bottom. A charged step ([data-done]) lights its node with a ring and pops its letter.
+     Cards swing in from their own side as they scroll into view. Phones: the line runs down the left. */
+  .fupl-line {
+    --p: 0;
+    background: linear-gradient(rgba(255,255,255,.14), rgba(255,255,255,.14)) 50% 0 / 2px 100% no-repeat;
+  }
+  .fupl-line::before, .fupl-line::after { content: ""; position: absolute; left: 50%; pointer-events: none; z-index: 0; }
+  .fupl-line::before { top: 0; width: 4px; margin-left: -2px; height: calc(var(--p) * 100%); background: linear-gradient(#0098DE, #5CC4F4); }
+  .fupl-line::after {
+    top: calc(var(--p) * 100%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px;
+    background: #fff; box-shadow: 0 0 0 4px rgba(0,152,222,.45); opacity: calc(var(--p) * 40);
+  }
+  .fupl-step { --fill: 0%; }
+  .fupl-letter {
+    grid-column: 1; grid-row: 1; justify-self: end; padding: .06em .18em .02em .1em;
+    font-family: var(--font-display); font-weight: 800; font-style: italic; line-height: .85;
+    font-size: clamp(7rem, 13vw, 11.5rem); color: transparent;
+    -webkit-text-stroke: 2px rgba(92,196,244,.4);
+    background: linear-gradient(to top, #0098DE var(--fill), transparent var(--fill));
+    -webkit-background-clip: text; background-clip: text;
+    transition: opacity .9s cubic-bezier(.2,.7,.2,1), scale .9s cubic-bezier(.2,.7,.2,1), -webkit-text-stroke-color .4s ease;
+  }
+  .fupl-node {
+    grid-column: 2; grid-row: 1; justify-self: center; position: relative; z-index: 1;
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px;
+    border: 2px solid rgba(255,255,255,.25); background: var(--surface); color: #B9B6D3;
+    font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+    transition: background-color .3s ease, border-color .3s ease, color .3s ease;
+  }
+  .fupl-node::after {
+    content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #5CC4F4; opacity: 0; pointer-events: none;
+  }
+  .fupl-card {
+    grid-column: 3; grid-row: 1; padding: clamp(22px, 2.6vw, 32px); border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 transparent;
+    transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1), border-color .3s ease, box-shadow .4s ease, translate .3s ease;
+  }
+  .fupl-step.is-right .fupl-letter { grid-column: 3; justify-self: start; }
+  .fupl-step.is-right .fupl-card { grid-column: 1; }
+  .fupl-card:hover { translate: 0 -4px; border-color: rgba(92,196,244,.6); }
+
+  .fupl-step:not([data-in]) .fupl-card { opacity: 0; transform: translateX(70px) rotate(2deg); }
+  .fupl-step.is-right:not([data-in]) .fupl-card { transform: translateX(-70px) rotate(-2deg); }
+  .fupl-step:not([data-in]) .fupl-letter { opacity: 0; scale: .6; }
+
+  .fupl-step[data-done] .fupl-node { background: #0098DE; border-color: #0098DE; color: #fff; animation: fupl-pop .5s cubic-bezier(.3,1.6,.5,1); }
+  .fupl-step[data-done] .fupl-node::after { animation: tm-ring 1.1s ease-out; }
+  .fupl-step[data-done] .fupl-letter { -webkit-text-stroke-color: #5CC4F4; animation: fupl-pop .6s cubic-bezier(.3,1.6,.5,1); }
+  .fupl-step[data-done] .fupl-card { box-shadow: inset 3px 0 0 #0098DE; }
+  .fupl-step.is-right[data-done] .fupl-card { box-shadow: inset -3px 0 0 #0098DE; }
+  .fupl-step[data-done] .fupl-pct { color: #fff; }
+  @keyframes fupl-pop { 50% { transform: scale(1.12); } }
+
+  @media (max-width: 920px) {
+    .fupl-line { background-position: 24px 0; }
+    .fupl-line::before, .fupl-line::after { left: 24px; }
+    .fupl-node { grid-column: 1; width: 44px; height: 44px; font-size: 12px; margin-top: 18px; }
+    .fupl-card, .fupl-step.is-right .fupl-card { grid-column: 2; position: relative; z-index: 1; }
+    .fupl-letter, .fupl-step.is-right .fupl-letter {
+      grid-column: 2; justify-self: end; align-self: start; z-index: 0; font-size: 6.5rem; margin: -.12em -.06em 0 0; opacity: .9;
+    }
+    .fupl-step.is-right[data-done] .fupl-card { box-shadow: inset 3px 0 0 #0098DE; }
+    .fupl-step.is-right:not([data-in]) .fupl-card { transform: translateX(70px) rotate(2deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fupl-line { --p: 1; } .fupl-step { --fill: 100%; } }
+  /* The full name's initials: cyan letters that light up as small chips with their boxes. The chip is drawn
+     with a box-shadow, so it takes no room and the word reads as one */
+  .fupl-initial {
+    color: #5CC4F4; box-shadow: 0 0 0 .07em transparent;
+    transition: background-color .35s ease .22s, color .35s ease .22s, box-shadow .35s ease .22s;
+  }
+  .fupl-initial.is-hit { background: #5CC4F4; color: var(--color-brand-navy-deep); box-shadow: 0 0 0 .07em #5CC4F4; }
+
+  /* Testimonials (components/Testimonials.jsx). Scrolling in, each card "charges up": it swings in from its own
+     side, a cyan scan line crosses it, the logo stamps down with a ring, then the quote lights up word by word
+     (each word flashes cyan as it comes on). Hover: a 3D tilt towards the pointer, the border current
+     (.charge-card), the logo lifts and the quote mark drifts the other way. */
+  .tm-stage { perspective: 1100px; }
+  .tm-card {
+    transform: rotateX(calc(var(--py, 0) * -6deg)) rotateY(calc(var(--px, 0) * 7deg));
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), translate .35s cubic-bezier(.2,.7,.2,1), border-color .3s ease;
+  }
+  .tm-card:not([data-in]) { opacity: 0; }
+  .tm-card[data-in] { animation: tm-swing 1.1s cubic-bezier(.2,.7,.2,1) var(--d) backwards; }
+  .tm-card[data-side="right"] { --from: 90px; --turn: -24deg; }
+  .tm-card:hover { translate: 0 -6px; border-color: var(--color-brand-cyan); }
+  @keyframes tm-swing { from { opacity: 0; transform: translateX(var(--from, -90px)) rotateY(var(--turn, 24deg)) scale(.94); } }
+
+  .tm-scan {
+    position: absolute; inset-block: 0; left: 0; z-index: 1; width: 32%; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(0,152,222,.12) calc(100% - 2px), #5CC4F4 calc(100% - 2px));
+  }
+  .tm-card[data-in] .tm-scan { animation: tm-scan 1s cubic-bezier(.6,0,.3,1) calc(var(--d) + .35s); }
+  @keyframes tm-scan { 0% { opacity: 1; transform: translateX(-100%); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(320%); } }
+
+  .tm-mark {
+    opacity: .4; transform-origin: 30% 70%;
+    translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -8px);
+    transition: opacity .3s ease, translate .35s cubic-bezier(.2,.7,.2,1);
+  }
+  .tm-card:hover .tm-mark { opacity: .8; }
+  .tm-card[data-in] .tm-mark { animation: tm-mark .7s cubic-bezier(.3,1.6,.5,1) calc(var(--d) + .7s) backwards; }
+  @keyframes tm-mark { from { opacity: 0; transform: scale(0) rotate(-40deg); } }
+
+  .tm-word { display: inline; }
+  .tm-card[data-in] .tm-word { animation: tm-word .7s ease calc(var(--d) + 1.05s + var(--i) * 55ms) backwards; }
+  @keyframes tm-word { 0% { opacity: .12; } 35% { opacity: 1; color: var(--color-brand-cyan); } }
+
+  .tm-logo { position: relative; transition: scale .4s cubic-bezier(.3,1.6,.5,1), rotate .4s cubic-bezier(.3,1.6,.5,1), box-shadow .4s ease, border-color .3s ease; }
+  .tm-logo::after {
+    content: ""; position: absolute; inset: -2px; border: 2px solid var(--color-brand-cyan); border-radius: inherit;
+    opacity: 0; pointer-events: none;
+  }
+  .tm-card[data-in] .tm-logo { animation: tm-stamp .65s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .85s) backwards; }
+  .tm-card[data-in] .tm-logo::after { animation: tm-ring .9s ease-out calc(var(--d) + 1.15s); }
+  .tm-card:hover .tm-logo { scale: 1.1; rotate: -6deg; border-color: var(--color-brand-cyan); box-shadow: 0 10px 22px rgba(3,2,47,.16); }
+  .tm-card:hover .tm-logo::after { animation: tm-ring 1.4s ease-out infinite; }
+  @keyframes tm-stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-18deg); } 60% { opacity: 1; } }
+  @keyframes tm-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.75); } }
+
+  /* Why FaraDigm backdrop (components/home/Why.jsx) */
+  /* Entrance: an angled wipe at the logo's lean uncovers the photo, a cyan line riding its edge */
+  .why-bg { clip-path: polygon(0 0, 0 0, -14% 100%, -14% 100%); transition: clip-path 1.6s cubic-bezier(.65,0,.25,1); }
+  .why-bg[data-in] { clip-path: polygon(0 0, 114% 0, 100% 100%, -14% 100%); }
+  .why-bg::after {
+    content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 3px; background: var(--color-brand-cyan);
+    transform: translateX(-20px) skewX(-8deg); opacity: 0; pointer-events: none;
+  }
+  .why-bg[data-in]::after { animation: why-edge 1.6s cubic-bezier(.65,0,.25,1) both; }
+  @keyframes why-edge { 0% { transform: translateX(-20px) skewX(-8deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(calc(100vw + 20px)) skewX(-8deg); opacity: 0; } }
+  /* The slow drift; with depth, the photo also moves slower than the page as it scrolls by (browsers with
+     scroll-driven animations) */
+  .why-bg > img { animation: why-drift 26s ease-in-out infinite alternate; }
+  @supports (animation-timeline: view()) {
+    .why-bg > img { animation: why-drift 26s ease-in-out infinite alternate, why-parallax linear both; animation-timeline: auto, view(); }
+    @keyframes why-parallax { from { translate: 0 -5%; } to { translate: 0 5%; } }
+  }
+  /* A faint cyan blueprint grid, drifting, shown on the equipment side and fading out towards the text */
+  .why-grid {
+    pointer-events: none;
+    background-image: linear-gradient(rgba(92,196,244,.11) 1px, transparent 1px), linear-gradient(90deg, rgba(92,196,244,.11) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(55% 75% at 80% 40%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(55% 75% at 80% 40%, #000 20%, transparent 75%);
+    animation: why-grid 18s linear infinite;
+  }
+  @keyframes why-grid { to { background-position: 56px 56px; } }
+  /* A soft band of light sweeps across the scene, then rests (about every 9 s) */
+  .why-sheen { pointer-events: none; overflow: hidden; mix-blend-mode: soft-light; }
+  .why-sheen::before {
+    content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.7) 50%, transparent);
+    transform: translateX(-120%) skewX(-18deg); animation: why-sheen 9s cubic-bezier(.45,0,.25,1) 2.2s infinite;
+  }
+  @keyframes why-sheen { 0% { transform: translateX(-120%) skewX(-18deg); } 42%, 100% { transform: translateX(420%) skewX(-18deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .why-bg { clip-path: none; transition: none; }
+    .why-bg::after, .why-sheen { display: none; }
+    .why-bg > img, .why-grid { animation: none; }
+  }
   .why-fig { opacity: 0; translate: 0 18px; transition: opacity .6s ease, translate .6s cubic-bezier(.2,.7,.2,1); }
   .why-surge[data-in] .why-fig { opacity: 1; translate: 0 0; }
   .why-surge[data-in] li:nth-child(1) .why-fig { transition-delay: .6s; }
@@ -277,37 +463,46 @@
   .why-rows { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
   .why-row { animation: marquee 50s linear infinite; }
   .why-row-rev { animation-direction: reverse; }
-  .why-rows:hover .why-row, .why-rows:focus-within .why-row { animation-play-state: paused; }
+  .why-carousel:hover .why-row, .why-carousel:focus-within .why-row { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { .why-rows { overflow-x: auto; } }
 
-  /* Home "DC chain" (components/home/DCChain.jsx). One 5 s loop: the spark runs the bus in the first 4 s,
-     reaching stage i at i seconds, and each stage's node lights up as it passes (its delay, --d, is i s). */
-  .dc-flow { stroke-dasharray: 10 14; animation: dc-flow .9s linear infinite; }
-  .dc-spark {
-    position: absolute; top: 50%; left: 10%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px;
-    background: #fff; box-shadow: 0 0 0 4px rgba(0,152,222,.35), 0 0 18px 6px rgba(92,196,244,.8);
-    opacity: 0; animation: dc-spark 5s linear infinite;
+  /* Where it goes to work: motion on top of the glide (components/home/Why.jsx).
+     Scroll in: the top row sweeps in from the right, the bottom one from the left, and they meet.
+     Scrolling: the rows lean with the page's speed (--lean, set by useScrollLean) and drift apart,
+     the top row to the left and the bottom one to the right (scroll-driven where supported).
+     Hover: the other pictures dim and grey; the picture itself gets cyan corner marks and a scan line. */
+  .why-rows > * { transform: skewX(var(--lean, 0deg)); }
+  .why-carousel:not([data-in]) .why-rows > * { opacity: 0; }
+  .why-carousel[data-in] .why-rows > :nth-child(1) { animation: why-in-r 1.3s cubic-bezier(.2,.7,.2,1) backwards; }
+  .why-carousel[data-in] .why-rows > :nth-child(2) { animation: why-in-l 1.3s cubic-bezier(.2,.7,.2,1) .12s backwards; }
+  @keyframes why-in-r { from { opacity: 0; translate: 30vw 0; } }
+  @keyframes why-in-l { from { opacity: 0; translate: -30vw 0; } }
+  @supports (animation-timeline: view()) {
+    .why-par { animation: why-par linear both; animation-timeline: view(); }
+    .why-par-rev { animation-name: why-par-rev; }
+    @keyframes why-par { from { translate: 90px 0; } to { translate: -90px 0; } }
+    @keyframes why-par-rev { from { translate: -90px 0; } to { translate: 90px 0; } }
   }
-  .dc-vbus {
-    background: repeating-linear-gradient(180deg, #0098DE 0 10px, rgba(92,196,244,.18) 10px 24px);
-    background-size: 100% 24px; animation: dc-vflow .9s linear infinite;
+
+  .why-card { transition: opacity .4s ease, filter .4s ease; }
+  .why-carousel:has(.why-card:hover) .why-card:not(:hover) { opacity: .45; filter: grayscale(.8); }
+  .why-corners {
+    position: absolute; inset: 12px; z-index: 1; pointer-events: none; --c: #5CC4F4;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--corner) 2px,
+      linear-gradient(var(--c), var(--c)) top left / 2px var(--corner),
+      linear-gradient(var(--c), var(--c)) top right / var(--corner) 2px,
+      linear-gradient(var(--c), var(--c)) top right / 2px var(--corner);
+    background-repeat: no-repeat;
+    transition: --corner .35s cubic-bezier(.2,.7,.2,1);
   }
-  .dc-vspark { top: 0; left: 50%; animation-name: dc-vspark; }
-  .dc-node { animation: dc-hit 5s ease-out var(--d, 0s) infinite; }
-  .dc-node-hi { animation-name: dc-hit-hi; } /* the highlighted stage flashes like the others but stays cyan */
-  .dc-chain:not([data-in]) .dc-spark, .dc-chain:not([data-in]) .dc-node { animation: none; }
-  @keyframes dc-flow { to { stroke-dashoffset: -24; } }
-  @keyframes dc-vflow { to { background-position: 0 24px; } }
-  @keyframes dc-spark { 0% { left: 10%; opacity: 0; } 3% { opacity: 1; } 80% { left: 90%; opacity: 1; } 86%, 100% { left: 90%; opacity: 0; } }
-  @keyframes dc-vspark { 0% { top: 0; opacity: 0; } 3% { opacity: 1; } 80% { top: 100%; opacity: 1; } 86%, 100% { top: 100%; opacity: 0; } }
-  @keyframes dc-hit {
-    0% { background: #0098DE; color: #fff; box-shadow: 0 0 0 6px rgba(0,152,222,.25), 0 0 32px rgba(92,196,244,.75); }
-    18%, 100% { background: var(--color-brand-navy); color: #5CC4F4; box-shadow: 0 0 0 0 rgba(0,152,222,0); }
+  .why-card:hover .why-corners { --corner: 26px; }
+  .why-scan {
+    position: absolute; inset-inline: 0; top: 0; height: 40%; z-index: 1; pointer-events: none; opacity: 0;
+    background: linear-gradient(transparent, rgba(0,152,222,.18) calc(100% - 2px), #5CC4F4 calc(100% - 2px));
   }
-  @keyframes dc-hit-hi {
-    0% { box-shadow: 0 0 0 6px rgba(0,152,222,.25), 0 0 32px rgba(92,196,244,.75); }
-    18%, 100% { background: var(--color-brand-cyan); color: #fff; box-shadow: 0 0 0 0 rgba(0,152,222,0); }
-  }
+  .why-card:hover .why-scan { animation: why-scan 1.1s cubic-bezier(.5,0,.3,1); }
+  @keyframes why-scan { 0% { opacity: 1; transform: translateY(-100%); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(230%); } }
 
   /* Registration marks — the + node at the corners of engineered panels */
   .reg { position: relative; }
@@ -340,39 +535,21 @@
      colour proportion (25 : 10 : 5) and cut at the logo's italic angle sweep across white, uncovering the
      official logo with a forward-leaning wipe. Flat: no glows or shadows. Then the brand line. About 3.9 s, then a short fade. */
   .intro { position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: #FFFFFF; cursor: pointer; }
-  /* OUT (about 1.6 s): the brand line drops back into its masks and the logo wipes off forward, then the
-     shutter runs again in reverse order (Red, Cyan, then Navy). The Navy block drags the white screen
-     away behind it (.intro-wipe), uncovering the home page, which settles into place (html.intro-leaving). */
-  .intro-out { background: transparent; pointer-events: none; cursor: default; }
-  .intro-out .intro-center { z-index: 2; }
-  .intro-out .intro-logo { animation: intro-lean-out .5s cubic-bezier(.55,0,.25,1) both; }
-  .intro-out .intro-word > span { animation: intro-drop .38s cubic-bezier(.6,0,.8,.4) both; animation-delay: 0s !important; }
-  .intro-out .intro-word:nth-child(3) > span { animation-delay: .05s !important; } /* child 1 is the sr-only line */
-  .intro-out .intro-word:nth-child(4) > span { animation-delay: .1s !important; }
-  .intro-out .intro-sub { animation: intro-untrack .35s ease-in both; }
+  /* OUT (about 0.8 s): a calm dissolve. The logo and brand line lift away and fade, then the white screen
+     fades out over the home page, which settles gently into place (html.intro-leaving). The shutter blocks
+     are not replayed. */
+  .intro-out { pointer-events: none; cursor: default; animation: intro-dissolve .55s ease-out .2s both; }
+  .intro-out .intro-center { animation: intro-lift-out .4s cubic-bezier(.4,0,.2,1) both; }
+  .intro-out .intro-block { display: none; }
   .intro-out .intro-skip, .intro-out .intro-progress { opacity: 0; transition: opacity .2s ease; }
-  .intro-out .intro-b1 { display: none; }
-  .intro-out .intro-b2 { z-index: 3; animation: intro-o2 .95s cubic-bezier(.6,0,.3,1) .32s both; }
-  .intro-out .intro-b3 { z-index: 3; animation: intro-o3 .9s cubic-bezier(.6,0,.3,1) .22s both; }
-  /* Navy block with the white screen fixed to its leading (right) edge, moving as one piece */
-  .intro-wipe { position: absolute; top: -2%; bottom: -2%; left: 0; width: 305vw; transform: translateX(-72vw); will-change: transform; visibility: hidden; }
-  .intro-out .intro-wipe { visibility: visible; animation: intro-wipe 1.1s cubic-bezier(.7,0,.25,1) .45s both; }
-  .intro-wipe-white { position: absolute; inset: 0 0 0 54vw; background: #FFFFFF; clip-path: polygon(15.5vw 0, 100% 0, 100% 100%, 0 100%); }
-  .intro-wipe-navy { position: absolute; inset: 0 auto 0 0; width: 70vw; background: var(--color-brand-navy); clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%); }
   /* While the intro covers the page, the page's own animations hold their first frame: no hidden work on
      slow phones, and the hero's entrance plays as the wipe uncovers it */
   html.intro-playing main *, html.intro-playing main *::before, html.intro-playing main *::after { animation-play-state: paused !important; }
-  html.intro-leaving main { animation: intro-settle 1.1s cubic-bezier(.2,.7,.2,1) .5s backwards; }
-  @keyframes intro-lean-out {
-    from { clip-path: polygon(-25% 0, 125% 0, 105% 100%, -25% 100%); }
-    to { clip-path: polygon(125% 0, 125% 0, 105% 100%, 105% 100%); }
-  }
-  @keyframes intro-drop { from { transform: none; } to { transform: translateY(-110%) skewX(-8deg); } }
-  @keyframes intro-untrack { from { opacity: 1; letter-spacing: .16em; } to { opacity: 0; letter-spacing: .4em; } }
-  @keyframes intro-o2 { from { transform: translateX(-110%) } to { transform: translateX(300%) } }
-  @keyframes intro-o3 { from { transform: translateX(-110%) } to { transform: translateX(570%) } }
-  @keyframes intro-wipe { from { transform: translateX(-72vw); } to { transform: translateX(102vw); } }
-  @keyframes intro-settle { from { transform: translateY(28px) scale(.985); } to { transform: none; } }
+  html.intro-leaving main { animation: intro-settle .9s cubic-bezier(.2,.7,.2,1) .2s backwards; }
+  @keyframes intro-settle { from { transform: translateY(14px); } to { transform: none; } }
+  @keyframes intro-dissolve { to { opacity: 0; } }
+  /* .intro-center is centred with a transform, so the lift keeps that centring */
+  @keyframes intro-lift-out { to { opacity: 0; transform: translate(-50%, calc(-50% - 12px)); } }
   /* Logo and brand line, centred together. The gap keeps the logo's 2 X hero clear space (X = ⊕ ≈ 20% of logo height). */
   .intro-center {
     position: absolute; left: 50%; top: 49%; transform: translate(-50%, -50%); width: min(54vw, 680px);
@@ -387,8 +564,15 @@
   .intro-word { display: inline-block; overflow: hidden; padding: 0 .06em .08em; }
   .intro-word > span { display: inline-block; animation: intro-rise .7s cubic-bezier(.2,.7,.2,1) both; }
   .intro-sub {
-    margin: 0; font: 500 12px/16px var(--font-mono); text-transform: uppercase; color: #575670;
-    animation: intro-track 1s cubic-bezier(.2,.7,.2,1) 2.3s both;
+    margin: 0; font: 500 12px/16px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: #575670;
+    transform-origin: center; animation: intro-track 1s cubic-bezier(.2,.7,.2,1) 2.3s both;
+  }
+  /* The tracking animates with transform (above), so the text keeps its width and the line never re-wraps */
+  .intro-area { white-space: nowrap; }
+  /* The areas line needs ~660px; below that the brand box is narrower (54vw), so stack them, without the dots */
+  @media (max-width: 1240px) {
+    .intro-area { display: block; }
+    .intro-dot { display: none; }
   }
   .intro-logo img { display: block; width: 100%; height: auto; }
   .intro-block { position: absolute; top: -2%; bottom: -2%; left: 0; clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%); will-change: transform; }
@@ -415,7 +599,7 @@
   }
   @keyframes intro-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @keyframes intro-rise { from { transform: translateY(105%) skewX(-8deg); } to { transform: none; } }
-  @keyframes intro-track { from { opacity: 0; letter-spacing: .6em; } to { opacity: 1; letter-spacing: .16em; } }
+  @keyframes intro-track { from { opacity: 0; transform: scaleX(1.35); } to { opacity: 1; transform: none; } }
   @media (max-width: 600px) {
     .intro-center { width: 78vw; gap: 26px; }
     .intro-sub { font-size: 11px; }

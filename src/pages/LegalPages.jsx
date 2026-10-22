@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
-import { site } from '../data/content.js';
+import { filmScenes, site } from '../data/content.js';
 
 // Keep in step with what the site actually does: the contact form (server/src/routes/contact.js), the
 // admin cookie, the catalogue cache in localStorage (lib/catalog.js) and the hosting providers.
@@ -151,6 +151,18 @@ export function TermsPage() {
           ['Intellectual property', <>
             <p>The FaraDigm® name and logo are registered trademarks of Aartech Solonics Limited, our parent company. The text, photos, graphics, product data and design of this site belong to us or our licensors and are protected by copyright and other laws.</p>
             <p>Nothing on the site gives you a licence to use them beyond what is allowed above. For any other use, ask us first at <Mail />.</p>
+          </>],
+          // The home page's background photos credit their photographers here instead of on the pictures, as
+          // their Creative Commons licences require (taken from filmScenes, so a new credited photo is listed too)
+          ['Photo credits', <>
+            <p>Some background photos on the home page are used under Creative Commons licences. With thanks to:</p>
+            <ul>
+              {filmScenes.filter((s) => s.credit).map((s) => (
+                <li key={s.id}>
+                  {s.label}: <a href={s.credit.href} target="_blank" rel="noopener" className="text-link underline underline-offset-[3px]">{s.credit.by}</a>, {s.credit.licence}
+                </li>
+              ))}
+            </ul>
           </>],
           ['Links to other websites', <>
             <p>The site links to services we do not run, such as Google Drive, Google Maps, WhatsApp and the Aartech Solonics website. We are not responsible for their content or their privacy practices.</p>

@@ -4,7 +4,6 @@ import Trust from '../components/Trust.jsx';
 import Testimonials from '../components/Testimonials.jsx';
 import Contact from '../components/Contact.jsx';
 import Areas from '../components/home/Areas.jsx';
-import DCChain from '../components/home/DCChain.jsx';
 import Why from '../components/home/Why.jsx';
 import Equation from '../components/Equation.jsx';
 import Process from '../components/Process.jsx';
@@ -15,8 +14,7 @@ export default function Home() {
     <>
       <Hero />
       <Trust />
-      {/* How the range fits together (the DC chain), then why FaraDigm, then what we do */}
-      <DCChain />
+      {/* Why FaraDigm, then what we do */}
       <Why />
       <Areas />
       {/* How we work with a customer, straight after what we make */}

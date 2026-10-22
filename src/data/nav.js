@@ -2,6 +2,7 @@ import { site } from './content.js';
 // Used only by the hidden menus below:
 // import { applicationTabs, processSteps } from './content.js';
 import { cases } from './cases.js';
+import { powerConversion } from './powerConversion.js';
 // import { slugify } from '../lib/slug.js'; // used only by the hidden Solutions menu
 
 const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
@@ -15,8 +16,8 @@ const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
 // const appLinks = (id) => tab(id).items.map((label) => ({ label, to: `/solutions/${id}#${slugify(label)}` }));
 
 /**
- * The mega-menu. The Products dropdown has three columns: energy storage, power conversion (one link per
- * product family in the live catalogue, published products only) and defence.
+ * The mega-menu. The Products dropdown has three columns: energy storage, power conversion (the three
+ * module collections in data/powerConversion.js) and defence.
  * The site shows five pages: Home, Products, About Us, Solutions (the portfolio of work) and Contact Us.
  * The old Solutions menu, Service Support and News are commented out below (their pages are kept in the
  * codebase, see App.jsx).
@@ -39,8 +40,8 @@ export const buildMenu = ({ categories }) => [
       {
         title: 'Power Conversion Solutions',
         to: '/products',
-        // Each product family in the catalogue opens its own page
-        links: categories.map((c) => ({ label: c.title, to: `/products/category/${c.slug}` })),
+        // AC-DC, DC-DC and bidirectional modules, each with its power range under the name
+        links: powerConversion.map((c) => ({ label: c.title, detail: c.detail, to: `/products/category/${c.slug}` })),
       },
       {
         title: 'Defence Solutions',

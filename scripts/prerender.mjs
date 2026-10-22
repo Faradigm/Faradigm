@@ -21,6 +21,10 @@ const PAGES = [
   '/products',
   '/products/faradigm-ultracapacitors',
   '/products/oem-ultracapacitors',
+  // The Power Conversion collections in the Products menu (src/data/powerConversion.js)
+  '/products/category/ac-dc-charging-modules',
+  '/products/category/dc-dc-charging-modules',
+  '/products/category/bidirectional-power-modules',
   '/work',
   '/work/mil-grade-ultracapacitors',
   '/work/project-uplift',
@@ -51,7 +55,7 @@ const text = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** Puts the page's head values and its HTML into the built index.html. */
 function fill(shell, { html, head }) {
-  let out = shell.replace('<div id="root"></div>', `<div id="root" data-prerendered>${html}</div>`);
+  let out = shell.replace('<div id="root"></div>', `<div id="root" data-prerendered>${inlineBoundaries(html)}</div>`);
   if (!head) return out;
   const meta = (key, value) => {
     const re = new RegExp(`(<meta (?:name|property)="${key}" content=")[^"]*(")`);
@@ -69,6 +73,42 @@ function fill(shell, { html, head }) {
   meta('robots', head.robots);
   out = out.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${attr(head.url)}$2`);
   return out;
+}
+
+/**
+ * React writes a large finished Suspense boundary "outlined": the page skeleton (the fallback) in place, the real
+ * page in a hidden div after it, and an inline script that swaps them. The site's Content-Security-Policy
+ * (script-src 'self') blocks inline scripts, and the real page should be in place for crawlers anyway, so the
+ * swap is done here: each boundary's fallback is replaced with its content and the inline scripts are dropped.
+ */
+function inlineBoundaries(html) {
+  const pairs = [...html.matchAll(/\$RC\("(B:\d+)","(S:\d+)"\)/g)].map((m) => [m[1], m[2]]);
+  let out = html;
+  for (const [b, sId] of pairs) {
+    // The hidden content: <div hidden id="S:n"> ... its matching </div>
+    const open = out.indexOf(`<div hidden id="${sId}">`);
+    if (open < 0) continue;
+    const from = open + `<div hidden id="${sId}">`.length;
+    const tags = /<div\b|<\/div>/g;
+    tags.lastIndex = from;
+    let depth = 1;
+    let t;
+    while ((t = tags.exec(out)) && (t[0] === '</div>' ? --depth : ++depth));
+    if (!t) continue;
+    const content = out.slice(from, t.index);
+    out = out.slice(0, open) + out.slice(t.index + '</div>'.length);
+    // The boundary: <!--$?--><template id="B:n"></template> fallback <!--/$--> (nested boundaries counted)
+    const head = `<!--$?--><template id="${b}"></template>`;
+    const start = out.indexOf(head);
+    if (start < 0) continue;
+    const marks = /<!--\$[?!]?-->|<!--\/\$-->/g;
+    marks.lastIndex = start + head.length;
+    depth = 1;
+    while ((t = marks.exec(out)) && (t[0] === '<!--/$-->' ? --depth : ++depth));
+    if (!t) continue;
+    out = `${out.slice(0, start)}<!--$-->${content}${out.slice(t.index)}`;
+  }
+  return out.replace(/<script>[\s\S]*?<\/script>/g, '');
 }
 
 const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');

@@ -30,7 +30,6 @@ export function ScrollMeter() {
         </div>
       </div>
       <div className="min-w-11 pt-0.5 text-center font-mono text-[11px] leading-[1.2] font-medium tracking-[.08em] text-brand-cyan">
-        <small className="block text-[9px] tracking-[.16em] text-muted">SOC</small>
         <span>{pct}%</span>
       </div>
     </div>

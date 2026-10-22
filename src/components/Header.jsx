@@ -27,6 +27,8 @@ function MenuLink({ link, className, children, ...rest }) {
 const panelLink =
   'group/l flex items-center gap-0 py-1.5 text-[15px] leading-snug text-muted transition-colors duration-150 before:h-0.5 before:w-0 before:shrink-0 before:bg-brand-cyan before:transition-[width,margin] before:duration-300 before:ease-[cubic-bezier(.16,1,.3,1)] hover:text-ink hover:before:mr-2 hover:before:w-3';
 const metaClass = 'ml-auto shrink-0 pl-3 font-mono text-[11px] tracking-[.04em] text-muted';
+// A second, smaller line under a link's name (e.g. a module's power range)
+const detailClass = 'mt-0.5 block font-mono text-[11px] tracking-[.04em] text-muted';
 
 const COL_W = 340; // width of one column in a short dropdown
 const PAGE_W = 1200; // matches --container-page
@@ -132,7 +134,10 @@ function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 
               {col.links.map((l) => (
                 <li key={l.label}>
                   <MenuLink link={l} className={panelLink} onClick={close}>
-                    <span className="min-w-0 [overflow-wrap:anywhere]">{l.label}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      {l.label}
+                      {l.detail && <span className={detailClass}>{l.detail}</span>}
+                    </span>
                     {l.meta && <span className={metaClass}>{l.meta}</span>}
                   </MenuLink>
                 </li>
@@ -329,7 +334,7 @@ export default function Header() {
                       <ul>
                         {col.links.map((l) => (
                           <li key={l.label}>
-                            <MenuLink link={l} onClick={closeAll} className="block border-l-2 py-1.5 pl-3 text-[15px] text-muted hover:border-brand-cyan hover:text-ink"><span>{l.label}</span>{l.meta && <span className="ml-2 font-mono text-[11px] text-muted">{l.meta}</span>}</MenuLink>
+                            <MenuLink link={l} onClick={closeAll} className="block border-l-2 py-1.5 pl-3 text-[15px] text-muted hover:border-brand-cyan hover:text-ink"><span>{l.label}</span>{l.meta && <span className="ml-2 font-mono text-[11px] text-muted">{l.meta}</span>}{l.detail && <span className={detailClass}>{l.detail}</span>}</MenuLink>
                           </li>
                         ))}
                       </ul>
