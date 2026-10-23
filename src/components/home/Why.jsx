@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { whyApps, whyProof } from '../../data/content.js';
-import { cn, prefersReducedMotion } from '../../lib/env.js';
+import { cn } from '../../lib/env.js';
 import useInView from '../../hooks/useInView.js';
 import usePauseOffscreen from '../../hooks/usePauseOffscreen.js';
 import Eyebrow from '../ui/Eyebrow.jsx';
@@ -65,42 +65,6 @@ function AppCard({ app: a }) {
   );
 }
 
-/**
- * Scroll speed made visible: while the page moves, the rows lean (skewX) with the direction of travel, up to
- * MAX_LEAN degrees, and ease back once it stops. Returns a ref for the rows' container (sets --lean on it).
- */
-const MAX_LEAN = 6;
-function useScrollLean() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion) return undefined;
-    let last = window.scrollY;
-    let lean = 0;
-    let frame = 0;
-    const tick = () => {
-      const y = window.scrollY;
-      const target = Math.max(-MAX_LEAN, Math.min(MAX_LEAN, (y - last) * 0.18));
-      last = y;
-      lean += (target - lean) * 0.18;
-      if (target === 0 && Math.abs(lean) < 0.02) {
-        lean = 0;
-        frame = 0;
-      } else frame = requestAnimationFrame(tick);
-      el.style.setProperty('--lean', `${lean.toFixed(2)}deg`);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(tick);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-  return ref;
-}
-
 const CARD = 316; // card width plus the gap
 const NUDGE = 'transform .6s cubic-bezier(.2,.7,.2,1)';
 // Each half of a row must cover the widest screen (about 2000 px) plus one round of the row's own cards on each
@@ -148,16 +112,11 @@ function Row({ apps, reverse = false, nudge }) {
     </ul>
   );
   return (
-    // Outside in: the lane (sweeps in, leans with the scroll speed), the drift with the page scroll (each row its
-    // own way), the ‹ › shell, then the gliding row (index.css, .why-rows)
-    <div className="w-max">
-      <div className={cn('why-par w-max', reverse && 'why-par-rev')}>
-        <div ref={shell} onTransitionEnd={settle} className="w-max will-change-transform">
-          <div className={cn('why-row flex w-max gap-4', reverse && 'why-row-rev')}>
-            {set(false)}
-            {set(true)}
-          </div>
-        </div>
+    // Outside in: the ‹ › shell, then the gliding row (index.css, .why-rows)
+    <div ref={shell} onTransitionEnd={settle} className="w-max will-change-transform">
+      <div className={cn('why-row flex w-max gap-4', reverse && 'why-row-rev')}>
+        {set(false)}
+        {set(true)}
       </div>
     </div>
   );
@@ -186,9 +145,10 @@ export default function Why() {
   const live = usePauseOffscreen(); // the drift and the rows stop while off screen
   const [bgLoaded, setBgLoaded] = useState(false); // the navy band holds until the photo is in
   const [bgRef, bgSeen] = useInView({ threshold: 0.15 }); // ...and until the band scrolls into view
+  // The photo starts loading once the band is within two screens. Not loading="lazy" on its own: the photo sits in
+  // a layer clipped to nothing until its wipe, so the browser never counts it as visible and would never load it.
+  const [nearRef, bgNear] = useInView({ rootMargin: '200% 0px 200% 0px' });
   const [nudge, setNudge] = useState(null); // the last ‹ › press (a new object each time, so repeats count)
-  const [rowsRef, rowsSeen] = useInView({ threshold: 0.2 }); // the rows sweep in from opposite sides
-  const lean = useScrollLean();
   return (
     <div ref={live}>
       <Section id="why" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep text-white">
@@ -198,6 +158,7 @@ export default function Why() {
             sizes; the band is taller than wide on phones, so they take the middle one. Effects: index.css, .why-bg */}
         {/* Visibility is watched on this unclipped wrapper: the clipped layer inside has no area before its wipe */}
         <div ref={bgRef} aria-hidden="true" className="absolute inset-0 -z-20">
+        <div ref={nearRef} className="absolute inset-0" />
         <div data-in={(bgSeen && bgLoaded) || undefined} className="why-bg absolute inset-0">
           <img
             src="/range/scene-showcase.webp"
@@ -206,7 +167,7 @@ export default function Why() {
             alt=""
             width="1536"
             height="1024"
-            loading="lazy"
+            loading={bgNear ? 'eager' : 'lazy'}
             decoding="async"
             onLoad={() => setBgLoaded(true)}
             className="absolute top-[-6%] left-[-6%] h-[112%] w-[112%] max-w-none object-cover object-[center_60%] opacity-90"
@@ -221,11 +182,14 @@ export default function Why() {
         <div aria-hidden="true" className="why-sheen absolute inset-0 -z-10" />
         <Wrap>
           {/* No visible headline: the line itself leads. The h2 stays for search engines and screen readers. */}
-          <Reveal className="max-w-[860px]">
+          <Reveal>
             <Eyebrow type>Why FaraDigm®</Eyebrow>
             <h2 className="sr-only">Why FaraDigm®</h2>
-            <p className="m-0 text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.35] font-medium text-white">
-              From the converter that makes clean DC to the storage that holds it and the system that puts it to work, we build every link, so your power is ready the moment you need it.
+            {/* Justified from 601px up, so every line (the last too) starts and ends on the same edges; phones keep normal
+                left alignment, where justifying would open wide gaps between words. The width is in em, so the line breaks stay the same at every size: 30.75em gives three lines that are
+                already 91-100% full, so justifying only adds a little to each gap */}
+            <p className="m-0 text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.35] font-medium w-[30.75em] max-w-full text-white sm:text-justify sm:[text-align-last:justify]">
+              Faradigm is your trusted DC specialist. From advanced power converters and energy storage systems to integrated solutions, we make sure your energy is ready to perform the moment you need it.
             </p>
           </Reveal>
           <Surge />
@@ -233,17 +197,15 @@ export default function Why() {
       </Section>
 
       <Section aria-labelledby="where-title" className="overflow-hidden bg-surface-alt">
+        {/* No scroll effects here: the heading and rows are simply in place */}
         <Wrap className="mb-[34px]">
-          <Reveal>
-            <h3 id="where-title" className="m-0 text-[clamp(1.8rem,3.6vw,2.6rem)] leading-[1.08] font-extrabold italic">Where it goes to work</h3>
-            <p className="mt-2 mb-0 text-base text-muted">Applications we have engineered and delivered. Hover a picture to read more.</p>
-          </Reveal>
+          <h3 id="where-title" className="m-0 text-[clamp(1.8rem,3.6vw,2.6rem)] leading-[1.08] font-extrabold italic">Where it goes to work</h3>
+          <p className="mt-2 mb-0 text-base text-muted">Applications we have engineered and delivered. Hover a picture to read more.</p>
         </Wrap>
-        {/* The two gliding rows, with ‹ › at the sides to move them by hand. Hovering anywhere here pauses them.
-            Scrolling in, the rows sweep in from opposite sides; while the page moves they drift apart and lean
-            with its speed; hovering a picture dims the rest (index.css, .why-rows) */}
-        <div ref={rowsRef} data-in={rowsSeen || undefined} className="why-carousel relative">
-          <div ref={lean} className="why-rows grid gap-4">
+        {/* The two gliding rows, with ‹ › at the sides to move them by hand. Hovering anywhere here pauses them;
+            hovering a picture dims the rest (index.css, .why-rows) */}
+        <div className="why-carousel relative">
+          <div className="why-rows grid gap-4">
             <Row apps={whyApps.slice(0, 4)} nudge={nudge} />
             <Row apps={whyApps.slice(4)} reverse nudge={nudge} />
           </div>

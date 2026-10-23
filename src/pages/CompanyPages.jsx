@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import PageHero from '../components/PageHero.jsx';
-import About from '../components/About.jsx';
-import AartechParent from '../components/AartechParent.jsx';
+// import About from '../components/About.jsx'; // the About page before the redesign
+import { Team } from '../components/AartechParent.jsx';
+import { AboutHero, Journey, TrustedGrid, VisionValues } from '../components/AboutSections.jsx';
 import Equation from '../components/Equation.jsx';
 import Trust from '../components/Trust.jsx';
 import Testimonials from '../components/Testimonials.jsx';
@@ -13,19 +15,34 @@ import Button from '../components/ui/Button.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 
+// Laid out like the approved reference: hero with "What we do", Our Journey, Leadership, Trusted by, FAQ.
+// The menus link into it at #trademark, #name, #leadership, #trusted, #testimonials and #faq.
 export function AboutPage() {
+  // Marks the page so index.css can justify its paragraphs (.page-about) without touching the shared sections
+  // (Testimonials, FAQ, Our Name) where they appear on the home page
+  useEffect(() => {
+    document.documentElement.classList.add('page-about');
+    return () => document.documentElement.classList.remove('page-about');
+  }, []);
   return (
     <>
-      <PageHero eyebrow="About Us" title="A decade of energy storage," bold="one clear focus." />
-      <About headless />
-      {/* The Our Name and Testimonials pages are hidden, so their sections live here (About menu: #name, #trusted, #testimonials) */}
+      <AboutHero />
+      <Journey />
+      <VisionValues />
+      {/* The Our Name and Testimonials pages are hidden, so their sections live here */}
       <Equation />
-      <AartechParent />
-      <Trust />
-      <Testimonials index="04" />
+      <Team index={null} />
+      <TrustedGrid />
+      <Testimonials />
       {/* The questions people ask first (moved here from the home page) */}
       <FAQ />
       <Partner />
+      {/* Before the redesign; kept for reference:
+      <PageHero eyebrow="About Us" title="A decade of energy storage," bold="one clear focus." />
+      <About headless />
+      <AartechParent />  (the parent's overview, history, film, partners and registered office)
+      <Trust />
+      */}
     </>
   );
 }

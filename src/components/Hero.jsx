@@ -24,6 +24,11 @@ const sources = filmScenes.map((s) =>
 // How long each scene shows before the next fades in
 const SCENE_MS = 6000;
 
+/** One headline word rising out of its own mask; `i` staggers the words (index.css, .hero-word). */
+function Word({ i, children }) {
+  return <span className="hero-word"><span style={{ animationDelay: `${0.15 + i * 0.16}s` }}>{children}</span></span>;
+}
+
 /**
  * The home page hero as a short film: full-screen pictures of where FaraDigm storage works cross-fade under
  * a navy shade, each slowly panning. The film moves on by itself, pauses while the hero is off screen, and
@@ -112,9 +117,11 @@ export default function Hero() {
       />
 
       <Wrap className="pb-24 max-sm:pb-[76px]">
-        <div className="max-w-[660px]">
+        <div className="max-w-[700px]">
           {/* The three areas: one line on wide screens, stacked one per line on phones (where the dots are dropped) */}
           <Reveal as="p" className="mt-0 mb-6 inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-pill border border-white/30 px-4 py-1.5 font-mono text-xs leading-5 tracking-[.12em] text-white uppercase max-sm:flex-col max-sm:items-start max-sm:gap-y-0.5 max-sm:rounded-[14px] max-sm:px-3.5 max-sm:py-2 max-sm:text-[10.5px] max-sm:tracking-[.08em]">
+            {/* A small power-on light, pulsing gently */}
+            <i aria-hidden="true" className="hero-live max-sm:hidden" />
             {areaNames.map((name, i) => (
               <span key={name} className="inline-flex items-center gap-x-2.5">
                 {i > 0 && <i aria-hidden="true" className="text-[#5CC4F4] not-italic max-sm:hidden">·</i>}
@@ -123,13 +130,13 @@ export default function Hero() {
             ))}
           </Reveal>
           {/* Shown in capitals by CSS; the text itself stays in sentence case, which is what search engines and screen readers get */}
-          <Reveal as="h1" delay={1} className="mb-6 font-hero text-[clamp(2.5rem,5.2vw,4.4rem)] leading-[1.02] tracking-[-.01em] uppercase max-xs:text-[2.3rem]">
+          {/* Each word rises out of its own mask, one after another (they wait while the opening intro plays) */}
+          <h1 className="mb-6 font-hero text-[clamp(2.5rem,5.2vw,4.4rem)] leading-[1.02] tracking-[-.01em] uppercase max-xs:text-[2.3rem]">
             {/* In the logo's red: the D and C of Direct Current (DC), as the logo picks out its F and D, and
                 "specialist"; the full stop in the logo's cyan */}
-            <span className="block"><span className="text-brand-red">D</span>irect <span className="text-brand-red">c</span>urrent</span>{' '}
-            <span className="text-brand-red">specialist</span>
-            <span className="text-brand-cyan">.</span>
-          </Reveal>
+            <span className="block"><Word i={0}><span className="text-brand-red">D</span>irect</Word> <Word i={1}><span className="text-brand-red">c</span>urrent</Word></span>{' '}
+            <Word i={2}><span className="text-brand-red">specialist</span><span className="text-brand-cyan">.</span></Word>
+          </h1>
           {/* One rail under the headline, drawn like the logo's: + in the middle, then − */}
           <Rail short className="mb-6" />
           <Reveal as="p" delay={2} className="mb-9 max-w-[600px] text-xl leading-[30px] text-[#E4E1F0] max-sm:text-[1.05rem] max-sm:leading-[1.6]">
@@ -141,7 +148,11 @@ export default function Hero() {
           </Reveal>
         </div>
       </Wrap>
-
+      {/* Scroll cue: a thin line with a dot of current dropping down it; goes to the next section */}
+      <a href="#trusted" aria-label="Scroll to the next section" className="hero-cue absolute bottom-6 left-1/2 z-10 -translate-x-1/2 max-md:hidden short-landscape:hidden">
+        <span className="font-mono text-[10px] tracking-[.24em] text-white/60 uppercase">Scroll</span>
+        <i aria-hidden="true" />
+      </a>
     </section>
   );
 }

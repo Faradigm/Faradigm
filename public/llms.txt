@@ -29,5 +29,5 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [Contact](%SITE_URL%/contact): enquiry form; email info@faradigm.com, phone +91-9893021884
 - [Privacy Policy](%SITE_URL%/privacy-policy): what the site collects (contact form only, no analytics or tracking) and how to have it deleted
 - [Terms of Service](%SITE_URL%/terms-of-service)
-- Address: 35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046, India
+- Address: Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India
 - Registered office: Ashirwad, E-2/57, Arera Colony, Bhopal, Madhya Pradesh 462016, India

@@ -175,7 +175,7 @@ export const buildMenu = ({ categories }) => [
           { label: site.phoneDisplay, href: site.phoneHref },
         ],
       },
-      { title: 'Visit Us', to: '/contact#address', links: [{ label: 'Mandideep, Madhya Pradesh', to: '/contact#address' }] },
+      { title: 'Visit Us', to: '/contact#address', links: [{ label: 'Mohasa-Babai, Narmadapuram (M.P.)', to: '/contact#address' }] },
       { title: 'Partnerships', to: '/contact#partner', links: [{ label: 'Start a conversation', to: '/contact#partner' }] },
     ],
   },

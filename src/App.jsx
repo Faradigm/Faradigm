@@ -6,6 +6,7 @@ import ScrollManager from './components/ScrollManager.jsx';
 import RouteSweep from './components/RouteSweep.jsx';
 import Intro from './components/Intro.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
+import ChatBot from './components/ChatBot.jsx';
 import Home from './pages/Home.jsx';
 import { ADMIN_BASE } from './lib/admin.js';
 import { AdminFrameSkel, PageSkeleton } from './components/ui/Skeleton.jsx';
@@ -46,6 +47,7 @@ const AdminProducts = named(adminProducts, 'AdminProducts');
 const AdminProductForm = named(adminProducts, 'AdminProductForm');
 const AdminDashboard = named(adminProducts, 'AdminDashboard');
 const AdminTeam = named(() => import('./pages/admin/AdminTeam.jsx'), 'AdminTeam');
+const AdminTestimonials = named(() => import('./pages/admin/AdminTestimonials.jsx'), 'AdminTestimonials');
 
 // While a page's code downloads: a skeleton shaped like that page (it also holds the space, so the footer
 // doesn't jump up and back down). The admin gets its own frame skeleton.
@@ -73,6 +75,7 @@ function Layout() {
       <Footer />
       <ScrollMeter />
       <ToTop />
+      <ChatBot />
       <Intro />
     </>
   );
@@ -91,6 +94,7 @@ export default function App() {
           <Route path="products/new" element={<AdminProductForm />} />
           <Route path="products/:id" element={<AdminProductForm />} />
           <Route path="team" element={<AdminTeam />} />
+          <Route path="testimonials" element={<AdminTestimonials />} />
           <Route path="account" element={<AdminAccount />} />
         </Route>
       </Route>

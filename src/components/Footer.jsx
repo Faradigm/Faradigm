@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { footerColumns, site, social } from '../data/content.js';
 import Logo from './ui/Logo.jsx';
@@ -7,25 +6,25 @@ import { Wrap } from './ui/Layout.jsx';
 const label = 'mb-1 block font-mono text-[10.5px] font-medium tracking-[.14em] text-muted uppercase';
 const link = 'hover:text-ink';
 
-// A Google map of the office, shown only once the visitor asks for it: until then nothing loads from Google
-// and no cookies are set (the Privacy Policy promises visitors none).
-const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.addressLine)}&output=embed`;
-
+// The works on a map, always shown: a picture of OpenStreetMap saved with the site (public/map/office-map.webp,
+// centred on the Mohasa-Babai Industrial Area at 22.7669 N, 77.8325 E), so nothing loads from a map service and no
+// cookies are set (the Privacy Policy promises visitors none). The pin marks the centre; a click opens Google Maps.
 function OfficeMap() {
-  const [show, setShow] = useState(false);
   return (
-    <div className="relative h-[150px] overflow-hidden border border-white/15 bg-[linear-gradient(rgba(92,196,244,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.08)_1px,transparent_1px)] bg-[length:16px_16px]">
-      {show ? (
-        <iframe src={mapSrc} title="FUPL office on Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="block size-full border-0" />
-      ) : (
-        <button type="button" onClick={() => setShow(true)} className="group grid size-full place-content-center justify-items-center gap-2 text-white/75 transition-colors hover:text-white">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-7 text-brand-cyan">
-            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" />
-          </svg>
-          <span className="font-mono text-[11px] tracking-[.12em] uppercase">Show map</span>
-        </button>
-      )}
-    </div>
+    <a
+      href={site.mapsHref}
+      target="_blank"
+      rel="noopener"
+      aria-label="Open the works at Mohasa-Babai Industrial Area in Google Maps"
+      className="group relative block h-[160px] overflow-hidden border border-white/15 bg-[#f2efe9]"
+    >
+      <img src="/map/office-map.webp" alt="" width="520" height="380" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      <svg viewBox="0 0 24 32" aria-hidden="true" className="absolute top-1/2 left-1/2 h-9 w-7 -translate-x-1/2 -translate-y-full drop-shadow-[0_3px_4px_rgba(3,2,47,.35)]">
+        <path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z" fill="#B9060B" />
+        <circle cx="12" cy="12" r="4.5" fill="#fff" />
+      </svg>
+      <span className="absolute right-0 bottom-0 bg-white/85 px-1.5 py-0.5 text-[10px] leading-tight text-[#333]">© OpenStreetMap contributors</span>
+    </a>
   );
 }
 
@@ -38,15 +37,16 @@ const socialIcons = {
 export default function Footer() {
   const socials = social.filter((s) => s.href);
   return (
-    <footer data-theme="dark" className="bg-surface pt-[72px] text-[15px] text-muted">
+    <footer data-theme="dark" className="bg-surface pt-8 pb-5 text-[15px] text-muted">
       <Wrap>
-        <div className="grid grid-cols-[1.3fr_.8fr_.8fr_2.2fr] gap-10 pb-14 max-lg:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
-          {/* The logo, then "100 % subsidiary of" the Aartech logo, which opens the Aartech website */}
-          <div className="max-lg:col-span-3 max-sm:col-span-2">
+        <div className="grid grid-cols-[1.3fr_.8fr_.8fr_2.2fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
+          {/* Stacked and centred: the logo, "100 % subsidiary of" under it, then the Aartech logo (opens the Aartech website) */}
+          <div className="flex flex-col items-center self-start text-center max-lg:col-span-3 max-sm:col-span-2">
             <Logo plate className="inline-flex" />
-            <p className="mt-6 mb-2.5 font-mono text-[11px] font-medium tracking-[.14em] uppercase">100 % subsidiary of</p>
-            <a href={site.aartech} target="_blank" rel="noopener" className="inline-flex bg-white px-3 py-2 transition-opacity hover:opacity-90">
-              <img src="/brand/aartech-logo.webp" alt="Aartech Solonics Ltd." width="292" height="120" loading="lazy" decoding="async" className="block h-[34px] w-auto" />
+            <p className="mt-4 mb-2 font-mono text-[11px] font-medium tracking-[.14em] uppercase">100 % subsidiary of</p>
+            {/* Aartech Solonics' own reversed logo (white and red, with SOLONICS), made for dark backgrounds */}
+            <a href={site.aartech} target="_blank" rel="noopener" className="inline-flex transition-opacity hover:opacity-85">
+              <img src="/brand/aartech-logo-reversed.webp" alt="Aartech Solonics Ltd." width="105" height="61" loading="lazy" decoding="async" className="block h-[52px] w-auto" />
             </a>
           </div>
 
@@ -62,7 +62,7 @@ export default function Footer() {
           ))}
 
           {/* Where to find us: map, address, contact details and social links */}
-          <div className="grid grid-cols-[200px_1fr] gap-5 max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
+          <div className="grid grid-cols-[260px_1fr] gap-5 max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
             <OfficeMap />
             <div className="text-sm leading-[1.55]">
               <p className="mt-0 mb-3.5">
@@ -88,7 +88,8 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap justify-between gap-4 border-t py-6 text-sm">
+        {/* The © row, part of the same footer: no dividing line, just a little space above it */}
+        <div className="mt-5 flex flex-wrap justify-between gap-4 text-sm">
           <span>© {new Date().getFullYear()} FUPL. All Rights Reserved.</span>
           <span>FUPL. 100% Subsidiary of Aartech Solonics Ltd.</span>
           <nav aria-label="Legal" className="flex gap-6">

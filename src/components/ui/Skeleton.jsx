@@ -164,22 +164,21 @@ export const ContactSkel = () => (
   <Skeleton>
     <HeroSkel />
     <Section>
-      <Wrap className="grid grid-cols-[1.65fr_1fr] gap-7 max-md:grid-cols-1 *:min-w-0">
-        <div className="border bg-surface">
-          <div className="flex justify-between border-b px-9 py-4 max-sm:px-5"><Bone className="h-3 w-28" /><Bone className="h-3 w-40" /></div>
-          <div className="p-9 max-sm:p-5">
-            <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">{[0, 1].map((i) => <div key={i}><Bone className="mb-2.5 h-3 w-24" /><Bone className="h-14 w-full" /></div>)}</div>
-            <Bone className="mt-6 mb-2.5 h-3 w-32" />
-            <div className="flex flex-wrap gap-2">{[36, 40, 30, 42].map((w) => <Bone key={w} className="h-10" style={{ width: `${w * 3.6}px` }} />)}</div>
-            <Bone className="mt-6 mb-2.5 h-3 w-24" /><Bone className="h-36 w-full" />
-            <Bone className="mt-6 h-12 w-44" />
-          </div>
-        </div>
-        <div data-theme="dark" className="bg-brand-navy p-6">
-          <div className="mb-8 flex justify-between"><Bone className="h-3 w-24" /><Bone className="h-3 w-28" /></div>
-          {[3, 1, 1, 1].map((n, i) => (
-            <div key={i} className="mb-8 flex gap-4"><Bone className="size-10 shrink-0" /><div className="flex-1"><Bone className="h-3 w-20" /><Lines count={n} className="mt-3" last={n > 1 ? 'w-3/5' : 'w-4/5'} /></div></div>
+      <Wrap className="mx-auto grid max-w-[1120px] grid-cols-[.8fr_1.2fr] overflow-hidden rounded-[10px] bg-surface max-md:grid-cols-1 *:min-w-0">
+        <div data-theme="dark" className="bg-brand-navy p-10 max-sm:p-7">
+          <Bone className="h-3 w-28" /><Lines count={2} className="mt-4 mb-8" last="w-3/5" />
+          {[1, 1, 1, 3].map((n, i) => (
+            <div key={i} className="mb-7 flex gap-3.5"><Bone className="size-5 shrink-0" /><div className="flex-1"><Bone className="h-3 w-20" /><Lines count={n} className="mt-2.5" last={n > 1 ? 'w-3/5' : 'w-4/5'} /></div></div>
           ))}
+        </div>
+        <div className="p-10 max-sm:p-7">
+          <Bone className="mb-6 h-6 w-56" />
+          <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">{[0, 1].map((i) => <div key={i}><Bone className="mb-2.5 h-3 w-24" /><Bone className="h-12 w-full" /></div>)}</div>
+          <Bone className="mt-5 mb-2.5 h-3 w-28" /><Bone className="h-12 w-full" />
+          <Bone className="mt-5 mb-2.5 h-3 w-32" />
+          <div className="flex flex-wrap gap-2">{[36, 26, 28, 24].map((w) => <Bone key={w} className="h-10 rounded-full" style={{ width: `${w * 3.6}px` }} />)}</div>
+          <Bone className="mt-5 mb-2.5 h-3 w-32" /><Bone className="h-36 w-full" />
+          <Bone className="mt-5 ml-auto h-12 w-44" />
         </div>
       </Wrap>
     </Section>

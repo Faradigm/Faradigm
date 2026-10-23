@@ -34,6 +34,7 @@ export const submitEnquiry = (payload) => request('/api/contact', json('POST', p
 // ---- public catalogue ----------------------------------------------------------------------
 export const fetchProducts = () => request('/api/products', { cache: 'no-store' }).then((d) => d.items);
 export const fetchTeam = () => request('/api/team', { cache: 'no-store' }).then((d) => d.items);
+export const fetchTestimonials = () => request('/api/testimonials', { cache: 'no-store' }).then((d) => d.items);
 
 // ---- admin (needs the session cookie; state-changing calls send X-Requested-With) -----------------
 export const admin = {
@@ -54,11 +55,18 @@ export const admin = {
     remove: (id) => request(`/api/admin/team/${id}`, json('DELETE')),
     reorder: (ids) => request('/api/admin/team/order', json('PUT', { ids })).then((d) => d.items),
   },
-  /** kind 'team' stores the image in the team folder on Cloudinary; anything else goes with the products. */
+  testimonials: {
+    list: () => request('/api/admin/testimonials').then((d) => d.items),
+    create: (t) => request('/api/admin/testimonials', json('POST', t)).then((d) => d.item),
+    update: (id, t) => request(`/api/admin/testimonials/${id}`, json('PUT', t)).then((d) => d.item),
+    remove: (id) => request(`/api/admin/testimonials/${id}`, json('DELETE')),
+    reorder: (ids) => request('/api/admin/testimonials/order', json('PUT', { ids })).then((d) => d.items),
+  },
+  /** kind 'team' or 'testimonials' stores the image in that folder on Cloudinary; anything else goes with the products. */
   upload: (file, kind) => {
     const form = new FormData();
     form.append('file', file);
-    return request(`/api/admin/upload${kind === 'team' ? '?kind=team' : ''}`, { method: 'POST', headers: { 'X-Requested-With': 'faradigm-admin' }, body: form }).then((d) => d.url);
+    return request(`/api/admin/upload${kind === 'team' || kind === 'testimonials' ? `?kind=${kind}` : ''}`, { method: 'POST', headers: { 'X-Requested-With': 'faradigm-admin' }, body: form }).then((d) => d.url);
   },
   /** A product's catalogue PDF; resolves to the URL to save on the product. */
   uploadPdf: (file) => {

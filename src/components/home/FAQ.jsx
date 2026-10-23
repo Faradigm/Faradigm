@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: 'Where is Faradigm® based?',
-    a: 'Faradigm® Ultracapacitors Pvt. Ltd. is a 100% subsidiary of Aartech Solonics Limited, incorporated in 2017. Our address is 35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh, India.',
+    a: 'Faradigm® Ultracapacitors Pvt. Ltd. is a 100% subsidiary of Aartech Solonics Limited, incorporated in 2017. Our address is Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India.',
   },
   {
     q: 'How do I get a quote or start a project?',

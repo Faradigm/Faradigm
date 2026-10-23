@@ -9,9 +9,11 @@ export const site = {
   whatsappNumber: '919893021884',
   aartech: 'https://aartechsolonics.com',
   catalogUrl: 'https://drive.google.com/file/d/1CkhKqALkdmjtrk54uxH1q2ukWXxK3CEm/view?usp=sharing',
-  addressLine: '35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046, India',
-  mapsHref:
-    'https://www.google.com/maps/search/?api=1&query=35-A%2F36%2C+Sector+B%2C+Industrial+Area%2C+Mandideep%2C+Madhya+Pradesh+462046',
+  addressLine: 'Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India',
+  // Google Maps finds the industrial area by name (the plot number alone is not on the map)
+  mapsHref: 'https://www.google.com/maps/search/?api=1&query=Mohasa+Babai+Industrial+Area%2C+Narmadapuram%2C+Madhya+Pradesh',
+  // The chat button's logo (the "DC" icon), from the FaraDigm Cloudinary account; delivered resized by optimize()
+  chatbotLogo: 'https://res.cloudinary.com/ds1a0ivx/image/upload/v1792734936/DC-logo-chatbot-512.jpg',
 };
 
 // The three areas FaraDigm works in: the opening intro and the hero badge use these names

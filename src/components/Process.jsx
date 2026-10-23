@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { processSteps } from '../data/content.js';
 import useInView from '../hooks/useInView.js';
 import { cn, prefersReducedMotion } from '../lib/env.js';
@@ -30,7 +30,10 @@ function useCharge(count) {
       // Each step owns an equal share of the line, its node in the middle: its letter fills over the first half,
       // so the step is fully charged just as the current reaches its node
       el.querySelectorAll('[data-step]').forEach((s, i) => {
-        s.style.setProperty('--fill', `${Math.round(Math.min(1, Math.max(0, (p * count - i) * 2)) * 100)}%`);
+        const pct = Math.round(Math.min(1, Math.max(0, (p * count - i) * 2)) * 100);
+        s.style.setProperty('--fill', `${pct}%`);
+        const label = s.querySelector('[data-pct]'); // the card's live reading while it charges
+        if (label) label.textContent = `${pct}%`;
       });
       setCharged(Math.min(count, Math.floor(p * count + 0.5)));
     };
@@ -65,9 +68,12 @@ function Step({ step: s, i, done }) {
       {/* The node on the line: the step number, filled once the step is charged */}
       <span aria-hidden="true" className="fupl-node">{s.n}</span>
       <div className="fupl-card">
-        <p className="m-0 mb-2 font-mono text-xs tracking-[.16em] text-[#5CC4F4] uppercase">
-          Step {s.n} · <span className="fupl-pct">{done ? 'Charged' : 'Charging'}</span>
-        </p>
+        {/* Step number and a live reading ("Charging 37%", then "Charged"), with a small battery that fills
+            from the same charge as the letter (--fill, set by useCharge) */}
+        <div className="m-0 mb-2 flex items-center justify-between gap-3 font-mono text-xs tracking-[.16em] text-[#5CC4F4] uppercase">
+          <span>Step {s.n} · <span className="fupl-pct">{done ? 'Charged' : <>Charging <span data-pct className="tabular-nums">0%</span></>}</span></span>
+          <span aria-hidden="true" className="fupl-batt"><i /></span>
+        </div>
         <h3 className="mt-0 mb-2.5 text-[clamp(1.4rem,2.2vw,1.8rem)] font-extrabold italic">
           <span className="text-[#5CC4F4]">{s.title[0]}</span>{s.title.slice(1)}
         </h3>
@@ -89,22 +95,28 @@ export default function Process({ headless = false, index }) {
       <Wrap className="relative">
         {headless ? <h2 className="sr-only">How we work</h2> : <SectionHead index={index} title="How We Work:" bold="Precision at Every Farad" />}
 
-        {/* The charging line (index.css, .fupl-line): as the page scrolls, a current runs down the centre and
-            each step charges in turn. Its giant letter fills with cyan from the bottom, its node lights and pops,
-            and its card (which swung in from its side) takes a cyan edge. The four letters spell F U P L. */}
+        {/* The charging line (index.css, .fupl-line), drawn as a DC charger: as the page scrolls, current flows
+            down the centre cable behind a charging head, and each step charges in turn. Its giant letter fills
+            with cyan from the bottom, the ring round its node fills like a gauge and pops, its card's battery and
+            reading count up, and the card (which swung in from its side) takes a cyan edge. The letters spell F U P L. */}
         <ol ref={line} className="fupl-line relative m-0 grid list-none gap-[clamp(28px,4vw,56px)] p-0">
+          {/* The charging head: a bolt in a ring riding the front of the current, with sparks flickering beside it */}
+          <span aria-hidden="true" className="fupl-head">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
+            <i className="fupl-spark" /><i className="fupl-spark is-right" />
+          </span>
           {processSteps.map((s, i) => <Step key={s.n} step={s} i={i} done={charged > i} />)}
         </ol>
 
-        {/* What F U P L stands for: each initial lights up once its step is charged */}
-        <Reveal className="mt-14 border-t border-white/15 pt-8 max-sm:mt-10">
-          <p className="m-0 mb-3 font-mono text-xs tracking-[.16em] text-[#5CC4F4] uppercase">FUPL stands for</p>
+        {/* The full name the letters spell, centred under the line: each initial lights up once its step is charged */}
+        <Reveal className="mt-14 border-t border-white/15 pt-8 text-center max-sm:mt-10">
           <p className="m-0 font-display text-[clamp(1.4rem,2.6vw,2rem)] leading-[1.25] font-extrabold text-white italic">
+            {/* Each word stays whole; the space sits between the words so the line can wrap on phones */}
             {FULL_NAME.map((word, i) => (
-              <span key={word} className="whitespace-nowrap">
+              <Fragment key={word}>
                 {i > 0 && ' '}
-                <span className={cn('fupl-initial', charged > i && 'is-hit')}>{word[0]}</span>{word.slice(1)}
-              </span>
+                <span className="whitespace-nowrap"><span className={cn('fupl-initial', charged > i && 'is-hit')}>{word[0]}</span>{word.slice(1)}</span>
+              </Fragment>
             ))}
           </p>
         </Reveal>

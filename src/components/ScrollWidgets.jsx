@@ -36,6 +36,7 @@ export function ScrollMeter() {
   );
 }
 
+/** Back to top: sits just above the chat button (components/ChatBot.jsx), which holds the corner. */
 export function ToTop() {
   const show = useScrollValue(pastFold);
   return (
@@ -44,7 +45,7 @@ export function ToTop() {
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       className={cn(
-        'fixed right-[22px] bottom-[22px] z-40 grid size-12 place-items-center rounded-control bg-brand-navy font-sans text-lg font-semibold text-white shadow-popover transition-all duration-300',
+        'fixed right-[28px] bottom-[96px] z-40 grid size-12 max-sm:right-[20px] max-sm:bottom-[84px] place-items-center rounded-control bg-brand-navy font-sans text-lg font-semibold text-white shadow-popover transition-all duration-300',
         show ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-3 opacity-0',
       )}
     >

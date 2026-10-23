@@ -52,7 +52,7 @@ export function PrivacyPage() {
         ]}
         sections={[
           ['Who we are', <>
-            <p>This website is run by {COMPANY}, 35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046, India (“FaraDigm”, “we”, “us”). We decide how the personal data described here is used.</p>
+            <p>This website is run by {COMPANY}, Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India (“FaraDigm”, “we”, “us”). We decide how the personal data described here is used.</p>
             <p>Questions about this policy or your data: <Mail />, or {site.phoneDisplay}.</p>
           </>],
           ['What we collect', <>
@@ -131,7 +131,7 @@ export function TermsPage() {
         ]}
         sections={[
           ['About these terms', <>
-            <p>This website is run by {COMPANY}, 35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046, India (“FaraDigm”, “we”, “us”). By using the site you agree to these terms. If you do not agree, please do not use the site.</p>
+            <p>This website is run by {COMPANY}, Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India (“FaraDigm”, “we”, “us”). By using the site you agree to these terms. If you do not agree, please do not use the site.</p>
           </>],
           ['Product information', <>
             <p>Specifications, figures, curves, photos and descriptions on this site are given in good faith for general information. Products are developed continuously, so details can change without notice, and photos may show variants or optional parts.</p>

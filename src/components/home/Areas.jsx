@@ -112,7 +112,7 @@ export default function Areas() {
   return (
     <Section ref={offscreen} id="areas" className="bg-surface">
       <Wrap>
-        <SectionHead eyebrow="What we do" title="Energy, on command." bold="Any load. Any climate." />
+        <SectionHead eyebrow="What we do" title="Complete DC solutions" bold="for energy storage, power conversion, and real-world applications." compact />
 
         <Reveal
           data-theme="dark"
