@@ -1,7 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import Solutions from '../components/Solutions.jsx';
-import Partner from '../components/Partner.jsx';
 import { applicationTabs } from '../data/content.js';
 
 export default function SolutionsPage() {
@@ -14,7 +13,6 @@ export default function SolutionsPage() {
         {current.text}
       </PageHero>
       <Solutions tab={tab} headless />
-      <Partner />
     </>
   );
 }

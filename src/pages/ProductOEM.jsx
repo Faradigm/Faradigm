@@ -1,5 +1,4 @@
 import PageHero from '../components/PageHero.jsx';
-import Partner from '../components/Partner.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Button from '../components/ui/Button.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
@@ -49,7 +48,6 @@ export default function ProductOEM() {
           </Reveal>
         </Wrap>
       </Section>
-      <Partner />
     </>
   );
 }

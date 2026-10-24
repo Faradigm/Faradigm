@@ -251,10 +251,13 @@ export default function Header() {
       onMouseLeave={() => canHover() && hoverOut()}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHover(null)}
       className={cn(
-        // A solid bar with a hairline underneath. The fill lives on ::before (not the header itself) so the
-        // header never becomes the containing block for the fixed-position mobile drawer.
-        'fixed inset-x-0 top-0 z-50 py-4 shadow-[0_1px_0_var(--border)] transition-[padding] duration-300 before:absolute before:inset-0 before:-z-10 before:bg-surface',
+        // A bar with a hairline underneath. The fill (and its blur) lives on ::before, not the header itself, so
+        // the header never becomes the containing block for the fixed-position mobile drawer.
+        'fixed inset-x-0 top-0 z-50 py-4 shadow-[0_1px_0_var(--border)] transition-[padding,box-shadow] duration-300 before:absolute before:inset-0 before:-z-10 before:bg-surface before:transition-[background-color] before:duration-300',
         scrolled && 'py-2',
+        // Scrolled down: the bar turns slightly see-through (no blur). It stays solid while a dropdown is
+        // open, so the menu card reads as one piece with the bar.
+        scrolled && !open && !drawer && 'before:bg-surface/80',
       )}
     >
       <MenuCard open={open} swap={swap} box={{ ...(geo[current] || { left: 0, width: 0 }), height: cardH }} />

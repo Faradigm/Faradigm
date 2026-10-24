@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import SpecCard from '../components/SpecCard.jsx';
 import ChargeDemo from '../components/charge/ChargeDemo.jsx';
-import Partner from '../components/Partner.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { techFeatures } from '../data/content.js';
@@ -62,7 +61,6 @@ export default function ProductFaradigm() {
           </div>
         </Wrap>
       </Section>
-      <Partner />
     </>
   );
 }

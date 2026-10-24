@@ -1,7 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import Work, { CaseCard } from '../components/Work.jsx';
-import Partner from '../components/Partner.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { caseBySlug, cases } from '../data/cases.js';
@@ -13,7 +12,6 @@ export function WorkIndex() {
         Proven in the harshest conditions and in everyday infrastructure.
       </PageHero>
       <Work headless />
-      <Partner />
     </>
   );
 }
@@ -44,7 +42,6 @@ export function CaseStudy() {
           )}
         </Wrap>
       </Section>
-      <Partner />
     </>
   );
 }

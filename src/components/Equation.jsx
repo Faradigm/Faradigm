@@ -59,7 +59,7 @@ export default function Equation() {
           </span>
         </div>
         <Reveal delay={1} className="relative mx-auto mt-10 max-w-[760px] text-center">
-          <p className="m-0 font-display text-[clamp(1.2rem,2.2vw,1.45rem)] leading-[1.3] font-extrabold text-white italic">Farad Measures. Paradigm Transforms.</p>
+          <p className="m-0 font-display text-[clamp(1.2rem,2.2vw,1.45rem)] leading-[1.3] font-extrabold text-white italic">Farad measures. Paradigm transforms.</p>
           <p className="mt-3 mb-0 text-base leading-[26px] text-white/70">
             At Faradigm, we measure your exact requirement and handcraft the perfect solution. As DC Specialists, we don’t just deliver a product, we deliver a <strong className="text-white">paradigm change</strong>.
           </p>

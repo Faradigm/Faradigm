@@ -193,7 +193,7 @@ function History() {
  * Leadership team cards: a navy panel lifts off each portrait in turn, then name, role and credentials rise in.
  * Also shown on its own on the About page, with its own heading (`index`, `title`, `bold`).
  */
-export function Team({ index = '03', title = 'The team behind', bold = 'Aartech & Faradigm®.' }) {
+export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team behind', bold = 'Aartech & Faradigm®.' }) {
   // Managed from the admin (Team page). If the API is down or the list is empty, the built-in team is shown.
   const [team, setTeam] = useState(null);
   useEffect(() => {
@@ -207,7 +207,7 @@ export function Team({ index = '03', title = 'The team behind', bold = 'Aartech 
   return (
     <Section id="leadership" className="bg-surface-alt">
       <Wrap>
-        <SectionHead index={index} eyebrow="Leadership" title={title} bold={bold} />
+        <SectionHead index={index} eyebrow={eyebrow} title={title} bold={bold} />
         {/* Full, uncropped portraits (all close to 9:16), three to a row; a short last row is centred */}
         <ul aria-busy={!team} className={cn('mx-auto my-0 flex max-w-[980px] list-none flex-wrap justify-center gap-[clamp(20px,3vw,32px)] p-0 max-md:max-w-[360px]', !team && 'min-h-[560px]')}>
           {team?.map((p, i) => (

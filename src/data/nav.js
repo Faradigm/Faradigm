@@ -87,7 +87,7 @@ export const buildMenu = ({ categories }) => [
         to: '/about',
         links: [
           { label: 'About Faradigm®', to: '/about' },
-          { label: 'Registered trademark', to: '/about#trademark' },
+          { label: 'Our values', to: '/about#values' },
           { label: 'Questions', to: '/about#faq' },
           { label: 'Aartech Solonics Ltd. ↗', href: site.aartech },
         ],
@@ -99,7 +99,7 @@ export const buildMenu = ({ categories }) => [
         title: 'Trust',
         to: '/about#trusted',
         links: [
-          { label: 'Trusted by', to: '/about#trusted' },
+          { label: 'Partnered with', to: '/about#trusted' },
           { label: 'Testimonials', to: '/about#testimonials' },
         ],
       },

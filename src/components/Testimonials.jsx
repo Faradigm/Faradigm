@@ -82,9 +82,7 @@ function Arrow({ dir, disabled, onClick }) {
       aria-label={dir < 0 ? 'Previous testimonial' : 'Next testimonial'}
       className="grid size-12 cursor-pointer place-items-center rounded-full border border-line bg-surface-raised text-heading transition-[background-color,border-color,color,scale] duration-200 hover:border-brand-navy hover:bg-brand-navy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:border-line disabled:hover:bg-surface-raised disabled:hover:text-heading"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
-        <path d={dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
-      </svg>
+      <span aria-hidden="true" className="text-xl leading-none">{dir < 0 ? '←' : '→'}</span>
     </button>
   );
 }

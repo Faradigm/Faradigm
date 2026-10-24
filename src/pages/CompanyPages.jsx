@@ -2,21 +2,21 @@ import { useEffect } from 'react';
 import PageHero from '../components/PageHero.jsx';
 // import About from '../components/About.jsx'; // the About page before the redesign
 import { Team } from '../components/AartechParent.jsx';
-import { AboutHero, Journey, TrustedGrid, VisionValues } from '../components/AboutSections.jsx';
+import { AboutHero, Ticker, Values, Journey, LeadershipMotion, TrustedGrid } from '../components/AboutSections.jsx';
 import Equation from '../components/Equation.jsx';
 import Trust from '../components/Trust.jsx';
 import Testimonials from '../components/Testimonials.jsx';
 import FAQ from '../components/home/FAQ.jsx';
 import Process from '../components/Process.jsx';
 import Contact from '../components/Contact.jsx';
-import Partner from '../components/Partner.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Button from '../components/ui/Button.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 
-// Laid out like the approved reference: hero with "What we do", Our Journey, Leadership, Trusted by, FAQ.
-// The menus link into it at #trademark, #name, #leadership, #trusted, #testimonials and #faq.
+// Laid out as the About content brief (24 Oct 2026): hero with the vision and mission, the ticker, Our values, Our Journey, our name,
+// Our Leadership, Partnered with, Testimonials, FAQ.
+// The menus link into it at #values, #trademark, #name, #leadership, #trusted, #testimonials and #faq.
 export function AboutPage() {
   // Marks the page so index.css can justify its paragraphs (.page-about) without touching the shared sections
   // (Testimonials, FAQ, Our Name) where they appear on the home page
@@ -27,16 +27,17 @@ export function AboutPage() {
   return (
     <>
       <AboutHero />
+      <Ticker />
+      <Values />
       <Journey />
-      <VisionValues />
       {/* The Our Name and Testimonials pages are hidden, so their sections live here */}
       <Equation />
-      <Team index={null} />
+      <Team index={null} eyebrow={null} title="Our" bold="Leadership" />
+      <LeadershipMotion />
       <TrustedGrid />
       <Testimonials />
       {/* The questions people ask first (moved here from the home page) */}
       <FAQ />
-      <Partner />
       {/* Before the redesign; kept for reference:
       <PageHero eyebrow="About Us" title="A decade of energy storage," bold="one clear focus." />
       <About headless />
@@ -54,7 +55,6 @@ export function NamePage() {
         Capacitance is measured in Farads. Nanotechnology took ultracapacitors to hundreds and thousands of Farads.
       </PageHero>
       <Equation />
-      <Partner />
     </>
   );
 }
@@ -65,7 +65,6 @@ export function TrustPage() {
       <PageHero eyebrow="Testimonials" title="Trusted where it" bold="matters most." />
       <Trust />
       <Testimonials headless />
-      <Partner />
     </>
   );
 }
@@ -129,7 +128,6 @@ export function NewsPage() {
           </Reveal>
         </Wrap>
       </Section>
-      <Partner />
     </>
   );
 }
@@ -141,7 +139,6 @@ export function ContactPage() {
         Whether it's a pain point, an OEM requirement or a partnership idea, our team would love to hear from you.
       </PageHero>
       <Contact headless />
-      <Partner />
     </>
   );
 }

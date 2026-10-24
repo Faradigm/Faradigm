@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import Technology from '../components/Technology.jsx';
-import Partner from '../components/Partner.jsx';
 import ExploreGrid from '../components/home/ExploreGrid.jsx';
 import Work from '../components/Work.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -126,7 +125,6 @@ export function ProductsPage() {
       <ExploreGrid catalogueLink={false} />
       {/* Portfolio: the products at work (KranKing for the Indian Army, Project UPLIFT) */}
       <Work />
-      <Partner />
     </>
   );
 }
@@ -157,7 +155,6 @@ export function ProductCategory() {
           </Reveal>
         </Wrap>
       </Section>
-      <Partner />
     </>
   );
 }
@@ -330,7 +327,6 @@ export function ProductDetail() {
           </Wrap>
         </Section>
       )}
-      <Partner />
     </>
   );
 }

@@ -137,6 +137,16 @@ export const trusted = [
   { name: 'Johnson Lifts', logo: 'johnson-lifts', w: 659, h: 200 },
 ];
 
+// The About page's "Partnered with" tiles (public/partners, 200 px tall; w and h are the file's size).
+// Placeholder line-up for now, to be confirmed with the team (About page brief, 24 Oct 2026).
+export const partners = [
+  { name: 'Titan Smart Energy', logo: 'titan-smart-energy', w: 598, h: 200 },
+  { name: 'Maxwell Power', logo: 'maxwell', w: 645, h: 200 },
+  { name: 'Avana Electrosystem Ltd.', logo: 'avana', w: 162, h: 200 },
+  { name: 'Power One', logo: 'power-one', w: 321, h: 200 },
+  { name: 'Gautam Solar', logo: 'gautam-solar', w: 200, h: 200 },
+];
+
 // The home page film: one scene per picture, in playing order. `img` names a file pair in src/assets/film
 // (a 1920px copy and a 960px "-sm" copy for phones); the first scene uses the site's own hero picture.
 // Pictures from Wikimedia Commons carry the credit their licence asks for.
@@ -292,7 +302,7 @@ export const aartech = {
   team: [
     { name: 'Amit Anil Raje', role: 'Chairman & Managing Director', img: '/aartech/team/amit-raje.webp', bio: "B.Tech. in Electrical Engineering, IIT Bombay ('95), and MSEE in Power Systems & Power Electronics, University of Minnesota, USA ('97). Over 25 years of international professional experience; Senior Member of IEEE, USA." },
     { name: 'Arati Nath', role: 'Director & Chief Executive Officer', img: '/aartech/team/arati-nath.webp', bio: 'B.Com, Pune University, and PGDBA in Finance, Welingkar Institute of Management. 18+ years of experience, including roles at SICOM, ICICI and Bank of America.' },
-    { name: 'Sanjeev Kumar', role: 'CRO', img: '/aartech/team/sanjeev-kumar.webp', bio: 'Sales specialist in military applications, with a background in marketing, shaping solutions around the requirements of the armed forces.' },
+    { name: 'Sanjeev Kumar', role: 'CRO', img: '/aartech/team/sanjeev-kumar.webp', bio: 'MBA, Sikkim Manipal University, distinct expertise in military applications, with an understanding of defense requirements.' },
   ],
   partners: [
     { name: 'J. Schneider Elektrotechnik', logo: '/aartech/partners/j-schneider.webp' },
