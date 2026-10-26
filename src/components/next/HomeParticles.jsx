@@ -2,29 +2,35 @@ import { useEffect, useRef, useState } from 'react';
 import { introOut, onIntroOut, heroRevealed, markHeroRevealed } from '../../lib/intro.js';
 import { gsap, ScrollTrigger } from '../../lib/motion.js';
 
+// The opening showcase: the field alone on screen as the logo's + and − terminals, until the first scroll. `fit` is the
+// half-width it needs, so it is scaled down to fit narrow screens.
+const SHOWCASE = { shape: 7, x: 0, y: 0, s: 1, fit: 3.9, o: 1, tilt: 0, size: 11 };
+// The terminals: centres at ±CX, ring radius, and the arm length and thickness of the + and −
+const CX = 2.2, RR = 1, ARM = 0.56, BAR = 0.14;
+// The dark home sections the field lies behind, and the shape it takes in each, placed as in the preview's layout
+// (docs/home-story-preview, `layout`): x/y offset, scale, opacity and tilt on wide screens. Shapes that sit behind
+// text are kept faint there too. Light sections are left out; they cover the field.
+const SECTIONS = [
+  { sel: '#home', shape: 0, x: 2.6, y: 0.4, s: 1, o: 1, tilt: 0 },                                // charged sphere beside the headline
+  { sel: '#trusted', shape: 1, x: 0, y: -2.7, s: 1, o: 1, tilt: 0 },                              // a beam of current along the bottom
+  { sel: '#why', shape: 3, x: -0.6, y: 0, s: 1, o: 0.55, tilt: 0 },                               // a ring between the heading and the cards
+  { sel: 'section[aria-labelledby="where-title"]', shape: 5, x: 0, y: 0, s: 1, o: 0.35, tilt: 0 }, // faint dust behind the photos
+  { sel: '#process', shape: 6, x: 0, y: -0.6, s: 1, o: 0.55, tilt: 0.45 },                        // a rippling wave
+  { sel: '#name', shape: 2, x: 0, y: 0.2, s: 1.15, o: 0.55, tilt: 0 },                            // capacitor plates behind the name
+];
 const SCROLL_KEYS = new Set(['ArrowDown', 'PageDown', ' ', 'End', 'Spacebar']);
-const HALF_VIEW = Math.tan((22.5 * Math.PI) / 180) * 9; // half the window's height in world units, at the field's depth
-// The dark sections the field shows behind (light ones keep their backgrounds and cover it)
-const DARK = ['#home', '#trusted', '#why', 'section[aria-labelledby="where-title"]', '#process', '#name'];
 
 const VERT = `
-  attribute vec3 aTo; attribute vec3 aColor; attribute float aScale, aRand, aWA, aWB;
-  uniform float uTime, uSize, uPR, uPush, uMorph, uBurst, uClickT; uniform vec3 uMouse, uClick;
-  uniform vec4 uFA, uFB; uniform vec2 uColA, uColB;
+  attribute vec3 aTo; attribute vec3 aColor; attribute float aScale; attribute float aRand;
+  uniform float uTime, uSize, uPR, uPush, uMorph, uBurst, uClickT, uFlash; uniform vec3 uMouse, uClick;
   varying vec3 vColor; varying float vAlpha;
-  // A shape's live parts. Flowing particles (w) run along F.xy and wrap within ±F.z, moved by the phase F.w (current
-  // along a line, the logo strip, the card row). In a column (C.x), the flowing particles stretch to the column's
-  // half-length C.y and the rest ride its lower end (the charging head).
-  vec3 live(vec3 p, float w, vec4 F, vec2 C){
-    if (w > .01 && F.z > 0.) { float s = dot(p.xy, F.xy); p.xy += F.xy * (mod(s + F.w * w + F.z, 2. * F.z) - F.z - s); }
-    if (C.x > .5) { if (w > .5) p.y *= C.y; else p.y -= C.y; }
-    return p;
-  }
   void main(){
-    // Each particle leaves at its own moment, swirls round and blooms outward on the way, then settles
+    // Each particle leaves at its own moment and flies straight to its place in the next shape, so the field re-forms
+    // where it is instead of spreading over the page (as in the preview). Only the opening hand-over (uBurst) swirls
+    // round, blooms outward and flares on the way.
     float k = clamp(uMorph * 1.7 - aRand * .7, 0., 1.);
-    vec3 p = mix(live(position, aWA, uFA, uColA), live(aTo, aWB, uFB, uColB), k * k * (3. - 2. * k));
-    float m = sin(k * 3.14159);
+    vec3 p = mix(position, aTo, k * k * (3. - 2. * k));
+    float m = sin(k * 3.14159) * min(uBurst, 1.);
     float ang = m * (1.5 + aRand * 2.), c = cos(ang), s = sin(ang);
     p.xz = vec2(c * p.x - s * p.z, s * p.x + c * p.z);
     p += p / (length(p) + 1e-4) * m * uBurst * (.3 + aRand);
@@ -39,109 +45,96 @@ const VERT = `
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * aScale * uPR * (8. / -mv.z) * (1. + m * .6);
     vColor = aColor;
-    vAlpha = (.45 + .55 * (.5 + .5 * sin(uTime * 1.7 + aRand * 60.))) * (1. + m * .9);
+    vAlpha = (.45 + .55 * (.5 + .5 * sin(uTime * 1.7 + aRand * 60.))) * (1. + m * .9) * (1. + uFlash);
   }`;
+// The opening's live current (the arcs across the gap and the pulses along the rail), one colour, faded by uArc
+const ARC_VERT = `
+  attribute float aA; attribute float aS; uniform float uPR, uDot, uArc; varying float vA;
+  void main(){
+    vA = aA * uArc;
+    vec4 mv = modelViewMatrix * vec4(position, 1.);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = uDot * aS * uPR * (8. / -mv.z);
+  }`;
+const ARC_FRAG = `
+  varying float vA;
+  void main(){
+    float a = pow(smoothstep(.5, 0., length(gl_PointCoord - .5)), 1.7);
+    gl_FragColor = vec4(.82, .94, 1., a * vA);
+  }`;
+
+// A lightning path between two points: midpoint displacement, each level about half as rough as the last
+function bolt(a, b, amp) {
+  let pts = [a, b];
+  for (let lv = 0; lv < 6; lv++, amp *= 0.55) {
+    const next = [pts[0]];
+    for (let j = 0; j < pts.length - 1; j++) {
+      const p = pts[j], q = pts[j + 1], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1, off = (Math.random() - 0.5) * amp;
+      next.push([(p[0] + q[0]) / 2 - (dy / len) * off, (p[1] + q[1]) / 2 + (dx / len) * off, (p[2] + q[2]) / 2 + (Math.random() - 0.5) * amp * 0.5], q);
+    }
+    pts = next;
+  }
+  return pts;
+}
+// The bolt's two ends, on the facing edges of the + and − rings
+const boltEnd = (sx) => { const th = (Math.random() - 0.5) * 0.9; return [sx * (CX - RR * Math.cos(th)), RR * Math.sin(th), 0]; };
 const FRAG = `
   uniform float uOpacity, uPR, uH; uniform vec4 uBand;
   varying vec3 vColor; varying float vAlpha;
   void main(){
-    // Only inside the dark sections (two bands, CSS px from the top of the window), fading out towards a light one
+    // Drawn only where a dark section is on screen (two bands, in CSS px from the top of the window)
     float y = uH - gl_FragCoord.y / uPR;
-    float band = max(smoothstep(uBand.x, uBand.x + 90., y) * smoothstep(uBand.y, uBand.y - 90., y),
-                     smoothstep(uBand.z, uBand.z + 90., y) * smoothstep(uBand.w, uBand.w - 90., y));
-    if (band <= 0.) discard;
+    if ((y < uBand.x || y > uBand.y) && (y < uBand.z || y > uBand.w)) discard;
     float a = pow(smoothstep(.5, 0., length(gl_PointCoord - .5)), 1.7);
-    gl_FragColor = vec4(vColor, a * vAlpha * uOpacity * band);
+    gl_FragColor = vec4(vColor, a * vAlpha * uOpacity);
   }`;
 
-const rnd = (a = 1) => (Math.random() * 2 - 1) * a;
-const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-const ball = (r) => { const th = Math.acos(rnd()), t = Math.random() * Math.PI * 2; return [r * Math.sin(th) * Math.cos(t), r * Math.sin(th) * Math.sin(t), r * Math.cos(th)]; };
-
-/**
- * Every shape, built for the page as it is laid out now (g: sizes in world units, measured from the sections), each
- * N points plus a flow weight per point. Each one is drawn from what its section shows.
- */
-function buildShapes(N, g) {
-  const make = (fn) => {
-    const p = new Float32Array(N * 3), w = new Float32Array(N);
-    for (let i = 0; i < N; i++) { const [x, y, z, f = 0] = fn(i, Math.random()); p.set([x, y, z], i * 3); w[i] = f; }
-    return { p, w };
-  };
-  return {
-    // The opening: a spiral galaxy, a bright core and three arms that loosen towards the rim
-    galaxy: make((i, u) => {
-      if (u < 0.16) { const [x, y, z] = ball(Math.random() ** 2 * 0.9); return [x, y * 0.6, z]; }
-      const r = 0.4 + Math.random() ** 1.4 * 5.2, a = (i % 3) * (Math.PI * 2 / 3) + r * 1.05 + gauss() * (0.18 + r * 0.05);
-      return [r * Math.cos(a), gauss() * 0.16 * (1.2 - r / 6), r * Math.sin(a)];
-    }),
-    // Hero, "Direct current": a + and a − terminal (as on the brand rail), current streaming from one to the other
-    // and field lines arching between them
-    hero: make((i, u) => {
-      const d = g.poleGap;
-      if (u < 0.5) { const [x, y, z] = ball(0.6 * Math.cbrt(Math.random())); return [x + (u < 0.25 ? -d : d), y, z]; }
-      if (u < 0.72) return [rnd(d), gauss() * 0.06, gauss() * 0.06, 1];
-      const s = rnd(), h = (0.35 + Math.floor(Math.random() * 4) * 0.35) * (Math.random() < 0.5 ? 1 : -1);
-      return [s * d, h * (1 - s * s) + gauss() * 0.03, gauss() * 0.15];
-    }),
-    // Trusted by: a band riding with the logo strip, a softer haze around it moving at half its pace
-    trust: make((i, u) => (u < 0.7
-      ? [rnd(g.trustL), gauss() * g.trustH, gauss() * 0.4, 1]
-      : [rnd(g.trustL), gauss() * g.trustH * 4, gauss() * 1.2, 0.5])),
-    // Why FaraDigm: a charged cluster behind each pillar, current running along the rail above them
-    why: make((i, u) => {
-      if (u < 0.6) { const c = g.whyPts[i % g.whyPts.length], [x, y, z] = ball(g.whyR * Math.cbrt(Math.random())); return [c.x + x, c.y + y * 0.8, z]; }
-      if (u < 0.85 && g.whyRailY !== 99) return [rnd(g.whyRailL), g.whyRailY + gauss() * 0.04, gauss() * 0.05, 1];
-      const c = g.whyPts[i % g.whyPts.length], [x, y, z] = ball(g.whyR * 1.9); return [c.x + x, c.y + y * 0.7, z];
-    }),
-    // Where it goes to work: a ribbon under the card row that slides sideways with the cards, dust drifting behind
-    where: make((i, u) => {
-      const x = rnd(g.whereL);
-      return u < 0.6 ? [x, Math.sin(x * 0.55) * 0.22 + gauss() * 0.09, gauss() * 0.25, 1] : [x, gauss() * 2.2 + 1.6, rnd(2.5), 0.5];
-    }),
-    // The ultracapacitor: a cylindrical cell with its + and − terminals, charge rising inside it
-    cell: make((i, u) => {
-      const R = 0.75, h = 1.15, t = Math.random() * Math.PI * 2;
-      if (u < 0.5) { const yy = rnd(h); return [R * Math.cos(t), Math.random() < 0.3 ? Math.round(yy * 3) / 3 : yy, R * Math.sin(t)]; } // the can, with seams
-      if (u < 0.64) { const rr = R * Math.sqrt(Math.random()); return [rr * Math.cos(t), u < 0.58 ? h : -h, rr * Math.sin(t)]; } // top and bottom
-      if (u < 0.76) { const side = u < 0.7 ? -0.34 : 0.34; return [side + 0.13 * Math.cos(t), h + Math.random() * 0.38, 0.13 * Math.sin(t)]; } // terminals
-      const rr = 0.6 * Math.sqrt(Math.random()); return [rr * Math.cos(t), rnd(h), rr * Math.sin(t), 1]; // charge
-    }),
-    // How we work: the charging line, current pouring down the cable to a bright charging head with sparks
-    process: make((i, u) => {
-      if (u < 0.45) return [gauss() * 0.05, rnd(), gauss() * 0.05, 1];
-      if (u < 0.65) return [gauss() * 0.3, rnd(), gauss() * 0.3, 1];
-      const [x, y, z] = ball(u < 0.85 ? 0.32 * Math.cbrt(Math.random()) : 0.5 + Math.random() * 0.6);
-      return [x, y, z];
-    }),
-    // The name, before: two clouds, FARADS and PARADIGM, either side of the +
-    split: make((i, u) => {
-      const [x, y, z] = ball(Math.cbrt(Math.random()));
-      return [(u < 0.5 ? -1 : 1) * g.nameGap + x * g.nameRx, y * g.nameRy, z * 0.6];
-    }),
-    // The name, after: one word in a charged orbit
-    merged: make((i, u) => {
-      if (u < 0.62) { const a = Math.random() * Math.PI * 2; return [Math.cos(a) * g.ringX * (1 + gauss() * 0.03), Math.sin(a) * g.ringY * (1 + gauss() * 0.05), gauss() * 0.12]; }
-      const [x, y, z] = ball(Math.cbrt(Math.random()));
-      return [x * g.ringX * 0.8, y * g.ringY * 0.45, z * 0.4];
-    }),
-  };
+function buildShapes(N) {
+  const rnd = (a = 1) => (Math.random() * 2 - 1) * a;
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  // 0 sphere · 1 current line · 2 capacitor plates · 3 ring · 4 (unused) · 5 wide dust · 6 wave · 7 terminals
+  const shapes = Array.from({ length: 8 }, () => new Float32Array(N * 3));
+  // Each particle's part in the terminals: 0 dust · 1 + ring · 2 + sign · 3 + fill · 4 − ring · 5 − sign · 6 rail
+  const roles = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    const o = i * 3, u = Math.random(), t = Math.random() * Math.PI * 2;
+    { const th = Math.acos(rnd()), r = 3 * (0.75 + Math.random() * 0.4);
+      shapes[0].set([r * Math.sin(th) * Math.cos(t), r * Math.sin(th) * Math.sin(t), r * Math.cos(th)], o); }
+    { const spark = u < 0.18; shapes[1].set([rnd(9), gauss() * (spark ? 0.7 : 0.05), gauss() * (spark ? 0.7 : 0.05)], o); }
+    if (u < 0.8) { const side = u < 0.4 ? -1.5 : 1.5, rr = Math.sqrt(Math.random()) * 2.3; shapes[2].set([side + gauss() * 0.03, rr * Math.cos(t), rr * Math.sin(t)], o); }
+    else { const a = (Math.floor(Math.random() * 9) / 9) * Math.PI * 2; shapes[2].set([rnd(1.5), 1.6 * Math.cos(a) + gauss() * 0.02, 1.6 * Math.sin(a) + gauss() * 0.02], o); }
+    { const rr = 0.55 * Math.sqrt(Math.random()), p = Math.random() * Math.PI * 2;
+      shapes[3].set([(2.5 + rr * Math.cos(p)) * Math.cos(t), (2.5 + rr * Math.cos(p)) * Math.sin(t), rr * Math.sin(p)], o); }
+    { const th = Math.acos(rnd()), r = 7 + Math.random() * 5;
+      shapes[5].set([r * Math.sin(th) * Math.cos(t), r * Math.sin(th) * Math.sin(t), r * Math.cos(th) - 4], o); }
+    { const x = rnd(8), z = rnd(4.5); shapes[6].set([x, Math.sin(x * 0.8) * 0.5 + Math.cos(z * 1.1) * 0.35 - 0.5, z], o); }
+    // 7 terminals, drawn as the logo's rail: line, + node (ring, faint fill, bright +), gap, − node (ring, bright −), line
+    { const f = i / N, role = f < 0.26 ? 0 : f < 0.36 ? 1 : f < 0.46 ? 2 : f < 0.53 ? 3 : f < 0.64 ? 4 : f < 0.7 ? 5 : 6;
+      let x, y, z = gauss() * 0.04;
+      if (role === 0) { x = rnd(13); y = rnd(7); z = -2 - Math.random() * 8; }
+      else if (role === 1 || role === 4) { const r = RR + gauss() * 0.03; x = (role === 1 ? -CX : CX) + r * Math.cos(t); y = r * Math.sin(t); }
+      else if (role === 2 || role === 5) { const across = role === 5 || u < 0.5; x = (role === 2 ? -CX : CX) + (across ? rnd(ARM) : rnd(BAR / 2)); y = across ? rnd(BAR / 2) : rnd(ARM); }
+      else if (role === 3) { const r = RR * 0.92 * Math.sqrt(Math.random()); x = -CX + r * Math.cos(t); y = r * Math.sin(t); }
+      else { x = (Math.random() < 0.5 ? -1 : 1) * (CX + RR + 0.06 + Math.random() ** 0.8 * 11); y = gauss() * 0.025; z = gauss() * 0.02; }
+      roles[i] = role;
+      shapes[7].set([x, y, z], o); }
+  }
+  return { shapes, roles };
 }
 
 /**
  * The 3D particle field from the story preview, as the home page's background: one fixed WebGL layer under every
- * section. After the opening intro it has the screen to itself as a spiral galaxy; the first scroll (or the button)
- * bursts it into the hero. From there each dark section has a shape taken from its content and placed on its layout
- * (the hero's + and − terminals, the logo strip, the three pillars, the card row, an ultracapacitor cell that pours
- * into the charging line, the name), and
- * the change from one to the next is tied to the scroll, so it runs forward and back with the page and lines up with
- * the section's own animation. It fades out towards light sections, which cover it, and is not drawn while only they
- * are on screen. The shapes change on the GPU. Left out (and the hero shown at once) for reduced motion.
+ * section. After the opening intro it has the screen to itself as the logo's + and − terminals, with current running
+ * along the rail and arcing across the gap (docs/opening-previews, option A); the first scroll (or the button) bursts
+ * it back into a sphere behind the hero while the hero builds in. From there it re-forms for each dark section
+ * as that section reaches the middle of the window, each particle flying straight to its new place (the preview's way).
+ * Light sections keep their backgrounds and cover it; it is not drawn while only they are on screen. The change of
+ * shape runs on the GPU. Left out (and the hero shown at once) for reduced motion.
  */
 export default function HomeParticles({ children }) {
   const ref = useRef(null);
   const revealRef = useRef(null);
-  // wait: intro still playing · show: the galaxy alone · done: the page is in
+  // wait: intro still playing · show: the terminals alone · done: the page is in
   const [phase, setPhase] = useState(() => (heroRevealed() ? 'done' : 'wait'));
 
   useEffect(() => {
@@ -186,7 +179,10 @@ export default function HomeParticles({ children }) {
       const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
       camera.position.z = 9;
 
-      const N = narrow ? 3200 : 6500;
+      const N = narrow ? 3800 : 7600; // as in the preview
+      const { shapes, roles } = buildShapes(N);
+      const from = new Float32Array(N * 3).map(() => (Math.random() * 2 - 1) * 0.05); // the field bursts out of the centre
+      const to = new Float32Array(N * 3);
       const colors = new Float32Array(N * 3), scales = new Float32Array(N), rands = new Float32Array(N);
       const palette = ['#0098DE', '#5CC4F4', '#FFFFFF', '#3B38C9'].map((c) => new THREE.Color(c));
       const red = new THREE.Color('#FF5C61');
@@ -196,145 +192,150 @@ export default function HomeParticles({ children }) {
         scales[i] = 0.35 + Math.random() ** 3 * 1.6;
         rands[i] = Math.random();
       }
-      const attr = (n) => new THREE.BufferAttribute(new Float32Array(N * n), n);
+      // The opening's own colours, as the brand rail: white + and − on cyan rings (a touch of red in the −); the field
+      // blends back to its usual colours as the terminals burst
+      const showColors = colors.slice();
+      const pick = (...cs) => cs[Math.floor(Math.random() * cs.length)];
+      const [cyan, light, white] = palette;
+      for (let i = 0; i < N; i++) {
+        const role = roles[i];
+        const c = role === 1 ? pick(cyan, light, light) : role === 4 ? pick(light, cyan, light, red)
+          : role === 2 || role === 5 ? pick(white, white, white, light) : role === 3 || role === 6 ? cyan : null;
+        if (c) showColors.set([c.r, c.g, c.b], i * 3);
+      }
+      const live = (heroRevealed() ? colors : showColors).slice();
+      const fieldColours = (duration) => {
+        const p = { k: 0 };
+        gsap.to(p, {
+          k: 1, duration, ease: 'power2.inOut',
+          onUpdate: () => {
+            for (let j = 0; j < live.length; j++) live[j] = showColors[j] + (colors[j] - showColors[j]) * p.k;
+            geo.attributes.aColor.needsUpdate = true;
+          },
+        });
+      };
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', attr(3));
-      geo.setAttribute('aTo', attr(3));
-      geo.setAttribute('aWA', attr(1));
-      geo.setAttribute('aWB', attr(1));
-      geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+      geo.setAttribute('position', new THREE.BufferAttribute(from, 3));
+      geo.setAttribute('aTo', new THREE.BufferAttribute(to, 3));
+      geo.setAttribute('aColor', new THREE.BufferAttribute(live, 3));
       geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
       geo.setAttribute('aRand', new THREE.BufferAttribute(rands, 1));
-      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 30); // never culled; skips measuring every change
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20); // never culled; skips measuring every change
       const uniforms = {
-        uTime: { value: 0 }, uSize: { value: 10 }, uPR: { value: PR }, uH: { value: innerHeight },
+        uTime: { value: 0 }, uSize: { value: narrow ? 8 : 10 }, uPR: { value: PR }, uH: { value: innerHeight },
         uMouse: { value: new THREE.Vector3(99, 99, 0) }, uPush: { value: 0 }, uOpacity: { value: 0 }, uMorph: { value: 0 },
         uBurst: { value: 0 }, uClick: { value: new THREE.Vector3(99, 99, 0) }, uClickT: { value: 99 },
-        uFA: { value: new THREE.Vector4() }, uFB: { value: new THREE.Vector4() },
-        uColA: { value: new THREE.Vector2() }, uColB: { value: new THREE.Vector2() },
-        uBand: { value: new THREE.Vector4() },
+        uBand: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlash: { value: 0 },
       };
       const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
       const group = new THREE.Group();
       group.add(new THREE.Points(geo, mat));
       scene.add(group);
 
-      /* ── Layout: where each section is and how its content sits, read on every ScrollTrigger refresh ── */
-      let W = innerWidth, H = innerHeight, ppu = H / (2 * HALF_VIEW);
-      const wx = (px) => (px - W / 2) / ppu;
-      const wy = (px) => (H / 2 - px) / ppu;
-      const docRect = (el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY, cx: r.left + r.width / 2, w: r.width, h: r.height }; };
-      const outer = (el) => (el.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el);
-      // A point's place in the window at scroll y: it moves with the page, except while its section is held (pinned
-      // or sticky) between `start` and `end`, where it stays at `base`
-      const pinned = (base, start, end) => (y) => base - (y < start ? y - start : y > end ? y - end : 0);
-
-      let stops = [], bands = [], shapes = null, pairKey = '';
-      const showcase = { id: 'galaxy', a: 0, b: 0, x: 0, sy: () => H / 2, o: 1, size: 12, tilt: 1.05, F: [0, 0, 0, 0], spin: true };
-      const measure = () => {
-        W = innerWidth; H = innerHeight; ppu = H / (2 * HALF_VIEW);
-        const $ = (s) => document.querySelector(s);
-        const hold = (r) => { let a = r.top - 0.35 * H, b = r.bottom - 0.65 * H; if (b < a) a = b = (r.top + r.bottom) / 2 - H / 2; return [a, b]; };
-        const g = {};
-        const next = [];
-        const home = $('#home');
-        if (home) {
-          const r = docRect(outer(home));
-          g.poleGap = ((narrow ? 0.3 : 0.14) * W) / ppu;
-          const [a, b] = hold(r);
-          next.push({ id: 'hero', a, b, x: narrow ? 0 : wx(0.76 * W), sy: (y) => r.top + (narrow ? 0.3 : 0.42) * H - y, o: 1, size: 12, tilt: 0, F: [1, 0, g.poleGap, 0], speed: 2.2 });
+      // The opening's live current, in the same group so it moves with the terminals: sparks that arc across the gap
+      // (most on one bolt, the rest on a fainter second one), and pulses of current running in along the left line
+      // towards + and out along the right line from −
+      const ARCS = narrow ? 520 : 1000, DOTS = narrow ? 8 : 14, PULSES = 5, AN = ARCS + DOTS * PULSES * 2;
+      const arcPos = new Float32Array(AN * 3), arcA = new Float32Array(AN), arcS = new Float32Array(AN), arcU = new Float32Array(AN);
+      for (let i = 0; i < AN; i++) {
+        arcS[i] = 0.6 + Math.random() * 0.7;
+        // A spark's place along its bolt; a pulse dot's offset within its pulse
+        arcU[i] = i < ARCS ? Math.random() : (Math.random() - 0.5) * 0.5;
+      }
+      const arcGeo = new THREE.BufferGeometry();
+      arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
+      arcGeo.setAttribute('aA', new THREE.BufferAttribute(arcA, 1));
+      arcGeo.setAttribute('aS', new THREE.BufferAttribute(arcS, 1));
+      arcGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20);
+      const arcUniforms = { uPR: { value: PR }, uDot: { value: narrow ? 5 : 6 }, uArc: { value: 0 } };
+      const arcMat = new THREE.ShaderMaterial({ uniforms: arcUniforms, vertexShader: ARC_VERT, fragmentShader: ARC_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      const arcs = new THREE.Points(arcGeo, arcMat);
+      arcs.visible = false;
+      group.add(arcs);
+      let showT = 0, nextBolt = 0, on = false, flash = 0, bolts = [];
+      const runCurrent = (dt) => {
+        showT += dt;
+        // A new bolt every few frames; at first it only catches now and then, then it holds
+        if (showT >= nextBolt) {
+          nextBolt = showT + 0.06 + Math.random() * 0.05;
+          on = showT > 2.8 && Math.random() < 0.25 + 0.75 * Math.min(1, (showT - 2.8) / 2.4);
+          if (on) { bolts = [bolt(boltEnd(-1), boltEnd(1), 0.9), bolt(boltEnd(-1), boltEnd(1), 1.2)]; flash = 1; }
         }
-        const trusted = $('#trusted'), tTrack = $('#trusted [data-m=track]');
-        if (trusted && tTrack) {
-          const r = docRect(outer(trusted)), t = docRect(tTrack);
-          g.trustL = W / 2 / ppu + 1.5; g.trustH = Math.max(t.h, 60) / ppu / 4;
-          const [a, b] = hold(r);
-          let last = null;
-          // Moves exactly as far as the logo strip does (its loop restarts every half width: that jump is skipped)
-          const follow = (stop) => {
-            const x = gsap.getProperty(tTrack, 'xPercent') / 100 * t.w;
-            if (last !== null) { let dx = x - last; if (Math.abs(dx) > t.w / 4) dx -= Math.sign(dx) * t.w / 2; stop.F[3] += dx / ppu; }
-            last = x;
-          };
-          next.push({ id: 'trust', a, b, x: 0, sy: (y) => (t.top + t.bottom) / 2 - y, o: 0.9, size: 10, tilt: 0, F: [1, 0, g.trustL, 0], follow, reset: () => { last = null; } });
-        }
-        const why = $('#why'), list = $('#why ul'), rail = $('#why .why-surge');
-        if (why && list) {
-          const r = docRect(outer(why)), l = docRect(list), cy = (l.top + l.bottom) / 2;
-          g.whyPts = [...list.children].map((li) => { const c = docRect(li); return { x: wx(c.cx) - wx(l.cx), y: (cy - (c.top + c.bottom) / 2) / ppu }; });
-          if (!g.whyPts.length) g.whyPts = [{ x: 0, y: 0 }];
-          g.whyR = Math.min(l.w / g.whyPts.length / 2, 140) / ppu * 0.55;
-          g.whyRailL = l.w / 2 / ppu; g.whyRailY = rail && !narrow ? (cy - docRect(rail).top) / ppu : 99;
-          const [a, b] = hold(r);
-          next.push({ id: 'why', a, b, x: wx(l.cx), sy: (y) => cy - y, o: 1, size: 13, tilt: 0, F: [1, 0, g.whyRailL, 0], speed: 1.4 });
-        }
-        const where = $('section[aria-labelledby="where-title"]'), wTrack = where?.querySelector('[data-m=track]');
-        if (where && wTrack) {
-          const r = docRect(where), t = docRect(wTrack);
-          g.whereL = W / 2 / ppu + 2;
-          // On wide screens the section is sticky: the row stays put while the cards slide, so the ribbon does too
-          const box = where.firstElementChild, sticky = where.dataset.run !== undefined && box;
-          const below = t.bottom + 40;
-          const sy = sticky ? pinned(t.bottom - docRect(box).top + 40, r.top, r.bottom - H) : (y) => below - y;
-          const [a, b] = hold(r);
-          const follow = (stop, dt) => { stop.drift = (stop.drift || 0) + dt * 0.15; stop.F[3] = gsap.getProperty(wTrack, 'x') / ppu + stop.drift; };
-          next.push({ id: 'where', a, b, x: 0, sy, o: 0.85, size: 10, tilt: 0, F: [1, 0, g.whereL, 0], follow });
-        }
-        const proc = $('#process'), line = $('#process .fupl-line'), head = $('#process .fupl-head');
-        if (proc && line) {
-          const r = docRect(outer(proc)), l = docRect(line), hx = head ? head.getBoundingClientRect() : null;
-          const x = wx(hx ? hx.left + hx.width / 2 : l.cx);
-          // The cable runs from the top of the timeline down to the charging head, which rides 70% down the window
-          // while the steps charge (Process.jsx, useCharge)
-          const ends = (y) => { const top = l.top - y; return [top, Math.min(Math.max(0.7 * H, top + 24), l.bottom - y)]; };
-          // First the cell, just inside the top of the section as it comes up (its terminals clear of the fade at the
-          // edge); it pours into the cable as the steps start charging
-          next.push({ id: 'cell', a: r.top - 0.8 * H, b: r.top - 0.5 * H, x, sy: (y) => Math.max(r.top - y, 0) + 1.6 * ppu + 40, o: 1, size: 11, tilt: 0.3, F: [0, 1, 1.15, 0], speed: 0.8, spin: true });
-          const [, b] = hold(r), a = Math.min(r.top - 0.2 * H, b);
-          next.push({
-            id: 'process', a, b, x, sy: (y) => { const [t0, t1] = ends(y); return (t0 + t1) / 2; }, o: 0.95, size: 10, tilt: 0,
-            F: [0, -1, 1, 0], speed: 0.9, col: (y) => { const [t0, t1] = ends(y); return Math.max((t1 - t0) / 2 / ppu, 0.05); },
-          });
-        }
-        const name = $('#name');
-        if (name) {
-          const r = docRect(outer(name)), st = ScrollTrigger.getAll().find((s) => s.pin === name);
-          g.nameGap = 0.2 * W / ppu; g.nameRx = (narrow ? 0.18 : 0.15) * W / ppu; g.nameRy = 0.55;
-          g.ringX = (narrow ? 0.44 : 0.3) * W / ppu; g.ringY = 1.15;
-          const [a, b] = hold(r);
-          let sy, cut1, cut2;
-          if (st) {
-            // Held at the middle of the window while FARADS and PARADIGM fall away and join (Equation.jsx): the two
-            // clouds draw together over the same stretch of scroll
-            sy = pinned(H / 2, st.start, st.end);
-            cut1 = st.start + (st.end - st.start) * 0.1; cut2 = st.start + (st.end - st.start) * 0.55;
+        flash *= Math.exp(-dt * 6);
+        uniforms.uFlash.value = flash * 0.35;
+        const pulsesIn = Math.min(1, Math.max(0, showT - 2));
+        for (let i = 0, o = 0; i < AN; i++, o += 3) {
+          if (i < ARCS) {
+            if (on) {
+              const second = i % 10 < 3, pts = bolts[second ? 1 : 0];
+              const f = arcU[i] * (pts.length - 1), j = Math.min(pts.length - 2, f | 0), r = f - j, p = pts[j], q = pts[j + 1];
+              arcPos[o] = p[0] + (q[0] - p[0]) * r + (Math.random() - 0.5) * 0.07;
+              arcPos[o + 1] = p[1] + (q[1] - p[1]) * r + (Math.random() - 0.5) * 0.07;
+              arcPos[o + 2] = p[2] + (q[2] - p[2]) * r;
+              arcA[i] = (0.7 + Math.random() * 0.6) * (second ? 0.55 : 1);
+            } else {
+              // Between strikes the sparks wait on the two facing edges
+              const sx = arcU[i] < 0.5 ? -1 : 1;
+              arcPos[o] = sx * (CX - RR) + (Math.random() - 0.5) * 0.12; arcPos[o + 1] = (Math.random() - 0.5) * 0.24; arcPos[o + 2] = 0;
+              arcA[i] = showT > 2.8 ? 0.2 : 0;
+            }
           } else {
-            const c = docRect(name); sy = (y) => (c.top + c.bottom) / 2 - y;
-            cut1 = (a + b) / 2; cut2 = cut1 + 0.25 * H;
+            const k = i - ARCS, side = k < DOTS * PULSES ? -1 : 1, pulse = Math.floor((k % (DOTS * PULSES)) / DOTS);
+            const phase = (((pulse / PULSES + side * showT * 0.09) % 1) + 1) % 1, d = phase * 11 + arcU[i];
+            arcPos[o] = side * (CX + RR + 0.06 + Math.max(0, d)); arcPos[o + 1] = (Math.random() - 0.5) * 0.04; arcPos[o + 2] = 0;
+            arcA[i] = pulsesIn * Math.max(0, 1 - d / 11) * 0.9;
           }
-          next.push({ id: 'split', a, b: Math.max(a, cut1), x: 0, sy, o: 0.8, size: 10, tilt: 0, F: [0, 0, 0, 0] });
-          next.push({ id: 'merged', a: cut2, b: Math.max(b, cut2), x: 0, sy, o: 0.9, size: 10, tilt: 0, F: [0, 0, 0, 0] });
         }
-        stops = next.sort((p, q) => p.a - q.a);
-        bands = DARK.map((s) => { const el = $(s); return el && docRect(outer(el)); }).filter(Boolean).sort((p, q) => p.top - q.top);
-        bands.forEach((r, i) => { const n = bands[i + 1]; r.join = n && n.top - r.bottom < 2; });
-        shapes = buildShapes(N, { poleGap: 1.7, trustL: 9, trustH: 0.1, whyPts: [{ x: 0, y: 0 }], whyR: 0.5, whyRailL: 4, whyRailY: 99, whereL: 9, nameGap: 2.5, nameRx: 1.6, nameRy: 0.55, ringX: 3.5, ringY: 1.15, ...g });
-        pairKey = ''; // upload the current pair again, rebuilt
+        arcGeo.attributes.position.needsUpdate = true;
+        arcGeo.attributes.aA.needsUpdate = true;
+      };
+      const base = { x: 0, y: 0, tilt: 0 }; // tweened per section
+
+      // A new shape starts from wherever each particle is now (the same sums as the shader, part-way or not)
+      let cur = null;
+      let morph;
+      const setShape = (cfg, burst = 0, dur = 2) => {
+        if (cfg === cur) return;
+        cur = cfg;
+        const m = uniforms.uMorph.value, B = uniforms.uBurst.value;
+        for (let i = 0, o = 0; i < N; i++, o += 3) {
+          const r = rands[i];
+          const k = Math.min(Math.max(m * 1.7 - r * 0.7, 0), 1), e = k * k * (3 - 2 * k), w = Math.sin(k * Math.PI) * Math.min(B, 1);
+          let x = from[o] + (to[o] - from[o]) * e, y = from[o + 1] + (to[o + 1] - from[o + 1]) * e, z = from[o + 2] + (to[o + 2] - from[o + 2]) * e;
+          const ang = w * (1.5 + r * 2), c = Math.cos(ang), s = Math.sin(ang);
+          [x, z] = [c * x - s * z, s * x + c * z];
+          const f = (w * B * (0.3 + r)) / (Math.hypot(x, y, z) + 1e-4);
+          from[o] = x + x * f; from[o + 1] = y + y * f; from[o + 2] = z + z * f;
+        }
+        to.set(shapes[cfg.shape]);
+        geo.attributes.position.needsUpdate = true;
+        geo.attributes.aTo.needsUpdate = true;
+        uniforms.uMorph.value = 0;
+        uniforms.uBurst.value = burst;
+        morph?.kill();
+        morph = gsap.to(uniforms.uMorph, { value: 1, duration: dur, ease: 'none' });
+        const halfW = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
+        const sc = cfg.fit ? Math.min(cfg.s, halfW / cfg.fit) : cfg.s * (narrow ? 0.7 : 1);
+        gsap.to(base, { x: narrow ? 0 : cfg.x, y: cfg.y, tilt: cfg.tilt, duration: 1.8, ease: 'power3.inOut', overwrite: true });
+        gsap.to(group.scale, { x: sc, y: sc, z: sc, duration: 1.8, ease: 'power3.inOut', overwrite: true });
+        gsap.to(uniforms.uSize, { value: (cfg.size ?? 10) * (narrow ? 0.8 : 1), duration: 1.8, overwrite: true });
+        gsap.to(uniforms.uOpacity, { value: cfg.o * (narrow ? 0.6 : 1), duration: 1.4, overwrite: true });
+      };
+
+      // Where each dark section runs, in page coordinates (a pinned section's spacer covers its pinned distance)
+      let ranges = [];
+      const measure = () => {
+        ranges = SECTIONS.map((cfg) => {
+          let el = document.querySelector(cfg.sel);
+          if (!el) return null;
+          if (el.parentElement?.classList.contains('pin-spacer')) el = el.parentElement;
+          const r = el.getBoundingClientRect();
+          return { cfg, top: r.top + scrollY, bottom: r.bottom + scrollY };
+        }).filter(Boolean).sort((a, b) => a.top - b.top);
+        ranges.forEach((r, i) => { const n = ranges[i + 1]; r.join = n && n.top - r.bottom < 2; }); // neighbours make one band
       };
       measure();
       ScrollTrigger.addEventListener('refresh', measure);
-
-      const upload = (A, B) => {
-        const key = `${A.id}>${B.id}`;
-        if (key === pairKey) return;
-        pairKey = key;
-        geo.attributes.position.array.set(shapes[A.id].p);
-        geo.attributes.aTo.array.set(shapes[B.id].p);
-        geo.attributes.aWA.array.set(shapes[A.id].w);
-        geo.attributes.aWB.array.set(shapes[B.id].w);
-        ['position', 'aTo', 'aWA', 'aWB'].forEach((n) => { geo.attributes[n].needsUpdate = true; });
-        A.reset?.(); B.reset?.();
-      };
 
       const ndc = new THREE.Vector2(), tmp = new THREE.Vector3();
       const toWorld = (x, y, out) => {
@@ -349,74 +350,55 @@ export default function HomeParticles({ children }) {
       addEventListener('pointerdown', down, { passive: true });
       document.addEventListener('pointerleave', leave);
 
-      // The opening and the hand-over are timed; everything after follows the scroll
-      const fade = { v: 0 }, handover = { v: -1 };
+      // The hand-over: the terminals blow apart and gather into the sphere behind the hero as it builds in
       revealRef.current = () => {
-        lockUntil = performance.now() + 1600; // a trackpad's follow-through must not carry the page past the hero
-        handover.v = 0;
-        gsap.to(handover, { v: 1, duration: 1.8, ease: 'power2.inOut' });
+        lockUntil = performance.now() + 1100; // a trackpad's follow-through must not carry the page past the hero
+        setShape(SECTIONS[0], 3.4, 2.6);
+        fieldColours(1.6);
+        gsap.to(arcUniforms.uArc, { value: 0, duration: 0.35, onComplete: () => { arcs.visible = false; uniforms.uFlash.value = 0; } });
         uniforms.uClick.value.set(0, 0, 0); uniforms.uClickT.value = 0;
         reveal();
-        setTimeout(unlock, 1650);
+        setTimeout(unlock, 1150);
       };
 
-      let shown = true, t = 0, spin = 0;
+      let lastY = scrollY, vel = 0, shown = true, t = 0;
       const tick = (_, dtMs) => {
-        if (!shapes || !stops.length) return;
         const dt = Math.min(dtMs / 1000, 0.05);
-        const y = scrollY;
-        // Which two shapes, and how far from one to the other
-        let A, B, k;
-        if (!heroRevealed() || handover.v < 0) { A = B = showcase; k = 0; }
-        else if (handover.v < 1) { A = showcase; [B] = stops; k = handover.v; }
-        else {
-          let i = stops.findIndex((s) => y < s.a);
-          if (i === -1) i = stops.length;
-          if (i === 0) { A = B = stops[0]; k = 0; }
-          else if (i === stops.length || y <= stops[i - 1].b) { A = B = stops[i - 1]; k = 0; }
-          else { A = stops[i - 1]; B = stops[i]; k = Math.min(Math.max((y - A.b) / Math.max(B.a - A.b, 1), 0), 1); }
-        }
-        upload(A, B);
-        const e = k * k * (3 - 2 * k);
-        // The dark bands on screen (edges left where they are, so the fade sits on the section's own edge)
-        const on = [];
-        if (A === showcase) on.push([-1e4, 1e4]);
-        else for (let j = 0, prev = -2; j < bands.length; j++) {
-          const r = bands[j];
+        const y = scrollY, H = innerHeight;
+        vel = vel * 0.9 + (y - lastY) * 0.1; lastY = y;
+        // The bands of dark section now on screen, and the section in the middle of the window
+        const bands = [];
+        let mid = null;
+        for (let i = 0; i < ranges.length; i++) {
+          const r = ranges[i];
+          if (y + H * 0.5 >= r.top && y + H * 0.5 < r.bottom) mid = r;
           if (r.bottom <= y || r.top >= y + H) continue;
-          if (prev === j - 1 && bands[prev].join) on[on.length - 1][1] = r.bottom - y; // neighbours make one band
-          else on.push([r.top - y, r.bottom - y]);
-          prev = j;
+          const b = [Math.max(r.top - y, 0), Math.min(r.bottom - y, H)];
+          const last = bands[bands.length - 1];
+          if (last && ranges[i - 1]?.join && last[1] >= b[0] - 2) last[1] = b[1];
+          else bands.push(b);
         }
-        if (!on.length || fade.v < 0.005) {
+        if (heroRevealed() && mid) setShape(mid.cfg);
+        if (cur === SHOWCASE) bands.splice(0, bands.length, [0, H]);
+        if (!bands.length || uniforms.uOpacity.value < 0.005) {
           if (shown) { renderer.clear(); shown = false; } // nothing to draw over the light sections
           return;
         }
         shown = true;
-        const [b0 = [0, 0], b1 = [0, 0]] = on;
-        uniforms.uBand.value.set(b0[0], b0[1], b1[0], b1[1]);
+        const [a = [0, 0], b = [0, 0]] = bands;
+        uniforms.uBand.value.set(a[0], a[1], b[0], b[1]);
         t += dt;
         uniforms.uTime.value = t;
         uniforms.uClickT.value += dt;
-        // The live parts of the two shapes (only these two run)
-        for (const s of A === B ? [A] : [A, B]) { if (s.follow) s.follow(s, dt); else if (s.speed) s.F[3] += dt * s.speed; }
-        uniforms.uFA.value.fromArray(A.F); uniforms.uFB.value.fromArray(B.F);
-        uniforms.uColA.value.set(A.col ? 1 : 0, A.col ? A.col(y) : 0);
-        uniforms.uColB.value.set(B.col ? 1 : 0, B.col ? B.col(y) : 0);
-        uniforms.uMorph.value = k;
-        uniforms.uBurst.value = A === showcase ? 3.4 : 1.4;
-        uniforms.uOpacity.value = (A.o + (B.o - A.o) * e) * (narrow ? 0.8 : 1) * fade.v;
-        uniforms.uSize.value = (A.size + (B.size - A.size) * e) * (narrow ? 0.8 : 1);
-        group.position.set(A.x + (B.x - A.x) * e, wy(A.sy(y)) + (wy(B.sy(y)) - wy(A.sy(y))) * e, 0);
-        // The galaxy and the cell turn; every other shape faces the viewer (it is laid out on the page) and only
-        // rocks gently. Turning into or out of one, the field winds to or from the nearest whole turn.
-        if (A.spin || B.spin) spin += dt * (A === showcase ? 0.22 : 0.5);
-        const rest = Math.round(spin / (Math.PI * 2)) * Math.PI * 2, angA = A.spin ? spin : rest, angB = B.spin ? spin : rest;
-        group.rotation.y = angA + (angB - angA) * e + Math.sin(t * 0.3) * 0.08;
-        group.rotation.x = A.tilt + (B.tilt - A.tilt) * e + Math.sin(t * 0.2) * 0.05;
-        camera.position.x += (ndc.x * 0.4 - camera.position.x) * 0.04;
-        camera.position.y += (ndc.y * 0.3 - camera.position.y) * 0.04;
-        camera.lookAt(camera.position.x * 0.5, camera.position.y * 0.5, 0);
+        if (arcs.visible && cur === SHOWCASE) runCurrent(dt);
+        group.position.set(base.x, base.y, 0);
+        // The terminals face the viewer, swaying only slightly; every other shape turns slowly
+        if (cur !== SHOWCASE) group.rotation.y += dt * (0.12 + Math.min(Math.abs(vel) * 0.004, 0.6));
+        if (cur?.shape === 1 || cur === SHOWCASE) group.rotation.y *= 0.96; // the beam settles facing the viewer
+        group.rotation.x = base.tilt + Math.sin(t * 0.2) * (cur === SHOWCASE ? 0.05 : 0.15);
+        camera.position.x += (ndc.x * 0.5 - camera.position.x) * 0.04; // the preview's mouse parallax
+        camera.position.y += (ndc.y * 0.35 - camera.position.y) * 0.04;
+        camera.lookAt(0, 0, 0);
         uniforms.uPush.value += (pushTo - uniforms.uPush.value) * 0.08;
         toWorld(ndc.x, ndc.y, uniforms.uMouse.value);
         renderer.render(scene, camera);
@@ -430,11 +412,13 @@ export default function HomeParticles({ children }) {
       };
       addEventListener('resize', resize);
 
-      // Once the intro uncovers the page: the galaxy, unless the visitor has already moved on (a #link, a return)
+      // Once the intro uncovers the page: the terminals, unless the visitor has already moved on (a #link, a return)
       const start = () => {
-        gsap.to(fade, { v: 1, duration: 2.2, ease: 'power2.out' });
-        if (heroRevealed() || scrollY > 40 || location.hash) { handover.v = 1; reveal(); unlock(); return; }
+        if (heroRevealed() || scrollY > 40 || location.hash) { live.set(colors); geo.attributes.aColor.needsUpdate = true; reveal(); unlock(); return; }
         setPhase('show');
+        setShape(SHOWCASE, 2, 3.2);
+        arcs.visible = true;
+        arcUniforms.uArc.value = 1;
         setTimeout(() => { ready = true; }, 700);
       };
       const offIntro = introOut() ? (start(), null) : onIntroOut(start);
@@ -443,13 +427,13 @@ export default function HomeParticles({ children }) {
         offIntro?.();
         revealRef.current = null;
         gsap.ticker.remove(tick);
-        gsap.killTweensOf([fade, handover]);
+        gsap.killTweensOf([uniforms.uMorph, uniforms.uOpacity, uniforms.uSize, base, group.scale, arcUniforms.uArc]);
         ScrollTrigger.removeEventListener('refresh', measure);
         removeEventListener('pointermove', move);
         removeEventListener('pointerdown', down);
         document.removeEventListener('pointerleave', leave);
         removeEventListener('resize', resize);
-        geo.dispose(); mat.dispose(); renderer.dispose();
+        geo.dispose(); mat.dispose(); arcGeo.dispose(); arcMat.dispose(); renderer.dispose();
       };
     }).catch(() => { reveal(); unlock(); }); // no WebGL: the page simply comes in
 
