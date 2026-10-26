@@ -111,7 +111,8 @@ export default function Intro() {
       <div className="intro-block intro-b3" aria-hidden="true" />
       {/* The parent company, top left where the eye starts: drops in once the shutter has passed */}
       <div className="intro-parent">
-        <span className="intro-parent-label">100% Subsidiary of</span>
+        {/* "of" on a line of its own, between the words and the logo */}
+        <span className="intro-parent-label">100% Subsidiary<br />of</span>
         <img src="/brand/aartech-logo.webp" alt="Aartech Solonics Ltd." width="292" height="120" decoding="async" />
       </div>
       <button type="button" className="intro-skip" onClick={finish}>Skip intro</button>

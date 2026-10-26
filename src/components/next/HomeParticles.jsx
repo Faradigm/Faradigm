@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { introOut, onIntroOut, heroRevealed, markHeroRevealed } from '../../lib/intro.js';
 import { gsap, ScrollTrigger } from '../../lib/motion.js';
 
-// The opening: the field alone in the middle of the screen as an ultracapacitor (two plates, the field lines between
-// them), turning slowly, until the first scroll
-const SHOWCASE = { shape: 2, x: 0, y: 0, s: 1.1, o: 1, tilt: 0.12, size: 11 };
+// The opening: the field alone in the middle of the screen as the word DC (in the hero's own type), drawn as glowing
+// outlines with a wave of current sweeping across them one way and sparks jumping from D to C, until the first scroll.
+// `fit` is the word's half-width, so it is scaled down to fit narrow screens.
+const SHOWCASE = { shape: 7, x: 0, y: -0.35, s: 1.3, fit: 2.7, o: 1, tilt: 0.1, size: 10 };
 // The dark home sections the field lies behind, and the shape it takes in each, placed as in the preview's layout
 // (docs/home-story-preview, `layout`): x/y offset, scale, opacity and tilt on wide screens. Shapes that sit behind
 // text are kept faint there too. Light sections are left out; they cover the field.
@@ -20,7 +21,7 @@ const SCROLL_KEYS = new Set(['ArrowDown', 'PageDown', ' ', 'End', 'Spacebar']);
 
 const VERT = `
   attribute vec3 aTo; attribute vec3 aColor; attribute float aScale; attribute float aRand;
-  uniform float uTime, uSize, uPR, uPush, uMorph, uBurst, uClickT; uniform vec3 uMouse, uClick;
+  uniform float uTime, uSize, uPR, uPush, uMorph, uBurst, uClickT, uDC, uWave, uSplit; uniform vec3 uMouse, uClick;
   varying vec3 vColor; varying float vAlpha;
   void main(){
     // Each particle leaves at its own moment and flies straight to its place in the next shape, so the field re-forms
@@ -44,7 +45,50 @@ const VERT = `
     gl_PointSize = uSize * aScale * uPR * (8. / -mv.z) * (1. + m * .6);
     vColor = aColor;
     vAlpha = (.45 + .55 * (.5 + .5 * sin(uTime * 1.7 + aRand * 60.))) * (1. + m * .9);
+    // The word DC: letter colours, and the wave of current running left to right along the outlines
+    if (uDC > 0.) {
+      float dust = step(aTo.z, -1.5), d = uWave - aTo.x, w = (d > 0. && d < 1.2 ? 1. - d / 1.2 : 0.) * (1. - dust);
+      vec3 lc = aTo.x < uSplit ? mix(vec3(0., .6, .87), vec3(.36, .77, .96), step(.55, aRand)) : mix(vec3(1., .36, .38), vec3(.23, .22, .79), step(.6, aRand));
+      vColor = mix(aColor, mix(mix(lc, vec3(1.), step(.35, w)), vec3(.1, .12, .45), dust), uDC);
+      vAlpha = mix(vAlpha, mix(.35 + .65 * w, .35, dust), uDC);
+      gl_PointSize *= 1. + uDC * (w * .8 - .2);
+    }
   }`;
+const SPARK_VERT = `
+  attribute float aA; uniform float uPR, uSpark; varying float vA;
+  void main(){ vA = aA * uSpark; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = 9. * uPR * (8. / -mv.z); }`;
+const SPARK_FRAG = `
+  varying float vA;
+  void main(){ float a = pow(smoothstep(.5, 0., length(gl_PointCoord - .5)), 1.7); gl_FragColor = vec4(.85, .95, 1., a * vA); }`;
+// Jagged lightning between two points (midpoint displacement)
+function bolt(a, b, amp) {
+  let pts = [a, b];
+  for (let lv = 0; lv < 4; lv++, amp *= 0.55) {
+    const next = [pts[0]];
+    for (let j = 0; j < pts.length - 1; j++) {
+      const p = pts[j], q = pts[j + 1];
+      next.push([(p[0] + q[0]) / 2 + (Math.random() - 0.5) * 2 * amp, (p[1] + q[1]) / 2 + (Math.random() - 0.5) * 2 * amp, 0], q);
+    }
+    pts = next;
+  }
+  return pts;
+}
+// The word DC in the hero's type (Saira italic 800), sampled from a canvas: the outline points, which letter each is
+// on, and where D ends. Five world units wide, centred.
+function dcWord() {
+  const W = 900, H = 380, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.font = 'italic 800 330px Saira, sans-serif'; cx.textBaseline = 'middle';
+  const wD = cx.measureText('D').width, wAll = cx.measureText('DC').width, x0 = (W - wAll) / 2;
+  cx.fillStyle = '#fff'; cx.fillText('DC', x0, H / 2 + 10);
+  const px = cx.getImageData(0, 0, W, H).data, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 128;
+  const unit = 5.2 / wAll, step = 3, edge = [];
+  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+    if (on(x, y) && (!on(x - step, y) || !on(x + step, y) || !on(x, y - step) || !on(x, y + step))) edge.push([(x - W / 2) * unit, (H / 2 - y) * unit, x < x0 + wD ? 0 : 1]);
+  }
+  return { edge, split: (x0 + wD - W / 2) * unit, xMin: (x0 - W / 2) * unit, xMax: (x0 + wAll - W / 2) * unit };
+}
 const FRAG = `
   uniform float uOpacity, uPR, uH; uniform vec4 uBand;
   varying vec3 vColor; varying float vAlpha;
@@ -79,7 +123,7 @@ function buildShapes(N) {
 
 /**
  * The 3D particle field from the story preview, as the home page's background: one fixed WebGL layer under every
- * section. After the opening intro it has the middle of the screen to itself as an ultracapacitor; the first scroll
+ * section. After the opening intro it has the middle of the screen to itself as the word DC with current running through it; the first scroll
  * (or the button) brings the hero in while the field slides over to the right and gathers into the sphere beside the
  * headline. From there it re-forms for each dark section as that section reaches the middle of the window, each
  * particle flying straight to its new place (the preview's way).
@@ -89,7 +133,7 @@ function buildShapes(N) {
 export default function HomeParticles({ children }) {
   const ref = useRef(null);
   const revealRef = useRef(null);
-  // wait: intro still playing · show: the ultracapacitor alone · done: the page is in
+  // wait: intro still playing · show: the word DC alone · done: the page is in
   const [phase, setPhase] = useState(() => (heroRevealed() ? 'done' : 'wait'));
 
   useEffect(() => {
@@ -121,7 +165,8 @@ export default function HomeParticles({ children }) {
       addEventListener('touchstart', tstart, opts); addEventListener('touchmove', tmove, opts);
     }
 
-    import('three').then((THREE) => {
+    import('three').then(async (THREE) => {
+      await document.fonts.load('italic 800 330px Saira').catch(() => {});
       if (dead) return;
       const canvas = ref.current;
       const narrow = innerWidth < 861;
@@ -136,6 +181,12 @@ export default function HomeParticles({ children }) {
 
       const N = narrow ? 3800 : 7600; // as in the preview
       const shapes = buildShapes(N);
+      const word = dcWord();
+      shapes[7] = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        const q = word.edge[i % word.edge.length], j = () => (Math.random() - 0.5) * 0.04;
+        shapes[7].set(i % 8 === 7 ? [(Math.random() - 0.5) * 12, (Math.random() - 0.5) * 8, -2 - Math.random() * 4] : [q[0] + j(), q[1] + j(), (Math.random() - 0.5) * 0.24], i * 3);
+      }
       const from = new Float32Array(N * 3).map(() => (Math.random() * 2 - 1) * 0.05); // the field bursts out of the centre
       const to = new Float32Array(N * 3);
       const colors = new Float32Array(N * 3), scales = new Float32Array(N), rands = new Float32Array(N);
@@ -159,11 +210,42 @@ export default function HomeParticles({ children }) {
         uMouse: { value: new THREE.Vector3(99, 99, 0) }, uPush: { value: 0 }, uOpacity: { value: 0 }, uMorph: { value: 0 },
         uBurst: { value: 0 }, uClick: { value: new THREE.Vector3(99, 99, 0) }, uClickT: { value: 99 },
         uBand: { value: new THREE.Vector4(0, 0, 0, 0) },
+        uDC: { value: 0 }, uWave: { value: -99 }, uSplit: { value: word.split },
       };
       const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
       const group = new THREE.Group();
       group.add(new THREE.Points(geo, mat));
       scene.add(group);
+
+      // The sparks that jump the gap from D to C while the word is up
+      const SP = 500, spPos = new Float32Array(SP * 3), spA = new Float32Array(SP), spU = Float32Array.from({ length: SP }, Math.random);
+      const spGeo = new THREE.BufferGeometry();
+      spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+      spGeo.setAttribute('aA', new THREE.BufferAttribute(spA, 1));
+      spGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20);
+      const spUniforms = { uPR: { value: PR }, uSpark: { value: 0 } };
+      const spMat = new THREE.ShaderMaterial({ uniforms: spUniforms, vertexShader: SPARK_VERT, fragmentShader: SPARK_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      const sparks = new THREE.Points(spGeo, spMat);
+      sparks.visible = false;
+      group.add(sparks);
+      const nearD = word.edge.filter((q) => q[2] === 0 && q[0] > word.split - 0.6), nearC = word.edge.filter((q) => q[2] === 1 && q[0] < word.split + 0.6);
+      let nextSpark = 0, wordT = 0;
+      const runWord = (dt) => {
+        wordT += dt;
+        uniforms.uWave.value = word.xMin + ((wordT * 0.28) % 1) * (word.xMax - word.xMin + 1.5) - 0.75;
+        if (wordT < nextSpark) return;
+        nextSpark = wordT + 0.12 + Math.random() * 0.2;
+        const a = nearD[(Math.random() * nearD.length) | 0], b = nearC[(Math.random() * nearC.length) | 0];
+        if (!a || !b) return;
+        const pts = bolt([a[0], a[1], 0], [b[0], b[1], 0], 0.35);
+        for (let i = 0; i < SP; i++) {
+          const f = spU[i] * (pts.length - 1), k = Math.min(pts.length - 2, f | 0), r = f - k, p = pts[k], q = pts[k + 1];
+          spPos.set([p[0] + (q[0] - p[0]) * r, p[1] + (q[1] - p[1]) * r, 0], i * 3);
+          spA[i] = 0.7 + Math.random() * 0.3;
+        }
+        spGeo.attributes.position.needsUpdate = true;
+        spGeo.attributes.aA.needsUpdate = true;
+      };
       const base = { x: 0, y: 0, tilt: 0 }; // tweened per section
 
       // A new shape starts from wherever each particle is now (the same sums as the shader, part-way or not)
@@ -189,7 +271,8 @@ export default function HomeParticles({ children }) {
         uniforms.uBurst.value = burst;
         morph?.kill();
         morph = gsap.to(uniforms.uMorph, { value: 1, duration: dur, ease: 'none' });
-        const sc = cfg.s * (narrow ? 0.7 : 1);
+        const halfW = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
+        const sc = cfg.fit ? Math.min(cfg.s, (halfW * 0.88) / cfg.fit) : cfg.s * (narrow ? 0.7 : 1);
         gsap.to(base, { x: narrow ? 0 : cfg.x, y: cfg.y, tilt: cfg.tilt, duration: 1.8, ease: 'power3.inOut', overwrite: true });
         gsap.to(group.scale, { x: sc, y: sc, z: sc, duration: 1.8, ease: 'power3.inOut', overwrite: true });
         gsap.to(uniforms.uSize, { value: (cfg.size ?? 10) * (narrow ? 0.8 : 1), duration: 1.8, overwrite: true });
@@ -224,8 +307,10 @@ export default function HomeParticles({ children }) {
       addEventListener('pointerdown', down, { passive: true });
       document.addEventListener('pointerleave', leave);
 
-      // The hand-over: the hero comes in while the ultracapacitor slides over to the right and gathers into the sphere
+      // The hand-over: the hero comes in while the word slides over to the right and gathers into the sphere
       revealRef.current = () => {
+        gsap.to(uniforms.uDC, { value: 0, duration: 1.2, ease: 'power2.inOut' });
+        gsap.to(spUniforms.uSpark, { value: 0, duration: 0.3, onComplete: () => { sparks.visible = false; } });
         lockUntil = performance.now() + 1100; // a trackpad's follow-through must not carry the page past the hero
         setShape(SECTIONS[0], 0, 2.4);
         reveal();
@@ -262,12 +347,11 @@ export default function HomeParticles({ children }) {
         uniforms.uTime.value = t;
         uniforms.uClickT.value += dt;
         group.position.set(base.x, base.y, 0);
-        // The ultracapacitor sways just off side-on, so the two plates stand apart with the field lines bridging the
-        // gap; every other shape turns
-        if (cur === SHOWCASE) group.rotation.y = 0.28 + Math.sin(t * 0.35) * 0.14;
+        // The word faces the viewer, swaying gently in 3D; every other shape turns
+        if (cur === SHOWCASE) { runWord(dt); group.rotation.y = -0.2 + Math.sin(t * 0.25) * 0.15; }
         else group.rotation.y += dt * (0.12 + Math.min(Math.abs(vel) * 0.004, 0.6));
         if (cur?.shape === 1) group.rotation.y *= 0.96; // the beam settles facing the viewer
-        group.rotation.x = base.tilt + Math.sin(t * 0.2) * 0.15;
+        group.rotation.x = base.tilt + Math.sin(t * 0.2) * (cur === SHOWCASE ? 0.06 : 0.15);
         camera.position.x += (ndc.x * 0.5 - camera.position.x) * 0.04; // the preview's mouse parallax
         camera.position.y += (ndc.y * 0.35 - camera.position.y) * 0.04;
         camera.lookAt(0, 0, 0);
@@ -284,12 +368,14 @@ export default function HomeParticles({ children }) {
       };
       addEventListener('resize', resize);
 
-      // Once the intro uncovers the page: the ultracapacitor gathers out of the centre, unless the visitor has already
-      // moved on (a #link, a return)
+      // Once the intro uncovers the page: the word DC gathers out of the centre, then the current starts running, unless
+      // the visitor has already moved on (a #link, a return)
       const start = () => {
         if (heroRevealed() || scrollY > 40 || location.hash) { reveal(); unlock(); return; }
         setPhase('show');
         setShape(SHOWCASE, 1, 3);
+        gsap.to(uniforms.uDC, { value: 1, duration: 1.6, ease: 'power2.out' });
+        gsap.delayedCall(2.2, () => { if (cur !== SHOWCASE) return; sparks.visible = true; gsap.to(spUniforms.uSpark, { value: 1, duration: 0.4 }); });
         setTimeout(() => { ready = true; }, 700);
       };
       const offIntro = introOut() ? (start(), null) : onIntroOut(start);
@@ -298,13 +384,13 @@ export default function HomeParticles({ children }) {
         offIntro?.();
         revealRef.current = null;
         gsap.ticker.remove(tick);
-        gsap.killTweensOf([uniforms.uMorph, uniforms.uOpacity, uniforms.uSize, base, group.scale]);
+        gsap.killTweensOf([uniforms.uMorph, uniforms.uOpacity, uniforms.uSize, uniforms.uDC, spUniforms.uSpark, base, group.scale]);
         ScrollTrigger.removeEventListener('refresh', measure);
         removeEventListener('pointermove', move);
         removeEventListener('pointerdown', down);
         document.removeEventListener('pointerleave', leave);
         removeEventListener('resize', resize);
-        geo.dispose(); mat.dispose(); renderer.dispose();
+        geo.dispose(); mat.dispose(); spGeo.dispose(); spMat.dispose(); renderer.dispose();
       };
     }).catch(() => { reveal(); unlock(); }); // no WebGL: the page simply comes in
 
