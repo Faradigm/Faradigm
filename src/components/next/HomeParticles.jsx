@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { introOut, onIntroOut, heroRevealed, markHeroRevealed } from '../../lib/intro.js';
 import { gsap, ScrollTrigger } from '../../lib/motion.js';
 
-// The opening showcase: the field alone on screen as the logo's + and − terminals, until the first scroll. `fit` is the
-// half-width it needs, so it is scaled down to fit narrow screens.
-const SHOWCASE = { shape: 7, x: 0, y: 0, s: 1, fit: 3.9, o: 1, tilt: 0, size: 11 };
-// The terminals: centres at ±CX, ring radius, and the arm length and thickness of the + and −
-const CX = 2.2, RR = 1, ARM = 0.56, BAR = 0.14;
+// The opening: the field alone in the middle of the screen as an ultracapacitor (two plates, the field lines between
+// them), turning slowly, until the first scroll
+const SHOWCASE = { shape: 2, x: 0, y: 0, s: 1.1, o: 1, tilt: 0.12, size: 11 };
 // The dark home sections the field lies behind, and the shape it takes in each, placed as in the preview's layout
 // (docs/home-story-preview, `layout`): x/y offset, scale, opacity and tilt on wide screens. Shapes that sit behind
 // text are kept faint there too. Light sections are left out; they cover the field.
@@ -22,12 +20,12 @@ const SCROLL_KEYS = new Set(['ArrowDown', 'PageDown', ' ', 'End', 'Spacebar']);
 
 const VERT = `
   attribute vec3 aTo; attribute vec3 aColor; attribute float aScale; attribute float aRand;
-  uniform float uTime, uSize, uPR, uPush, uMorph, uBurst, uClickT, uFlash; uniform vec3 uMouse, uClick;
+  uniform float uTime, uSize, uPR, uPush, uMorph, uBurst, uClickT; uniform vec3 uMouse, uClick;
   varying vec3 vColor; varying float vAlpha;
   void main(){
     // Each particle leaves at its own moment and flies straight to its place in the next shape, so the field re-forms
-    // where it is instead of spreading over the page (as in the preview). Only the opening hand-over (uBurst) swirls
-    // round, blooms outward and flares on the way.
+    // where it is instead of spreading over the page (as in the preview). Only a burst (uBurst, the first gathering
+    // after the intro) swirls round, blooms outward and flares on the way.
     float k = clamp(uMorph * 1.7 - aRand * .7, 0., 1.);
     vec3 p = mix(position, aTo, k * k * (3. - 2. * k));
     float m = sin(k * 3.14159) * min(uBurst, 1.);
@@ -45,39 +43,8 @@ const VERT = `
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * aScale * uPR * (8. / -mv.z) * (1. + m * .6);
     vColor = aColor;
-    vAlpha = (.45 + .55 * (.5 + .5 * sin(uTime * 1.7 + aRand * 60.))) * (1. + m * .9) * (1. + uFlash);
+    vAlpha = (.45 + .55 * (.5 + .5 * sin(uTime * 1.7 + aRand * 60.))) * (1. + m * .9);
   }`;
-// The opening's live current (the arcs across the gap and the pulses along the rail), one colour, faded by uArc
-const ARC_VERT = `
-  attribute float aA; attribute float aS; uniform float uPR, uDot, uArc; varying float vA;
-  void main(){
-    vA = aA * uArc;
-    vec4 mv = modelViewMatrix * vec4(position, 1.);
-    gl_Position = projectionMatrix * mv;
-    gl_PointSize = uDot * aS * uPR * (8. / -mv.z);
-  }`;
-const ARC_FRAG = `
-  varying float vA;
-  void main(){
-    float a = pow(smoothstep(.5, 0., length(gl_PointCoord - .5)), 1.7);
-    gl_FragColor = vec4(.82, .94, 1., a * vA);
-  }`;
-
-// A lightning path between two points: midpoint displacement, each level about half as rough as the last
-function bolt(a, b, amp) {
-  let pts = [a, b];
-  for (let lv = 0; lv < 6; lv++, amp *= 0.55) {
-    const next = [pts[0]];
-    for (let j = 0; j < pts.length - 1; j++) {
-      const p = pts[j], q = pts[j + 1], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1, off = (Math.random() - 0.5) * amp;
-      next.push([(p[0] + q[0]) / 2 - (dy / len) * off, (p[1] + q[1]) / 2 + (dx / len) * off, (p[2] + q[2]) / 2 + (Math.random() - 0.5) * amp * 0.5], q);
-    }
-    pts = next;
-  }
-  return pts;
-}
-// The bolt's two ends, on the facing edges of the + and − rings
-const boltEnd = (sx) => { const th = (Math.random() - 0.5) * 0.9; return [sx * (CX - RR * Math.cos(th)), RR * Math.sin(th), 0]; };
 const FRAG = `
   uniform float uOpacity, uPR, uH; uniform vec4 uBand;
   varying vec3 vColor; varying float vAlpha;
@@ -92,10 +59,8 @@ const FRAG = `
 function buildShapes(N) {
   const rnd = (a = 1) => (Math.random() * 2 - 1) * a;
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-  // 0 sphere · 1 current line · 2 capacitor plates · 3 ring · 4 (unused) · 5 wide dust · 6 wave · 7 terminals
-  const shapes = Array.from({ length: 8 }, () => new Float32Array(N * 3));
-  // Each particle's part in the terminals: 0 dust · 1 + ring · 2 + sign · 3 + fill · 4 − ring · 5 − sign · 6 rail
-  const roles = new Uint8Array(N);
+  // 0 sphere · 1 current line · 2 capacitor plates · 3 ring · 4 (unused) · 5 wide dust · 6 wave
+  const shapes = Array.from({ length: 7 }, () => new Float32Array(N * 3));
   for (let i = 0; i < N; i++) {
     const o = i * 3, u = Math.random(), t = Math.random() * Math.PI * 2;
     { const th = Math.acos(rnd()), r = 3 * (0.75 + Math.random() * 0.4);
@@ -108,33 +73,23 @@ function buildShapes(N) {
     { const th = Math.acos(rnd()), r = 7 + Math.random() * 5;
       shapes[5].set([r * Math.sin(th) * Math.cos(t), r * Math.sin(th) * Math.sin(t), r * Math.cos(th) - 4], o); }
     { const x = rnd(8), z = rnd(4.5); shapes[6].set([x, Math.sin(x * 0.8) * 0.5 + Math.cos(z * 1.1) * 0.35 - 0.5, z], o); }
-    // 7 terminals, drawn as the logo's rail: line, + node (ring, faint fill, bright +), gap, − node (ring, bright −), line
-    { const f = i / N, role = f < 0.26 ? 0 : f < 0.36 ? 1 : f < 0.46 ? 2 : f < 0.53 ? 3 : f < 0.64 ? 4 : f < 0.7 ? 5 : 6;
-      let x, y, z = gauss() * 0.04;
-      if (role === 0) { x = rnd(13); y = rnd(7); z = -2 - Math.random() * 8; }
-      else if (role === 1 || role === 4) { const r = RR + gauss() * 0.03; x = (role === 1 ? -CX : CX) + r * Math.cos(t); y = r * Math.sin(t); }
-      else if (role === 2 || role === 5) { const across = role === 5 || u < 0.5; x = (role === 2 ? -CX : CX) + (across ? rnd(ARM) : rnd(BAR / 2)); y = across ? rnd(BAR / 2) : rnd(ARM); }
-      else if (role === 3) { const r = RR * 0.92 * Math.sqrt(Math.random()); x = -CX + r * Math.cos(t); y = r * Math.sin(t); }
-      else { x = (Math.random() < 0.5 ? -1 : 1) * (CX + RR + 0.06 + Math.random() ** 0.8 * 11); y = gauss() * 0.025; z = gauss() * 0.02; }
-      roles[i] = role;
-      shapes[7].set([x, y, z], o); }
   }
-  return { shapes, roles };
+  return shapes;
 }
 
 /**
  * The 3D particle field from the story preview, as the home page's background: one fixed WebGL layer under every
- * section. After the opening intro it has the screen to itself as the logo's + and − terminals, with current running
- * along the rail and arcing across the gap (docs/opening-previews, option A); the first scroll (or the button) bursts
- * it back into a sphere behind the hero while the hero builds in. From there it re-forms for each dark section
- * as that section reaches the middle of the window, each particle flying straight to its new place (the preview's way).
+ * section. After the opening intro it has the middle of the screen to itself as an ultracapacitor; the first scroll
+ * (or the button) brings the hero in while the field slides over to the right and gathers into the sphere beside the
+ * headline. From there it re-forms for each dark section as that section reaches the middle of the window, each
+ * particle flying straight to its new place (the preview's way).
  * Light sections keep their backgrounds and cover it; it is not drawn while only they are on screen. The change of
  * shape runs on the GPU. Left out (and the hero shown at once) for reduced motion.
  */
 export default function HomeParticles({ children }) {
   const ref = useRef(null);
   const revealRef = useRef(null);
-  // wait: intro still playing · show: the terminals alone · done: the page is in
+  // wait: intro still playing · show: the ultracapacitor alone · done: the page is in
   const [phase, setPhase] = useState(() => (heroRevealed() ? 'done' : 'wait'));
 
   useEffect(() => {
@@ -180,7 +135,7 @@ export default function HomeParticles({ children }) {
       camera.position.z = 9;
 
       const N = narrow ? 3800 : 7600; // as in the preview
-      const { shapes, roles } = buildShapes(N);
+      const shapes = buildShapes(N);
       const from = new Float32Array(N * 3).map(() => (Math.random() * 2 - 1) * 0.05); // the field bursts out of the centre
       const to = new Float32Array(N * 3);
       const colors = new Float32Array(N * 3), scales = new Float32Array(N), rands = new Float32Array(N);
@@ -192,32 +147,10 @@ export default function HomeParticles({ children }) {
         scales[i] = 0.35 + Math.random() ** 3 * 1.6;
         rands[i] = Math.random();
       }
-      // The opening's own colours, as the brand rail: white + and − on cyan rings (a touch of red in the −); the field
-      // blends back to its usual colours as the terminals burst
-      const showColors = colors.slice();
-      const pick = (...cs) => cs[Math.floor(Math.random() * cs.length)];
-      const [cyan, light, white] = palette;
-      for (let i = 0; i < N; i++) {
-        const role = roles[i];
-        const c = role === 1 ? pick(cyan, light, light) : role === 4 ? pick(light, cyan, light, red)
-          : role === 2 || role === 5 ? pick(white, white, white, light) : role === 3 || role === 6 ? cyan : null;
-        if (c) showColors.set([c.r, c.g, c.b], i * 3);
-      }
-      const live = (heroRevealed() ? colors : showColors).slice();
-      const fieldColours = (duration) => {
-        const p = { k: 0 };
-        gsap.to(p, {
-          k: 1, duration, ease: 'power2.inOut',
-          onUpdate: () => {
-            for (let j = 0; j < live.length; j++) live[j] = showColors[j] + (colors[j] - showColors[j]) * p.k;
-            geo.attributes.aColor.needsUpdate = true;
-          },
-        });
-      };
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(from, 3));
       geo.setAttribute('aTo', new THREE.BufferAttribute(to, 3));
-      geo.setAttribute('aColor', new THREE.BufferAttribute(live, 3));
+      geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
       geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
       geo.setAttribute('aRand', new THREE.BufferAttribute(rands, 1));
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20); // never culled; skips measuring every change
@@ -225,70 +158,12 @@ export default function HomeParticles({ children }) {
         uTime: { value: 0 }, uSize: { value: narrow ? 8 : 10 }, uPR: { value: PR }, uH: { value: innerHeight },
         uMouse: { value: new THREE.Vector3(99, 99, 0) }, uPush: { value: 0 }, uOpacity: { value: 0 }, uMorph: { value: 0 },
         uBurst: { value: 0 }, uClick: { value: new THREE.Vector3(99, 99, 0) }, uClickT: { value: 99 },
-        uBand: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlash: { value: 0 },
+        uBand: { value: new THREE.Vector4(0, 0, 0, 0) },
       };
       const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
       const group = new THREE.Group();
       group.add(new THREE.Points(geo, mat));
       scene.add(group);
-
-      // The opening's live current, in the same group so it moves with the terminals: sparks that arc across the gap
-      // (most on one bolt, the rest on a fainter second one), and pulses of current running in along the left line
-      // towards + and out along the right line from −
-      const ARCS = narrow ? 520 : 1000, DOTS = narrow ? 8 : 14, PULSES = 5, AN = ARCS + DOTS * PULSES * 2;
-      const arcPos = new Float32Array(AN * 3), arcA = new Float32Array(AN), arcS = new Float32Array(AN), arcU = new Float32Array(AN);
-      for (let i = 0; i < AN; i++) {
-        arcS[i] = 0.6 + Math.random() * 0.7;
-        // A spark's place along its bolt; a pulse dot's offset within its pulse
-        arcU[i] = i < ARCS ? Math.random() : (Math.random() - 0.5) * 0.5;
-      }
-      const arcGeo = new THREE.BufferGeometry();
-      arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
-      arcGeo.setAttribute('aA', new THREE.BufferAttribute(arcA, 1));
-      arcGeo.setAttribute('aS', new THREE.BufferAttribute(arcS, 1));
-      arcGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20);
-      const arcUniforms = { uPR: { value: PR }, uDot: { value: narrow ? 5 : 6 }, uArc: { value: 0 } };
-      const arcMat = new THREE.ShaderMaterial({ uniforms: arcUniforms, vertexShader: ARC_VERT, fragmentShader: ARC_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-      const arcs = new THREE.Points(arcGeo, arcMat);
-      arcs.visible = false;
-      group.add(arcs);
-      let showT = 0, nextBolt = 0, on = false, flash = 0, bolts = [];
-      const runCurrent = (dt) => {
-        showT += dt;
-        // A new bolt every few frames; at first it only catches now and then, then it holds
-        if (showT >= nextBolt) {
-          nextBolt = showT + 0.06 + Math.random() * 0.05;
-          on = showT > 2.8 && Math.random() < 0.25 + 0.75 * Math.min(1, (showT - 2.8) / 2.4);
-          if (on) { bolts = [bolt(boltEnd(-1), boltEnd(1), 0.9), bolt(boltEnd(-1), boltEnd(1), 1.2)]; flash = 1; }
-        }
-        flash *= Math.exp(-dt * 6);
-        uniforms.uFlash.value = flash * 0.35;
-        const pulsesIn = Math.min(1, Math.max(0, showT - 2));
-        for (let i = 0, o = 0; i < AN; i++, o += 3) {
-          if (i < ARCS) {
-            if (on) {
-              const second = i % 10 < 3, pts = bolts[second ? 1 : 0];
-              const f = arcU[i] * (pts.length - 1), j = Math.min(pts.length - 2, f | 0), r = f - j, p = pts[j], q = pts[j + 1];
-              arcPos[o] = p[0] + (q[0] - p[0]) * r + (Math.random() - 0.5) * 0.07;
-              arcPos[o + 1] = p[1] + (q[1] - p[1]) * r + (Math.random() - 0.5) * 0.07;
-              arcPos[o + 2] = p[2] + (q[2] - p[2]) * r;
-              arcA[i] = (0.7 + Math.random() * 0.6) * (second ? 0.55 : 1);
-            } else {
-              // Between strikes the sparks wait on the two facing edges
-              const sx = arcU[i] < 0.5 ? -1 : 1;
-              arcPos[o] = sx * (CX - RR) + (Math.random() - 0.5) * 0.12; arcPos[o + 1] = (Math.random() - 0.5) * 0.24; arcPos[o + 2] = 0;
-              arcA[i] = showT > 2.8 ? 0.2 : 0;
-            }
-          } else {
-            const k = i - ARCS, side = k < DOTS * PULSES ? -1 : 1, pulse = Math.floor((k % (DOTS * PULSES)) / DOTS);
-            const phase = (((pulse / PULSES + side * showT * 0.09) % 1) + 1) % 1, d = phase * 11 + arcU[i];
-            arcPos[o] = side * (CX + RR + 0.06 + Math.max(0, d)); arcPos[o + 1] = (Math.random() - 0.5) * 0.04; arcPos[o + 2] = 0;
-            arcA[i] = pulsesIn * Math.max(0, 1 - d / 11) * 0.9;
-          }
-        }
-        arcGeo.attributes.position.needsUpdate = true;
-        arcGeo.attributes.aA.needsUpdate = true;
-      };
       const base = { x: 0, y: 0, tilt: 0 }; // tweened per section
 
       // A new shape starts from wherever each particle is now (the same sums as the shader, part-way or not)
@@ -314,8 +189,7 @@ export default function HomeParticles({ children }) {
         uniforms.uBurst.value = burst;
         morph?.kill();
         morph = gsap.to(uniforms.uMorph, { value: 1, duration: dur, ease: 'none' });
-        const halfW = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
-        const sc = cfg.fit ? Math.min(cfg.s, halfW / cfg.fit) : cfg.s * (narrow ? 0.7 : 1);
+        const sc = cfg.s * (narrow ? 0.7 : 1);
         gsap.to(base, { x: narrow ? 0 : cfg.x, y: cfg.y, tilt: cfg.tilt, duration: 1.8, ease: 'power3.inOut', overwrite: true });
         gsap.to(group.scale, { x: sc, y: sc, z: sc, duration: 1.8, ease: 'power3.inOut', overwrite: true });
         gsap.to(uniforms.uSize, { value: (cfg.size ?? 10) * (narrow ? 0.8 : 1), duration: 1.8, overwrite: true });
@@ -350,13 +224,10 @@ export default function HomeParticles({ children }) {
       addEventListener('pointerdown', down, { passive: true });
       document.addEventListener('pointerleave', leave);
 
-      // The hand-over: the terminals blow apart and gather into the sphere behind the hero as it builds in
+      // The hand-over: the hero comes in while the ultracapacitor slides over to the right and gathers into the sphere
       revealRef.current = () => {
         lockUntil = performance.now() + 1100; // a trackpad's follow-through must not carry the page past the hero
-        setShape(SECTIONS[0], 3.4, 2.6);
-        fieldColours(1.6);
-        gsap.to(arcUniforms.uArc, { value: 0, duration: 0.35, onComplete: () => { arcs.visible = false; uniforms.uFlash.value = 0; } });
-        uniforms.uClick.value.set(0, 0, 0); uniforms.uClickT.value = 0;
+        setShape(SECTIONS[0], 0, 2.4);
         reveal();
         setTimeout(unlock, 1150);
       };
@@ -390,12 +261,13 @@ export default function HomeParticles({ children }) {
         t += dt;
         uniforms.uTime.value = t;
         uniforms.uClickT.value += dt;
-        if (arcs.visible && cur === SHOWCASE) runCurrent(dt);
         group.position.set(base.x, base.y, 0);
-        // The terminals face the viewer, swaying only slightly; every other shape turns slowly
-        if (cur !== SHOWCASE) group.rotation.y += dt * (0.12 + Math.min(Math.abs(vel) * 0.004, 0.6));
-        if (cur?.shape === 1 || cur === SHOWCASE) group.rotation.y *= 0.96; // the beam settles facing the viewer
-        group.rotation.x = base.tilt + Math.sin(t * 0.2) * (cur === SHOWCASE ? 0.05 : 0.15);
+        // The ultracapacitor sways just off side-on, so the two plates stand apart with the field lines bridging the
+        // gap; every other shape turns
+        if (cur === SHOWCASE) group.rotation.y = 0.28 + Math.sin(t * 0.35) * 0.14;
+        else group.rotation.y += dt * (0.12 + Math.min(Math.abs(vel) * 0.004, 0.6));
+        if (cur?.shape === 1) group.rotation.y *= 0.96; // the beam settles facing the viewer
+        group.rotation.x = base.tilt + Math.sin(t * 0.2) * 0.15;
         camera.position.x += (ndc.x * 0.5 - camera.position.x) * 0.04; // the preview's mouse parallax
         camera.position.y += (ndc.y * 0.35 - camera.position.y) * 0.04;
         camera.lookAt(0, 0, 0);
@@ -412,13 +284,12 @@ export default function HomeParticles({ children }) {
       };
       addEventListener('resize', resize);
 
-      // Once the intro uncovers the page: the terminals, unless the visitor has already moved on (a #link, a return)
+      // Once the intro uncovers the page: the ultracapacitor gathers out of the centre, unless the visitor has already
+      // moved on (a #link, a return)
       const start = () => {
-        if (heroRevealed() || scrollY > 40 || location.hash) { live.set(colors); geo.attributes.aColor.needsUpdate = true; reveal(); unlock(); return; }
+        if (heroRevealed() || scrollY > 40 || location.hash) { reveal(); unlock(); return; }
         setPhase('show');
-        setShape(SHOWCASE, 2, 3.2);
-        arcs.visible = true;
-        arcUniforms.uArc.value = 1;
+        setShape(SHOWCASE, 1, 3);
         setTimeout(() => { ready = true; }, 700);
       };
       const offIntro = introOut() ? (start(), null) : onIntroOut(start);
@@ -427,13 +298,13 @@ export default function HomeParticles({ children }) {
         offIntro?.();
         revealRef.current = null;
         gsap.ticker.remove(tick);
-        gsap.killTweensOf([uniforms.uMorph, uniforms.uOpacity, uniforms.uSize, base, group.scale, arcUniforms.uArc]);
+        gsap.killTweensOf([uniforms.uMorph, uniforms.uOpacity, uniforms.uSize, base, group.scale]);
         ScrollTrigger.removeEventListener('refresh', measure);
         removeEventListener('pointermove', move);
         removeEventListener('pointerdown', down);
         document.removeEventListener('pointerleave', leave);
         removeEventListener('resize', resize);
-        geo.dispose(); mat.dispose(); arcGeo.dispose(); arcMat.dispose(); renderer.dispose();
+        geo.dispose(); mat.dispose(); renderer.dispose();
       };
     }).catch(() => { reveal(); unlock(); }); // no WebGL: the page simply comes in
 

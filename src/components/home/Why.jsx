@@ -17,7 +17,7 @@ function Surge() {
   const [ref, seen] = useInView({ threshold: 0.3 });
   return (
     <div ref={ref} data-in={seen || undefined} className="why-surge relative mt-14 max-md:mt-10">
-      {/* The brand rail across the full width */}
+      {/* The brand rail across the full width: line, + in the middle, −, line */}
       <Rail className="absolute inset-x-0 top-0 mt-0 max-md:hidden" />
       <ul className="m-0 grid list-none grid-cols-3 gap-[clamp(24px,4vw,56px)] p-0 pt-12 max-md:grid-cols-1 max-md:gap-10 max-md:pt-0">
         {whyProof.map((p) => (

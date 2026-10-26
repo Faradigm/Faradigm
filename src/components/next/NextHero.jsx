@@ -182,10 +182,13 @@ export default function NextHero() {
               <span className="text-brand-red">{letters('Specialist', true)}</span><span className="text-brand-cyan">{letters('.')}</span>
             </span>
           </h1>
-          {/* The brand rail: a cyan line ending in a + node, as on the rest of the site */}
-          <div data-m="rail" aria-hidden="true" className="mb-7 flex items-center will-change-transform">
-            <span className="h-1 w-[clamp(160px,26vw,320px)] bg-brand-cyan" />
-            <span className="-ml-px grid size-[18px] place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">+</span>
+          {/* The brand rail, as the logo draws it (components/ui/Rail.jsx): line, + node, small gap, − node, line */}
+          <div data-m="rail" aria-hidden="true" className="mb-7 flex w-[clamp(240px,40vw,540px)] items-center will-change-transform">
+            <span className="h-1 flex-1 bg-brand-cyan" />
+            <span className="grid size-[18px] flex-none place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">+</span>
+            <span className="w-6 flex-none" />
+            <span className="grid size-[18px] flex-none place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">−</span>
+            <span className="h-1 flex-1 bg-brand-cyan" />
           </div>
           <p data-m="rise" className="mb-9 max-w-[600px] will-change-transform text-[clamp(1.05rem,1.6vw,1.35rem)] leading-[1.55] text-[#E4E1F0]">
             One domain. End-to-end expertise. Limitless possibilities.

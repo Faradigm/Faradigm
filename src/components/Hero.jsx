@@ -137,7 +137,7 @@ export default function Hero() {
             <span className="block"><Word i={0}><span className="text-brand-red">D</span>irect</Word> <Word i={1}><span className="text-brand-red">c</span>urrent</Word></span>{' '}
             <Word i={2}><span className="text-brand-red">specialist</span><span className="text-brand-cyan">.</span></Word>
           </h1>
-          {/* One rail under the headline */}
+          {/* One rail under the headline, drawn like the logo's: + in the middle, then − */}
           <Rail short className="mb-6" />
           <Reveal as="p" delay={2} className="mb-9 max-w-[600px] text-xl leading-[30px] text-[#E4E1F0] max-sm:text-[1.05rem] max-sm:leading-[1.6]">
             One domain. End-to-end expertise. Limitless possibilities.
