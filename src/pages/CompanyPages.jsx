@@ -9,6 +9,7 @@ import Testimonials from '../components/Testimonials.jsx';
 import FAQ from '../components/home/FAQ.jsx';
 import Process from '../components/Process.jsx';
 import Contact from '../components/Contact.jsx';
+import ContactHero from '../components/ContactHero.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Button from '../components/ui/Button.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
@@ -132,13 +133,12 @@ export function NewsPage() {
   );
 }
 
+// The Contact page, animated in the About page's style (components/ContactHero.jsx, and the `animated` card)
 export function ContactPage() {
   return (
     <>
-      <PageHero eyebrow="Contact Us" title="Tell us about your" bold="application.">
-        Whether it's a pain point, an OEM requirement or a partnership idea, our team would love to hear from you.
-      </PageHero>
-      <Contact headless />
+      <ContactHero />
+      <Contact headless animated />
     </>
   );
 }

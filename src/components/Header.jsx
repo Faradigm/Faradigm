@@ -112,6 +112,7 @@ function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 
     <div
       ref={layerRef}
       inert={!shown}
+      data-lenis-prevent
       className="absolute top-full max-h-[calc(100vh-110px)] overflow-y-auto px-8 pt-8 pb-6 max-md:hidden"
       style={{
         left: geo.left,

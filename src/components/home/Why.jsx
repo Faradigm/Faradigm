@@ -17,7 +17,7 @@ function Surge() {
   const [ref, seen] = useInView({ threshold: 0.3 });
   return (
     <div ref={ref} data-in={seen || undefined} className="why-surge relative mt-14 max-md:mt-10">
-      {/* The brand rail across the full width: line, + in the middle, −, line */}
+      {/* The brand rail across the full width */}
       <Rail className="absolute inset-x-0 top-0 mt-0 max-md:hidden" />
       <ul className="m-0 grid list-none grid-cols-3 gap-[clamp(24px,4vw,56px)] p-0 pt-12 max-md:grid-cols-1 max-md:gap-10 max-md:pt-0">
         {whyProof.map((p) => (
@@ -141,7 +141,8 @@ function NudgeButton({ dir, onClick }) {
   );
 }
 
-export default function Why() {
+/** `rows={false}`: the dark Why FaraDigm® band only, without the "Where it goes to work" rows (the new home page has its own). */
+export default function Why({ rows = true }) {
   const live = usePauseOffscreen(); // the drift and the rows stop while off screen
   const [bgLoaded, setBgLoaded] = useState(false); // the navy band holds until the photo is in
   const [bgRef, bgSeen] = useInView({ threshold: 0.15 }); // ...and until the band scrolls into view
@@ -159,7 +160,12 @@ export default function Why() {
         {/* Visibility is watched on this unclipped wrapper: the clipped layer inside has no area before its wipe */}
         <div ref={bgRef} aria-hidden="true" className="absolute inset-0 -z-20">
         <div ref={nearRef} className="absolute inset-0" />
-        <div data-in={(bgSeen && bgLoaded) || undefined} className="why-bg absolute inset-0">
+        {/* The wipe moves layers (index.css, .why-wipe): a window slanted at the logo's lean slides in while its
+            contents slide back by the same amount, so the photo stays put and only the slanted edge sweeps across */}
+        <div data-in={(bgSeen && bgLoaded) || undefined} className="why-wipe absolute inset-0">
+        <div className="why-bg">
+        <div className="why-bg-in">
+        <div className="why-bg-pic">
           <img
             src="/range/scene-showcase.webp"
             srcSet="/range/scene-showcase-768.webp 768w, /range/scene-showcase-1024.webp 1024w, /range/scene-showcase.webp 1536w"
@@ -169,9 +175,13 @@ export default function Why() {
             height="1024"
             loading={bgNear ? 'eager' : 'lazy'}
             decoding="async"
-            onLoad={() => setBgLoaded(true)}
+            // Decoded before the wipe starts, so the browser never has to unpack the big photo mid-scroll
+            onLoad={(e) => { const done = () => setBgLoaded(true); e.currentTarget.decode ? e.currentTarget.decode().then(done, done) : done(); }}
             className="absolute top-[-6%] left-[-6%] h-[112%] w-[112%] max-w-none object-cover object-[center_60%] opacity-90"
           />
+        </div>
+        </div>
+        </div>
         </div>
         </div>
         {/* The navy shade stays deep behind the text on the left and thins to the right so the equipment shows */}
@@ -196,6 +206,7 @@ export default function Why() {
         </Wrap>
       </Section>
 
+      {rows && (
       <Section aria-labelledby="where-title" className="overflow-hidden bg-surface-alt">
         {/* No scroll effects here: the heading and rows are simply in place */}
         <Wrap className="mb-[34px]">
@@ -213,6 +224,7 @@ export default function Why() {
           <NudgeButton dir={1} onClick={() => setNudge({ dir: 1 })} />
         </div>
       </Section>
+      )}
     </div>
   );
 }

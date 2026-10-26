@@ -1,8 +1,16 @@
 import useScrollValue from '../hooks/useScrollValue.js';
 import { cn } from '../lib/env.js';
 
+// The page height only changes when content does, so it is watched (ResizeObserver) instead of read on every scroll
+let pageMax = 0;
+if (typeof window !== 'undefined') {
+  const measure = () => { pageMax = document.documentElement.scrollHeight - window.innerHeight; };
+  measure();
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.documentElement);
+  window.addEventListener('resize', measure);
+}
 const scrollPercent = () => {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const max = pageMax;
   return max > 0 ? Math.round(Math.min(1, Math.max(0, window.scrollY / max)) * 100) : 0;
 };
 const pastHalfScreen = () => window.scrollY > window.innerHeight * 0.5;
@@ -45,7 +53,7 @@ export function ToTop() {
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       className={cn(
-        'fixed right-[28px] bottom-[96px] z-40 grid size-12 max-sm:right-[20px] max-sm:bottom-[84px] place-items-center rounded-control bg-brand-navy font-sans text-lg font-semibold text-white shadow-popover transition-all duration-300',
+        'fixed right-[30px] bottom-[118px] z-40 grid size-12 max-sm:right-[20px] max-sm:bottom-[104px] place-items-center rounded-control bg-brand-navy font-sans text-lg font-semibold text-white shadow-popover transition-all duration-300',
         show ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-3 opacity-0',
       )}
     >

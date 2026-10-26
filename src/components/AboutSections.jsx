@@ -282,11 +282,12 @@ export function Ticker() {
     ));
 
   return (
-    <section ref={root} aria-label="What we do" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep py-[clamp(40px,6vw,72px)]">
+    <section ref={root} aria-label="What we do" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[clamp(96px,11vw,150px)] pb-[clamp(40px,6vw,72px)]">
       <div className="-mx-[5vw] -rotate-[2deg] overflow-hidden bg-[linear-gradient(90deg,#8E0408,#B9060B_30%,#D0151B_70%,#8E0408)] py-[clamp(12px,1.6vw,20px)] shadow-[0_20px_60px_-20px_rgba(185,6,11,.6)]">
         <div data-m="track" className="flex w-max font-display text-[clamp(1.4rem,3.2vw,2.6rem)] leading-none font-extrabold whitespace-nowrap uppercase italic">{row(false)}</div>
       </div>
-      <div aria-hidden="true" className="absolute inset-x-[-5vw] top-1/2 -z-10 -translate-y-1/2 rotate-[2.5deg] overflow-hidden border-y border-[#5CC4F4]/20 py-[clamp(10px,1.4vw,18px)]">
+      {/* The outlined band sits above the red one, with a clear gap, so its words stay readable */}
+      <div aria-hidden="true" className="absolute inset-x-[-5vw] top-[clamp(18px,2.6vw,40px)] -z-10 rotate-[1.2deg] overflow-hidden border-y border-[#5CC4F4]/25 py-[clamp(10px,1.4vw,18px)]">
         <div data-m="track" className="flex w-max font-display text-[clamp(1.4rem,3.2vw,2.6rem)] leading-none font-extrabold whitespace-nowrap uppercase italic">{row(true)}</div>
       </div>
     </section>
@@ -567,17 +568,31 @@ export function TrustedGrid() {
   }, { scope: root });
 
   // The strip holds the line-up four times over (two identical halves), so it never runs out
+  // Each tile opens the company's website in a new tab (a plain tile where there is no site yet). The copies that
+  // keep the strip looping are hidden from screen readers and skipped by Tab, so each company is announced once.
+  const tile = 'group relative flex w-[clamp(200px,20vw,260px)] shrink-0 flex-col items-center justify-center gap-4 overflow-hidden border bg-surface-raised px-4 py-7 text-center transition-[border-color,box-shadow] duration-300 before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-[20deg] before:bg-[linear-gradient(90deg,transparent,rgba(0,152,222,.16),transparent)] before:transition-[left] before:duration-700 hover:border-brand-cyan hover:shadow-[0_22px_44px_-24px_rgba(3,2,47,.45)] hover:before:left-[120%] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan';
   const tiles = [0, 1, 2, 3].flatMap((round) =>
-    partners.map((t) => (
-      <li
-        key={`${round}-${t.logo}`}
-        aria-hidden={round > 0 || undefined}
-        className="group relative flex w-[clamp(200px,20vw,260px)] shrink-0 flex-col items-center justify-center gap-4 overflow-hidden border bg-surface-raised px-4 py-7 text-center transition-[border-color,box-shadow] duration-300 before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-[20deg] before:bg-[linear-gradient(90deg,transparent,rgba(0,152,222,.16),transparent)] before:transition-[left] before:duration-700 hover:border-brand-cyan hover:shadow-[0_22px_44px_-24px_rgba(3,2,47,.45)] hover:before:left-[120%]"
-      >
-        <img src={`/partners/${t.logo}.webp`} alt="" width={t.w} height={t.h} loading="lazy" decoding="async" className="h-16 w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-110 max-sm:h-12" />
-        <span className="text-[14.5px] leading-tight font-semibold text-heading">{t.name}</span>
-      </li>
-    )),
+    partners.map((t) => {
+      const copy = round > 0;
+      const body = (
+        <>
+          <img src={`/partners/${t.logo}.webp`} alt="" width={t.w} height={t.h} loading="lazy" decoding="async" className="h-16 w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-110 max-sm:h-12" />
+          <span className="text-[14.5px] leading-tight font-semibold text-heading">
+            {t.name}
+            {t.url && <span aria-hidden="true" className="ml-1 inline-block text-brand-cyan opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">↗</span>}
+          </span>
+        </>
+      );
+      return (
+        <li key={`${round}-${t.logo}`} aria-hidden={copy || undefined} className="flex shrink-0">
+          {t.url ? (
+            <a href={t.url} target="_blank" rel="noopener" tabIndex={copy ? -1 : undefined} aria-label={copy ? undefined : `${t.name} website (opens in a new tab)`} className={tile}>{body}</a>
+          ) : (
+            <div className={tile}>{body}</div>
+          )}
+        </li>
+      );
+    }),
   );
 
   return (

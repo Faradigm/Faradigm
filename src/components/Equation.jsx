@@ -1,70 +1,135 @@
-import useInView from '../hooks/useInView.js';
-import { cn } from '../lib/env.js';
-import Reveal from './ui/Reveal.jsx';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+
+// Layout effect in the browser (its cleanup runs before React removes the section), plain effect when pre-rendering
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 import { Wrap } from './ui/Layout.jsx';
 
-const half = 'inline-flex transition-transform duration-1000 ease-[cubic-bezier(.2,.7,.2,1)]';
-const op = 'font-semibold text-white/55 not-italic transition-opacity delay-500 duration-500';
+// Splits a word into one span per letter, so each dropped letter can fall on its own
+const letters = (text) => [...text].map((c, i) => <span key={i} data-m="ch" className="inline-block">{c}</span>);
+// Splits a line into word spans, for the word-by-word light-up
+const words = (text) =>
+  text.split(' ').map((w, i, all) => (
+    <span key={i}>
+      <span data-m="wd">{w}</span>
+      {i < all.length - 1 && ' '}
+    </span>
+  ));
 
-/** Name origin: FARA(DS) + (PARA)DIGM, the kept letters light up and merge into the FaraDigm® logo. */
+const LEAD = 'Farad measures. Paradigm transforms.';
+const STORY = 'At Faradigm, we measure your exact requirement and handcraft the perfect solution. As DC Specialists, we don’t just deliver a product, we deliver a paradigm change.';
+
+/**
+ * Name origin, as "The name" chapter of the story design (docs/home-story-preview, animation A12 name merge).
+ * FARA·DS + PARA·DIGM fills the screen; the section then holds in place while scrolling tells the story: the extra
+ * letters (DS, PARA) fall away and spin off, the + shrinks, the gaps close so FARA and DIGM join into one word that
+ * turns cyan, the real logo wipes in over it, the line underneath lights up word by word and a charge rail fills.
+ * GSAP loads only when the section is on a page, and nothing moves for visitors who ask for reduced motion: they see
+ * the logo and the full line straight away.
+ */
 export default function Equation() {
-  const [ref, seen] = useInView();
-  // The letters both words share get a cyan underline; the rest fade back
-  const keep = (text) => (
-    <span
-      className={cn(
-        'relative after:absolute after:inset-x-0 after:-bottom-[.1em] after:h-1 after:origin-left after:bg-brand-cyan after:transition-transform after:delay-[600ms] after:duration-700 after:ease-[cubic-bezier(.2,.7,.2,1)]',
-        seen ? 'after:scale-x-100' : 'after:scale-x-0',
-      )}
-    >
-      {text}
-    </span>
-  );
-  // Letters that drop out fade back, and a line cuts through them once the words have slid in
-  const gone = (text) => (
-    <span className="relative text-white/40">
-      {text}
-      <i
-        aria-hidden="true"
-        className={cn(
-          'absolute inset-x-[-.04em] top-[55%] h-[.08em] min-h-[2px] origin-left -translate-y-1/2 bg-white/70 transition-transform delay-[900ms] duration-500 ease-[cubic-bezier(.2,.7,.2,1)]',
-          seen ? 'scale-x-100' : 'scale-x-0',
-        )}
-      />
-    </span>
-  );
+  const root = useRef(null);
 
+  useIsoLayoutEffect(() => {
+    let mm;
+    let cancelled = false;
+    import('../lib/motion.js').then(({ gsap, ScrollTrigger }) => {
+      if (cancelled || !root.current) return;
+      const section = root.current;
+      const q = gsap.utils.selector(section);
+      mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        // The finished state, without the motion
+        gsap.set(q('[data-m=eq] > :not([data-m=logo])'), { opacity: 0 });
+        gsap.set(q('[data-m=logo]'), { clipPath: 'inset(0 0% 0 0)' });
+      });
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const drop = q('[data-m=drop]');
+        const op = q('[data-m=op]');
+        const keep = q('[data-m=keep]');
+        const logo = q('[data-m=logo]');
+        const wds = q('[data-m=wd]');
+        const fill = q('[data-m=fill]');
+        gsap.set(wds, { opacity: 0.12 });
+
+        // Grows into place on the way in, before the hold starts
+        gsap.from(q('[data-m=eq]'), { scale: 0.6, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: section, start: 'top 90%', end: 'top 35%', scrub: 1 } });
+
+        const tl = gsap.timeline({ scrollTrigger: { trigger: section, start: 'center center', end: '+=150%', pin: true, scrub: 1, onUpdate: (self) => gsap.set(fill, { scaleX: self.progress }) } });
+        tl.to(q('[data-m=drop] [data-m=ch]'), {
+          y: () => gsap.utils.random(120, 360), x: () => gsap.utils.random(-120, 120), rotate: () => gsap.utils.random(-90, 90),
+          opacity: 0, stagger: 0.04, duration: 0.6, ease: 'power2.in',
+        })
+          .to(op, { opacity: 0, scale: 0, duration: 0.3 }, '<')
+          .to([...drop, ...op], { width: 0, paddingLeft: 0, paddingRight: 0, duration: 0.5, ease: 'power3.inOut' }, '-=0.2')
+          .to(keep, { color: '#5CC4F4', duration: 0.2 }, '-=0.1')
+          .to(logo, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power3.inOut' }, '+=0.15')
+          .to([...keep.map((k) => k.parentElement), ...op], { opacity: 0, duration: 0.2 }, '<0.4')
+          .to(wds, { opacity: 1, stagger: 0.03, duration: 0.2 }, '+=0.05');
+
+        // Pictures and fonts arriving change where the hold starts
+        const refresh = () => ScrollTrigger.refresh();
+        window.addEventListener('load', refresh);
+        return () => window.removeEventListener('load', refresh);
+      });
+    });
+    return () => {
+      cancelled = true;
+      mm?.revert();
+    };
+  }, []);
+
+  // The pin wraps the section in a spacer element. The section sits in its own wrapper so that spacer stays inside
+  // a node React owns: leaving the page then removes the wrapper cleanly instead of failing on the moved section.
   return (
-    <section id="name" aria-label="Name origin" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep py-[clamp(48px,6vw,80px)] text-white">
+    <div>
+    <section
+      ref={root}
+      id="name"
+      aria-label="Name origin"
+      data-theme="dark"
+      className="relative isolate overflow-hidden bg-brand-navy-deep py-[clamp(56px,7vw,96px)] text-center text-white"
+    >
       {/* Dark band: fine cyan grid, cyan and violet glows, a cyan hairline on top */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_85%_40%,rgba(0,152,222,.28),transparent_70%),radial-gradient(40%_65%_at_10%_80%,rgba(59,56,201,.25),transparent_70%),linear-gradient(rgba(92,196,244,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.06)_1px,transparent_1px)] bg-[length:auto,auto,32px_32px,32px_32px]" />
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
       <Wrap>
+        {/* FARA·DS + PARA·DIGM, with the logo plate waiting (clipped to nothing) over the middle */}
         <div
-          ref={ref}
-          className="relative flex flex-wrap items-center justify-center gap-[clamp(12px,2.4vw,32px)] font-display text-[clamp(1.6rem,4.6vw,3.6rem)] leading-[1.05] font-extrabold tracking-[-.03em] italic"
+          data-m="eq"
+          role="img"
+          aria-label="Farads plus paradigm equals FaraDigm"
+          className="relative flex items-center justify-center font-display text-[clamp(1.6rem,8.4vw,8.5rem)] leading-none font-extrabold tracking-[-.04em] whitespace-nowrap italic"
         >
-          <span className={cn(half, !seen && '-translate-x-10')}>{keep('FARA')}{gone('DS')}</span>
-          <span className={cn(op, !seen && 'opacity-0')}>+</span>
-          <span className={cn(half, !seen && 'translate-x-10')}>{gone('PARA')}{keep('DIGM')}</span>
-          <span className={cn(op, !seen && 'opacity-0')}>=</span>
-          {/* The result is the real logo (full colour on white, as the brand asks), wiped in from the left */}
-          <span
-            className={cn(
-              'inline-flex items-center bg-white px-[.4em] py-[.16em] [clip-path:inset(0)] transition-[clip-path] delay-[1100ms] duration-[900ms] ease-[cubic-bezier(.7,0,.2,1)]',
-              !seen && '[clip-path:inset(0_100%_0_0)]',
-            )}
-          >
-            <img src="/brand/faradigm-logo-720.webp" alt="FaraDigm®" width="720" height="146" loading="lazy" decoding="async" className="block h-[1.1em] w-auto" />
+          <span aria-hidden="true">
+            <span data-m="keep" className="text-white">FARA</span>
+            <span data-m="drop" className="inline-block overflow-hidden align-bottom text-[#5CC4F4]">{letters('DS')}</span>
+          </span>
+          <span data-m="op" aria-hidden="true" className="inline-block overflow-hidden px-[.18em] text-[#FF5C61]">+</span>
+          <span aria-hidden="true">
+            <span data-m="drop" className="inline-block overflow-hidden align-bottom text-[#5CC4F4]">{letters('PARA')}</span>
+            <span data-m="keep" className="text-white">DIGM</span>
+          </span>
+          {/* The result is the real logo, full colour on its white plate (as the brand asks) */}
+          <span data-m="logo" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-[.55em] py-[.3em] [clip-path:inset(0_100%_0_0)]">
+            <img src="/brand/faradigm-logo-720.webp" srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" sizes="(min-width: 1400px) 660px, 50vw" alt="" width="720" height="146" loading="lazy" decoding="async" className="block h-[clamp(48px,9.6vw,132px)] w-auto max-w-none" />
           </span>
         </div>
-        <Reveal delay={1} className="relative mx-auto mt-10 max-w-[760px] text-center">
-          <p className="m-0 font-display text-[clamp(1.2rem,2.2vw,1.45rem)] leading-[1.3] font-extrabold text-white italic">Farad measures. Paradigm transforms.</p>
-          <p className="mt-3 mb-0 text-base leading-[26px] text-white/70">
-            At Faradigm, we measure your exact requirement and handcraft the perfect solution. As DC Specialists, we don’t just deliver a product, we deliver a <strong className="text-white">paradigm change</strong>.
-          </p>
-        </Reveal>
+        <div className="mx-auto mt-[clamp(36px,5vw,56px)] max-w-[780px]">
+          <p className="m-0 mb-[18px] font-display text-[clamp(1.5rem,3.2vw,2.6rem)] leading-[1.1] font-extrabold text-white italic text-center!">{words(LEAD)}</p>
+          <p className="m-0 text-[clamp(1rem,1.5vw,1.2rem)] leading-[1.6] text-white/70 text-center!">{words(STORY)}</p>
+        </div>
+        {/* A charge rail under the story, + to −, filling with cyan as the name comes together */}
+        <div aria-hidden="true" className="mx-auto mt-[clamp(32px,4vw,48px)] flex max-w-[520px] items-center gap-3 font-mono text-sm font-medium">
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-cyan text-white">+</span>
+          <span className="relative h-0.5 flex-1 overflow-hidden bg-white/15">
+            <i data-m="fill" className="absolute inset-0 origin-left bg-[linear-gradient(90deg,#0098DE,#5CC4F4)] motion-safe:scale-x-0" />
+          </span>
+          <span className="grid size-6 shrink-0 place-items-center rounded-full border border-[#5CC4F4]/60 text-[#5CC4F4]">−</span>
+        </div>
       </Wrap>
     </section>
+    </div>
   );
 }

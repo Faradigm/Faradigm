@@ -7,7 +7,11 @@ import { useGSAP } from '@gsap/react';
 
 // GSAP for the richer page animations (the About page). Plugins register in the browser only: the pre-render
 // runs these modules in Node, where the markup must come out fully visible.
-if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin, ScrambleTextPlugin, useGSAP);
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin, ScrambleTextPlugin, useGSAP);
+  // Phones: the address bar showing and hiding resizes the window; that must not re-measure every scroll animation
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
 
 // Animations are added under this media query only (gsap.matchMedia), so visitors who ask their device for
 // reduced motion get the finished, static page.
@@ -23,21 +27,24 @@ export function strokes(scope) {
 
 /**
  * An endless strip: `track` holds its content twice over, and slides left by half its width on a loop.
- * Scrolling speeds it up for a moment and flips its direction to follow the scroll. Returns the loop tween.
+ * Scrolling speeds it up for a moment and flips its direction to follow the scroll. It stops while off screen.
+ * Returns the loop tween.
  */
 export function marquee(track, { duration = 30, reversed = false } = {}) {
   const loop = gsap.fromTo(track, { xPercent: reversed ? -50 : 0 }, { xPercent: reversed ? 0 : -50, duration, ease: 'none', repeat: -1 });
   let dir = 1;
+  const settle = () => gsap.to(loop, { timeScale: dir, duration: 1.2, ease: 'power2.out', overwrite: true });
   ScrollTrigger.create({
     trigger: track,
     start: 'top bottom',
     end: 'bottom top',
+    onToggle: (self) => loop.paused(!self.isActive),
+    onRefresh: (self) => loop.paused(!self.isActive),
     onUpdate: (self) => {
       const v = self.getVelocity();
       if (v) dir = v > 0 ? 1 : -1;
       const boost = Math.min(Math.abs(v) / 300, 6);
-      gsap.to(loop, { timeScale: dir * (1 + boost), duration: 0.2, overwrite: true });
-      gsap.to(loop, { timeScale: dir, duration: 1.2, delay: 0.2, ease: 'power2.out', overwrite: false });
+      gsap.to(loop, { timeScale: dir * (1 + boost), duration: 0.2, overwrite: true, onComplete: settle });
     },
   });
   return loop;

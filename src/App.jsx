@@ -3,7 +3,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
-import RouteSweep from './components/RouteSweep.jsx';
+import SmoothScroll from './components/SmoothScroll.jsx';
 import Intro from './components/Intro.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
 import ChatBot from './components/ChatBot.jsx';
@@ -15,7 +15,8 @@ import { AdminFrameSkel, PageSkeleton } from './components/ui/Skeleton.jsx';
 // downloaded only when someone opens it.
 const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
 const catalog = () => import('./pages/ProductCatalog.jsx');
-const ProductsPage = named(catalog, 'ProductsPage');
+// The Products page from the content brief (the earlier layout is ProductsPage in ProductCatalog.jsx)
+const ProductsPage = named(() => import('./pages/ProductsShowcase.jsx'), 'ProductsShowcasePage');
 const ProductCategory = named(catalog, 'ProductCategory');
 const ProductDetail = named(catalog, 'ProductDetail');
 const ProductFaradigm = lazy(() => import('./pages/ProductFaradigm.jsx'));
@@ -57,7 +58,7 @@ function Layout() {
   return (
     <>
       <ScrollManager />
-      <RouteSweep />
+      <SmoothScroll />
       {/* First Tab stop: keyboard and screen-reader users jump past the menu. Focuses <main> without touching the URL. */}
       <a
         href="#main"

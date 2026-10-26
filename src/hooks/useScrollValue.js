@@ -10,11 +10,16 @@ export default function useScrollValue(select) {
   const [value, setValue] = useState(() => (typeof window === 'undefined' ? 0 : select()));
 
   useEffect(() => {
-    const update = () => setValue(select());
-    update();
+    // At most once per frame, after the scroll animations have written their styles, so reading the scroll
+    // position never forces the browser to recalculate the layout in the middle of a frame
+    let frame = 0;
+    const read = () => { frame = 0; setValue(select()); };
+    const update = () => { if (!frame) frame = requestAnimationFrame(read); };
+    read();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
