@@ -74,10 +74,10 @@ function Step({ step: s, i, done }) {
           <span>Step {s.n} · <span className="fupl-pct">{done ? 'Charged' : <>Charging <span data-pct className="tabular-nums">0%</span></>}</span></span>
           <span aria-hidden="true" className="fupl-batt"><i /></span>
         </div>
-        <h3 className="mt-0 mb-2.5 text-[clamp(1.4rem,2.2vw,1.8rem)] font-extrabold italic">
+        <h3 className="mt-0 mb-2 text-[clamp(1.3rem,2vw,1.6rem)] font-extrabold italic">
           <span className="text-[#5CC4F4]">{s.title[0]}</span>{s.title.slice(1)}
         </h3>
-        <p className="m-0 text-[15px] leading-[1.65] text-muted">{s.text}</p>
+        <p className="m-0 text-[15px] leading-[1.55] text-muted">{s.text}</p>
       </div>
     </li>
   );
@@ -99,7 +99,7 @@ export default function Process({ headless = false, index }) {
             down the centre cable behind a charging head, and each step charges in turn. Its giant letter fills
             with cyan from the bottom, the ring round its node fills like a gauge and pops, its card's battery and
             reading count up, and the card (which swung in from its side) takes a cyan edge. The letters spell F U P L. */}
-        <ol ref={line} className="fupl-line relative m-0 grid list-none gap-[clamp(28px,4vw,56px)] p-0">
+        <ol ref={line} className="fupl-line relative m-0 grid list-none gap-[clamp(14px,2vw,28px)] p-0">
           {/* The charging head: a bolt in a ring riding the front of the current, with sparks flickering beside it */}
           <span aria-hidden="true" className="fupl-head">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
@@ -109,7 +109,7 @@ export default function Process({ headless = false, index }) {
         </ol>
 
         {/* The full name the letters spell, centred under the line: each initial lights up once its step is charged */}
-        <Reveal className="mt-14 border-t border-white/15 pt-8 text-center max-sm:mt-10">
+        <Reveal className="mt-10 text-center max-sm:mt-8">
           <p className="m-0 font-display text-[clamp(1.4rem,2.6vw,2rem)] leading-[1.25] font-extrabold text-white italic">
             {/* Each word stays whole; the space sits between the words so the line can wrap on phones */}
             {FULL_NAME.map((word, i) => (

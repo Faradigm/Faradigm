@@ -225,9 +225,19 @@
     transform: scale(0); transition: transform .45s cubic-bezier(.3,1.6,.5,1) .85s;
   }
   .rail.terminals > .nd.minus { transition-delay: 1.05s; }
-  /* The small open gap between the + and − nodes, as in the logo */
-  .rail.terminals > .gap { flex: none; width: 24px; }
   .rail.terminals[data-in] > * { transform: none; }
+  /* The open gap between the + and − nodes (.rail-gap, also on the home hero's rail), as wide as in the logo: there
+     it spans about two letters of the wordmark, 4.4 times a node's width. A charge, a plain dot in the rail's own
+     cyan, leaves the + and crosses into the −, over and over; the gap clips it, so it only shows in between.
+     Reduced motion: no animation, and the dot stays hidden behind the +. */
+  .rail-gap { --gap: 80px; position: relative; flex: none; width: var(--gap); height: 8px; overflow: hidden; }
+  .rail-gap::before {
+    content: ""; position: absolute; top: 0; left: 0; width: 8px; height: 8px; border-radius: 999px;
+    background: var(--color-brand-cyan); transform: translateX(-100%);
+  }
+  .rail.terminals[data-in] > .rail-gap::before, .rail-gap.is-live::before { animation: rail-charge 1.4s cubic-bezier(.45,0,.55,1) infinite; }
+  .rail.terminals[data-in] > .rail-gap::before { animation-delay: 1.3s; } /* once both nodes have landed */
+  @keyframes rail-charge { 0% { transform: translateX(-100%); } 80%, 100% { transform: translateX(var(--gap)); } }
 
   /* Site-wide motion -------------------------------------------------------------------------------------- */
   /* Cards (.charge-card): on hover a current runs round the border */
@@ -321,7 +331,7 @@
   .fupl-letter {
     grid-column: 1; grid-row: 1; justify-self: end; padding: .06em .18em .02em .1em;
     font-family: var(--font-display); font-weight: 800; font-style: italic; line-height: .85;
-    font-size: clamp(7rem, 13vw, 11.5rem); color: transparent;
+    font-size: clamp(5.5rem, 9.5vw, 8.5rem); color: transparent;
     -webkit-text-stroke: 2px rgba(92,196,244,.4);
     background: linear-gradient(to top, #0098DE var(--fill), transparent var(--fill));
     -webkit-background-clip: text; background-clip: text;
@@ -350,7 +360,7 @@
   .fupl-batt i { display: block; width: var(--fill); height: 100%; background: #5CC4F4; }
   .fupl-step[data-done] .fupl-batt { border-color: #5CC4F4; }
   .fupl-card {
-    grid-column: 3; grid-row: 1; padding: clamp(22px, 2.6vw, 32px); border: 1px solid rgba(255,255,255,.12);
+    grid-column: 3; grid-row: 1; padding: clamp(18px, 2vw, 24px) clamp(20px, 2.4vw, 28px); border: 1px solid rgba(255,255,255,.12);
     background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 transparent;
     transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1), border-color .3s ease, box-shadow .4s ease, translate .3s ease;
   }

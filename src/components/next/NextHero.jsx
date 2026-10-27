@@ -157,13 +157,15 @@ export default function NextHero() {
       </div>
       {/* Darkens the pictures on the way in and as the page scrolls away */}
       <div aria-hidden="true" data-m="sink" className="pointer-events-none absolute inset-0 -z-10 bg-[#03022F] opacity-0 will-change-[opacity]" />
-      {/* Shade: deep behind the words, open on the right; a fine grid and a cyan glow over it */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,2,47,.94)_0%,rgba(3,2,47,.7)_40%,rgba(3,2,47,.15)_100%),linear-gradient(0deg,rgba(3,2,47,.92),rgba(3,2,47,0)_55%)] max-md:bg-[linear-gradient(90deg,rgba(3,2,47,.9),rgba(3,2,47,.62)),linear-gradient(0deg,rgba(3,2,47,.92),rgba(3,2,47,0)_60%)]" />
+      {/* Shade: about half its first depth, so the pictures show through a light haze, deeper behind the words; a fine
+          grid over it */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,2,47,.5)_0%,rgba(3,2,47,.36)_40%,rgba(3,2,47,.08)_100%),linear-gradient(0deg,rgba(3,2,47,.48),rgba(3,2,47,0)_55%)] max-md:bg-[linear-gradient(90deg,rgba(3,2,47,.47),rgba(3,2,47,.33)),linear-gradient(0deg,rgba(3,2,47,.48),rgba(3,2,47,0)_60%)]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:56px_56px] [mask-image:linear-gradient(90deg,#000,transparent_70%)]" />
 
       <Wrap className="relative pb-[clamp(72px,9vw,110px)]">
         <div data-m="words" className="max-w-[820px] will-change-transform">
-          <p data-m="rise" className="mt-0 mb-7 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 border-l-2 border-brand-cyan bg-white/[.07] py-2 pr-4 pl-3 font-mono text-xs leading-5 tracking-[.14em] text-white uppercase will-change-transform max-sm:flex-col max-sm:items-start max-sm:gap-y-0.5 max-sm:text-[10.5px]">
+          {/* The three areas, on a solid navy tag with a cyan edge so they stand out from the pictures */}
+          <p data-m="rise" className="mt-0 mb-7 inline-flex max-w-full flex-wrap items-center gap-x-5 gap-y-1.5 border border-l-[3px] border-[#5CC4F4]/40 border-l-brand-cyan bg-[rgba(3,2,47,.85)] py-2.5 pr-5 pl-4 font-mono text-[13.5px] leading-5 font-medium tracking-[.12em] text-white uppercase shadow-[0_10px_30px_rgba(3,2,47,.4)] will-change-transform max-sm:flex-col max-sm:items-start max-sm:gap-y-1 max-sm:text-[11.5px]">
             {areaNames.map((name, i) => (
               <span key={name} className="inline-flex items-center gap-x-3 max-sm:gap-x-2.5">
                 {/* A small power-on light before each area, pulsing gently one after another */}
@@ -182,11 +184,12 @@ export default function NextHero() {
               <span className="text-brand-red">{letters('Specialist', true)}</span><span className="text-brand-cyan">{letters('.')}</span>
             </span>
           </h1>
-          {/* The brand rail, as the logo draws it (components/ui/Rail.jsx): line, + node, small gap, − node, line */}
+          {/* The brand rail, as the logo draws it (components/ui/Rail.jsx): line, + node, the logo's open gap with a
+              charge crossing it from + to − (index.css, .rail-gap), − node, line */}
           <div data-m="rail" aria-hidden="true" className="mb-7 flex w-[clamp(240px,40vw,540px)] items-center will-change-transform">
             <span className="h-1 flex-1 bg-brand-cyan" />
             <span className="grid size-[18px] flex-none place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">+</span>
-            <span className="w-6 flex-none" />
+            <span className="rail-gap is-live" />
             <span className="grid size-[18px] flex-none place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">−</span>
             <span className="h-1 flex-1 bg-brand-cyan" />
           </div>

@@ -20,9 +20,12 @@ const STORY = 'At Faradigm, we measure your exact requirement and handcraft the 
 
 /**
  * Name origin, as "The name" chapter of the story design (docs/home-story-preview, animation A12 name merge).
- * FARA·DS + PARA·DIGM fills the screen; the section then holds in place while scrolling tells the story: the extra
- * letters (DS, PARA) fall away and spin off, the + shrinks, the gaps close so FARA and DIGM join into one word that
- * turns cyan, the real logo wipes in over it, the line underneath lights up word by word and a charge rail fills.
+ * As the section comes into view, FARA·DS + PARA·DIGM grows in and the story plays by itself in about two seconds:
+ * the extra letters (DS, PARA) fall away and spin off, the + shrinks, the gaps close so FARA and DIGM join into one
+ * word that turns cyan, the real logo wipes in over it, the line underneath lights up word by word and a charge rail
+ * fills. Scrolling back up past the same point rewinds it, a little faster, so it plays again on the way down.
+ * It runs on time, not on the scroll, and never holds the page, so the arrow keys and the wheel move past it at the
+ * normal pace (holding the page here cost 13 extra arrow-key presses).
  * GSAP loads only when the section is on a page, and nothing moves for visitors who ask for reduced motion: they see
  * the logo and the full line straight away.
  */
@@ -50,28 +53,33 @@ export default function Equation() {
         const keep = q('[data-m=keep]');
         const logo = q('[data-m=logo]');
         const wds = q('[data-m=wd]');
-        const fill = q('[data-m=fill]');
         gsap.set(wds, { opacity: 0.12 });
 
-        // Grows into place on the way in, before the hold starts
-        gsap.from(q('[data-m=eq]'), { scale: 0.6, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: section, start: 'top 90%', end: 'top 35%', scrub: 1 } });
-
-        const tl = gsap.timeline({ scrollTrigger: { trigger: section, start: 'center center', end: '+=150%', pin: true, scrub: 1, onUpdate: (self) => gsap.set(fill, { scaleX: self.progress }) } });
-        tl.to(q('[data-m=drop] [data-m=ch]'), {
-          y: () => gsap.utils.random(120, 360), x: () => gsap.utils.random(-120, 120), rotate: () => gsap.utils.random(-90, 90),
-          opacity: 0, stagger: 0.04, duration: 0.6, ease: 'power2.in',
-        })
-          .to(op, { opacity: 0, scale: 0, duration: 0.3 }, '<')
-          .to([...drop, ...op], { width: 0, paddingLeft: 0, paddingRight: 0, duration: 0.5, ease: 'power3.inOut' }, '-=0.2')
-          .to(keep, { color: '#5CC4F4', duration: 0.2 }, '-=0.1')
-          .to(logo, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power3.inOut' }, '+=0.15')
-          .to([...keep.map((k) => k.parentElement), ...op], { opacity: 0, duration: 0.2 }, '<0.4')
-          .to(wds, { opacity: 1, stagger: 0.03, duration: 0.2 }, '+=0.05');
-
-        // Pictures and fonts arriving change where the hold starts
-        const refresh = () => ScrollTrigger.refresh();
-        window.addEventListener('load', refresh);
-        return () => window.removeEventListener('load', refresh);
+        // Plays (about 2 s) once the section's top has come a third of the way up the screen; scrolling back up past
+        // that point rewinds it at 1.6 times the speed (about 1.2 s), ready to play again. A page that opens already
+        // past it (a reload, a link further down) plays it straight away. Times in seconds.
+        const tl = gsap.timeline({ paused: true });
+        tl.from(q('[data-m=eq]'), { scale: 0.75, opacity: 0, duration: 0.45, ease: 'power3.out' }, 0)
+          // A moment to read FARADS + PARADIGM, then the merge
+          .to(q('[data-m=drop] [data-m=ch]'), {
+            y: () => gsap.utils.random(120, 360), x: () => gsap.utils.random(-120, 120), rotate: () => gsap.utils.random(-90, 90),
+            opacity: 0, stagger: 0.03, duration: 0.4, ease: 'power2.in',
+          }, 0.75)
+          .to(op, { opacity: 0, scale: 0, duration: 0.25 }, 0.75)
+          .to([...drop, ...op], { width: 0, paddingLeft: 0, paddingRight: 0, duration: 0.35, ease: 'power3.inOut' }, 1)
+          .to(keep, { color: '#5CC4F4', duration: 0.2 }, 1.25)
+          .to(logo, { clipPath: 'inset(0 0% 0 0)', duration: 0.4, ease: 'power3.inOut' }, 1.4)
+          .to([...keep.map((k) => k.parentElement), ...op], { opacity: 0, duration: 0.2 }, 1.65)
+          .to(wds, { opacity: 1, stagger: 0.01, duration: 0.15 }, 1.5)
+          // The charge rail under the story fills from the merge to the last word
+          .fromTo(q('[data-m=fill]'), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'none' }, 0.75);
+        // The speed is set before play() and reverse(): GSAP keeps the direction in the sign of the time scale, so
+        // setting it after reverse() would turn the rewind back into a forward play
+        ScrollTrigger.create({
+          trigger: section, start: 'top 65%',
+          onEnter: () => tl.timeScale(1).play(),
+          onLeaveBack: () => tl.timeScale(1.6).reverse(),
+        });
       });
     });
     return () => {
@@ -80,10 +88,7 @@ export default function Equation() {
     };
   }, []);
 
-  // The pin wraps the section in a spacer element. The section sits in its own wrapper so that spacer stays inside
-  // a node React owns: leaving the page then removes the wrapper cleanly instead of failing on the moved section.
   return (
-    <div>
     <section
       ref={root}
       id="name"
@@ -130,6 +135,5 @@ export default function Equation() {
         </div>
       </Wrap>
     </section>
-    </div>
   );
 }
