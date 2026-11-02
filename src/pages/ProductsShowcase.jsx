@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
-import { Section, Wrap, titleClass } from '../components/ui/Layout.jsx';
+import { Section, titleClass } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 import useSeo from '../lib/seo.js';
 import { cn } from '../lib/env.js';
@@ -116,8 +116,9 @@ const TABS = [
   { id: 'pcs', name: 'EV', desc: 'Power Converter offerings: AC-DC, DC-DC and bidirectional modules.', photo: 'mxc150050b' },
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
-// 8 products a page; the custom configuration card fills the ninth cell, so every page ends on "Request a quote"
-const PER_PAGE = 8;
+// 11 products a page; the custom configuration card fills the twelfth cell, so every page ends on "Request a quote"
+// and a full page fills its rows exactly at 4, 3 or 2 cards a row
+const PER_PAGE = 11;
 
 // ---- 03–05 The cards ---------------------------------------------------------------------------------------------
 
@@ -299,6 +300,14 @@ function Seg({ label, items, value, onPick, className }) {
   );
 }
 
+/**
+ * The Offering page uses the whole screen: a wider column than the site's 1200px one, with the gutter growing with
+ * the screen, so a large monitor shows more product cards instead of white space at the sides.
+ */
+function WideWrap({ className, ...props }) {
+  return <div className={cn('mx-auto w-full max-w-[1760px] px-[clamp(24px,3.5vw,64px)] max-sm:px-[18px]', className)} {...props} />;
+}
+
 function Catalogue() {
   const { productBySlug } = useCatalog();
   const [params, setParams] = useSearchParams();
@@ -388,7 +397,7 @@ function Catalogue() {
       {/* 01 Hero: crumb, title, rail and line; the two figures on the right; then 02 the two type tiles */}
       <section id="catalogue" data-theme="dark" className="relative isolate scroll-mt-20 overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(40px,5vw,64px)] text-white max-sm:pt-[108px]">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
-        <Wrap>
+        <WideWrap>
           <BackLink className="mb-5 max-sm:mb-4" />
           <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
             <div>
@@ -438,11 +447,11 @@ function Catalogue() {
               );
             })}
           </div>
-        </Wrap>
+        </WideWrap>
       </section>
 
       <section ref={root} id="offering-list" className="bg-surface py-[clamp(40px,5vw,64px)]">
-        <Wrap className="grid grid-cols-[250px_minmax(0,1fr)] items-start gap-7 max-lg:grid-cols-1">
+        <WideWrap className="grid grid-cols-[270px_minmax(0,1fr)] items-start gap-[clamp(24px,2.4vw,40px)] max-lg:grid-cols-1">
           {/* 03 Filters: the type's own groups, each option with its count */}
           <aside className="border bg-surface-raised lg:sticky lg:top-24" aria-label="Filters">
             <div className="flex items-center justify-between border-b bg-surface-alt px-5 py-4">
@@ -497,7 +506,7 @@ function Catalogue() {
 
             {/* 05 Cards: 8 a page, then the custom configuration card */}
             {shown.length ? (
-              <ul className={cn('m-0 mt-5 grid list-none gap-6 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-3 max-xl:grid-cols-2 max-sm:grid-cols-1')}>
+              <ul className={cn('m-0 mt-5 grid list-none gap-6 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-4 max-[1560px]:grid-cols-3 max-xl:grid-cols-2 max-sm:grid-cols-1')}>
                 {visible.map((c) => <Card key={c.key} c={c} list={view === 'list'} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />)}
                 <CustomCard list={view === 'list'} />
               </ul>
@@ -507,7 +516,7 @@ function Catalogue() {
             {/* 06 Pages */}
             <Pagination page={at} pages={pages} onPage={goTo} />
           </div>
-        </Wrap>
+        </WideWrap>
       </section>
 
       <ShortlistDrawer open={drawer} onClose={() => setDrawer(false)} cards={savedCards} onRemove={toggleSave} />
@@ -520,7 +529,7 @@ function Catalogue() {
 function BuildWithUs() {
   return (
     <Section data-theme="dark" className="bg-surface-panel text-white">
-      <Wrap className="flex flex-wrap items-center justify-between gap-8">
+      <WideWrap className="flex flex-wrap items-center justify-between gap-8">
         <div>
           <span className="font-mono text-[11.5px] tracking-[.16em] text-[#5CC4F4] uppercase">Talk to an engineer</span>
           <h2 className={cn(titleClass, 'mt-2 max-w-[800px] text-white')}>For Technical Consultation</h2>
@@ -530,7 +539,7 @@ function BuildWithUs() {
           <Button to="/contact" variant="accent" arrow lean>Contact Us</Button>
           <Button variant="secondary" href={site.catalogUrl} target="_blank" rel="noopener">Catalogue (PDF)</Button>
         </div>
-      </Wrap>
+      </WideWrap>
     </Section>
   );
 }
