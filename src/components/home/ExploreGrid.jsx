@@ -69,9 +69,9 @@ export default function ExploreGrid({ index, catalogueLink = true }) {
             </div>
           </Reveal>
 
-          {/* 02 Applications: they stream past; opens the Portfolio (was Solutions -> /solutions/proven, now hidden) */}
+          {/* 02 Applications: they stream past; opens Industries (the Solutions page and the Portfolio are removed) */}
           <Reveal delay={1} className="col-span-2 max-sm:col-span-1">
-            <Link to="/work" className={tile}>
+            <Link to="/industries" className={tile}>
               <Head n="02" title="Applications" text="Engine starting, battery assist, UPS, regenerative braking, elevators and more." />
               <div aria-hidden="true" className="relative mt-6 -mr-7 -ml-7 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)] max-sm:-mx-6">
                 <div className="flex w-max animate-marquee gap-2.5 [animation-duration:28s] group-hover:[animation-play-state:paused]">
@@ -80,7 +80,7 @@ export default function ExploreGrid({ index, catalogueLink = true }) {
                   ))}
                 </div>
               </div>
-              <Explore label="See the portfolio" />
+              <Explore label="See the industries" />
             </Link>
           </Reveal>
 

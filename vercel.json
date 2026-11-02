@@ -24,13 +24,33 @@
       "permanent": true
     },
     {
+      "source": "/work",
+      "destination": "/industries",
+      "permanent": true
+    },
+    {
+      "source": "/work/",
+      "destination": "/industries",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/industries",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/",
+      "destination": "/industries",
+      "permanent": true
+    },
+    {
       "source": "/applications",
-      "destination": "/work",
+      "destination": "/industries",
       "permanent": true
     },
     {
       "source": "/applications/",
-      "destination": "/work",
+      "destination": "/industries",
       "permanent": true
     },
     {

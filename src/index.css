@@ -109,6 +109,10 @@
   @keyframes hint-ring { 0% { transform: scale(.9); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
   @keyframes hint-dash { to { stroke-dashoffset: -16; } }
   @keyframes hint-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  /* Industries: the picked range fades up as it swaps in */
+  /* Home hero C&I / EV strip: the timer line along the highlighted name */
+  @keyframes hero-tm { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes ind-in { from { opacity: 0; transform: translateY(10px); } }
   @keyframes plug-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes target-ring { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
   @keyframes burst { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.8); } }
@@ -689,34 +693,3 @@
    Text coloured with it follows the nearest theme instead: a deeper cyan on light surfaces, a brighter one
    on dark. Fills, borders and strokes keep the true brand cyan. (Unlayered, so it wins over the utility.) */
 .text-brand-cyan { color: var(--cyan-text); }
-
-/* ===== Home: the particle field (components/next/HomeParticles.jsx) lies behind the page. The dark bands drop
-   their solid navy so it shows through; their photos and shades are thinned for the same reason (the hero's film
-   stays hidden until the hero comes in, --film). Light bands keep their backgrounds and cover it. Unlayered,
-   so these win over the utilities. ===== */
-.home-field :is(#home, #trusted, #why, #process, #name) { background-color: transparent; }
-.home-field section[aria-labelledby="where-title"] { background-color: rgb(6 4 72 / .5); }
-.home-field #why > [aria-hidden="true"] { opacity: .6; }
-/* The hero: the field goes between the photo and the words, at full colour (as in the story preview). The hero stops
-   being a stacking context of its own, so its photo (z -20) and shades (moved to -15) fall in with the field's canvas
-   (z -10) and sit under it, while its content stays over it. The film stays hidden until the hero comes in (--film). */
-.home-field #home { isolation: auto; }
-.home-field #home > [aria-hidden="true"]:not([data-m="stage"]) { z-index: -15; }
-.home-field #home > [aria-hidden="true"] { opacity: var(--film, 1); transition: opacity 1.6s cubic-bezier(.16, 1, .3, 1); }
-.home-field:not([data-phase="done"]) .hero-cue { opacity: 0; pointer-events: none; }
-/* Behind the opening's word DC: a soft cyan glow behind it, violet and red ones at the corners, and a fine engineering
-   grid fading out towards the edges. Under the particle canvas; it fades away as the hero comes in. */
-.home-field::before {
-  content: ""; position: fixed; inset: 0; z-index: -20; pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
-  background:
-    radial-gradient(40% 45% at 50% 56%, rgba(0,152,222,.3), transparent 70%),
-    radial-gradient(35% 45% at 8% 92%, rgba(59,56,201,.28), transparent 70%),
-    radial-gradient(30% 40% at 94% 12%, rgba(185,6,11,.16), transparent 70%),
-    linear-gradient(rgba(92,196,244,.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(92,196,244,.12) 1px, transparent 1px);
-  background-size: auto, auto, auto, 48px 48px, 48px 48px;
-  -webkit-mask-image: radial-gradient(75% 75% at 50% 55%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(75% 75% at 50% 55%, #000 35%, transparent 100%);
-}
-.home-field[data-phase="show"]::before { opacity: 1; }
-@keyframes field-cue { from { transform: translateY(-100%); } to { transform: translateY(200%); } }

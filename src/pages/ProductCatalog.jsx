@@ -143,7 +143,13 @@ export function ProductCategory() {
   if (!family) return status === 'loading' || status === 'cached' ? <CategorySkel /> : <Navigate to="/products" replace />;
   return (
     <>
-      <PageHero eyebrow="Products" title={family.title}>{family.blurb}.</PageHero>
+      <PageHero
+        eyebrow="Products"
+        title={family.title}
+        description={`${family.title} from FaraDigm®, made in India: ${family.blurb}. Every model with its full specifications and a quote on request.`}
+      >
+        {family.blurb}.
+      </PageHero>
       <Section>
         <Wrap>
           {/* The page hero is the family's h1; the group titles below are h3 (as on /products) */}
@@ -234,7 +240,14 @@ export function ProductDetail() {
 
   return (
     <>
-      <PageHero eyebrow={family.title} title={p.model}>{p.sub || p.description.slice(0, 160)}</PageHero>
+      <PageHero
+        eyebrow={family.title}
+        title={p.model}
+        seoTitle={`${p.model} ${group?.title || family.title}`}
+        description={`${p.model}${p.sub ? `: ${p.sub}` : ''}. ${group?.title || family.title} by FaraDigm®, made in India, with full specifications, curves and quotes.`}
+      >
+        {p.sub || p.description.slice(0, 160)}
+      </PageHero>
 
       <Section className="pb-0">
         <Wrap className="grid grid-cols-[1.15fr_.85fr] items-start gap-[clamp(28px,4vw,56px)] max-md:grid-cols-1 *:min-w-0">

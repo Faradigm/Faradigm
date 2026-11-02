@@ -1,11 +1,11 @@
 import { site } from './content.js';
 // Used only by the hidden menus below:
 // import { applicationTabs, processSteps } from './content.js';
-import { cases } from './cases.js';
-import { powerConversion } from './powerConversion.js';
+// import { cases } from './cases.js'; // used only by the hidden Solutions menu
+// import { powerConversion } from './powerConversion.js'; // the Power Conversion menu column, replaced by Offering's By type
 // import { slugify } from '../lib/slug.js'; // used only by the hidden Solutions menu
 
-const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
+// const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`; // used only by the old Products menu
 
 // One entry per top-level menu item. Each has columns for its mega-menu dropdown:
 // a column has a heading (which links to a page) and a list of links.
@@ -16,47 +16,59 @@ const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
 // const appLinks = (id) => tab(id).items.map((label) => ({ label, to: `/solutions/${id}#${slugify(label)}` }));
 
 /**
- * The mega-menu. The Products dropdown has three columns: energy storage, power conversion (the three
- * module collections in data/powerConversion.js) and defence.
- * The site shows five pages: Home, Products, About Us, Solutions (the portfolio of work) and Contact Us.
+ * The mega-menu. The Offering dropdown has two columns: By type (C&I, EV) and In the field; Industries has C&I and EV.
+ * The site shows five pages: Home, Offering (/products), Industries, About Us and Contact Us.
  * The old Solutions menu, Service Support and News are commented out below (their pages are kept in the
  * codebase, see App.jsx).
  * An item with `plain: true` is a simple link with no dropdown.
  */
 export const buildMenu = ({ categories }) => [
   { label: 'Home', to: '/', plain: true, columns: [] },
+  // Offering (the /products page), as in the Offering wireframe: the two product types open the page on their tile;
+  // "In the field" keeps the ultracapacitor pages and the KranKing case study
   {
-    label: 'Products',
+    label: 'Offering',
     to: '/products',
     columns: [
       {
-        title: 'Energy Storage Solutions',
-        to: '/products#range',
+        title: 'By type',
+        to: '/products',
         links: [
-          { label: '50 kW BESS', to: enquire('50 kW BESS') },
-          { label: '125 kW BESS', to: enquire('125 kW BESS') },
+          { label: 'C&I', detail: 'BESS offerings', meta: '3', to: '/products?type=bess' },
+          { label: 'EV', detail: 'Power Converter offerings', meta: '31', to: '/products?type=pcs' },
         ],
       },
       {
-        title: 'Power Conversion Solutions',
-        to: '/products',
-        // AC-DC, DC-DC and bidirectional modules, each with its power range under the name
-        links: powerConversion.map((c) => ({ label: c.title, detail: c.detail, to: `/products/category/${c.slug}` })),
-      },
-      {
-        title: 'Defence Solutions',
-        to: '/products#range',
+        title: 'In the field',
+        to: '/products/faradigm-ultracapacitors',
         links: [
-          { label: 'KranKing', to: '/work/mil-grade-ultracapacitors' },
-          { label: 'AAPM', to: enquire('AAPM power module') },
+          { label: 'Faradigm® Ultracapacitors', to: '/products/faradigm-ultracapacitors' },
+          { label: 'Other Ultracapacitor OEMs', to: '/products/oem-ultracapacitors' },
+          { label: 'KranKing jump-start module', to: '/work/mil-grade-ultracapacitors' },
         ],
       },
     ],
     footer: [
       { label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true },
-      { label: 'Faradigm® Ultracapacitors', to: '/products/faradigm-ultracapacitors' },
-      { label: 'Other Ultracapacitor OEMs', to: '/products/oem-ultracapacitors' },
-      { label: 'KranKing jump-start module', to: '/work/mil-grade-ultracapacitors' },
+    ],
+  },
+  {
+    label: 'Industries',
+    to: '/industries',
+    columns: [
+      {
+        title: 'C&I',
+        to: '/industries?type=bess',
+        links: [
+          { label: 'BESS offerings', to: '/industries?type=bess' },
+          { label: 'Built for C&I', to: '/industries?type=bess' },
+        ],
+      },
+      {
+        title: 'EV',
+        to: '/industries?type=pcs',
+        links: [{ label: 'Power Converter offerings', to: '/industries?type=pcs' }],
+      },
     ],
   },
   /* Hidden: Solutions
@@ -101,25 +113,6 @@ export const buildMenu = ({ categories }) => [
         links: [
           { label: 'Partnered with', to: '/about#trusted' },
           { label: 'Testimonials', to: '/about#testimonials' },
-        ],
-      },
-    ],
-  },
-  {
-    label: 'Solutions',
-    to: '/work',
-    columns: [
-      {
-        title: 'Case Studies',
-        to: '/work',
-        links: cases.map((c) => ({ label: c.title, meta: c.tag, to: `/work/${c.slug}` })),
-      },
-      {
-        title: 'Products in the field',
-        to: '/products/faradigm-ultracapacitors',
-        links: [
-          { label: 'Faradigm® Ultracapacitors', to: '/products/faradigm-ultracapacitors' },
-          { label: 'Other Ultracapacitor OEMs', to: '/products/oem-ultracapacitors' },
         ],
       },
     ],

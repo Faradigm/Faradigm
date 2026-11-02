@@ -15,6 +15,7 @@ export default function ProductOEM() {
         eyebrow="Products"
         title="Other Ultracapacitor"
         bold="OEMs"
+        description="FaraDigm® stays technology and OEM agnostic, integrating ultracapacitors from world-class manufacturers to suit each application."
       >
         Every application needs its own mix of features, capabilities and economics. Faradigm® stays technology and OEM agnostic and integrates ultracapacitors from world-class manufacturers case by case.
       </PageHero>

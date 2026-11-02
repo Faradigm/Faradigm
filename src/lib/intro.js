@@ -17,23 +17,3 @@ export function onIntroOut(fn) {
   window.addEventListener(EVENT, fn);
   return () => window.removeEventListener(EVENT, fn);
 }
-
-// The home page holds its hero back after the intro: the particle field (components/next/HomeParticles.jsx) fills
-// the screen alone until the first scroll, then gives way to the hero. Other pages never wait on this.
-const REVEAL = 'faradigm:hero-reveal';
-let revealed = false;
-
-/** True once the home hero may show (the particle showcase has handed over, or was skipped). */
-export const heroRevealed = () => revealed;
-
-export function markHeroRevealed() {
-  if (revealed) return;
-  revealed = true;
-  window.dispatchEvent(new Event(REVEAL));
-}
-
-/** Calls `fn` once the home hero may show; returns the unsubscribe. */
-export function onHeroRevealed(fn) {
-  window.addEventListener(REVEAL, fn);
-  return () => window.removeEventListener(REVEAL, fn);
-}

@@ -2,11 +2,15 @@ import { useRef } from 'react';
 import { site, partners } from '../data/content.js';
 import useSeo from '../lib/seo.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
-import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION, FINE, marquee } from '../lib/motion.js';
+import { SplitText } from 'gsap/SplitText';
+import { gsap, ScrollTrigger, useGSAP, MOTION, FINE, marquee } from '../lib/motion.js';
 import Rail from './ui/Rail.jsx';
 import SectionHead from './ui/SectionHead.jsx';
 import BackLink from './ui/BackLink.jsx';
 import { Section, Wrap } from './ui/Layout.jsx';
+
+// SplitText is only used here, so it loads with the About page rather than on every page
+if (typeof window !== 'undefined') gsap.registerPlugin(SplitText);
 
 // The About page's own sections (pages/CompanyPages.jsx, AboutPage). Every line restates a fact published
 // elsewhere on the site or in the FaraDigm product booklet: no new figures or dates.
@@ -69,8 +73,8 @@ const scramble = (el, delay = 0) => gsap.to(el, { scrambleText: { text: el.textC
  */
 export function AboutHero() {
   useSeo({
-    title: 'About Us',
-    description: 'Since 2017, FaraDigm® has grown into an integrated DC player across energy storage devices & solutions, power converters and defence equipment. A 100% subsidiary of Aartech Solonics Ltd.',
+    title: 'About Us: The DC Specialist Since 2017',
+    description: 'Since 2017, FaraDigm® has grown into an integrated DC player: energy storage, power converters and defence equipment. A 100% subsidiary of Aartech Solonics Ltd.',
   });
   const root = useRef(null);
 

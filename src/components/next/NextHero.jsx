@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import heroBg from '../../assets/hero-bg.webp';
 import heroBgSmall from '../../assets/hero-bg-sm.webp';
-import { areaNames, filmScenes } from '../../data/content.js';
-import { heroRevealed, onHeroRevealed } from '../../lib/intro.js';
+import { filmScenes } from '../../data/content.js';
+import { introOut, onIntroOut } from '../../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE } from '../../lib/motion.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
+import { INDUSTRY_RANGES } from '../../data/industries.js';
 
 // The film pictures (each downloaded only when its scene comes up), as in the earlier hero
 const films = import.meta.glob('../../assets/film/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -16,6 +18,51 @@ const SCENES = filmScenes.map((s) => ({
   small: s.img ? film(`${s.img}-sm`) : heroBgSmall,
 }));
 const SCENE_MS = 5200;
+const RANGE_MS = 5000; // the C&I / EV strip moves its highlight on every 5 s
+
+/**
+ * The C&I / EV strip under the hero buttons (from the Home wireframe): each name opens the Industries page on that
+ * range. The highlighted one is white, with a cyan timer line along its top; it moves on every 5 s, and ‹ › step
+ * it by hand (which restarts the timer). Reduced motion: no timer, the highlight stays put until stepped.
+ */
+function RangeStrip({ running }) {
+  const [[at, tick], setAt] = useState([0, 0]);
+  const n = INDUSTRY_RANGES.length;
+  const step = (d) => setAt(([i, t]) => [(i + d + n) % n, t + 1]);
+  useEffect(() => {
+    if (!running || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setTimeout(() => step(1), RANGE_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at, tick, running]);
+  const btn = 'grid size-[42px] flex-none cursor-pointer place-items-center self-center rounded-full border border-white/35 bg-[rgba(3,2,47,.5)] text-xl leading-none text-white transition-colors duration-200 hover:border-brand-cyan hover:bg-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] max-sm:size-[34px] max-sm:text-[17px]';
+
+  return (
+    <nav data-m="rise" aria-label="Industries" className="mt-11 flex max-w-[620px] items-stretch border-t border-white/25 will-change-transform max-sm:mt-8">
+      <button type="button" aria-label="Previous range" onClick={() => step(-1)} className={`${btn} mt-2.5 mr-[18px] max-sm:mr-2`}>‹</button>
+      <ol className="m-0 flex min-w-0 flex-1 list-none p-0">
+        {INDUSTRY_RANGES.map((r, i) => {
+          const on = i === at;
+          return (
+            <li key={r.id} className="min-w-0 flex-1">
+              <Link
+                to={`/industries?type=${r.id}`}
+                aria-current={on ? 'true' : undefined}
+                className={`relative -mt-px block pt-[18px] pr-2 pb-1.5 no-underline transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] ${on ? 'text-white' : 'text-white/45 hover:text-white/85'}`}
+              >
+                {/* The timer line: restarts with each new highlight (the key), and fills over the 5 s */}
+                {on && running && <i key={tick} aria-hidden="true" className="absolute top-0 right-2 left-0 h-[3px] origin-left bg-[#5CC4F4] motion-safe:animate-[hero-tm_5s_linear_forwards] motion-reduce:hidden" />}
+                <b className="block font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic">{r.name}</b>
+                <span className="mt-1 block font-mono text-[11px] leading-snug tracking-[.12em] uppercase opacity-80 max-sm:text-[9.5px] max-sm:tracking-[.06em]">{r.sub}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+      <button type="button" aria-label="Next range" onClick={() => step(1)} className={`${btn} mt-2.5 ml-2 max-sm:ml-1.5`}>›</button>
+    </nav>
+  );
+}
 
 // One span per letter, so the headline can be built and pulled apart letter by letter. A `glow` letter carries a
 // copy of itself with the red glow drawn once (index.css, .hero-glow; a pseudo-element, so it is not page text); the
@@ -26,9 +73,8 @@ const letters = (text, glow = false) => [...text].map((c, i) => (
 
 /**
  * The home hero as a motion piece. Pictures of where FaraDigm works are wiped in one after another along a slanted
- * edge (the logo's lean) behind a red-and-cyan streak, each pushing in slowly. Once the particle showcase hands over to the
- * page, the headline letters spin up out of a
- * blur one by one (the red D and C flash), then the line, the areas and the buttons rise in. With a mouse, the picture
+ * edge (the logo's lean) behind a red-and-cyan streak, each pushing in slowly. As the opening intro uncovers the page,
+ * the headline letters spin up out of a blur one by one (the red D and C flash), then the line and the buttons rise in. With a mouse, the picture
  * and the words drift apart in depth. Scrolling away pulls the headline apart letter by letter and sinks the picture.
  * The text is in the page from the start (search engines, reduced motion); only the motion is added.
  */
@@ -37,10 +83,10 @@ export default function NextHero() {
   const [[scene, prev], setScenes] = useState([0, -1]);
   const [running, setRunning] = useState(false);
 
-  // The film starts once the particle showcase hands over to the hero (lib/intro.js), and moves on every few seconds
+  // The film starts once the intro uncovers the page (lib/intro.js), and moves on every few seconds
   useEffect(() => {
-    if (heroRevealed()) setRunning(true);
-    else return onHeroRevealed(() => setRunning(true));
+    if (introOut()) setRunning(true);
+    else return onIntroOut(() => setRunning(true));
     return undefined;
   }, []);
   useEffect(() => {
@@ -105,8 +151,8 @@ export default function NextHero() {
         .from(q('[data-m=rise]'), { y: 46, opacity: 0, stagger: 0.12, duration: 1.1 }, 0.7)
         .from(q('[data-m=rail]'), { scaleX: 0, transformOrigin: '0 50%', duration: 1.4 }, 0.8);
       let off;
-      if (heroRevealed()) tl.play();
-      else off = onHeroRevealed(() => tl.play());
+      if (introOut()) tl.play();
+      else off = onIntroOut(() => tl.play());
       return () => { off?.(); scatter?.scrollTrigger?.kill(); scatter?.kill(); };
     });
     mm.add(`${MOTION} and ${FINE}`, () => {
@@ -164,16 +210,6 @@ export default function NextHero() {
 
       <Wrap className="relative pb-[clamp(72px,9vw,110px)]">
         <div data-m="words" className="max-w-[820px] will-change-transform">
-          {/* The three areas, on a solid navy tag with a cyan edge so they stand out from the pictures */}
-          <p data-m="rise" className="mt-0 mb-7 inline-flex max-w-full flex-wrap items-center gap-x-5 gap-y-1.5 border border-l-[3px] border-[#5CC4F4]/40 border-l-brand-cyan bg-[rgba(3,2,47,.85)] py-2.5 pr-5 pl-4 font-mono text-[13.5px] leading-5 font-medium tracking-[.12em] text-white uppercase shadow-[0_10px_30px_rgba(3,2,47,.4)] will-change-transform max-sm:flex-col max-sm:items-start max-sm:gap-y-1 max-sm:text-[11.5px]">
-            {areaNames.map((name, i) => (
-              <span key={name} className="inline-flex items-center gap-x-3 max-sm:gap-x-2.5">
-                {/* A small power-on light before each area, pulsing gently one after another */}
-                <i aria-hidden="true" className="hero-live" style={{ '--d': `${i * 0.4}s` }} />
-                {name}
-              </span>
-            ))}
-          </p>
           {/* Shown in capitals; the text itself is sentence case for search engines and screen readers */}
           <h1 aria-label="Direct current specialist." className="mb-7 font-hero text-[clamp(2.8rem,7.2vw,6.6rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.4rem]">
             <span aria-hidden="true" className="block whitespace-nowrap">
@@ -197,9 +233,10 @@ export default function NextHero() {
             One domain. End-to-end expertise. Limitless possibilities.
           </p>
           <div data-m="rise" className="flex flex-wrap gap-4 will-change-transform">
-            <Button to="/products" arrow lean className="max-sm:flex-auto">Explore Products</Button>
+            <Button to="/products" arrow lean className="max-sm:flex-auto">Explore Offering</Button>
             <Button to="/contact" variant="secondary" lean className="max-sm:flex-auto">Contact Us</Button>
           </div>
+          <RangeStrip running={running} />
         </div>
 
       </Wrap>

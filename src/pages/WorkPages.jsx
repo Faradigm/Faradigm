@@ -1,25 +1,15 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
-import Work, { CaseCard } from '../components/Work.jsx';
+import { CaseCard } from '../components/Work.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { caseBySlug, cases } from '../data/cases.js';
 
-export function WorkIndex() {
-  return (
-    <>
-      <PageHero eyebrow="Portfolio" title="Application" bold="engineering.">
-        Proven in the harshest conditions and in everyday infrastructure.
-      </PageHero>
-      <Work headless />
-    </>
-  );
-}
-
+// A case study's page (/work/:slug). There is no list page: /work itself redirects to Industries (App.jsx).
 export function CaseStudy() {
   const { slug } = useParams();
   const c = caseBySlug(slug);
-  if (!c) return <Navigate to="/work" replace />;
+  if (!c) return <Navigate to="/products" replace />;
   const others = cases.filter((o) => o.slug !== c.slug);
   return (
     <>

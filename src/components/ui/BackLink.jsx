@@ -4,14 +4,14 @@ import { useLocation, useNavigate } from 'react-router-dom';
 const parentOf = (pathname) => {
   const path = pathname.replace(/\/+$/, '');
   if (/^\/products\/.+/.test(path)) return '/products'; // a product, a family or an ultracapacitor page
-  if (/^\/work\/.+/.test(path)) return '/work';
+  if (/^\/work\/.+/.test(path)) return '/products'; // a case study (the Products menu links to them)
   if (/^\/about\/.+/.test(path)) return '/about';
   return '/';
 };
 
 /**
  * "← Back" on every inner page: returns to the page the visitor came from on this site, or, with no
- * earlier page in this visit, goes one level up (product -> Products, case study -> Our work, else Home).
+ * earlier page in this visit, goes one level up (product or case study -> Products, else Home).
  */
 export default function BackLink({ className = '' }) {
   const navigate = useNavigate();

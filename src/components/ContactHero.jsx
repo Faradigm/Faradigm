@@ -39,7 +39,7 @@ const letters = (text) =>
  * and the lede sharpen in. With a mouse, a soft light follows the pointer across the band.
  */
 export default function ContactHero() {
-  useSeo({ title: `${TITLE} ${BOLD}`, description: LEDE });
+  useSeo({ title: 'Contact Us: Enquiries & Quotes', description: 'Contact FaraDigm® about energy storage, power converters or a custom DC configuration: a pain point, an OEM requirement or a partnership idea.' });
   const root = useRef(null);
 
   useGSAP(() => {

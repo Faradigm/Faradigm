@@ -1,14 +1,13 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import { useGSAP } from '@gsap/react';
 
-// GSAP for the richer page animations (the About page). Plugins register in the browser only: the pre-render
-// runs these modules in Node, where the markup must come out fully visible.
+// GSAP for the page animations, loaded on every page: ScrollTrigger and ScrambleText (used on Home and Contact).
+// Plugins only one page uses register in that page's own chunk (SplitText: AboutSections.jsx). Plugins register in the
+// browser only: the pre-render runs these modules in Node, where the markup must come out fully visible.
 if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin, ScrambleTextPlugin, useGSAP);
+  gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin, useGSAP);
   // Phones: the address bar showing and hiding resizes the window; that must not re-measure every scroll animation
   ScrollTrigger.config({ ignoreMobileResize: true });
 }
@@ -50,4 +49,4 @@ export function marquee(track, { duration = 30, reversed = false } = {}) {
   return loop;
 }
 
-export { gsap, ScrollTrigger, SplitText, useGSAP };
+export { gsap, ScrollTrigger, useGSAP };

@@ -1,0 +1,216 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import Button from '../components/ui/Button.jsx';
+import BackLink from '../components/ui/BackLink.jsx';
+import Rail from '../components/ui/Rail.jsx';
+import { Wrap, titleClass } from '../components/ui/Layout.jsx';
+import { INDUSTRY_RANGES } from '../data/industries.js';
+import useSeo from '../lib/seo.js';
+import { cn } from '../lib/env.js';
+import { CARD_W, photoUrl, useCatalog } from '../lib/catalog.js';
+
+// /industries, built from the high-fidelity wireframe (docs/page-wireframes/industries.html): the two ranges on the
+// left, the picked one on the right. C&I: its text, the Offerings button, "Built for C&I" and its BESS cabinets.
+// EV: its text, a large photo and 4 Power Converters. The open range is in the address (?type=bess|pcs), so the
+// Home hero and shared links open straight on it.
+
+/** A product card: the photo on a light panel, the model, one line, and where it goes. */
+function Card({ c }) {
+  return (
+    <li className="min-w-0 snap-start">
+      <Link
+        to={c.to}
+        className="group relative flex h-full flex-col overflow-hidden border bg-surface-raised no-underline transition-[border-color,box-shadow,translate] duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[3px] hover:border-brand-cyan hover:shadow-[0_18px_36px_-18px_rgba(6,4,72,.35)] hover:before:w-full"
+      >
+        <span className="grid h-[200px] place-items-center bg-surface-alt p-4">
+          {c.img
+            ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className="h-[168px] w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03]" />
+            : <span className="font-mono text-[11px] tracking-[.12em] text-muted uppercase">Photo to come</span>}
+        </span>
+        <span className="flex flex-1 flex-col gap-1.5 px-5 pt-4 pb-5">
+          <b className="font-mono text-[15px] font-medium tracking-[.03em] text-heading [overflow-wrap:anywhere]">{c.model}</b>
+          <span className="text-sm leading-[21px] text-muted">{c.line}</span>
+          <span className="mt-auto pt-3 font-mono text-xs tracking-[.12em] text-link uppercase">{c.cta} →</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** The range's products in one row; ‹ › scroll it and hide when every card fits. */
+function ProductRow({ range, cards }) {
+  const list = useRef(null);
+  const [fits, setFits] = useState(true);
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return undefined;
+    const check = () => setFits(el.scrollWidth <= el.clientWidth + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [cards.length]);
+  const go = (dir) => list.current?.scrollBy({ left: dir * list.current.clientWidth * 0.8, behavior: 'smooth' });
+  const arrow = 'grid size-10 cursor-pointer place-items-center rounded-full border bg-surface-raised text-xl leading-none text-heading transition-colors duration-200 hover:border-brand-navy hover:bg-brand-navy hover:text-white';
+
+  return (
+    <div className="mt-[clamp(40px,5vw,60px)]">
+      <div className="mb-4 flex items-center gap-2.5">
+        <p className="m-0 font-mono text-[11px] tracking-[.14em] text-muted uppercase"><b className="font-medium text-heading">{range.sub}</b> · {cards.length} products</p>
+        {!fits && (
+          <>
+            <button type="button" aria-label="Scroll back" onClick={() => go(-1)} className={cn(arrow, 'ml-auto')}>‹</button>
+            <button type="button" aria-label="Scroll on" onClick={() => go(1)} className={arrow}>›</button>
+          </>
+        )}
+      </div>
+      <ul ref={list} className="m-0 grid list-none auto-cols-[minmax(180px,1fr)] grid-flow-col gap-[18px] overflow-x-auto scroll-smooth p-0 pb-1.5 [scroll-snap-type:x_mandatory] max-sm:auto-cols-[78%]">
+        {cards.map((c) => <Card key={c.model} c={c} />)}
+      </ul>
+    </div>
+  );
+}
+
+/** The picked range: name, dashed line, text, then its own blocks and its products. */
+function RangePanel({ range, cards }) {
+  return (
+    <div key={range.id} id="range-panel" role="tabpanel" aria-label={range.name} className="min-w-0 motion-safe:animate-[ind-in_.45s_cubic-bezier(.2,.7,.2,1)_both]">
+      <div className="flex items-center gap-4 border-b-2 border-dashed border-brand-cyan pb-4">
+        <Link to={`/products?type=${range.id}`} className="group inline-flex items-center gap-4 no-underline">
+          <h2 className={cn(titleClass, 'm-0 text-heading')}>{range.name}</h2>
+          <span aria-hidden="true" className="text-[clamp(1.6rem,3vw,2.2rem)] leading-none text-brand-cyan transition-transform duration-200 group-hover:translate-x-1.5">→</span>
+          <span className="sr-only">See all {range.sub}</span>
+        </Link>
+        <span className="ml-auto font-mono text-[11px] tracking-[.14em] text-muted uppercase max-sm:hidden">{range.sub} · {cards.length} products</span>
+      </div>
+
+      <div className="mt-6 grid max-w-[800px] gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">
+        {range.text.map((t, i) => (
+          <p key={t} className={cn('m-0', range.text.length > 1 && i === range.text.length - 1 && 'font-semibold text-heading')}>{t}</p>
+        ))}
+      </div>
+
+      {range.save && (
+        <div className="mt-7 flex flex-wrap items-center gap-5 border-l-[3px] border-brand-cyan bg-cyan-100 px-[clamp(18px,2.4vw,26px)] py-5 max-sm:flex-col max-sm:items-stretch">
+          <b className="font-display text-[clamp(1.25rem,2vw,1.5rem)] leading-tight font-extrabold text-brand-navy italic">{range.save}</b>
+          <Button to={`/products?type=${range.id}`} variant="accent" arrow className="ml-auto max-sm:ml-0">OFFERINGS</Button>
+        </div>
+      )}
+
+      {range.built && (
+        <div className="mt-[clamp(44px,5vw,60px)]">
+          <h3 className="m-0 text-center text-[clamp(1.6rem,3vw,2.1rem)] leading-tight text-heading italic">BUILT FOR {range.name}</h3>
+          <Rail short className="mx-auto mt-3" />
+          <ul className="m-0 mt-9 grid list-none grid-cols-4 gap-x-6 gap-y-10 p-0 max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-7">
+            {range.built.map(([key, name]) => (
+              <li key={key} className="group grid justify-items-center gap-4 text-center">
+                <img
+                  src={`/industries/${key}-320.webp`}
+                  srcSet={`/industries/${key}-320.webp 320w, /industries/${key}.webp 600w`}
+                  sizes="(max-width: 767px) 112px, 150px"
+                  alt=""
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  className="size-[150px] rounded-full shadow-[0_14px_30px_-14px_rgba(6,4,72,.35)] transition-transform duration-300 group-hover:-translate-y-1 max-md:size-[112px]"
+                />
+                <span className="text-[15.5px] leading-snug font-semibold text-heading max-md:text-sm">{name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {range.photo && (
+        <img
+          src={range.photo.src}
+          srcSet={range.photo.srcSet}
+          sizes="(max-width: 1023px) calc(100vw - 48px), 860px"
+          alt={range.photo.alt}
+          width={range.photo.w}
+          height={range.photo.h}
+          loading="lazy"
+          decoding="async"
+          className="mt-8 aspect-[16/7] w-full object-cover max-sm:aspect-[4/3]"
+        />
+      )}
+
+      <ProductRow range={range} cards={cards} />
+    </div>
+  );
+}
+
+export default function IndustriesPage() {
+  useSeo({
+    title: 'Industries: C&I Energy Storage & EV Power Converters',
+    description: 'FaraDigm for C&I and EV: battery energy storage that shaves peak charges and keeps sites powered, and compact, efficient Power Converters for EV charging.',
+  });
+  const { productBySlug } = useCatalog();
+  const [params, setParams] = useSearchParams();
+  const range = INDUSTRY_RANGES.find((r) => r.id === params.get('type')) || INDUSTRY_RANGES[0];
+  const pick = (id) => setParams({ type: id }, { replace: true, preventScrollReset: true });
+  const tabs = useRef(null);
+
+  // The cards open the Offering page on that product (its card outlined, tagged "From Industries");
+  // Power Converter photos come from the catalogue (same model)
+  const cards = range.products.map((c) => {
+    const p = range.id === 'pcs' ? productBySlug(c.model.toLowerCase()) : null;
+    return { ...c, img: c.img || (p ? photoUrl(p, CARD_W) : null), to: `/products?product=${encodeURIComponent(c.model)}&from=Industries`, cta: 'View in Offering' };
+  });
+
+  // Arrow keys move between the two ranges
+  const onKey = (e) => {
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    const next = INDUSTRY_RANGES.find((r) => r.id !== range.id);
+    pick(next.id);
+    tabs.current?.querySelector(`[data-type=${next.id}]`)?.focus();
+  };
+
+  return (
+    <>
+      {/* A short heading on navy, so the two ranges sit near the top of the screen (clear of the fixed header) */}
+      <section data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(40px,5vw,56px)] text-white max-sm:pt-[108px]">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
+        <Wrap>
+          <BackLink className="mb-5 max-sm:mb-4" />
+          <h1 className={cn(titleClass, 'text-white')}>INDUSTRIES</h1>
+          <Rail short />
+        </Wrap>
+      </section>
+
+      <section className="bg-surface py-[clamp(40px,5vw,64px)]">
+        <Wrap className="grid grid-cols-[250px_minmax(0,1fr)] items-start gap-[clamp(32px,4.5vw,56px)] max-lg:grid-cols-1">
+          {/* The two ranges: a column that stays in view on large screens, two tabs side by side below that */}
+          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="vertical" onKeyDown={onKey} className="sticky top-[104px] grid border max-lg:static max-lg:grid-cols-2">
+            {INDUSTRY_RANGES.map((r) => {
+              const on = r.id === range.id;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  role="tab"
+                  data-type={r.id}
+                  aria-selected={on}
+                  aria-controls="range-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => pick(r.id)}
+                  className={cn(
+                    'relative grid cursor-pointer justify-items-start gap-1.5 border-0 border-b px-6 py-7 text-left transition-colors duration-200 last:border-b-0 max-lg:justify-items-center max-lg:border-b-0 max-lg:px-3 max-lg:py-4 max-lg:text-center max-lg:[&+&]:border-l',
+                    'before:absolute before:top-0 before:bottom-0 before:left-0 before:w-1 before:origin-top before:bg-brand-red before:transition-transform before:duration-300 max-lg:before:top-auto max-lg:before:right-0 max-lg:before:h-[3px] max-lg:before:w-auto max-lg:before:origin-left',
+                    on ? 'bg-brand-navy before:scale-100' : 'bg-surface-raised before:scale-0 hover:bg-surface-alt',
+                  )}
+                >
+                  <b className={cn('font-display text-[clamp(1.6rem,2.6vw,2.15rem)] leading-none font-extrabold italic', on ? 'text-white' : 'text-heading')}>{r.name}</b>
+                  <span className={cn('font-mono text-[10.5px] tracking-[.12em] uppercase max-sm:text-[9px] max-sm:tracking-[.06em]', on ? 'text-[#5CC4F4]' : 'text-muted')}>{r.sub}</span>
+                </button>
+              );
+            })}
+          </div>
+          <RangePanel range={range} cards={cards} />
+        </Wrap>
+      </section>
+    </>
+  );
+}

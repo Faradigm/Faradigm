@@ -249,13 +249,12 @@ export const testimonials = [
 export const footerColumns = [
   [
     { to: '/', label: 'Home' },
-    { to: '/products', label: 'Products' },
-    { to: '/work', label: 'Solutions' },
+    { to: '/products', label: 'Offering' },
+    { to: '/industries', label: 'Industries' },
     { to: `${ADMIN_BASE}/login`, label: 'Admin Portal' },
   ],
   [
     { to: '/about', label: 'About Us' },
-    { to: '/news', label: 'Media' },
     { to: '/about#leadership', label: 'Leadership' },
     { to: '/contact', label: 'Career' },
   ],

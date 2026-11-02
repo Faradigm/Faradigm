@@ -21,11 +21,12 @@ const ProductCategory = named(catalog, 'ProductCategory');
 const ProductDetail = named(catalog, 'ProductDetail');
 const ProductFaradigm = lazy(() => import('./pages/ProductFaradigm.jsx'));
 const ProductOEM = lazy(() => import('./pages/ProductOEM.jsx'));
-// Hidden for now: the site shows only Home, Products, About, Portfolio (/work) and Contact.
+// Hidden for now: the site shows only Home, Products, Industries, About and Contact.
 // The pages below are kept in the codebase; uncomment them (and their routes) to bring them back.
 // const SolutionsPage = lazy(() => import('./pages/SolutionsPage.jsx'));
 const work = () => import('./pages/WorkPages.jsx');
-const WorkIndex = named(work, 'WorkIndex');
+// Industries: C&I (BESS) and EV (Power Converters), from the high-fidelity wireframe
+const IndustriesPage = lazy(() => import('./pages/IndustriesPage.jsx'));
 const CaseStudy = named(work, 'CaseStudy');
 const company = () => import('./pages/CompanyPages.jsx');
 const AboutPage = named(company, 'AboutPage');
@@ -110,10 +111,12 @@ export default function App() {
         <Route path="solutions" element={<Navigate to="/solutions/proven" replace />} />
         <Route path="solutions/:tab" element={<SolutionsPage />} />
         */}
-        {/* Portfolio: the case studies. /portfolio is the friendly address; the pages live under /work */}
-        <Route path="portfolio" element={<Navigate to="/work" replace />} />
-        <Route path="work" element={<WorkIndex />} />
+        {/* The Solutions page (/work) and the Portfolio are removed; old links land on Industries. The two case
+            studies keep their pages under /work, linked from the Products menu */}
+        <Route path="portfolio" element={<Navigate to="/industries" replace />} />
+        <Route path="work" element={<Navigate to="/industries" replace />} />
         <Route path="work/:slug" element={<CaseStudy />} />
+        <Route path="industries" element={<IndustriesPage />} />
         <Route path="about" element={<AboutPage />} />
         {/* Hidden pages; their content is folded into About (#name, #trusted, #testimonials)
         <Route path="about/name" element={<NamePage />} />

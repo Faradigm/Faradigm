@@ -14,6 +14,7 @@ export default function ProductFaradigm() {
         eyebrow="Products"
         title="Faradigm®"
         bold="Ultracapacitors"
+        description="Low cost, prismatic, aqueous electrolyte Faradigm® ultracapacitors with one of the lowest ESR in the industry, built for pulse power applications."
       >
         Low cost, prismatic, aqueous electrolyte ultracapacitors with one of the lowest ESR in the industry. That makes them one of the best products for pulse power applications.
       </PageHero>

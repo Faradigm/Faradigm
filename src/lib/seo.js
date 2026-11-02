@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const SITE = 'Faradigm® Ultracapacitors';
+// The suffix on every page title (the company name stays in index.html's og:site_name and structured data)
+const SITE = 'Faradigm®';
 const isBrowser = typeof document !== 'undefined';
 // index.html's description, restored on pages that don't give their own
 const DEFAULT_DESCRIPTION = isBrowser ? document.querySelector('meta[name="description"]')?.content || '' : '';
@@ -26,12 +27,21 @@ function setCanonical(href) {
   el.href = href;
 }
 
-/** The head values for one page: title, description (at most 300 characters), canonical URL and robots. */
+// Search results show about 160 characters of a description: longer ones are cut at a word, with an ellipsis
+const MAX_DESC = 160;
+const clamp = (text) => {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= MAX_DESC) return t;
+  const cut = t.slice(0, MAX_DESC - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.–-]+$/, '')}…`;
+};
+
+/** The head values for one page: title, description (about 160 characters at most), canonical URL and robots. */
 function headFor({ title, description, fullTitle, noindex }, pathname) {
   return {
     title: fullTitle || (title ? `${title} | ${SITE}` : SITE),
     // At build time there is no index.html to read the default from; scripts/prerender.mjs keeps the shell's own
-    description: (description || DEFAULT_DESCRIPTION).replace(/\s+/g, ' ').trim().slice(0, 300),
+    description: clamp(description || DEFAULT_DESCRIPTION),
     url: `${import.meta.env.VITE_SITE_URL}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`,
     robots: noindex ? 'noindex, follow' : 'index, follow',
   };

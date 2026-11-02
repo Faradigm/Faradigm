@@ -12,10 +12,10 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [Faradigm® Ultracapacitors](%SITE_URL%/products/faradigm-ultracapacitors): low cost, prismatic, aqueous electrolyte ultracapacitors with one of the lowest ESR in the industry
 - [Other Ultracapacitor OEMs](%SITE_URL%/products/oem-ultracapacitors): OEM ultracapacitors integrated case by case
 
-## Portfolio
+## Industries and case studies
 
 <!-- Hidden page: - [Applications](%SITE_URL%/solutions/proven): proven capabilities, under-the-radar and defence applications -->
-- [Portfolio](%SITE_URL%/work): application engineering case studies
+- [Industries](%SITE_URL%/industries): C&I battery energy storage (BESS) and EV Power Converters, and the industries they are built for
 - [MIL Grade Ultracapacitors (KranKing)](%SITE_URL%/work/mil-grade-ultracapacitors): qualified by the Indian Army as a jump-start device for Class A vehicles
 - [Project UPLIFT](%SITE_URL%/work/project-uplift): energy savings in high-rise elevators
 

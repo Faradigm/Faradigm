@@ -25,7 +25,7 @@ const PAGES = [
   '/products/category/ac-dc-charging-modules',
   '/products/category/dc-dc-charging-modules',
   '/products/category/bidirectional-power-modules',
-  '/work',
+  '/industries',
   '/work/mil-grade-ultracapacitors',
   '/work/project-uplift',
   '/about',
