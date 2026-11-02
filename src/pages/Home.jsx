@@ -1,4 +1,5 @@
 import useSeo from '../lib/seo.js';
+import { WidePage } from '../components/ui/Layout.jsx';
 import NextHero from '../components/next/NextHero.jsx';
 import Why from '../components/home/Why.jsx';
 import Contact from '../components/Contact.jsx';
@@ -10,13 +11,14 @@ import StickyEnquiry from '../components/StickyEnquiry.jsx';
 export default function Home() {
   useSeo({ fullTitle: 'Faradigm® | DC Specialist: Energy Storage & Power Converters' });
   return (
-    <>
+    // Laid out across the full screen, lined up with the header and the footer
+    <WidePage>
       <NextHero />
       {/* Why FaraDigm®: the line and the three reasons (without the "Where it goes to work" rows) */}
       <Why rows={false} />
       {/* The enquiry form on the landing page itself */}
       <Contact />
       <StickyEnquiry />
-    </>
+    </WidePage>
   );
 }
