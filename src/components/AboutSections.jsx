@@ -581,7 +581,7 @@ export function TrustedGrid() {
       const copy = round > 0;
       const body = (
         <>
-          <img src={`/partners/${t.logo}.webp`} alt="" width={t.w} height={t.h} loading="lazy" decoding="async" className="h-16 w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-110 max-sm:h-12" />
+          <img src={`/partners/${t.logo}.webp`} alt={copy ? '' : `${t.name} logo`} width={t.w} height={t.h} loading="lazy" decoding="async" className="h-16 w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-110 max-sm:h-12" />
           <span className="text-[14.5px] leading-tight font-semibold text-heading">
             {t.name}
             {t.url && <span aria-hidden="true" className="ml-1 inline-block text-brand-cyan opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">↗</span>}

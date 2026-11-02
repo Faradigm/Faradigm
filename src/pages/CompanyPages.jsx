@@ -13,7 +13,7 @@ import ContactHero from '../components/ContactHero.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Button from '../components/ui/Button.jsx';
 import Rail from '../components/ui/Rail.jsx';
-import { Section, Wrap, titleClass } from '../components/ui/Layout.jsx';
+import { Section, WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 
 // Laid out as the About wireframe (docs/page-wireframes/about.html): hero (who we are, team photo), the ticker on its red
@@ -44,7 +44,8 @@ export function AboutPage() {
     return () => document.documentElement.classList.remove('page-about');
   }, []);
   return (
-    <>
+    // Laid out across the full screen, lined up with the header and the footer
+    <WidePage>
       <AboutHero />
       <Ticker />
       {/* Our name: Farad + Paradigm (the Our Name page is hidden, so it lives here) */}
@@ -64,7 +65,7 @@ export function AboutPage() {
       <AartechParent />  (the parent's overview, history, film, partners and registered office)
       <Trust />
       */}
-    </>
+    </WidePage>
   );
 }
 
@@ -152,42 +153,14 @@ export function NewsPage() {
   );
 }
 
-// After you send: three steps, so people know what to expect (Contact wireframe; wording to be confirmed by the team)
-const NEXT_STEPS = [
-  { title: 'We read your requirement', text: 'The application, the load and the conditions it runs in.' },
-  { title: 'An engineer gets in touch', text: 'By phone or email, to fill in what the form could not ask.' },
-  { title: 'You receive a proposal', text: 'A configuration from storage devices, applications and converters, sized to the need.' },
-];
-
-function WhatNext() {
-  return (
-    <Section aria-labelledby="next-title" className="bg-surface">
-      <Wrap>
-        <span className="font-mono text-[11.5px] tracking-[.16em] text-link uppercase">After you send</span>
-        <h2 id="next-title" className={`${titleClass} mt-2`}>What happens next</h2>
-        <Rail short />
-        <ol className="m-0 mt-10 grid list-none grid-cols-3 gap-6 p-0 max-md:grid-cols-1">
-          {NEXT_STEPS.map((s, i) => (
-            <Reveal as="li" key={s.title} delay={i} className="relative border bg-surface-raised p-7 before:absolute before:top-0 before:left-0 before:h-1 before:w-12 before:bg-brand-cyan">
-              <b className="font-mono text-sm font-medium tracking-[.12em] text-link">0{i + 1}</b>
-              <h3 className="mt-3 mb-2 text-[1.3rem] leading-tight italic">{s.title}</h3>
-              <p className="m-0 text-[15px] leading-[1.6] text-muted">{s.text}</p>
-            </Reveal>
-          ))}
-        </ol>
-      </Wrap>
-    </Section>
-  );
-}
-
 // The Contact page, animated in the About page's style (components/ContactHero.jsx, and the `animated` card)
 export function ContactPage() {
   return (
-    <>
+    // Laid out across the full screen, lined up with the header and the footer
+    <WidePage>
       <ContactHero />
       <Contact headless animated />
-      <WhatNext />
-    </>
+    </WidePage>
   );
 }
 

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
-import { Section, titleClass } from '../components/ui/Layout.jsx';
+import { Section, WideWrap, titleClass } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 import useSeo from '../lib/seo.js';
 import { cn } from '../lib/env.js';
@@ -300,13 +300,7 @@ function Seg({ label, items, value, onPick, className }) {
   );
 }
 
-/**
- * The Offering page uses the whole screen: a wider column than the site's 1200px one, with the gutter growing with
- * the screen, so a large monitor shows more product cards instead of white space at the sides.
- */
-function WideWrap({ className, ...props }) {
-  return <div className={cn('mx-auto w-full max-w-[1760px] px-[clamp(24px,3.5vw,64px)] max-sm:px-[18px]', className)} {...props} />;
-}
+// The Offering page uses the full-screen column (WideWrap), so a large monitor shows more product cards
 
 function Catalogue() {
   const { productBySlug } = useCatalog();
@@ -441,7 +435,7 @@ function Catalogue() {
                     <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{cards.filter((c) => c.tab === t.id).length} products →</span>
                   </span>
                   <span className={cn('grid w-[clamp(90px,12vw,150px)] shrink-0 place-items-center overflow-hidden', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
-                    {img ? <img src={img} alt="" width="300" height="300" loading="lazy" decoding="async" className="max-h-[120px] w-full object-contain p-2" /> : null}
+                    {img ? <img src={img} alt={`${t.name}: ${t.desc.split(':')[0]}`} width="300" height="300" loading="lazy" decoding="async" className="max-h-[120px] w-full object-contain p-2" /> : null}
                   </span>
                 </button>
               );

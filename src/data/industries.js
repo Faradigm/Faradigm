@@ -9,7 +9,7 @@ export const INDUSTRY_RANGES = [
     sub: 'BESS offerings',
     // The Home hero's photo while C&I is highlighted. Stand-in until the team sends a site photo: Unsplash photo by
     // Eric Stoynov (Unsplash License), cropped to 16:9 in public/home
-    hero: { src: '/home/ci-hero.webp', srcSet: '/home/ci-hero-960.webp 960w, /home/ci-hero.webp 1600w', w: 1600, h: 900 },
+    hero: { src: '/home/ci-hero.webp', srcSet: '/home/ci-hero-960.webp 960w, /home/ci-hero.webp 1600w', w: 1600, h: 900, alt: 'Battery energy storage racks for commercial and industrial sites' },
     text: [
       'Every business knows the sting of a surprise power bill, or the silence when the power cuts out mid-operation. FaraDigm provides integrated energy storage solutions that help shave peak charges and keep your operations powered through any outage.',
       'We offer more than just a battery, our solutions offer Smart Operation, so you always know what your energy is doing, Enhanced Reliability you can count on, and the ability to scale with your growth, all of that with Low Maintenance.',
@@ -40,7 +40,7 @@ export const INDUSTRY_RANGES = [
     name: 'EV',
     sub: 'Power Converter offerings',
     // The Home hero's photo while EV is highlighted: the same stand-in as the large photo below
-    hero: { src: '/industries/ev-range.webp', srcSet: '/industries/ev-range-960.webp 960w, /industries/ev-range.webp 1920w', w: 1920, h: 1280, focus: '60% 50%' },
+    hero: { src: '/industries/ev-range.webp', srcSet: '/industries/ev-range-960.webp 960w, /industries/ev-range.webp 1920w', w: 1920, h: 1280, focus: '60% 50%', alt: 'An electric car charging at an EV charging station' },
     text: [
       'FaraDigm offers compact, efficient and easy to integrate Power Converters, with built-in protections and low standby consumption, which are made to meet safety and compliance standards, from simple designs to high-reliability systems. Backed by FaraDigm’s Specialists you can reach directly.',
     ],

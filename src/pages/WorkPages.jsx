@@ -13,7 +13,7 @@ export function CaseStudy() {
   const others = cases.filter((o) => o.slug !== c.slug);
   return (
     <>
-      <PageHero eyebrow={c.tag} title={c.title} seoTitle={c.seoTitle || `${c.title}: Case Study`} crumb={c.title} image={c.image}>
+      <PageHero eyebrow={c.tag} title={c.title} seoTitle={c.seoTitle || `${c.title}: Case Study`} crumb={c.title} image={`/og/${c.slug}.jpg`}>
         {c.sub}
       </PageHero>
       <Section className="bg-surface">

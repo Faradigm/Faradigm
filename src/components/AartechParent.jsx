@@ -6,7 +6,7 @@ import Reveal from './ui/Reveal.jsx';
 import CountUp from './ui/CountUp.jsx';
 import SectionHead from './ui/SectionHead.jsx';
 import Eyebrow from './ui/Eyebrow.jsx';
-import { Section, Wrap } from './ui/Layout.jsx';
+import { Section, useWide, Wrap } from './ui/Layout.jsx';
 import { cn } from '../lib/env.js';
 
 const linkClass = 'text-link underline underline-offset-[3px] hover:decoration-2';
@@ -204,12 +204,14 @@ export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team b
       .catch(() => alive && setTeam(builtIn()));
     return () => { alive = false; };
   }, []);
+  // On a full-screen page (About) the portraits grow a little with the column; their tall 9:16 shape keeps it modest
+  const wide = useWide();
   return (
     <Section id="leadership" className="bg-surface-alt">
       <Wrap>
         <SectionHead index={index} eyebrow={eyebrow} title={title} bold={bold} />
         {/* Full, uncropped portraits (all close to 9:16), three to a row; a short last row is centred */}
-        <ul aria-busy={!team} className={cn('mx-auto my-0 flex max-w-[980px] list-none flex-wrap justify-center gap-[clamp(20px,3vw,32px)] p-0 max-md:max-w-[360px]', !team && 'min-h-[560px]')}>
+        <ul aria-busy={!team} className={cn('mx-auto my-0 flex list-none flex-wrap justify-center gap-[clamp(20px,3vw,32px)] p-0 max-md:max-w-[360px]', wide ? 'max-w-[1120px]' : 'max-w-[980px]', !team && 'min-h-[560px]')}>
           {team?.map((p, i) => (
             <Reveal
               as="li"

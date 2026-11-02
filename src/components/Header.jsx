@@ -6,7 +6,7 @@ import useScrollValue from '../hooks/useScrollValue.js';
 import { cn, prefersReducedMotion as reduce } from '../lib/env.js';
 import Logo from './ui/Logo.jsx';
 import Search from './Search.jsx';
-import { Wrap } from './ui/Layout.jsx';
+import { WideWrap } from './ui/Layout.jsx';
 
 const isScrolled = () => window.scrollY > 30;
 const canHover = () => window.matchMedia('(hover: hover)').matches;
@@ -262,7 +262,8 @@ export default function Header() {
       )}
     >
       <MenuCard open={open} swap={swap} box={{ ...(geo[current] || { left: 0, width: 0 }), height: cardH }} />
-      <Wrap className="flex items-center justify-between gap-6">
+      {/* The full-screen column, as the footer */}
+      <WideWrap className="flex items-center justify-between gap-6">
         <Logo priority />
         <nav aria-label="Primary">
           <div
@@ -372,7 +373,7 @@ export default function Header() {
             <span className={cn(bar, 'top-[27px]', drawer && '-translate-y-1.5 -rotate-45')} />
           </button>
         </nav>
-      </Wrap>
+      </WideWrap>
     </header>
   );
 }

@@ -136,7 +136,7 @@ export default function NextHero() {
               src={r.hero.src}
               srcSet={r.hero.srcSet}
               sizes="100vw"
-              alt=""
+              alt={r.hero.alt}
               width={r.hero.w}
               height={r.hero.h}
               decoding="async"

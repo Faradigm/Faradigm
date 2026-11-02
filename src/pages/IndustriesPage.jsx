@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
-import { Wrap, titleClass } from '../components/ui/Layout.jsx';
+import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
 import { cn } from '../lib/env.js';
@@ -79,7 +79,7 @@ function Industry({ id, name, hidden }) {
         src={`/industries/${id}-320.webp`}
         sizes="96px"
         srcSet={`/industries/${id}-320.webp 320w, /industries/${id}.webp 600w`}
-        alt=""
+        alt={hidden ? '' : `${name} illustration`}
         width="320"
         height="320"
         loading="lazy"
@@ -157,7 +157,7 @@ export default function IndustriesPage() {
   useSeo({
     title: 'Industries: C&I Energy Storage & EV Power Converters',
     description: 'FaraDigm for C&I and EV: battery energy storage that shaves peak charges and keeps sites powered, and compact, efficient Power Converters for EV charging.',
-    image: '/industries/ev-range.webp',
+    image: '/og/industries.jpg',
     schema: { pageType: 'CollectionPage' },
   });
   const { productBySlug } = useCatalog();
@@ -183,7 +183,8 @@ export default function IndustriesPage() {
   };
 
   return (
-    <>
+    // Laid out across the full screen, lined up with the header and the footer
+    <WidePage>
       {/* A short heading on navy, so the two ranges sit near the top of the screen (clear of the fixed header) */}
       <section data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(40px,5vw,56px)] text-white max-sm:pt-[108px]">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
@@ -248,6 +249,6 @@ export default function IndustriesPage() {
           <ProductRow key={range.id} range={range} cards={cards} />
         </Wrap>
       </section>
-    </>
+    </WidePage>
   );
 }

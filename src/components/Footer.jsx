@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { footerColumns, site, social } from '../data/content.js';
 import Logo from './ui/Logo.jsx';
-import { Wrap } from './ui/Layout.jsx';
+import { WideWrap } from './ui/Layout.jsx';
 
 const label = 'mb-1 block font-mono text-[10.5px] font-medium tracking-[.14em] text-muted uppercase';
 const link = 'hover:text-ink';
@@ -19,7 +19,7 @@ export function OfficeMap() {
       aria-label="Open the works at Mohasa-Babai Industrial Area in Google Maps"
       className="group relative block h-[160px] overflow-hidden border border-white/15 bg-[#f2efe9]"
     >
-      <img src="/map/office-map.webp" alt="" width="520" height="380" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      <img src="/map/office-map.webp" alt="Map of the FaraDigm works at Mohasa-Babai Industrial Area, Narmadapuram" width="520" height="380" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
       <svg viewBox="0 0 24 32" aria-hidden="true" className="absolute top-1/2 left-1/2 h-9 w-7 -translate-x-1/2 -translate-y-full drop-shadow-[0_3px_4px_rgba(3,2,47,.35)]">
         <path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z" fill="#B9060B" />
         <circle cx="12" cy="12" r="4.5" fill="#fff" />
@@ -39,7 +39,8 @@ export default function Footer() {
   const socials = social.filter((s) => s.href);
   return (
     <footer data-theme="dark" className="bg-surface pt-8 pb-5 text-[15px] text-muted">
-      <Wrap>
+      {/* The full-screen column, as the header */}
+      <WideWrap>
         <div className="grid grid-cols-[1.3fr_.8fr_.8fr_2.2fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
           {/* Stacked and centred: the logo, "100 % subsidiary of" under it, then the Aartech logo (opens the Aartech website) */}
           <div className="flex flex-col items-center self-start text-center max-lg:col-span-3 max-sm:col-span-2">
@@ -100,7 +101,7 @@ export default function Footer() {
             <Link to="/privacy-policy#s4" className={link}>Cookie Policy</Link>
           </nav>
         </div>
-      </Wrap>
+      </WideWrap>
     </footer>
   );
 }

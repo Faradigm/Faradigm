@@ -118,7 +118,7 @@ export default function Equation() {
           </span>
           {/* The result is the real logo, full colour on its white plate (as the brand asks) */}
           <span data-m="logo" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-[.55em] py-[.3em] [clip-path:inset(0_100%_0_0)]">
-            <img src="/brand/faradigm-logo-720.webp" srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" sizes="(min-width: 1400px) 660px, 50vw" alt="" width="720" height="146" loading="lazy" decoding="async" className="block h-[clamp(48px,9.6vw,132px)] w-auto max-w-none" />
+            <img src="/brand/faradigm-logo-720.webp" srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" sizes="(min-width: 1400px) 660px, 50vw" alt="Faradigm® logo" width="720" height="146" loading="lazy" decoding="async" className="block h-[clamp(48px,9.6vw,132px)] w-auto max-w-none" />
           </span>
         </div>
         <div className="mx-auto mt-[clamp(36px,5vw,56px)] max-w-[780px]">

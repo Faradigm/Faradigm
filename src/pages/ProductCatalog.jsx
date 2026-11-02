@@ -211,6 +211,17 @@ function SpecTable({ sections }) {
 const SITE_URL = import.meta.env.VITE_SITE_URL || '';
 const absUrl = (u) => (u && u.startsWith('/') ? `${SITE_URL}${u}` : u);
 
+/**
+ * The link-preview image (1200x630 JPG; LinkedIn and some apps don't show WebP): a bundled photo has a ready-made
+ * card in public/og/, an uploaded one is padded and converted by Cloudinary.
+ */
+const shareImage = (p) => {
+  const src = p.image || `/products/${p.slug}.webp`;
+  const bundled = src.match(/^\/products\/([\w-]+)\.webp$/);
+  if (bundled) return `/og/${bundled[1]}.jpg`;
+  return src.startsWith('https://res.cloudinary.com/') ? src.replace('/image/upload/', '/image/upload/c_pad,w_1200,h_630,b_rgb:F4F4F9,f_jpg,q_auto/') : src;
+};
+
 /** A product page: the Product, made and sold by FaraDigm®, with its headline figures as properties. */
 const productSchema = (p, category, facts) => ({
   items: [
@@ -290,7 +301,7 @@ export function ProductDetail() {
         title={p.model}
         seoTitle={`${p.model} ${group?.title || family.title}`}
         crumb={p.model}
-        image={photoUrl(p, DETAIL_W)}
+        image={shareImage(p)}
         description={`${p.model}${p.sub ? `: ${p.sub}` : ''}. ${group?.title || family.title} by FaraDigm®, made in India, with full specifications, curves and quotes.`}
         schema={productSchema(p, group?.title || family.title, facts)}
       >

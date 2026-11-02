@@ -7,7 +7,7 @@ import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes } from '../lib/moti
 import { introOut, onIntroOut } from '../lib/intro.js';
 import Reveal from './ui/Reveal.jsx';
 import { OfficeMap } from './Footer.jsx';
-import { Section, Wrap } from './ui/Layout.jsx';
+import { Section, Wrap, useWide } from './ui/Layout.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const rules = {
@@ -249,13 +249,15 @@ export default function Contact({ headless = false, animated = false }) {
 
   const used = values.message.length;
   const Card = animated ? 'div' : Reveal;
+  // On a full-screen page the card grows with the column, still short enough to read across
+  const wide = useWide();
 
   return (
     <Section id="contact" className="bg-surface-alt font-barlow text-ink">
       <Wrap>
         {/* One card: the navy details panel on the left, the form on the right (the Contact page animates it itself) */}
         <div ref={root} className="contents">
-        <Card data-m="card" className="mx-auto grid max-w-[1120px] grid-cols-[.8fr_1.2fr] overflow-hidden rounded-[10px] bg-surface-raised shadow-[0_24px_60px_-30px_rgba(6,4,72,.3)] max-md:grid-cols-1 *:min-w-0">
+        <Card data-m="card" className={cn('mx-auto grid grid-cols-[.8fr_1.2fr]', wide ? 'max-w-[1440px]' : 'max-w-[1120px]', 'overflow-hidden rounded-[10px] bg-surface-raised shadow-[0_24px_60px_-30px_rgba(6,4,72,.3)] max-md:grid-cols-1 *:min-w-0')}>
           <DirectLines headless={headless} animated={animated} />
 
           <form noValidate onSubmit={onSubmit} className="p-[clamp(28px,4vw,48px)]">
