@@ -13,6 +13,7 @@ import LazyVideo from '../components/ui/LazyVideo.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { areas, site } from '../data/content.js';
 import { cn } from '../lib/env.js';
+import { ORG } from '../lib/seo.js';
 import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
 import { collectionFamily, powerConversionBySlug } from '../data/powerConversion.js';
 import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
@@ -135,7 +136,7 @@ export function ProductsPage() {
  */
 export function ProductCategory() {
   const { slug } = useParams();
-  const { categories, categoryBySlug } = useCatalog();
+  const { categories, categoryBySlug, modelsOf } = useCatalog();
   const status = useCatalogStatus();
   const collection = powerConversionBySlug(slug);
   const built = collection && collectionFamily(collection, categories);
@@ -146,7 +147,10 @@ export function ProductCategory() {
       <PageHero
         eyebrow="Products"
         title={family.title}
+        seoTitle={`${family.title}: Models & Specifications`}
+        crumb={family.title}
         description={`${family.title} from FaraDigm®, made in India: ${family.blurb}. Every model with its full specifications and a quote on request.`}
+        schema={categorySchema(family, modelsOf)}
       >
         {family.blurb}.
       </PageHero>
@@ -203,6 +207,47 @@ function SpecTable({ sections }) {
 }
 
 
+// ---- structured data (schema.org, through useSeo) -------------------------------------------------
+const SITE_URL = import.meta.env.VITE_SITE_URL || '';
+const absUrl = (u) => (u && u.startsWith('/') ? `${SITE_URL}${u}` : u);
+
+/** A product page: the Product, made and sold by FaraDigm®, with its headline figures as properties. */
+const productSchema = (p, category, facts) => ({
+  items: [
+    {
+      '@type': 'Product',
+      '@id': `${SITE_URL}/products/${p.slug}#product`,
+      name: p.model,
+      model: p.model,
+      sku: p.model,
+      category,
+      description: (p.description || p.sub || `${p.model} ${category}`).replace(/\s+/g, ' ').trim().slice(0, 5000),
+      image: absUrl(photoUrl(p, DETAIL_W)),
+      url: `${SITE_URL}/products/${p.slug}`,
+      brand: { '@type': 'Brand', name: 'Faradigm®' },
+      manufacturer: ORG,
+      countryOfOrigin: 'IN',
+      additionalProperty: facts.map(([name, value]) => ({ '@type': 'PropertyValue', name, value: String(value) })),
+    },
+  ],
+});
+
+/** A family page: the list of its models, in the order shown. */
+const categorySchema = (family, modelsOf) => {
+  const models = family.groups.flatMap((g) => modelsOf(g));
+  return {
+    pageType: 'CollectionPage',
+    items: [
+      {
+        '@type': 'ItemList',
+        name: family.title,
+        numberOfItems: models.length,
+        itemListElement: models.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.model, url: `${SITE_URL}/products/${p.slug}` })),
+      },
+    ],
+  };
+};
+
 /**
  * The product page's main image: not faded in, fetched first, and its box sized up front. Until the
  * sharp copy arrives, the card copy (already cached from the list the visitor tapped) shows underneath.
@@ -244,7 +289,10 @@ export function ProductDetail() {
         eyebrow={family.title}
         title={p.model}
         seoTitle={`${p.model} ${group?.title || family.title}`}
+        crumb={p.model}
+        image={photoUrl(p, DETAIL_W)}
         description={`${p.model}${p.sub ? `: ${p.sub}` : ''}. ${group?.title || family.title} by FaraDigm®, made in India, with full specifications, curves and quotes.`}
+        schema={productSchema(p, group?.title || family.title, facts)}
       >
         {p.sub || p.description.slice(0, 160)}
       </PageHero>

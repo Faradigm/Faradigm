@@ -1,36 +1,29 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { whyApps, whyProof } from '../../data/content.js';
 import { cn } from '../../lib/env.js';
 import useInView from '../../hooks/useInView.js';
 import usePauseOffscreen from '../../hooks/usePauseOffscreen.js';
 import Eyebrow from '../ui/Eyebrow.jsx';
-import Rail from '../ui/Rail.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
 
 /**
- * Why FaraDigm, as a dark band: the booklet's defence-and-grid scene drifts faintly behind, the brand rail (+ and −)
- * draws across, and each proof point's title rises in as the line passes over it. Plain CSS, no drawings
- * (index.css, .why-surge); with reduced motion it all shows at once, still.
+ * The three reasons as one row under the line (Home wireframe): a dark panel split in three, each with the value
+ * propositions it covers, its title and its text. Hovering a reason lights it and draws a cyan line along its top.
  */
-function Surge() {
-  const [ref, seen] = useInView({ threshold: 0.3 });
+function Reasons() {
   return (
-    <div ref={ref} data-in={seen || undefined} className="why-surge relative mt-14 max-md:mt-10">
-      {/* The brand rail across the full width: line, + in the middle, −, line */}
-      <Rail className="absolute inset-x-0 top-0 mt-0 max-md:hidden" />
-      <ul className="m-0 grid list-none grid-cols-3 gap-[clamp(24px,4vw,56px)] p-0 pt-12 max-md:grid-cols-1 max-md:gap-10 max-md:pt-0">
+    <Reveal>
+      <ul className="m-0 mt-12 grid list-none grid-cols-3 border border-white/16 bg-[rgba(3,2,47,.74)] p-0 max-md:mt-9 max-md:grid-cols-1">
         {whyProof.map((p) => (
-          <li key={p.id} className="text-center">
-            {/* A hyphenated word (off-the-shelf) is kept whole rather than broken at a hyphen */}
-            <h3 className="why-fig mt-0 mb-2.5 text-[1.4rem] leading-[1.2] font-extrabold text-white uppercase italic">
-              {p.title.split(' ').map((w, i) => <Fragment key={w}>{i > 0 && ' '}{w.includes('-') ? <span className="whitespace-nowrap">{w}</span> : w}</Fragment>)}
-            </h3>
-            <p className="mx-auto my-0 max-w-[32ch] text-base leading-[1.65] text-white/75">{p.text}</p>
+          <li key={p.id} className="relative px-7 py-[30px] transition-colors duration-300 before:absolute before:-top-px before:-left-px before:h-[3px] before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:bg-[rgba(92,196,244,.07)] hover:before:w-[calc(100%+2px)] [&+&]:border-l [&+&]:border-white/16 max-md:[&+&]:border-t max-md:[&+&]:border-l-0">
+            <span className="font-mono text-[11px] font-medium tracking-[.14em] text-[#5CC4F4] uppercase">{p.label}</span>
+            <h3 className="mt-3.5 mb-0 text-[1.5rem] leading-[1.1] font-extrabold text-white uppercase italic">{p.title}</h3>
+            <p className="mt-2.5 mb-0 text-[14.5px] leading-[1.6] text-white/72">{p.text}</p>
           </li>
         ))}
       </ul>
-    </div>
+    </Reveal>
   );
 }
 
@@ -202,7 +195,7 @@ export default function Why({ rows = true }) {
               Faradigm is your trusted DC specialist. From advanced power converters and energy storage systems to integrated solutions, we make sure your energy is ready to perform the moment you need it.
             </p>
           </Reveal>
-          <Surge />
+          <Reasons />
         </Wrap>
       </Section>
 

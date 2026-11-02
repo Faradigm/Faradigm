@@ -506,12 +506,6 @@
     .why-wipe::after, .why-sheen { display: none; }
     .why-bg-pic > img { animation: none; }
   }
-  .why-fig { opacity: 0; translate: 0 18px; transition: opacity .6s ease, translate .6s cubic-bezier(.2,.7,.2,1); }
-  .why-surge[data-in] .why-fig { opacity: 1; translate: 0 0; }
-  .why-surge[data-in] li:nth-child(1) .why-fig { transition-delay: .6s; }
-  .why-surge[data-in] li:nth-child(2) .why-fig { transition-delay: 1.5s; }
-  .why-surge[data-in] li:nth-child(3) .why-fig { transition-delay: 2.4s; }
-  @media (max-width: 767.98px) { .why-surge[data-in] li .why-fig { transition-delay: 0s; } }
   .why-rows { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
   .why-row { animation: marquee 50s linear infinite; }
   .why-row-rev { animation-direction: reverse; }

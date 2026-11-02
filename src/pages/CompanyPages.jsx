@@ -2,22 +2,40 @@ import { useEffect } from 'react';
 import PageHero from '../components/PageHero.jsx';
 // import About from '../components/About.jsx'; // the About page before the redesign
 import { Team } from '../components/AartechParent.jsx';
-import { AboutHero, Ticker, Values, Journey, LeadershipMotion, TrustedGrid } from '../components/AboutSections.jsx';
+import { AboutHero, Ticker, LeadershipMotion, TrustedGrid } from '../components/AboutSections.jsx';
+// Values and Journey (components/AboutSections.jsx) and the FAQ are kept in the codebase but left off About (About wireframe)
 import Equation from '../components/Equation.jsx';
 import Trust from '../components/Trust.jsx';
 import Testimonials from '../components/Testimonials.jsx';
-import FAQ from '../components/home/FAQ.jsx';
 import Process from '../components/Process.jsx';
 import Contact from '../components/Contact.jsx';
 import ContactHero from '../components/ContactHero.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Button from '../components/ui/Button.jsx';
-import { Section, Wrap } from '../components/ui/Layout.jsx';
+import Rail from '../components/ui/Rail.jsx';
+import { Section, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 
-// Laid out as the About content brief (24 Oct 2026): hero with the vision and mission, the ticker, Our values, Our Journey, our name,
-// Our Leadership, Partnered with, Testimonials, FAQ.
-// The menus link into it at #values, #trademark, #name, #leadership, #trusted, #testimonials and #faq.
+// Laid out as the About wireframe (docs/page-wireframes/about.html): hero (who we are, team photo), the ticker on its red
+// belt, our name (Farad + Paradigm), Our Specialists, Partnered with, then a closing band to Contact.
+// The menus link into it at #trademark, #name, #leadership (Our Specialists) and #trusted.
+
+/** A navy band that ends a page on one button (About and Contact wireframes). */
+export function ClosingBand({ eyebrow, title, text, to = '/contact', button = 'Contact us' }) {
+  return (
+    <Section data-theme="dark" className="bg-surface-panel text-white">
+      <Wrap className="flex flex-wrap items-center justify-between gap-8">
+        <div>
+          <span className="font-mono text-[11.5px] tracking-[.16em] text-[#5CC4F4] uppercase">{eyebrow}</span>
+          <h2 className={`${titleClass} mt-2 max-w-[800px] text-white`}>{title}</h2>
+          <Rail short />
+          {text && <p className="mt-5 mb-0 max-w-[600px] text-[clamp(1rem,1.3vw,1.1rem)] leading-[1.6] text-white/75">{text}</p>}
+        </div>
+        <Button to={to} variant="accent" arrow lean>{button}</Button>
+      </Wrap>
+    </Section>
+  );
+}
 export function AboutPage() {
   // Marks the page so index.css can justify its paragraphs (.page-about) without touching the shared sections
   // (Testimonials, FAQ, Our Name) where they appear on the home page
@@ -29,16 +47,17 @@ export function AboutPage() {
     <>
       <AboutHero />
       <Ticker />
-      <Values />
-      <Journey />
-      {/* The Our Name and Testimonials pages are hidden, so their sections live here */}
+      {/* Our name: Farad + Paradigm (the Our Name page is hidden, so it lives here) */}
       <Equation />
-      <Team index={null} eyebrow={null} title="Our" bold="Leadership" />
+      {/* Our Specialists (was Our Leadership); #leadership stays the anchor */}
+      <Team index={null} eyebrow="The people behind it" title="Our" bold="Specialists" />
       <LeadershipMotion />
       <TrustedGrid />
-      <Testimonials />
-      {/* The questions people ask first (moved here from the home page) */}
-      <FAQ />
+      <ClosingBand
+        eyebrow="Work with us"
+        title="Tell us about your application."
+        text="Share your energy storage pain point. Our team dives deep into your application and builds the right solution."
+      />
       {/* Before the redesign; kept for reference:
       <PageHero eyebrow="About Us" title="A decade of energy storage," bold="one clear focus." />
       <About headless />
@@ -133,12 +152,41 @@ export function NewsPage() {
   );
 }
 
+// After you send: three steps, so people know what to expect (Contact wireframe; wording to be confirmed by the team)
+const NEXT_STEPS = [
+  { title: 'We read your requirement', text: 'The application, the load and the conditions it runs in.' },
+  { title: 'An engineer gets in touch', text: 'By phone or email, to fill in what the form could not ask.' },
+  { title: 'You receive a proposal', text: 'A configuration from storage devices, applications and converters, sized to the need.' },
+];
+
+function WhatNext() {
+  return (
+    <Section aria-labelledby="next-title" className="bg-surface">
+      <Wrap>
+        <span className="font-mono text-[11.5px] tracking-[.16em] text-link uppercase">After you send</span>
+        <h2 id="next-title" className={`${titleClass} mt-2`}>What happens next</h2>
+        <Rail short />
+        <ol className="m-0 mt-10 grid list-none grid-cols-3 gap-6 p-0 max-md:grid-cols-1">
+          {NEXT_STEPS.map((s, i) => (
+            <Reveal as="li" key={s.title} delay={i} className="relative border bg-surface-raised p-7 before:absolute before:top-0 before:left-0 before:h-1 before:w-12 before:bg-brand-cyan">
+              <b className="font-mono text-sm font-medium tracking-[.12em] text-link">0{i + 1}</b>
+              <h3 className="mt-3 mb-2 text-[1.3rem] leading-tight italic">{s.title}</h3>
+              <p className="m-0 text-[15px] leading-[1.6] text-muted">{s.text}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </Wrap>
+    </Section>
+  );
+}
+
 // The Contact page, animated in the About page's style (components/ContactHero.jsx, and the `animated` card)
 export function ContactPage() {
   return (
     <>
       <ContactHero />
       <Contact headless animated />
+      <WhatNext />
     </>
   );
 }

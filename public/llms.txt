@@ -8,7 +8,7 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 
 ## Products
 
-- [All products](%SITE_URL%/products): power modules and ultracapacitors, grouped by family; every model has its own page at /products/<model-slug>
+- [Offering](%SITE_URL%/products): C&I battery energy storage (BESS) and EV Power Converters, with filters and a shortlist; every model has its own page at /products/<model-slug>
 - [Faradigm® Ultracapacitors](%SITE_URL%/products/faradigm-ultracapacitors): low cost, prismatic, aqueous electrolyte ultracapacitors with one of the lowest ESR in the industry
 - [Other Ultracapacitor OEMs](%SITE_URL%/products/oem-ultracapacitors): OEM ultracapacitors integrated case by case
 

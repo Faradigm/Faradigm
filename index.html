@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Faradigm® | Direct Current Specialist: Energy Storage &amp; Power Converters</title>
-<meta name="description" content="Faradigm®, the direct current specialist: ultracapacitors, BESS, energy storage systems and DC power converters, made in India. Trusted by DRDO labs.">
+<meta name="description" content="Faradigm®, the direct current specialist: C&amp;I battery energy storage (BESS), EV charging power converters and ultracapacitors, made in India.">
 <meta name="theme-color" content="#03022F">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="%SITE_URL%/">
@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <!-- Link previews (WhatsApp, LinkedIn, X...). Each page updates the title, description and URL (src/lib/seo.js). -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Faradigm® Ultracapacitors">
+<meta property="og:site_name" content="Faradigm®">
 <meta property="og:locale" content="en_IN">
 <meta property="og:title" content="Faradigm® | Direct Current Specialist: Energy Storage &amp; Power Converters">
-<meta property="og:description" content="One specialist for the whole DC chain: energy storage devices, energy storage applications and power converters. Made in India, trusted by DRDO labs.">
+<meta property="og:description" content="Faradigm®, the direct current specialist: C&amp;I battery energy storage (BESS), EV charging power converters and ultracapacitors, made in India.">
 <meta property="og:url" content="%SITE_URL%/">
 <meta property="og:image" content="%SITE_URL%/og-faradigm.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,13 +23,24 @@
 <meta property="og:image:alt" content="Faradigm® logo: Direct current specialist. Energy storage devices, energy storage applications and power converters, made in India">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Faradigm® | Direct Current Specialist: Energy Storage &amp; Power Converters">
-<meta name="twitter:description" content="One specialist for the whole DC chain: energy storage devices, energy storage applications and power converters. Made in India.">
+<meta name="twitter:description" content="Faradigm®, the direct current specialist: C&amp;I battery energy storage (BESS), EV charging power converters and ultracapacitors, made in India.">
 <meta name="twitter:image" content="%SITE_URL%/og-faradigm.jpg">
 <!-- Who we are, for search engines -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
+  "@graph": [
+  {
+  "@type": "WebSite",
+  "@id": "%SITE_URL%/#website",
+  "url": "%SITE_URL%/",
+  "name": "Faradigm®",
+  "inLanguage": "en-IN",
+  "publisher": { "@id": "%SITE_URL%/#organization" }
+  },
+  {
   "@type": "Organization",
+  "@id": "%SITE_URL%/#organization",
   "name": "Faradigm Ultracapacitors Pvt. Ltd.",
   "alternateName": "Faradigm®",
   "url": "%SITE_URL%/",
@@ -37,10 +48,18 @@
   "image": "%SITE_URL%/og-faradigm.jpg",
   "slogan": "Direct Current Specialist",
   "description": "Direct current specialist, made in India: energy storage devices (ultracapacitors, supercapacitor banks, BESS), energy storage applications (engine starting systems, ultracapacitor energy storage systems) and power converters (AC-DC and DC-DC power modules up to 1500 V, DC power supplies, IGBT rectifiers).",
-  "knowsAbout": ["Direct current power", "Energy storage", "Ultracapacitors", "Supercapacitors", "Battery energy storage systems", "Engine starting systems", "DC power supplies", "Power converters", "AC-DC power conversion", "DC-DC power conversion", "EV charging power modules", "IGBT rectifiers"],
+  "knowsAbout": ["Direct current power", "Energy storage", "C&I energy storage", "Peak shaving", "Ultracapacitors", "Supercapacitors", "Battery energy storage systems", "Engine starting systems", "DC power supplies", "Power converters", "AC-DC power conversion", "DC-DC power conversion", "EV charging power modules", "IGBT rectifiers"],
   "foundingDate": "2017",
   "email": "info@faradigm.com",
   "telephone": "+91-9893021884",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "sales",
+    "email": "info@faradigm.com",
+    "telephone": "+91-9893021884",
+    "areaServed": "IN",
+    "availableLanguage": ["en", "hi"]
+  },
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar",
@@ -63,6 +82,8 @@
     "hasMap": "https://www.google.com/maps?cid=1936173148137818305"
   },
   "parentOrganization": { "@type": "Organization", "name": "Aartech Solonics Limited", "url": "https://aartechsolonics.com" }
+  }
+  ]
 }
 </script>
 <!-- Product photos uploaded through the admin come from Cloudinary: open the connection early -->

@@ -1,45 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import heroBg from '../../assets/hero-bg.webp';
-import heroBgSmall from '../../assets/hero-bg-sm.webp';
-import { filmScenes } from '../../data/content.js';
 import { introOut, onIntroOut } from '../../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE } from '../../lib/motion.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
 import { INDUSTRY_RANGES } from '../../data/industries.js';
 
-// The film pictures (each downloaded only when its scene comes up), as in the earlier hero
-const films = import.meta.glob('../../assets/film/*.webp', { eager: true, query: '?url', import: 'default' });
-const film = (name) => films[`../../assets/film/${name}.webp`];
-const SCENES = filmScenes.map((s) => ({
-  ...s,
-  large: s.img ? film(s.img) : heroBg,
-  small: s.img ? film(`${s.img}-sm`) : heroBgSmall,
-}));
-const SCENE_MS = 5200;
-const RANGE_MS = 5000; // the C&I / EV strip moves its highlight on every 5 s
+const RANGE_MS = 5000; // the highlighted range (and its photo) moves on every 5 s
 
 /**
- * The C&I / EV strip under the hero buttons (from the Home wireframe): each name opens the Industries page on that
- * range. The highlighted one is white, with a cyan timer line along its top; it moves on every 5 s, and ‹ › step
- * it by hand (which restarts the timer). Reduced motion: no timer, the highlight stays put until stepped.
+ * The C&I / EV strip under the hero buttons (Home wireframe): each name opens the Industries page on that range.
+ * The highlighted one is white, with a cyan timer line along its top; ‹ › step it by hand. `at` and `tick` live in
+ * the hero, because the highlighted range also sets the photo behind it.
  */
-function RangeStrip({ running }) {
-  const [[at, tick], setAt] = useState([0, 0]);
-  const n = INDUSTRY_RANGES.length;
-  const step = (d) => setAt(([i, t]) => [(i + d + n) % n, t + 1]);
-  useEffect(() => {
-    if (!running || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setTimeout(() => step(1), RANGE_MS);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [at, tick, running]);
+function RangeStrip({ at, tick, running, onStep }) {
   const btn = 'grid size-[42px] flex-none cursor-pointer place-items-center self-center rounded-full border border-white/35 bg-[rgba(3,2,47,.5)] text-xl leading-none text-white transition-colors duration-200 hover:border-brand-cyan hover:bg-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] max-sm:size-[34px] max-sm:text-[17px]';
-
   return (
     <nav data-m="rise" aria-label="Industries" className="mt-11 flex max-w-[620px] items-stretch border-t border-white/25 will-change-transform max-sm:mt-8">
-      <button type="button" aria-label="Previous range" onClick={() => step(-1)} className={`${btn} mt-2.5 mr-[18px] max-sm:mr-2`}>‹</button>
+      <button type="button" aria-label="Previous range" onClick={() => onStep(-1)} className={`${btn} mt-2.5 mr-[18px] max-sm:mr-2`}>‹</button>
       <ol className="m-0 flex min-w-0 flex-1 list-none p-0">
         {INDUSTRY_RANGES.map((r, i) => {
           const on = i === at;
@@ -59,7 +37,7 @@ function RangeStrip({ running }) {
           );
         })}
       </ol>
-      <button type="button" aria-label="Next range" onClick={() => step(1)} className={`${btn} mt-2.5 ml-2 max-sm:ml-1.5`}>›</button>
+      <button type="button" aria-label="Next range" onClick={() => onStep(1)} className={`${btn} mt-2.5 ml-2 max-sm:ml-1.5`}>›</button>
     </nav>
   );
 }
@@ -72,18 +50,20 @@ const letters = (text, glow = false) => [...text].map((c, i) => (
 ));
 
 /**
- * The home hero as a motion piece. Pictures of where FaraDigm works are wiped in one after another along a slanted
- * edge (the logo's lean) behind a red-and-cyan streak, each pushing in slowly. As the opening intro uncovers the page,
- * the headline letters spin up out of a blur one by one (the red D and C flash), then the line and the buttons rise in. With a mouse, the picture
- * and the words drift apart in depth. Scrolling away pulls the headline apart letter by letter and sinks the picture.
- * The text is in the page from the start (search engines, reduced motion); only the motion is added.
+ * The home hero (Home wireframe): "Direct Current Specialists.", the line, Offering + Contact, and the C&I / EV strip.
+ * The highlighted range's photo fills the hero behind the navy shade and fades across when the range changes (every
+ * 5 s, or ‹ ›). As the opening intro uncovers the page the headline letters spin up one by one (the red letters
+ * flash), then the rest rises in; with a mouse the photo and the words drift apart in depth; scrolling away pulls the
+ * headline apart and sinks the photo. The text is in the page from the start (search engines, reduced motion).
  */
 export default function NextHero() {
   const root = useRef(null);
-  const [[scene, prev], setScenes] = useState([0, -1]);
+  const [[at, tick], setAt] = useState([0, 0]);
   const [running, setRunning] = useState(false);
+  const n = INDUSTRY_RANGES.length;
+  const step = (d) => setAt(([i, t]) => [(i + d + n) % n, t + 1]);
 
-  // The film starts once the intro uncovers the page (lib/intro.js), and moves on every few seconds
+  // The ranges start turning once the intro uncovers the page (lib/intro.js)
   useEffect(() => {
     if (introOut()) setRunning(true);
     else return onIntroOut(() => setRunning(true));
@@ -91,36 +71,10 @@ export default function NextHero() {
   }, []);
   useEffect(() => {
     if (!running || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setTimeout(() => setScenes(([cur]) => [(cur + 1) % SCENES.length, cur]), SCENE_MS);
+    const t = setTimeout(() => step(1), RANGE_MS);
     return () => clearTimeout(t);
-  }, [scene, running]);
-  // Fetch and decode the next picture ahead of its turn, so its wipe never stalls on a decode
-  useEffect(() => {
-    const img = new Image();
-    img.src = SCENES[(scene + 1) % SCENES.length].large;
-    img.decode?.().catch(() => {});
-  }, [scene]);
-
-  // Each new picture: wiped in along a slanted edge behind a streak, pushing in slowly
-  useGSAP(() => {
-    if (prev < 0) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const q = gsap.utils.selector(root);
-    {
-      const [layer] = q(`[data-scene="${scene}"]`);
-      if (!layer) return;
-      // The wipe moves layers instead of re-cutting the picture each frame (a clip-path repaints the whole screen
-      // every frame): a window slanted at the logo's lean slides in from the right while its contents slide back
-      // by the same amount, so the picture stays put and only the slanted edge sweeps across
-      const [win, inner] = [layer.firstElementChild, layer.firstElementChild.firstElementChild];
-      gsap.timeline()
-        .fromTo(win, { xPercent: 100, skewX: -18 }, { xPercent: 0, duration: 1.3, ease: 'expo.inOut', clearProps: 'transform' }, 0)
-        .fromTo(inner, { xPercent: -100, skewX: 18 }, { xPercent: 0, duration: 1.3, ease: 'expo.inOut', clearProps: 'transform' }, 0)
-        .fromTo(layer.querySelector('img'), { scale: 1.25 }, { scale: 1.08, duration: SCENE_MS / 1000 + 1, ease: 'power1.out' }, 0)
-        .fromTo(q('[data-m=streak]'), { xPercent: 260, autoAlpha: 1 }, { xPercent: -260, duration: 1.3, ease: 'expo.inOut' }, 0)
-        .set(q('[data-m=streak]'), { autoAlpha: 0 });
-    }
-  }, { scope: root, dependencies: [scene] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at, tick, running]);
 
   // Entrance, depth on the mouse, and the scroll-away
   useGSAP(() => {
@@ -172,52 +126,42 @@ export default function NextHero() {
   }, { scope: root });
 
   return (
-    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm at work" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-sm:pt-[100px]">
-      {/* The pictures: the current one wipes in over the one before (only those two are in the page) */}
+    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I and EV" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-sm:pt-[100px]">
+      {/* One photo per range, stacked; the highlighted range's photo shows and the other fades out */}
       <div aria-hidden="true" data-m="stage" className="absolute inset-x-0 top-[76px] bottom-0 -z-20 overflow-hidden will-change-transform">
         <div data-m="depth" className="absolute -inset-10 will-change-transform">
-          {SCENES.map((sc, i) => (i !== scene && i !== prev ? null : (
-            <div key={sc.id} data-scene={i} className="absolute inset-0 overflow-hidden" style={{ zIndex: i === scene ? 2 : 1 }}>
-              {/* The wipe's window and its contents (180% of the stage wide, the picture box in the middle 100%) */}
-              <div className="absolute inset-y-0 -right-[40%] -left-[40%] overflow-hidden will-change-transform">
-              <div className="absolute inset-0 will-change-transform">
-              <div className="absolute inset-y-0 right-[22.2222%] left-[22.2222%]">
-              <img
-                src={sc.large}
-                srcSet={`${sc.small} 960w, ${sc.large} 1920w`}
-                sizes="100vw"
-                alt=""
-                decoding="async"
-                fetchPriority={i === 0 ? 'high' : 'low'}
-                className="size-full scale-[1.08] object-cover will-change-transform"
-                style={sc.focus ? { objectPosition: sc.focus } : undefined}
-              />
-              </div>
-              </div>
-              </div>
-            </div>
-          )))}
-          {/* The streak that rides the wipe's edge */}
-          <i data-m="streak" className="invisible absolute inset-y-0 left-1/2 z-[3] w-[18%] -skew-x-[18deg] bg-[linear-gradient(90deg,transparent,rgba(185,6,11,.45)_35%,rgba(92,196,244,.5)_65%,transparent)] opacity-0" />
+          {INDUSTRY_RANGES.map((r, i) => (
+            <img
+              key={r.id}
+              src={r.hero.src}
+              srcSet={r.hero.srcSet}
+              sizes="100vw"
+              alt=""
+              width={r.hero.w}
+              height={r.hero.h}
+              decoding="async"
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[1200ms,6000ms] ease-[cubic-bezier(.2,.7,.2,1),linear] motion-reduce:transition-none ${i === at ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}
+              style={r.hero.focus ? { objectPosition: r.hero.focus } : undefined}
+            />
+          ))}
         </div>
       </div>
-      {/* Darkens the pictures on the way in and as the page scrolls away */}
+      {/* Darkens the photos on the way in and as the page scrolls away */}
       <div aria-hidden="true" data-m="sink" className="pointer-events-none absolute inset-0 -z-10 bg-[#03022F] opacity-0 will-change-[opacity]" />
-      {/* Shade: about half its first depth, so the pictures show through a light haze, deeper behind the words; a fine
-          grid over it */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,2,47,.5)_0%,rgba(3,2,47,.36)_40%,rgba(3,2,47,.08)_100%),linear-gradient(0deg,rgba(3,2,47,.48),rgba(3,2,47,0)_55%)] max-md:bg-[linear-gradient(90deg,rgba(3,2,47,.47),rgba(3,2,47,.33)),linear-gradient(0deg,rgba(3,2,47,.48),rgba(3,2,47,0)_60%)]" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:56px_56px] [mask-image:linear-gradient(90deg,#000,transparent_70%)]" />
+      {/* The navy shade: deep behind the words on the left and along the bottom, thinner on the right */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,2,47,.84),rgba(3,2,47,.5)_45%,rgba(3,2,47,.12)),linear-gradient(0deg,rgba(3,2,47,.8),rgba(3,2,47,0)_55%)] max-md:bg-[linear-gradient(90deg,rgba(3,2,47,.75),rgba(3,2,47,.5)),linear-gradient(0deg,rgba(3,2,47,.8),rgba(3,2,47,0)_60%)]" />
 
-      <Wrap className="relative pb-[clamp(72px,9vw,110px)]">
+      <Wrap className="relative pb-[clamp(56px,7vw,96px)]">
         <div data-m="words" className="max-w-[820px] will-change-transform">
           {/* Shown in capitals; the text itself is sentence case for search engines and screen readers */}
-          <h1 aria-label="Direct current specialist." className="mb-7 font-hero text-[clamp(2.8rem,7.2vw,6.6rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.4rem]">
+          <h1 aria-label="Direct current specialists." className="mb-7 font-hero text-[clamp(2.8rem,7.2vw,6.6rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.4rem]">
             <span aria-hidden="true" className="block whitespace-nowrap">
               <span className="text-brand-red">{letters('D', true)}</span>{letters('irect')}{' '}
               <span className="text-brand-red">{letters('C', true)}</span>{letters('urrent')}
-            </span>
+            </span>{' '}
             <span aria-hidden="true" className="block whitespace-nowrap">
-              <span className="text-brand-red">{letters('Specialist', true)}</span><span className="text-brand-cyan">{letters('.')}</span>
+              <span className="text-brand-red">{letters('Specialists', true)}</span><span className="text-brand-cyan">{letters('.')}</span>
             </span>
           </h1>
           {/* The brand rail, as the logo draws it (components/ui/Rail.jsx): line, + node, the logo's open gap with a
@@ -233,17 +177,12 @@ export default function NextHero() {
             One domain. End-to-end expertise. Limitless possibilities.
           </p>
           <div data-m="rise" className="flex flex-wrap gap-4 will-change-transform">
-            <Button to="/products" arrow lean className="max-sm:flex-auto">Explore Offering</Button>
-            <Button to="/contact" variant="secondary" lean className="max-sm:flex-auto">Contact Us</Button>
+            <Button to="/products" arrow lean className="max-sm:flex-auto">Offering</Button>
+            <Button to="/contact" variant="secondary" arrow lean className="max-sm:flex-auto">Contact</Button>
           </div>
-          <RangeStrip running={running} />
+          <RangeStrip at={at} tick={tick} running={running} onStep={step} />
         </div>
-
       </Wrap>
-      <a href="#trusted" aria-label="Scroll to the next section" className="hero-cue absolute bottom-6 left-1/2 z-10 -translate-x-1/2 max-md:hidden">
-        <span className="font-mono text-[10px] tracking-[.24em] text-white/60 uppercase">Scroll</span>
-        <i aria-hidden="true" />
-      </a>
     </section>
   );
 }

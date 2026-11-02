@@ -72,6 +72,16 @@ function fill(shell, { html, head }) {
   meta('og:url', head.url);
   meta('robots', head.robots);
   out = out.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${attr(head.url)}$2`);
+  // The page's own share image (a product's photo), else index.html's
+  if (head.image) {
+    meta('og:image', head.image);
+    meta('twitter:image', head.image);
+    // index.html's size and alt describe its own image, not this one
+    out = out.replace(/\s*<meta property="og:image:(?:width|height|alt)" content="[^"]*">/g, '');
+  }
+  // The page's structured data (src/lib/seo.js): breadcrumb, the page, and a Product or ItemList where there is one
+  if (head.ld) out = out.replace('</head>', () => `<script type="application/ld+json" id="page-ld">${head.ld}</script>
+</head>`);
   return out;
 }
 

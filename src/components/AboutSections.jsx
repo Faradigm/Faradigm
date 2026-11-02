@@ -74,6 +74,7 @@ const scramble = (el, delay = 0) => gsap.to(el, { scrambleText: { text: el.textC
 export function AboutHero() {
   useSeo({
     title: 'About Us: The DC Specialist Since 2017',
+    schema: { pageType: 'AboutPage' },
     description: 'Since 2017, FaraDigm® has grown into an integrated DC player: energy storage, power converters and defence equipment. A 100% subsidiary of Aartech Solonics Ltd.',
   });
   const root = useRef(null);

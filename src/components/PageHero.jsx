@@ -29,13 +29,14 @@ function Traces() {
 /**
  * Title band for inner pages: eyebrow, headline, rail, lede. It sits on the same white as the
  * header, so the logo never sits on a mismatched background. Also sets the page's title (`seoTitle`, else the
- * headline), description (the `description` prop, else the lede) and canonical URL.
+ * headline), description (the `description` prop, else the lede) and canonical URL; `image`, `crumb` and `schema`
+ * go to useSeo as they are (the share image, the breadcrumb name and extra structured data).
  */
-export default function PageHero({ eyebrow, title, bold, description, seoTitle, noindex, children }) {
+export default function PageHero({ eyebrow, title, bold, description, seoTitle, noindex, image, crumb, schema, children }) {
   const heading = `${title} ${bold || ''}`.trim();
   const lede = Children.toArray(children).filter((c) => typeof c === 'string').join(' ');
   // The browser-tab / search title: `seoTitle`, else the headline without its closing full stop
-  useSeo({ title: seoTitle || heading.replace(/\.$/, ''), description: description || lede || undefined, noindex });
+  useSeo({ title: seoTitle || heading.replace(/\.$/, ''), description: description || lede || undefined, noindex, image, crumb, schema });
   return (
     <section className="relative overflow-hidden border-b bg-surface pt-[128px] pb-[clamp(40px,5vw,64px)] max-sm:pt-[108px]">
       <div

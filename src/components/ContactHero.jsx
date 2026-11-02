@@ -39,7 +39,7 @@ const letters = (text) =>
  * and the lede sharpen in. With a mouse, a soft light follows the pointer across the band.
  */
 export default function ContactHero() {
-  useSeo({ title: 'Contact Us: Enquiries & Quotes', description: 'Contact FaraDigm® about energy storage, power converters or a custom DC configuration: a pain point, an OEM requirement or a partnership idea.' });
+  useSeo({ title: 'Contact Us: Enquiries & Quotes', schema: { pageType: 'ContactPage' }, description: 'Contact FaraDigm® about energy storage, power converters or a custom DC configuration: a pain point, an OEM requirement or a partnership idea.' });
   const root = useRef(null);
 
   useGSAP(() => {
@@ -128,6 +128,11 @@ export default function ContactHero() {
           </h1>
           <div data-m="copy"><Rail short /></div>
           <p data-m="copy" className="mt-5 mb-0 max-w-[720px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">{LEDE}</p>
+          {/* The office days, as a small badge */}
+          <span data-m="copy" className="mt-6 inline-flex items-center gap-2.5 border border-white/25 bg-white/5 px-3.5 py-2 font-mono text-xs tracking-[.12em] text-white/85 uppercase">
+            <i aria-hidden="true" className="size-2 rounded-full bg-[#1FB978]" />
+            Office open · Mon–Sat
+          </span>
         </div>
       </Wrap>
     </section>

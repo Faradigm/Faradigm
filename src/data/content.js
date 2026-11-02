@@ -99,19 +99,20 @@ export const areas = [
   },
 ].map((a) => ({ ...a, items: a.items.map((p) => ({ to: enquire(p.name), ...p })) }));
 
-// The home page "Why FaraDigm" section: three reasons to choose FaraDigm (titles are shown in capitals by CSS)
+// The home page "Why FaraDigm" section: three reasons covering the five value propositions (Home wireframe; titles
+// are shown in capitals by CSS). `label` names the propositions each one covers.
 export const whyProof = [
   {
-    id: 'core', title: 'DC to the core',
-    text: 'Deep DC expertise runs through everything we build, from conversion to storage to application.',
+    id: 'know', label: 'Knowledge · Experience', title: 'We know DC.',
+    text: 'DC is all we do. Since 2017, that focus has earned Indian Army qualification and field proof from the Himalayas to Rajasthan.',
   },
   {
-    id: 'partner', title: 'One partner, every link',
-    text: 'We design and build the entire power chain ourselves, so there are no hand-offs and one team answers for the result.',
+    id: 'shape', label: 'Innovation · Customization', title: 'We shape it to you.',
+    text: 'We start from your requirement, not from the shelf. That thinking gave us patented mobile DC power and, with IIT Bombay, an ultracapacitor-powered lift.',
   },
   {
-    id: 'handcrafted', title: 'Handcrafted. Never off-the-shelf.',
-    text: 'Every solution is measured to your requirement and backed by support long after delivery.',
+    id: 'build', label: 'Manufacturing', title: 'We build it ourselves.',
+    text: 'Engineered in Narmadapuram, the entire power chain is designed and built by us, so one team answers for the result long after delivery.',
   },
 ];
 
@@ -255,7 +256,7 @@ export const footerColumns = [
   ],
   [
     { to: '/about', label: 'About Us' },
-    { to: '/about#leadership', label: 'Leadership' },
+    { to: '/about#leadership', label: 'Our Specialists' },
     { to: '/contact', label: 'Career' },
   ],
 ];

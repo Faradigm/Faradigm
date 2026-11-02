@@ -36,15 +36,82 @@ const clamp = (text) => {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.–-]+$/, '')}…`;
 };
 
-/** The head values for one page: title, description (about 160 characters at most), canonical URL and robots. */
-function headFor({ title, description, fullTitle, noindex }, pathname) {
-  return {
+const ORIGIN = import.meta.env.VITE_SITE_URL || '';
+// The Organization in index.html's structured data; every page's graph points at it instead of repeating it
+export const ORG = { '@id': `${ORIGIN}/#organization` };
+const absolute = (src) => (src && src.startsWith('/') ? `${ORIGIN}${src}` : src);
+
+// The breadcrumb parent of a page: product, category and case study pages sit under the Offering page
+const parentOf = (pathname) => (/^\/(products|work)\/./.test(pathname) ? { name: 'Offering', path: '/products' } : null);
+
+/**
+ * The page's structured data (schema.org JSON-LD): a breadcrumb trail on every page but the home page, the
+ * WebPage itself, and whatever the page adds (`schema`: a Product, an ItemList...). Returned as one @graph.
+ */
+function graphFor({ name, description, url, image, schema }, pathname) {
+  const graph = [];
+  if (pathname !== '/') {
+    const parent = parentOf(pathname);
+    const trail = [{ name: 'Home', path: '/' }, ...(parent ? [parent] : []), { name, path: null }];
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: trail.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.name,
+        item: c.path ? `${ORIGIN}${c.path === '/' ? '/' : c.path}` : url,
+      })),
+    });
+  }
+  graph.push({
+    '@type': schema?.pageType || 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name,
+    description,
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': `${ORIGIN}/#website` },
+    about: ORG,
+    ...(image ? { primaryImageOfPage: { '@type': 'ImageObject', url: image } } : {}),
+    ...(pathname !== '/' ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),
+  });
+  for (const item of schema?.items || []) graph.push(item);
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+/**
+ * The head values for one page: title, description (about 160 characters at most), canonical URL, robots,
+ * the share image (link previews) and the structured data.
+ */
+function headFor({ title, description, fullTitle, noindex, image, crumb, schema }, pathname) {
+  const head = {
     title: fullTitle || (title ? `${title} | ${SITE}` : SITE),
     // At build time there is no index.html to read the default from; scripts/prerender.mjs keeps the shell's own
     description: clamp(description || DEFAULT_DESCRIPTION),
-    url: `${import.meta.env.VITE_SITE_URL}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`,
+    url: `${ORIGIN}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`,
     robots: noindex ? 'noindex, follow' : 'index, follow',
+    image: absolute(image) || null,
   };
+  // The breadcrumb name: `crumb`, else the title up to its colon ("Industries: C&I ..." -> "Industries")
+  const name = crumb || (title || '').split(':')[0].trim() || SITE;
+  if (!noindex) head.ld = JSON.stringify(graphFor({ name, description: head.description, url: head.url, image: head.image, schema }, pathname)).replace(/</g, '\\u003c');
+  return head;
+}
+
+// The share image in index.html, restored on pages that don't give their own
+const DEFAULT_IMAGE = isBrowser ? document.querySelector('meta[property="og:image"]')?.content || '' : '';
+
+function setLd(json) {
+  let el = document.getElementById('page-ld');
+  if (!json) return el?.remove();
+  if (!el) {
+    el = document.createElement('script');
+    el.type = 'application/ld+json';
+    el.id = 'page-ld';
+    document.head.appendChild(el);
+  }
+  el.textContent = json;
 }
 
 // Pre-rendering (scripts/prerender.mjs) runs no effects, so the page's head is recorded during render instead
@@ -60,11 +127,13 @@ export const takeSsrHead = () => {
  * Twitter tags that search engines and link previews read. `title` is the page's own name; the site
  * name is appended. The canonical is the path without query or hash, so ?product= links don't compete.
  */
-export default function useSeo({ title, description, fullTitle, noindex = false } = {}) {
+export default function useSeo({ title, description, fullTitle, noindex = false, image, crumb, schema } = {}) {
   const { pathname } = useLocation();
-  if (!isBrowser) ssrHead = headFor({ title, description, fullTitle, noindex }, pathname);
+  const options = { title, description, fullTitle, noindex, image, crumb, schema };
+  if (!isBrowser) ssrHead = headFor(options, pathname);
+  const key = JSON.stringify(options);
   useEffect(() => {
-    const head = headFor({ title, description, fullTitle, noindex }, pathname);
+    const head = headFor(options, pathname);
     document.title = head.title;
     setMeta('name', 'description', head.description);
     setMeta('property', 'og:title', head.title);
@@ -74,5 +143,10 @@ export default function useSeo({ title, description, fullTitle, noindex = false 
     setMeta('name', 'twitter:description', head.description);
     setCanonical(head.url);
     setMeta('name', 'robots', head.robots);
-  }, [title, description, fullTitle, noindex, pathname]);
+    setMeta('property', 'og:image', head.image || DEFAULT_IMAGE);
+    setMeta('name', 'twitter:image', head.image || DEFAULT_IMAGE);
+    setLd(head.ld);
+    // `key` stands for every option (schema is an object, rebuilt on each render)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, pathname]);
 }

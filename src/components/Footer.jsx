@@ -9,7 +9,8 @@ const link = 'hover:text-ink';
 // The works on a map, always shown: a picture of OpenStreetMap saved with the site (public/map/office-map.webp,
 // centred on the Mohasa-Babai Industrial Area at 22.7669 N, 77.8325 E), so nothing loads from a map service and no
 // cookies are set (the Privacy Policy promises visitors none). The pin marks the centre; a click opens Google Maps.
-function OfficeMap() {
+// Also used beside the contact details on the Contact page (components/Contact.jsx)
+export function OfficeMap() {
   return (
     <a
       href={site.mapsHref}
@@ -71,8 +72,9 @@ export default function Footer() {
               </p>
               <p className="mt-0 mb-3.5">
                 <span className={label}>Contact</span>
-                <a href={site.phoneHref} className={link}>{site.phonePlain}</a><br />
-                <a href={`mailto:${site.email}`} className={link}>{site.email}</a>
+                {/* Block links with a little height, so each is an easy tap target on phones */}
+                <a href={site.phoneHref} className={`${link} block py-1`}>{site.phonePlain}</a>
+                <a href={`mailto:${site.email}`} className={`${link} block py-1`}>{site.email}</a>
               </p>
               {socials.length > 0 && (
                 <ul className="flex gap-2.5">

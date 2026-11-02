@@ -393,7 +393,11 @@ function Catalogue() {
           <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
             <div>
               <span className="font-mono text-[11.5px] tracking-[.16em] text-[#5CC4F4] uppercase">Our products</span>
-              <h1 className={cn(titleClass, 'mt-2 text-white')}>OFFERINGS</h1>
+              <h1 className={cn(titleClass, 'mt-2 text-white')}>
+                OFFERINGS
+                {/* What the range is, for readers and search engines alike */}
+                <span className="mt-3 block font-mono text-[clamp(.8rem,1.2vw,.95rem)] font-medium tracking-[.14em] text-[#5CC4F4] not-italic">BESS · EV power converters</span>
+              </h1>
               <Rail short />
               <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-end expertise. Limitless possibilities.</p>
             </div>
@@ -444,7 +448,7 @@ function Catalogue() {
             <div className="flex items-center justify-between border-b bg-surface-alt px-5 py-4">
               <div>
                 <span className="block text-[13px] text-muted">{current.name} · {shown.length} items</span>
-                <h3 className="m-0 font-mono text-xs font-medium tracking-[.16em] text-heading uppercase not-italic">Filters</h3>
+                <h2 className="m-0 font-mono text-xs font-medium tracking-[.16em] text-heading uppercase not-italic">Filters</h2>
               </div>
               <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="cursor-pointer rounded-control border border-line-control px-3 py-1 font-mono text-xs tracking-[.08em] text-heading uppercase lg:hidden">
                 {open ? 'Hide' : 'Show'}
@@ -536,6 +540,7 @@ export function ProductsShowcasePage() {
   useSeo({
     title: 'Offering: BESS & EV Power Converters',
     description: 'FaraDigm® offerings: C&I battery energy storage systems (BESS) and EV Power Converters from 20 kW to 100 kW. Filter, shortlist and ask for a quote.',
+    schema: { pageType: 'CollectionPage' },
   });
   return (
     <>

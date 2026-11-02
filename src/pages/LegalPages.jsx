@@ -40,7 +40,7 @@ function LegalDoc({ summary, sections }) {
 export function PrivacyPage() {
   return (
     <>
-      <PageHero eyebrow="Legal" title="Privacy" bold="policy.">
+      <PageHero eyebrow="Legal" title="Privacy" bold="policy." seoTitle="Privacy Policy: How We Use Your Data">
         What this website collects when you use it, why, who handles it, and how to have it corrected or deleted.
       </PageHero>
       <LegalDoc
@@ -119,7 +119,7 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <>
-      <PageHero eyebrow="Legal" title="Terms of" bold="service.">
+      <PageHero eyebrow="Legal" title="Terms of" bold="service." seoTitle="Terms of Service: Using This Website">
         The terms that apply when you use this website and the information on it.
       </PageHero>
       <LegalDoc

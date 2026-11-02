@@ -145,6 +145,8 @@ export default function IndustriesPage() {
   useSeo({
     title: 'Industries: C&I Energy Storage & EV Power Converters',
     description: 'FaraDigm for C&I and EV: battery energy storage that shaves peak charges and keeps sites powered, and compact, efficient Power Converters for EV charging.',
+    image: '/industries/ev-range.webp',
+    schema: { pageType: 'CollectionPage' },
   });
   const { productBySlug } = useCatalog();
   const [params, setParams] = useSearchParams();
@@ -175,7 +177,11 @@ export default function IndustriesPage() {
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
         <Wrap>
           <BackLink className="mb-5 max-sm:mb-4" />
-          <h1 className={cn(titleClass, 'text-white')}>INDUSTRIES</h1>
+          {/* The second line says what the page covers, for readers and search engines alike */}
+          <h1 className={cn(titleClass, 'text-white')}>
+            INDUSTRIES
+            <span className="mt-3 block font-mono text-[clamp(.8rem,1.2vw,.95rem)] font-medium tracking-[.14em] text-[#5CC4F4] not-italic">C&amp;I energy storage · EV power converters</span>
+          </h1>
           <Rail short />
         </Wrap>
       </section>

@@ -6,6 +6,7 @@ import { cn } from '../lib/env.js';
 import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes } from '../lib/motion.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import Reveal from './ui/Reveal.jsx';
+import { OfficeMap } from './Footer.jsx';
 import { Section, Wrap } from './ui/Layout.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -16,16 +17,14 @@ const rules = {
 };
 // The requirement box is optional: only the name, organisation and email must be filled in
 const empty = { name: '', organisation: '', email: '', message: '' };
-// The server accepts 4000 characters; the lines added on submit (organisation, area) need a little of that
+// The server accepts 4000 characters; the organisation line added on submit needs a little of that
 const MAX_MESSAGE = 3800;
-const AREAS = ['Battery Back-up', 'Defence', 'Industrial', 'Custom'];
 
 /**
- * The organisation and the area of interest (when one is picked) lead the message, so the team sees them at a glance.
- * The organisation line also keeps the message from ever being empty, which the server requires.
+ * The organisation leads the message, so the team sees it at a glance. It also keeps the message from ever being
+ * empty, which the server requires.
  */
-const compose = (message, organisation, area) =>
-  [`Organisation: ${organisation}`, area && `Area of interest: ${area}`].filter(Boolean).join('\n') + (message ? `\n\n${message}` : '');
+const compose = (message, organisation) => `Organisation: ${organisation}` + (message ? `\n\n${message}` : '');
 
 const whatsappLink = (v) =>
   `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(`New enquiry from Faradigm site\nName: ${v.name}\nEmail: ${v.email}\n${v.message}`)}`;
@@ -112,6 +111,17 @@ function DirectLines({ headless, animated }) {
           </li>
         ))}
       </ul>
+      <p className="mt-5 mb-0 flex items-center gap-2.5 font-mono text-xs tracking-[.1em] text-[#5CC4F4] uppercase">
+        <i aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#1FB978]" />
+        We reply within one working day
+      </p>
+      {/* Contact page: where the works are, with directions */}
+      {headless && (
+        <div className="mt-6">
+          <OfficeMap />
+          <a href={site.mapsHref} target="_blank" rel="noopener" className="mt-3 inline-block font-mono text-xs tracking-[.1em] text-white/80 uppercase no-underline hover:text-white hover:underline">Get directions ↗</a>
+        </div>
+      )}
     </aside>
   );
 }
@@ -119,7 +129,7 @@ function DirectLines({ headless, animated }) {
 /**
  * The enquiry card. `animated` (the Contact page) adds motion in the About page's style: the card opens from the
  * top as it comes into view, the label decodes, the contact rows slide in as their icons draw on, the fields
- * and area chips rise in turn; a line of current runs under the focused field and along a hovered contact row,
+ * rise in turn; a line of current runs under the focused field and along a hovered contact row,
  * the send button leans towards the pointer and fills with charge on hover, and the reply slides in.
  * Without `animated` (the home page) the card is as before.
  */
@@ -127,7 +137,6 @@ export default function Contact({ headless = false, animated = false }) {
   // Product pages link here with ?product=MODEL to start the message
   const product = useSearchParams()[0].get('product');
   const [values, setValues] = useState(() => (product ? { ...empty, message: `I would like a quote for ${product.slice(0, 60)}. ` } : empty));
-  const [topic, setTopic] = useState('');
   const [errors, setErrors] = useState({}); // field name -> message
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState(null); // { kind: 'ok' | 'error', text, link? }
@@ -147,9 +156,8 @@ export default function Contact({ headless = false, animated = false }) {
         .from(q('[data-m=lede]'), { y: 20, opacity: 0, filter: 'blur(8px)', duration: 0.9, clearProps: 'filter' }, 0.6)
         .from(q('[data-m=line]'), { x: -30, opacity: 0, stagger: 0.1, duration: 0.9 }, 0.7)
         .fromTo(strokes(q('aside')[0]), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: 0.08, duration: 1.2, ease: 'power2.inOut' }, 0.8)
-        .from(q('form h3'), { y: 24, opacity: 0, duration: 0.8 }, 0.6)
-        .from(q('[data-m=field], form fieldset legend'), { y: 30, opacity: 0, stagger: 0.08, duration: 0.9 }, 0.7)
-        .from(q('[data-m=chip]'), { scale: 0.6, opacity: 0, stagger: 0.06, duration: 0.6, ease: 'back.out(2.5)' }, 1)
+        .from(q('form h2'), { y: 24, opacity: 0, duration: 0.8 }, 0.6)
+        .from(q('[data-m=field]'), { y: 30, opacity: 0, stagger: 0.08, duration: 0.9 }, 0.7)
         .from(q('[data-m=send]'), { y: 20, opacity: 0, duration: 0.8 }, 1.2);
       // Plays once the card is in view and the opening intro has uncovered the page (on a laptop screen the card is
       // already in view on arrival, behind the intro)
@@ -207,7 +215,7 @@ export default function Contact({ headless = false, animated = false }) {
     }
 
     const { organisation, ...rest } = trimmed;
-    const payload = { ...rest, message: compose(trimmed.message, organisation, topic) };
+    const payload = { ...rest, message: compose(trimmed.message, organisation) };
     // Opened before the request: browsers block a new tab once the click has been awaited on
     const chat = window.open(whatsappLink(payload), '_blank');
     if (chat) chat.opener = null;
@@ -223,7 +231,6 @@ export default function Contact({ headless = false, animated = false }) {
             link: { href: whatsappLink(payload), label: 'Open WhatsApp' },
           });
       setValues(empty);
-      setTopic('');
     } catch (err) {
       if (err instanceof ApiError && err.fields) {
         setErrors(err.fields); // the server rejected a field the browser let through
@@ -252,7 +259,7 @@ export default function Contact({ headless = false, animated = false }) {
           <DirectLines headless={headless} animated={animated} />
 
           <form noValidate onSubmit={onSubmit} className="p-[clamp(28px,4vw,48px)]">
-            <h3 className="mt-0 mb-6 font-barlow text-[1.4rem] font-semibold text-heading">Send us your enquiry</h3>
+            <h2 className="mt-0 mb-6 font-barlow text-[1.4rem] font-semibold text-heading not-italic">Send us your enquiry</h2>
 
             <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
               <Field animated={animated} name="name" placeholder="Your full name" autoComplete="name" value={values.name} invalid={!!errors.name} error={errors.name} onChange={onChange} />
@@ -260,30 +267,6 @@ export default function Contact({ headless = false, animated = false }) {
             </div>
             {/* The email stays so the team can reply */}
             <Field animated={animated} name="email" type="email" placeholder="you@company.com" autoComplete="email" value={values.email} invalid={!!errors.email} error={errors.email} onChange={onChange} />
-
-            {/* Area of interest: picking one is optional, pressing it again clears it */}
-            <fieldset className="mb-5 border-0 p-0">
-              <legend className="mb-2 flex w-full justify-between p-0 text-sm font-semibold text-heading">
-                Area of interest <span className="font-normal text-muted">Optional</span>
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {AREAS.map((t) => (
-                  <button
-                    key={t}
-                    data-m="chip"
-                    type="button"
-                    aria-pressed={topic === t}
-                    onClick={() => setTopic((cur) => (cur === t ? '' : t))}
-                    className={cn(
-                      'cursor-pointer rounded-full border px-4 py-2.5 text-sm font-medium transition-colors duration-200',
-                      topic === t ? 'border-brand-navy bg-brand-navy text-white' : 'border-line bg-surface-raised text-heading hover:border-brand-navy',
-                    )}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
 
             <Field
               animated={animated}
