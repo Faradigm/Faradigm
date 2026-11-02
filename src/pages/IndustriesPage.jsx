@@ -71,7 +71,45 @@ function ProductRow({ range, cards }) {
   );
 }
 
-/** The picked range: name, dashed line, text, then its own blocks and its products. */
+/** One industry: a small round picture with its name under it. */
+function Industry({ id, name, hidden }) {
+  return (
+    <li aria-hidden={hidden || undefined} className={cn('group/ind mr-[clamp(12px,2vw,28px)] grid w-[124px] shrink-0 content-start justify-items-center gap-3 text-center max-sm:w-[100px]', hidden && 'motion-reduce:hidden')}>
+      <img
+        src={`/industries/${id}-320.webp`}
+        sizes="96px"
+        srcSet={`/industries/${id}-320.webp 320w, /industries/${id}.webp 600w`}
+        alt=""
+        width="320"
+        height="320"
+        loading="lazy"
+        decoding="async"
+        className="size-24 rounded-full shadow-[0_10px_22px_-12px_rgba(6,4,72,.4)] ring-1 ring-line transition-transform duration-300 group-hover/ind:-translate-y-1 max-sm:size-[76px]"
+      />
+      <span className="text-[13.5px] leading-snug font-semibold text-heading max-sm:text-[12.5px]">{name}</span>
+    </li>
+  );
+}
+
+/**
+ * Built for C&I: the industries in one straight line that glides from right to left without end (the list is
+ * drawn twice and moved by half its width; spacing is a right margin on each item, so half is exactly one copy). It runs
+ * the full width of the screen, pauses under the pointer or keyboard focus, and its edges fade out.
+ * With reduced motion it stands still as a row you can swipe.
+ */
+function BuiltRow({ built }) {
+  return (
+    <div className="group/row relative mt-9 overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)] motion-reduce:overflow-x-auto max-sm:[mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+      <ul aria-label="Industries" className="m-0 flex w-max list-none p-0 motion-safe:animate-[ind-marquee_34s_linear_infinite] group-hover/row:[animation-play-state:paused] group-focus-within/row:[animation-play-state:paused]">
+        {built.map(([id, name]) => <Industry key={id} id={id} name={name} />)}
+        {/* The second copy is only there for the loop: hidden from screen readers, and absent when motion is reduced */}
+        {built.map(([id, name]) => <Industry key={`${id}-2`} id={id} name={name} hidden />)}
+      </ul>
+    </div>
+  );
+}
+
+/** The picked range: name, dashed line, text and its own blocks (Built for and the products follow at full width). */
 function RangePanel({ range, cards }) {
   return (
     <div key={range.id} id="range-panel" role="tabpanel" aria-label={range.name} className="min-w-0 motion-safe:animate-[ind-in_.45s_cubic-bezier(.2,.7,.2,1)_both]">
@@ -97,31 +135,6 @@ function RangePanel({ range, cards }) {
         </div>
       )}
 
-      {range.built && (
-        <div className="mt-[clamp(44px,5vw,60px)]">
-          <h3 className="m-0 text-center text-[clamp(1.6rem,3vw,2.1rem)] leading-tight text-heading italic">BUILT FOR {range.name}</h3>
-          <Rail short className="mx-auto mt-3" />
-          <ul className="m-0 mt-9 grid list-none grid-cols-4 gap-x-6 gap-y-10 p-0 max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-7">
-            {range.built.map(([key, name]) => (
-              <li key={key} className="group grid justify-items-center gap-4 text-center">
-                <img
-                  src={`/industries/${key}-320.webp`}
-                  srcSet={`/industries/${key}-320.webp 320w, /industries/${key}.webp 600w`}
-                  sizes="(max-width: 767px) 112px, 150px"
-                  alt=""
-                  width="320"
-                  height="320"
-                  loading="lazy"
-                  decoding="async"
-                  className="size-[150px] rounded-full shadow-[0_14px_30px_-14px_rgba(6,4,72,.35)] transition-transform duration-300 group-hover:-translate-y-1 max-md:size-[112px]"
-                />
-                <span className="text-[15.5px] leading-snug font-semibold text-heading max-md:text-sm">{name}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {range.photo && (
         <img
           src={range.photo.src}
@@ -136,7 +149,6 @@ function RangePanel({ range, cards }) {
         />
       )}
 
-      <ProductRow range={range} cards={cards} />
     </div>
   );
 }
@@ -186,7 +198,8 @@ export default function IndustriesPage() {
         </Wrap>
       </section>
 
-      <section className="bg-surface py-[clamp(40px,5vw,64px)]">
+      {/* No bottom padding when the products follow straight on (EV); C&I's Built for band needs it */}
+      <section className={cn('bg-surface pt-[clamp(40px,5vw,64px)]', range.built ? 'pb-[clamp(40px,5vw,64px)]' : 'pb-0')}>
         <Wrap className="grid grid-cols-[250px_minmax(0,1fr)] items-start gap-[clamp(32px,4.5vw,56px)] max-lg:grid-cols-1">
           {/* The two ranges: a column that stays in view on large screens, two tabs side by side below that */}
           <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="vertical" onKeyDown={onKey} className="sticky top-[104px] grid border max-lg:static max-lg:grid-cols-2">
@@ -215,6 +228,24 @@ export default function IndustriesPage() {
             })}
           </div>
           <RangePanel range={range} cards={cards} />
+        </Wrap>
+      </section>
+
+      {/* Built for C&I: a band from edge to edge of the screen, the industries gliding across it */}
+      {range.built && (
+        <section key={`built-${range.id}`} aria-labelledby="built-title" className="overflow-hidden border-y bg-surface-alt py-[clamp(40px,5vw,60px)]">
+          <Wrap>
+            <h2 id="built-title" className="m-0 text-center text-[clamp(1.6rem,3vw,2.1rem)] leading-tight text-heading italic">BUILT FOR {range.name}</h2>
+            <Rail short className="mx-auto mt-3" />
+          </Wrap>
+          <BuiltRow built={range.built} />
+        </section>
+      )}
+
+      {/* The range's products, across the full content width */}
+      <section className="bg-surface pb-[clamp(48px,6vw,80px)]">
+        <Wrap>
+          <ProductRow key={range.id} range={range} cards={cards} />
         </Wrap>
       </section>
     </>
