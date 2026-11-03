@@ -3,9 +3,10 @@ import PageHero from '../components/PageHero.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { filmScenes, site } from '../data/content.js';
 
-// Keep in step with what the site actually does: the contact form (server/src/routes/contact.js), the
-// admin cookie, the catalogue cache in localStorage (lib/catalog.js) and the hosting providers.
-const UPDATED = '5 October 2026';
+// Keep in step with what the site actually does: the contact form (server/src/routes/contact.js), the website
+// analytics (lib/track.js, server/src/routes/track.js, 180-day expiry in models/Analytics.js), the admin cookie,
+// the catalogue cache in localStorage (lib/catalog.js) and the hosting providers.
+const UPDATED = '3 November 2026';
 const COMPANY = 'Faradigm® Ultracapacitors Pvt. Ltd.';
 
 const Mail = () => <a href={`mailto:${site.email}`} className="text-link underline underline-offset-[3px]">{site.email}</a>;
@@ -45,8 +46,9 @@ export function PrivacyPage() {
       </PageHero>
       <LegalDoc
         summary={[
-          'We only collect what you type into the contact form (name, email, message), plus your IP address and browser type to stop spam.',
-          'No analytics, no advertising and no tracking cookies. Visitors get no cookies at all.',
+          'We collect what you type into the contact form (name, email, message), plus your IP address and browser type.',
+          'Our own website analytics record the pages you visit, how long you spend on them, the products you look at, and your approximate location (from your IP address). Nothing goes to advertisers or analytics companies.',
+          'No advertising and no tracking cookies. Visitors get no cookies at all.',
           'Your enquiry is stored encrypted and used only to reply to you. We never sell it.',
           `Write to ${site.email} to see, correct or delete what we hold about you.`,
         ]}
@@ -59,18 +61,22 @@ export function PrivacyPage() {
             <p><strong>When you send the contact form:</strong> your name, email address and message. With each enquiry the server also records your IP address and your browser’s user-agent string, so we can block spam and repeated abuse of the form.</p>
             <p><strong>When you choose WhatsApp:</strong> after sending the form, or from the WhatsApp links, your message is passed to WhatsApp, which is run by Meta. What happens there is covered by WhatsApp’s own privacy policy.</p>
             <p><strong>When you email or call us:</strong> we receive whatever you choose to send, through our normal email and phone providers.</p>
-            <p>We do not use analytics tools, advertising networks, social-media pixels or any other tracking. Browsing the site does not create a profile of you.</p>
+            <p><strong>When you browse the website:</strong> our own analytics, run on our own server, record the pages you open and how long each one is on your screen, the products you view, and actions such as asking for a quote, adding a product to your shortlist, opening a catalogue or video, or tapping a WhatsApp, phone or email link. With these we record your IP address, your approximate location worked out from it (city, region and country), your browser, operating system and type of device, and the website that sent you here. They are linked to a random identifier stored in your browser (see “Cookies and browser storage”), not to your name.</p>
+            <p>If you then send the contact form, your enquiry is linked to that browsing record, so we can see which products you looked at before writing to us. We never try to find out who an anonymous visitor is, and we do not use advertising networks, social-media pixels or third-party analytics tools.</p>
+            <p>If your browser sends a “Do Not Track” or Global Privacy Control signal, none of this browsing information is recorded.</p>
           </>],
           ['Why we use it', <>
             <ul>
               <li>To reply to your enquiry and send quotations, datasheets or other information you asked for.</li>
               <li>To keep a record of the enquiry and any business that follows from it.</li>
               <li>To protect the website and the contact form from spam, fraud and abuse.</li>
+              <li>To understand how the website is used (which pages and products interest visitors, and where they are) so we can improve it and answer enquiries better.</li>
             </ul>
             <p>We process this data because you gave it to us to get a reply (your consent under India’s Digital Personal Data Protection Act, 2023), and to keep the service secure. We do not send marketing email unless you ask for it, and we never sell or rent personal data.</p>
           </>],
           ['Cookies and browser storage', <>
             <p>Visitors to the public website get <strong>no cookies</strong>.</p>
+            <p>For our analytics, the site stores a random visitor identifier in your browser’s local storage, plus a visit identifier that lasts while the tab is open. They contain nothing about you and are sent only to our own server. You can clear them at any time from your browser settings, or turn on “Do Not Track” / Global Privacy Control to stop the recording.</p>
             <p>The site keeps a copy of the product list in your browser’s local storage, so product pages open faster on your next visit. It contains only public product information, never anything about you, and you can clear it at any time from your browser settings.</p>
             <p>Our staff admin area sets one strictly necessary sign-in cookie for staff accounts only. It is not used for tracking.</p>
           </>],
@@ -79,13 +85,14 @@ export function PrivacyPage() {
             <ul>
               <li><strong>Vercel</strong>: hosts the website pages.</li>
               <li><strong>Railway</strong>: runs the server that receives the contact form.</li>
-              <li><strong>MongoDB Atlas</strong>: the database where enquiries are stored, encrypted.</li>
+              <li><strong>MongoDB Atlas</strong>: the database where enquiries (encrypted) and the website analytics are stored.</li>
               <li><strong>Cloudinary</strong>: stores and delivers product photos and videos. It holds no visitor data.</li>
             </ul>
             <p>Some of these providers run servers outside India, so your data may be processed abroad, under their security and data-protection terms. Links to Google Drive (the product catalogue PDF), Google Maps and WhatsApp take you to those services, and their own privacy policies apply there.</p>
             <p>We may disclose personal data if the law requires it, for example to a court or a government authority with a lawful request.</p>
           </>],
           ['How long we keep it', <>
+            <p>Website analytics records are deleted automatically after 180 days.</p>
             <p>We keep an enquiry for as long as we need it to answer you and to keep records of any business that follows, or as long as the law requires. When we no longer need it, we delete it. You can ask us to delete it sooner (see below).</p>
           </>],
           ['How we protect it', <>

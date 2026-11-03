@@ -48,6 +48,13 @@ export const admin = {
   update: (id, p) => request(`/api/admin/products/${id}`, json('PUT', p)).then((d) => d.item),
   setStatus: (id, status) => request(`/api/admin/products/${id}/status`, json('PATCH', { status })).then((d) => d.item),
   remove: (id) => request(`/api/admin/products/${id}`, json('DELETE')),
+  analytics: {
+    summary: (days) => request(`/api/admin/analytics/summary?days=${days}`),
+    visitors: ({ days, page = 1, q = '', identified = false }) =>
+      request(`/api/admin/analytics/visitors?${new URLSearchParams({ days, page, q, ...(identified ? { identified: '1' } : {}) })}`),
+    visitor: (vid) => request(`/api/admin/analytics/visitors/${encodeURIComponent(vid)}`),
+    removeVisitor: (vid) => request(`/api/admin/analytics/visitors/${encodeURIComponent(vid)}`, json('DELETE')),
+  },
   team: {
     list: () => request('/api/admin/team').then((d) => d.items),
     create: (m) => request('/api/admin/team', json('POST', m)).then((d) => d.item),

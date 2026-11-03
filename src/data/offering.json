@@ -1,0 +1,754 @@
+{
+ "pcs": [
+  {
+   "slug": "mxr150060b-850",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "60 kW",
+    "line": "AC-DC · 1500 V · <29 kg",
+    "efficiency": ">97%",
+    "power": 60,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100060b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "60 kW",
+    "line": "AC-DC · 1000 V · <27 kg",
+    "efficiency": ">97%",
+    "power": 60,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr200050b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "50 kW",
+    "line": "AC-DC · 2000 V · <24 kg",
+    "efficiency": ">97%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "2000 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr150050b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "50 kW",
+    "line": "AC-DC · 1500 V · ≤23 kg",
+    "efficiency": ">97%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100050b-se",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "50 kW",
+    "line": "AC-DC · 1000 V · ≤23 kg",
+    "efficiency": ">97.5%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100050b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "50 kW",
+    "line": "AC-DC · 1000 V · ≤23 kg",
+    "efficiency": ">95.5%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxh100040b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "40 kW",
+    "line": "AC-DC · 1000 V · ≤16.5 kg",
+    "efficiency": ">97%",
+    "power": 40,
+    "tags": {
+     "Output Power": "30 kW – 42.5 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxh100030b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "30 kW",
+    "line": "AC-DC · 1000 V · <16 kg",
+    "efficiency": ">97%",
+    "power": 30,
+    "tags": {
+     "Output Power": "30 kW – 42.5 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr40050b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "50 kW",
+    "line": "AC-DC · 400 V · ≤23 kg",
+    "efficiency": ">97%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "Up to 400 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr25050b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "50 kW",
+    "line": "AC-DC · 200 V · <23 kg",
+    "efficiency": ">96.5%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "Up to 400 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100200b",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "20 kW",
+    "line": "AC-DC · 120 V · ≤12 kg",
+    "efficiency": ">93.5%",
+    "power": 20,
+    "tags": {
+     "Output Power": "Up to 22 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "Up to 12 kg",
+     "DC Voltage Class": "Up to 400 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100200",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "20 kW",
+    "line": "AC-DC · 100 V · ≤11 kg",
+    "efficiency": ">95%",
+    "power": 20,
+    "tags": {
+     "Output Power": "Up to 22 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "Up to 12 kg",
+     "DC Voltage Class": "Up to 400 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr200150",
+   "offering": {
+    "range": "pcs",
+    "badge": "AC-DC",
+    "rating": "20 kW",
+    "line": "AC-DC · 200 V · ≤11 kg",
+    "efficiency": ">95%",
+    "power": 20,
+    "tags": {
+     "Output Power": "Up to 22 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "Up to 12 kg",
+     "DC Voltage Class": "Up to 400 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr150050b-dc",
+   "offering": {
+    "range": "pcs",
+    "badge": "DC-DC",
+    "rating": "50 kW",
+    "line": "DC-DC · 1500 V · <20 kg",
+    "efficiency": ">98.5%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "DC-DC (Unidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr150050b-dc2",
+   "offering": {
+    "range": "pcs",
+    "badge": "DC-DC",
+    "rating": "42.5 kW",
+    "line": "DC-DC · 1500 V · <17.5 kg",
+    "efficiency": ">98%",
+    "power": 42.5,
+    "tags": {
+     "Output Power": "30 kW – 42.5 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "DC-DC (Unidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100050b-dc",
+   "offering": {
+    "range": "pcs",
+    "badge": "DC-DC",
+    "rating": "50 kW",
+    "line": "DC-DC · 1000 V · <17 kg",
+    "efficiency": ">98.5%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "DC-DC (Unidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100040-dc",
+   "offering": {
+    "range": "pcs",
+    "badge": "DC-DC",
+    "rating": "40 kW",
+    "line": "DC-DC · 1000 V · ≤20 kg",
+    "efficiency": ">97.5%",
+    "power": 40,
+    "tags": {
+     "Output Power": "30 kW – 42.5 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "DC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxc1500100b",
+   "offering": {
+    "range": "pcs",
+    "badge": "Bidir. DC-DC",
+    "rating": "100 kW",
+    "line": "Bidirectional DC-DC · 1500 V · <20 kg",
+    "efficiency": ">98.5%",
+    "power": 100,
+    "tags": {
+     "Output Power": "100 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "DC-DC (Bidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxc1250100b",
+   "offering": {
+    "range": "pcs",
+    "badge": "Bidir. DC-DC",
+    "rating": "100 kW",
+    "line": "Bidirectional DC-DC · 1250 V · <20 kg",
+    "efficiency": ">98.5%",
+    "power": 100,
+    "tags": {
+     "Output Power": "100 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "DC-DC (Bidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxc950100b",
+   "offering": {
+    "range": "pcs",
+    "badge": "Bidir. DC-DC",
+    "rating": "100 kW",
+    "line": "Bidirectional DC-DC · 950 V · <20 kg",
+    "efficiency": ">98.5%",
+    "power": 100,
+    "tags": {
+     "Output Power": "100 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "DC-DC (Bidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxc150050b-h",
+   "offering": {
+    "range": "pcs",
+    "badge": "Bidir. DC-DC",
+    "rating": "50 kW",
+    "line": "Bidirectional DC-DC · 1500 V · <17.5 kg",
+    "efficiency": ">98.5%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "DC-DC (Bidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxc150050b",
+   "offering": {
+    "range": "pcs",
+    "badge": "Bidir. DC-DC",
+    "rating": "50 kW",
+    "line": "Bidirectional DC-DC · 1500 V · <20 kg",
+    "efficiency": ">99%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "DC-DC (Bidirectional)",
+     "Peak Efficiency": "99%"
+    }
+   }
+  },
+  {
+   "slug": "mxc100050b",
+   "offering": {
+    "range": "pcs",
+    "badge": "Bidir. DC-DC",
+    "rating": "50 kW",
+    "line": "Bidirectional DC-DC · 1000 V · <17.5 kg",
+    "efficiency": ">98.5%",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "DC-DC (Bidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxc95050b",
+   "offering": {
+    "range": "pcs",
+    "badge": "Bidir. DC-DC",
+    "rating": "20 kW",
+    "line": "Bidirectional DC-DC · 950 V · ≤9.5 kg",
+    "efficiency": ">98.5%",
+    "power": 20,
+    "tags": {
+     "Output Power": "Up to 22 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "Up to 12 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "DC-DC (Bidirectional)",
+     "Peak Efficiency": "98% – 98.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxb100022",
+   "offering": {
+    "range": "pcs",
+    "badge": "Bidir. AC-DC",
+    "rating": "22 kW",
+    "line": "Bidirectional AC-DC · 1000 V · ≤14 kg",
+    "efficiency": ">95.5%",
+    "power": 22,
+    "tags": {
+     "Output Power": "Up to 22 kW",
+     "Cooling Method": "Forced Air Cooled",
+     "Weight": "13 kg – 20 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "AC-DC (Bidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr150060bl",
+   "offering": {
+    "range": "pcs",
+    "badge": "Liquid AC-DC",
+    "rating": "60 kW",
+    "line": "Liquid AC-DC · 1500 V · <48 kg",
+    "efficiency": ">97%",
+    "power": 60,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Liquid Cooled",
+     "Weight": "Above 30 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100060bl",
+   "offering": {
+    "range": "pcs",
+    "badge": "Liquid AC-DC",
+    "rating": "60 kW",
+    "line": "Liquid AC-DC · 1000 V · <48 kg",
+    "efficiency": ">96.5%",
+    "power": 60,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Liquid Cooled",
+     "Weight": "Above 30 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr6060bl",
+   "offering": {
+    "range": "pcs",
+    "badge": "Liquid AC-DC",
+    "rating": "60 kW",
+    "line": "Liquid AC-DC · 60 V · <38 kg",
+    "efficiency": "95%",
+    "power": 60,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Liquid Cooled",
+     "Weight": "Above 30 kg",
+     "DC Voltage Class": "Up to 400 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100040l",
+   "offering": {
+    "range": "pcs",
+    "badge": "Liquid AC-DC",
+    "rating": "40 kW",
+    "line": "Liquid AC-DC · 1000 V · ≤28 kg",
+    "efficiency": ">95.5%",
+    "power": 40,
+    "tags": {
+     "Output Power": "30 kW – 42.5 kW",
+     "Cooling Method": "Liquid Cooled",
+     "Weight": "21 kg – 30 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "AC-DC (Unidirectional)",
+     "Peak Efficiency": "93.5% – 96.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr150060bl-dc",
+   "offering": {
+    "range": "pcs",
+    "badge": "Liquid DC-DC",
+    "rating": "60 kW",
+    "line": "Liquid DC-DC · 1500 V · <48 kg",
+    "efficiency": ">97%",
+    "power": 60,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Liquid Cooled",
+     "Weight": "Above 30 kg",
+     "DC Voltage Class": "1250 V – 1500 V",
+     "Conversion Type": "DC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  },
+  {
+   "slug": "mxr100060bl-dc",
+   "offering": {
+    "range": "pcs",
+    "badge": "Liquid DC-DC",
+    "rating": "60 kW",
+    "line": "Liquid DC-DC · 1000 V · <48 kg",
+    "efficiency": ">97%",
+    "power": 60,
+    "tags": {
+     "Output Power": "50 kW – 60 kW",
+     "Cooling Method": "Liquid Cooled",
+     "Weight": "Above 30 kg",
+     "DC Voltage Class": "950 V – 1000 V",
+     "Conversion Type": "DC-DC (Unidirectional)",
+     "Peak Efficiency": "97% – 97.5%"
+    }
+   }
+  }
+ ],
+ "bess": [
+  {
+   "familyTitle": "C&I Energy Storage",
+   "familySlug": "c-and-i-energy-storage",
+   "groupTitle": "BESS Cabinets",
+   "groupSlug": "bess-cabinets",
+   "groupBlurb": "Battery energy storage systems for commercial and industrial sites",
+   "slug": "power-bank-50k-100hb",
+   "model": "Power-Bank 50K/100HB",
+   "image": "/products/bess-50kw.webp",
+   "sub": "50kW / 100.48kWh C&I Battery Energy Storage System",
+   "description": "Power-Bank 50K/100HB is a 50 kW, 100.48 kWh battery energy storage cabinet for commercial and industrial sites, intelligent air cooled.",
+   "specs": [
+    {
+     "section": "Basic Indicators",
+     "columns": [
+      "Parameter",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Rated Power",
+       "50 kW"
+      ],
+      [
+       "System Capacity",
+       "100.48 kWh"
+      ],
+      [
+       "Cooling Method",
+       "Intelligent Air Cooled"
+      ],
+      [
+       "Weight",
+       "1350 kg"
+      ]
+     ]
+    }
+   ],
+   "offering": {
+    "range": "bess",
+    "badge": "BESS",
+    "rating": "100.48 kWh",
+    "line": "50 kW · Air Cooled · 1350 kg",
+    "efficiency": "",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW",
+     "Cooling Method": "Intelligent Air Cooled",
+     "Weight": "1350 kg",
+     "System Capacity": "100.48 kWh"
+    }
+   }
+  },
+  {
+   "familyTitle": "C&I Energy Storage",
+   "familySlug": "c-and-i-energy-storage",
+   "groupTitle": "BESS Cabinets",
+   "groupSlug": "bess-cabinets",
+   "groupBlurb": "Battery energy storage systems for commercial and industrial sites",
+   "slug": "power-bank-50k-120hb",
+   "model": "Power-Bank 50K/120HB",
+   "image": "/products/bess-50kw.webp",
+   "sub": "50kW / 120.5kWh C&I Battery Energy Storage System",
+   "description": "Power-Bank 50K/120HB is a 50 kW, 120.5 kWh battery energy storage cabinet for commercial and industrial sites, intelligent air cooled.",
+   "specs": [
+    {
+     "section": "Basic Indicators",
+     "columns": [
+      "Parameter",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Rated Power",
+       "50 kW"
+      ],
+      [
+       "System Capacity",
+       "120.5 kWh"
+      ],
+      [
+       "Cooling Method",
+       "Intelligent Air Cooled"
+      ],
+      [
+       "Weight",
+       "1500 kg"
+      ]
+     ]
+    }
+   ],
+   "offering": {
+    "range": "bess",
+    "badge": "BESS",
+    "rating": "120.5 kWh",
+    "line": "50 kW · Air Cooled · 1500 kg",
+    "efficiency": "",
+    "power": 50,
+    "tags": {
+     "Output Power": "50 kW",
+     "Cooling Method": "Intelligent Air Cooled",
+     "Weight": "1500 kg",
+     "System Capacity": "120.5 kWh"
+    }
+   }
+  },
+  {
+   "familyTitle": "C&I Energy Storage",
+   "familySlug": "c-and-i-energy-storage",
+   "groupTitle": "BESS Cabinets",
+   "groupSlug": "bess-cabinets",
+   "groupBlurb": "Battery energy storage systems for commercial and industrial sites",
+   "slug": "power-source-125k-261l",
+   "model": "Power-Source 125K/261L",
+   "image": "/products/bess-125kw.webp",
+   "sub": "125kW / 261kWh C&I Battery Energy Storage System",
+   "description": "Power-Source 125K/261L is a 125 kW, 261 kWh battery energy storage cabinet for commercial and industrial sites, liquid cooled.",
+   "specs": [
+    {
+     "section": "Basic Indicators",
+     "columns": [
+      "Parameter",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Rated Power",
+       "125 kW"
+      ],
+      [
+       "System Capacity",
+       "261 kWh"
+      ],
+      [
+       "Cooling Method",
+       "Liquid Cooled"
+      ],
+      [
+       "Weight",
+       "2800 kg"
+      ]
+     ]
+    }
+   ],
+   "offering": {
+    "range": "bess",
+    "badge": "BESS",
+    "rating": "261 kWh",
+    "line": "125 kW · Liquid Cooled · 2800 kg",
+    "efficiency": "",
+    "power": 125,
+    "tags": {
+     "Output Power": "125 kW",
+     "Cooling Method": "Liquid Cooled",
+     "Weight": "2800 kg",
+     "System Capacity": "261 kWh"
+    }
+   }
+  }
+ ]
+}

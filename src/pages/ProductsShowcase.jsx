@@ -7,8 +7,10 @@ import { Section, WideWrap, titleClass } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 import useSeo from '../lib/seo.js';
 import { cn } from '../lib/env.js';
-import { CARD_W, photoUrl, useCatalog } from '../lib/catalog.js';
+import { CARD_W, photoUrl, useCatalog, useCatalogStatus } from '../lib/catalog.js';
 import { gsap, useGSAP, MOTION } from '../lib/motion.js';
+import { FILTERS } from '../data/offeringFilters.js';
+import { track } from '../lib/track.js';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
 // team's product replies of 24 Oct 2026 (docs/products-content-preview):
@@ -18,96 +20,28 @@ import { gsap, useGSAP, MOTION } from '../lib/motion.js';
 
 const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
 
-// ---- the products, as the team sent them --------------------------------------------------------------------
-
-// PCS: [model, kW, conversion, DC volts, weight, peak efficiency]. Photos and links come from the catalogue (same model).
-const PCS = [
-  ['MXR150060B-850', 60, 'AC-DC', 1500, '<29 kg', '>97%'],
-  ['MXR100060B', 60, 'AC-DC', 1000, '<27 kg', '>97%'],
-  ['MXR200050B', 50, 'AC-DC', 2000, '<24 kg', '>97%'],
-  ['MXR150050B', 50, 'AC-DC', 1500, '≤23 kg', '>97%'],
-  ['MXR100050B-SE', 50, 'AC-DC', 1000, '≤23 kg', '>97.5%'],
-  ['MXR100050B', 50, 'AC-DC', 1000, '≤23 kg', '>95.5%'],
-  ['MXH100040B', 40, 'AC-DC', 1000, '≤16.5 kg', '>97%'],
-  ['MXH100030B', 30, 'AC-DC', 1000, '<16 kg', '>97%'],
-  ['MXR40050B', 50, 'AC-DC', 400, '≤23 kg', '>97%'],
-  ['MXR25050B', 50, 'AC-DC', 200, '<23 kg', '>96.5%'],
-  ['MXR100200B', 20, 'AC-DC', 120, '≤12 kg', '>93.5%'],
-  ['MXR100200', 20, 'AC-DC', 100, '≤11 kg', '>95%'],
-  ['MXR200150', 20, 'AC-DC', 200, '≤11 kg', '>95%'],
-  ['MXR150050B-DC', 50, 'DC-DC', 1500, '<20 kg', '>98.5%'],
-  ['MXR150050B-DC2', 42.5, 'DC-DC', 1500, '<17.5 kg', '>98%'],
-  ['MXR100050B-DC', 50, 'DC-DC', 1000, '<17 kg', '>98.5%'],
-  ['MXR100040-DC', 40, 'DC-DC', 1000, '≤20 kg', '>97.5%'],
-  ['MXC1500100B', 100, 'Bidirectional DC-DC', 1500, '<20 kg', '>98.5%'],
-  ['MXC1250100B', 100, 'Bidirectional DC-DC', 1250, '<20 kg', '>98.5%'],
-  ['MXC950100B', 100, 'Bidirectional DC-DC', 950, '<20 kg', '>98.5%'],
-  ['MXC150050B-H', 50, 'Bidirectional DC-DC', 1500, '<17.5 kg', '>98.5%'],
-  ['MXC150050B', 50, 'Bidirectional DC-DC', 1500, '<20 kg', '>99%'],
-  ['MXC100050B', 50, 'Bidirectional DC-DC', 1000, '<17.5 kg', '>98.5%'],
-  ['MXC95050B', 20, 'Bidirectional DC-DC', 950, '≤9.5 kg', '>98.5%'],
-  ['MXB100022', 22, 'Bidirectional AC-DC', 1000, '≤14 kg', '>95.5%'],
-  ['MXR150060BL', 60, 'Liquid AC-DC', 1500, '<48 kg', '>97%'],
-  ['MXR100060BL', 60, 'Liquid AC-DC', 1000, '<48 kg', '>96.5%'],
-  ['MXR6060BL', 60, 'Liquid AC-DC', 60, '<38 kg', '95%'],
-  ['MXR100040L', 40, 'Liquid AC-DC', 1000, '≤28 kg', '>95.5%'],
-  ['MXR150060BL-DC', 60, 'Liquid DC-DC', 1500, '<48 kg', '>97%'],
-  ['MXR100060BL-DC', 60, 'Liquid DC-DC', 1000, '<48 kg', '>97%'],
-];
+// ---- the products: each card comes from the product's "Offering card" in the admin ---------------------------
 
 const figure = (s) => Number(String(s).match(/[\d.]+/)?.[0]) || 0;
-const band = (v, bands) => bands.find(([max]) => v <= max)[1];
 
-/** A PCS row -> a card, with the filter option it falls under in each group */
-function pcsCard([model, kw, type, volts, weight, eff]) {
-  const kg = figure(weight), pct = figure(eff);
+/** A published product with an Offering card -> a card. BESS products have no efficiency bar. */
+function toCard(p) {
+  const o = p.offering;
   return {
-    key: model.toLowerCase(),
-    tab: 'pcs',
-    model,
-    badge: type.replace('Bidirectional', 'Bidir.'),
-    power: kw,
-    effV: pct,
-    rating: `${kw} kW`,
-    line: `${type} · ${volts} V · ${weight}`,
-    bar: { label: 'Efficiency', text: eff, value: pct },
-    to: `/products/${model.toLowerCase()}`,
-    tags: {
-      'Output Power': band(kw, [[22, 'Up to 22 kW'], [42.5, '30 kW – 42.5 kW'], [60, '50 kW – 60 kW'], [Infinity, '100 kW']]),
-      'Cooling Method': /liquid/i.test(type) ? 'Liquid Cooled' : 'Forced Air Cooled',
-      Weight: band(kg, [[12, 'Up to 12 kg'], [20, '13 kg – 20 kg'], [30, '21 kg – 30 kg'], [Infinity, 'Above 30 kg']]),
-      'DC Voltage Class': band(volts, [[400, 'Up to 400 V'], [1000, '950 V – 1000 V'], [1500, '1250 V – 1500 V'], [Infinity, '2000 V']]),
-      'Conversion Type': /DC-DC/.test(type) ? `DC-DC (${/Bidirectional/.test(type) ? 'Bidirectional' : 'Unidirectional'})` : `AC-DC (${/Bidirectional/.test(type) ? 'Bidirectional' : 'Unidirectional'})`,
-      'Peak Efficiency': band(pct, [[96.5, '93.5% – 96.5%'], [97.5, '97% – 97.5%'], [98.5, '98% – 98.5%'], [Infinity, '99%']]),
-    },
+    key: p.slug,
+    tab: o.range,
+    model: p.model,
+    img: p.image ? photoUrl(p, CARD_W) : '',
+    badge: o.badge || (o.range === 'bess' ? 'BESS' : ''),
+    power: o.power || 0,
+    effV: figure(o.efficiency),
+    rating: o.rating,
+    line: o.line || p.sub,
+    bar: o.efficiency ? { label: 'Efficiency', text: o.efficiency, value: figure(o.efficiency) } : null,
+    to: `/products/${p.slug}`,
+    tags: o.tags || {},
   };
 }
-
-// BESS: no efficiency figure (not required) and no product page of their own, so a card offers Enquire only. Cabinet photos sent 2 Nov 2026 (public/industries);
-// Power-Bank 50K/120HB has none of its own yet, so it shows the 50 kW Power-Bank cabinet.
-const BESS = [
-  { model: 'Power-Bank 50K/100HB', img: '/industries/bess-50kw.webp', rating: '100.48 kWh', line: '50 kW · Air Cooled · 1350 kg', tags: { 'Output Power': '50 kW', 'Cooling Method': 'Intelligent Air Cooled', Weight: '1350 kg', 'System Capacity': '100.48 kWh' } },
-  { model: 'Power-Bank 50K/120HB', img: '/industries/bess-50kw.webp', rating: '120.5 kWh', line: '50 kW · Air Cooled · 1500 kg', tags: { 'Output Power': '50 kW', 'Cooling Method': 'Intelligent Air Cooled', Weight: '1500 kg', 'System Capacity': '120.5 kWh' } },
-  { model: 'Power-Source 125K/261L', img: '/industries/bess-125kw.webp', rating: '261 kWh', line: '125 kW · Liquid Cooled · 2800 kg', tags: { 'Output Power': '125 kW', 'Cooling Method': 'Liquid Cooled', Weight: '2800 kg', 'System Capacity': '261 kWh' } },
-].map((c) => ({ ...c, key: c.model, tab: 'bess', badge: 'BESS', power: figure(c.tags['Output Power']), effV: 0, bar: null, to: null }));
-
-// The filter groups per tab, in the team's order; the counts beside each option are worked out from the cards
-const FILTERS = {
-  bess: [
-    { title: 'Output Power', options: ['50 kW', '125 kW'] },
-    { title: 'Cooling Method', options: ['Intelligent Air Cooled', 'Liquid Cooled'] },
-    { title: 'Weight', options: ['1350 kg', '1500 kg', '2800 kg'] },
-    { title: 'System Capacity', options: ['100.48 kWh', '120.5 kWh', '261 kWh'] },
-  ],
-  pcs: [
-    { title: 'Output Power', options: ['Up to 22 kW', '30 kW – 42.5 kW', '50 kW – 60 kW', '100 kW'] },
-    { title: 'Cooling Method', options: ['Forced Air Cooled', 'Liquid Cooled'] },
-    { title: 'Weight', options: ['Up to 12 kg', '13 kg – 20 kg', '21 kg – 30 kg', 'Above 30 kg'] },
-    { title: 'DC Voltage Class', options: ['Up to 400 V', '950 V – 1000 V', '1250 V – 1500 V', '2000 V'] },
-    { title: 'Conversion Type', options: ['AC-DC (Unidirectional)', 'DC-DC (Unidirectional)', 'DC-DC (Bidirectional)', 'AC-DC (Bidirectional)'] },
-    { title: 'Peak Efficiency', options: ['93.5% – 96.5%', '97% – 97.5%', '98% – 98.5%', '99%'] },
-  ],
-};
 
 // The two product types (the hero tiles), as on the Industries page: C&I = the BESS offerings, EV = the Power
 // Converter offerings. Defence Equipment is out. `photo` is a catalogue model whose photo stands for the type.
@@ -117,7 +51,7 @@ const TABS = [
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
 // 11 products a page; the custom configuration card fills the twelfth cell, so every page ends on "Request a quote"
-// and a full page fills its rows exactly at 4, 3 or 2 cards a row
+// and a full page fills its rows exactly at 6, 4, 3 or 2 cards a row
 const PER_PAGE = 11;
 
 // ---- 03–05 The cards ---------------------------------------------------------------------------------------------
@@ -138,20 +72,20 @@ function Card({ c, saved, onSave, list, hl, from }) {
         hl && 'border-brand-cyan outline-3 outline-offset-2 outline-brand-cyan',
       )}
     >
-      <span className={cn('relative block shrink-0 overflow-hidden bg-white', list ? 'w-[240px] border-r max-sm:w-full max-sm:border-r-0 max-sm:border-b' : 'border-b')}>
+      <span className={cn('relative block shrink-0 overflow-hidden bg-white', list ? 'w-[200px] border-r max-sm:w-full max-sm:border-r-0 max-sm:border-b' : 'border-b')}>
         <span className="absolute top-3 left-3 z-[1] bg-brand-navy px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">{c.badge}</span>
         {hl && <span className="absolute bottom-3 left-3 z-[1] bg-brand-cyan px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">From {from}</span>}
         {c.img
-          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn('w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03]', list ? 'h-full max-h-[190px] min-h-[150px] p-3' : 'aspect-[16/9]')} />
+          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn('w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03]', list ? 'h-full max-h-[160px] min-h-[130px] p-3' : 'aspect-[16/9] p-2')} />
           : <span className={cn('grid w-full place-items-center bg-surface-alt font-mono text-[11px] tracking-[.12em] text-muted uppercase', list ? 'h-full min-h-[150px]' : 'aspect-[16/9]')}>Photo to come</span>}
       </span>
-      <div className={cn('flex min-w-0 flex-1 flex-col p-5', list && 'sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6')}>
+      <div className={cn('flex min-w-0 flex-1 flex-col p-4', list && 'sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6')}>
         <div className="min-w-0">
-          <h3 className="m-0 min-w-0 text-[1.15rem] [overflow-wrap:anywhere]">{c.model}</h3>
-          <b className="mt-2 block font-display text-[1.5rem] leading-tight font-extrabold text-heading italic">{c.rating}</b>
-          <p className="mt-1 mb-0 text-sm leading-[21px] text-muted">{c.line}</p>
+          <h3 className="m-0 min-w-0 text-[1rem] [overflow-wrap:anywhere]">{c.model}</h3>
+          <b className="mt-1.5 block font-display text-[1.25rem] leading-tight font-extrabold text-heading italic">{c.rating}</b>
+          <p className="mt-1 mb-0 text-[13px] leading-[19px] text-muted">{c.line}</p>
           {c.bar && (
-            <span className="mt-4 flex items-center gap-3 font-mono text-xs tracking-[.04em] text-muted">
+            <span className="mt-3 flex items-center gap-3 font-mono text-xs tracking-[.04em] text-muted">
               {c.bar.label}
               <span className="relative h-1 flex-1 overflow-hidden bg-surface-highlight">
                 <i data-m="bar" className="absolute inset-y-0 left-0 bg-brand-cyan" style={{ width: `${c.bar.value}%` }} />
@@ -160,7 +94,7 @@ function Card({ c, saved, onSave, list, hl, from }) {
             </span>
           )}
         </div>
-        <div className={cn('mt-auto flex items-center gap-5 pt-5 font-mono text-xs tracking-[.08em] uppercase', list && 'sm:self-end sm:pt-0')}>
+        <div className={cn('mt-auto flex items-center gap-5 pt-4 font-mono text-[11px] tracking-[.08em] uppercase', list && 'sm:self-end sm:pt-0')}>
           {c.to && <Link to={c.to} className="font-medium text-link no-underline after:absolute after:inset-0 after:content-[''] hover:underline">Details →</Link>}
           <Link to={enquire(c.model)} className="relative z-[2] text-muted underline underline-offset-[3px] hover:text-accent">Enquire</Link>
         </div>
@@ -171,7 +105,7 @@ function Card({ c, saved, onSave, list, hl, from }) {
         aria-pressed={saved}
         aria-label={saved ? `Remove ${c.model} from your shortlist` : `Add ${c.model} to your shortlist`}
         onClick={() => onSave(c.key)}
-        className={cn('absolute top-3 z-[3] grid size-8 cursor-pointer place-items-center rounded-control border text-[15px] leading-none transition-[background-color,color,border-color] duration-200', list ? 'left-[200px] max-sm:right-3 max-sm:left-auto' : 'right-3', saved ? 'border-brand-red bg-brand-red text-white' : 'bg-surface-raised text-muted hover:border-brand-red hover:text-brand-red')}
+        className={cn('absolute top-3 z-[3] grid size-8 cursor-pointer place-items-center rounded-control border text-[15px] leading-none transition-[background-color,color,border-color] duration-200', list ? 'left-[160px] max-sm:right-3 max-sm:left-auto' : 'right-3', saved ? 'border-brand-red bg-brand-red text-white' : 'bg-surface-raised text-muted hover:border-brand-red hover:text-brand-red')}
       >
         {saved ? '♥' : '♡'}
       </button>
@@ -182,11 +116,11 @@ function Card({ c, saved, onSave, list, hl, from }) {
 /** The last cell of every page: a custom configuration, so each page ends on "Request a quote". */
 function CustomCard({ list }) {
   return (
-    <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-5 bg-brand-navy p-6 text-white', list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
+    <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
       <div>
         <span className="font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</span>
-        <h3 className="mt-2 mb-0 text-[1.45rem] leading-tight text-white italic">Need a custom configuration?</h3>
-        <p className="mt-2 mb-0 text-[14.5px] leading-normal text-white/75">Not on the list? Send the load and voltage and we will propose one.</p>
+        <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Need a custom configuration?</h3>
+        <p className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">Not on the list? Send the load and voltage and we will propose one.</p>
       </div>
       <Button to={enquire('Custom configuration')} variant="accent" arrow className="self-start">Request a quote</Button>
     </li>
@@ -199,11 +133,14 @@ function useShortlist() {
   useEffect(() => {
     try { setSaved(JSON.parse(localStorage.getItem(SHORTLIST)) || []); } catch { /* storage blocked: the shortlist just isn't remembered */ }
   }, []);
-  const toggle = (key) => setSaved((s) => {
-    const next = s.includes(key) ? s.filter((k) => k !== key) : [...s, key];
-    try { localStorage.setItem(SHORTLIST, JSON.stringify(next)); } catch { /* as above */ }
-    return next;
-  });
+  const toggle = (key) => {
+    track(saved.includes(key) ? 'unshortlist' : 'shortlist', '', key);
+    setSaved((s) => {
+      const next = s.includes(key) ? s.filter((k) => k !== key) : [...s, key];
+      try { localStorage.setItem(SHORTLIST, JSON.stringify(next)); } catch { /* as above */ }
+      return next;
+    });
+  };
   return [saved, toggle];
 }
 
@@ -303,16 +240,11 @@ function Seg({ label, items, value, onPick, className }) {
 // The Offering page uses the full-screen column (WideWrap), so a large monitor shows more product cards
 
 function Catalogue() {
-  const { productBySlug } = useCatalog();
+  const { products, productBySlug } = useCatalog();
+  const loading = useCatalogStatus() === 'loading';
   const [params, setParams] = useSearchParams();
-  // Every card; PCS photos come from the catalogue entry of the same model
-  const cards = useMemo(() => [
-    ...BESS,
-    ...PCS.map(pcsCard).map((c) => {
-      const p = productBySlug(c.key);
-      return p ? { ...c, img: photoUrl(p, CARD_W) } : c;
-    }),
-  ], [productBySlug]);
+  // Every published product the admin has put on the Offering page, in the catalogue's order
+  const cards = useMemo(() => products.filter((p) => p.offering?.range === 'bess' || p.offering?.range === 'pcs').map(toCard), [products]);
 
   // Opened on one product (?product=MXR200050B&from=Industries): its type, the page it is on, its card outlined.
   // Otherwise ?type=bess|pcs picks the tile (the Home hero, the menu and Industries link here that way).
@@ -332,8 +264,12 @@ function Catalogue() {
   const listTop = useRef(null);
 
   const inTab = cards.filter((c) => c.tab === tab);
+  // The listed options first, in their order, then any other value the admin typed; only options some card has
   const groups = FILTERS[tab]
-    .map((g) => ({ ...g, options: g.options.map((label) => ({ label, key: `${g.title}|${label}`, count: inTab.filter((c) => c.tags[g.title] === label).length })).filter((o) => o.count) }))
+    .map((g) => {
+      const extra = [...new Set(inTab.map((c) => c.tags[g.title]).filter((v) => v && !g.options.includes(v)))].sort((a, b) => figure(a) - figure(b) || a.localeCompare(b));
+      return { ...g, options: [...g.options, ...extra].map((label) => ({ label, key: `${g.title}|${label}`, count: inTab.filter((c) => c.tags[g.title] === label).length })).filter((o) => o.count) };
+    })
     .filter((g) => g.options.length);
   const active = groups.map((g) => ({ g, on: g.options.filter((o) => picked[o.key]) })).filter((x) => x.on.length);
   let shown = inTab.filter((c) => active.every(({ g, on }) => on.some((o) => c.tags[g.title] === o.label)));
@@ -383,7 +319,7 @@ function Catalogue() {
     });
   }, { scope: root, dependencies: [tab, JSON.stringify(picked), at, sort, view], revertOnUpdate: true });
 
-  const effMax = Math.max(...PCS.map((p) => figure(p[5])));
+  const effMax = Math.max(0, ...cards.map((c) => c.effV));
   const tilePhoto = (t) => t.img || (t.photo && productBySlug(t.photo) ? photoUrl(productBySlug(t.photo), CARD_W) : null);
 
   return (
@@ -498,13 +434,13 @@ function Catalogue() {
               )) : <span className="text-[13.5px] text-muted">Tick a filter to narrow the list.</span>}
             </div>
 
-            {/* 05 Cards: 8 a page, then the custom configuration card */}
+            {/* 05 Cards: 11 a page, then the custom configuration card */}
             {shown.length ? (
-              <ul className={cn('m-0 mt-5 grid list-none gap-6 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-4 max-[1560px]:grid-cols-3 max-xl:grid-cols-2 max-sm:grid-cols-1')}>
+              <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-6')}>
                 {visible.map((c) => <Card key={c.key} c={c} list={view === 'list'} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />)}
                 <CustomCard list={view === 'list'} />
               </ul>
-            ) : (
+            ) : loading ? null : (
               <p className="mt-6 border border-dashed p-8 text-center! text-muted">No products match these filters. <button type="button" onClick={clear} className="cursor-pointer font-semibold text-link underline">Clear filters</button></p>
             )}
             {/* 06 Pages */}

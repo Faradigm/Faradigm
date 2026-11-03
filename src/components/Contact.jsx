@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { site } from '../data/content.js';
 import { ApiError, submitEnquiry } from '../lib/api.js';
+import { track, visitorId } from '../lib/track.js';
 import { cn } from '../lib/env.js';
 import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes } from '../lib/motion.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
@@ -222,7 +223,8 @@ export default function Contact({ headless = false, animated = false }) {
     setSending(true);
     setStatus(null);
     try {
-      await submitEnquiry(payload);
+      await submitEnquiry({ ...payload, vid: visitorId() || undefined });
+      track('enquiry_sent', trimmed.organisation || trimmed.name);
       setStatus(chat
         ? { kind: 'ok', text: `Thanks, ${trimmed.name}! Your enquiry has reached our team. WhatsApp has opened with your message ready, just press send there.` }
         : {

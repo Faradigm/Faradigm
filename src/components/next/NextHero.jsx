@@ -16,7 +16,7 @@ const RANGE_MS = 5000; // the highlighted range (and its photo) moves on every 5
 function RangeStrip({ at, tick, running, onStep }) {
   const btn = 'grid size-[42px] flex-none cursor-pointer place-items-center self-center rounded-full border border-white/35 bg-[rgba(3,2,47,.5)] text-xl leading-none text-white transition-colors duration-200 hover:border-brand-cyan hover:bg-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] max-sm:size-[34px] max-sm:text-[17px]';
   return (
-    <nav data-m="rise" aria-label="Industries" className="mt-11 flex max-w-[620px] items-stretch border-t border-white/25 will-change-transform max-sm:mt-8">
+    <nav data-m="rise" aria-label="Industries" className="mt-9 flex max-w-[560px] items-stretch border-t border-white/25 will-change-transform max-sm:mt-8">
       <button type="button" aria-label="Previous range" onClick={() => onStep(-1)} className={`${btn} mt-2.5 mr-[18px] max-sm:mr-2`}>‹</button>
       <ol className="m-0 flex min-w-0 flex-1 list-none p-0">
         {INDUSTRY_RANGES.map((r, i) => {
@@ -30,7 +30,7 @@ function RangeStrip({ at, tick, running, onStep }) {
               >
                 {/* The timer line: restarts with each new highlight (the key), and fills over the 5 s */}
                 {on && running && <i key={tick} aria-hidden="true" className="absolute top-0 right-2 left-0 h-[3px] origin-left bg-[#5CC4F4] motion-safe:animate-[hero-tm_5s_linear_forwards] motion-reduce:hidden" />}
-                <b className="block font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic">{r.name}</b>
+                <b className="block font-display text-[clamp(1.05rem,1.6vw,1.32rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic">{r.name}</b>
                 <span className="mt-1 block font-mono text-[11px] leading-snug tracking-[.12em] uppercase opacity-80 max-sm:text-[9.5px] max-sm:tracking-[.06em]">{r.sub}</span>
               </Link>
             </li>
@@ -153,9 +153,9 @@ export default function NextHero() {
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,2,47,.84),rgba(3,2,47,.5)_45%,rgba(3,2,47,.12)),linear-gradient(0deg,rgba(3,2,47,.8),rgba(3,2,47,0)_55%)] max-md:bg-[linear-gradient(90deg,rgba(3,2,47,.75),rgba(3,2,47,.5)),linear-gradient(0deg,rgba(3,2,47,.8),rgba(3,2,47,0)_60%)]" />
 
       <Wrap className="relative pb-[clamp(56px,7vw,96px)]">
-        <div data-m="words" className="max-w-[820px] will-change-transform">
+        <div data-m="words" className="max-w-[700px] will-change-transform md:ml-[clamp(24px,5vw,88px)]">
           {/* Shown in capitals; the text itself is sentence case for search engines and screen readers */}
-          <h1 aria-label="Direct current specialists." className="mb-7 font-hero text-[clamp(2.8rem,7.2vw,6.6rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.4rem]">
+          <h1 aria-label="Direct current specialists." className="mb-6 font-hero text-[clamp(2.3rem,5.6vw,5.1rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.05rem]">
             <span aria-hidden="true" className="block whitespace-nowrap">
               <span className="text-brand-red">{letters('D', true)}</span>{letters('irect')}{' '}
               <span className="text-brand-red">{letters('C', true)}</span>{letters('urrent')}
@@ -166,14 +166,14 @@ export default function NextHero() {
           </h1>
           {/* The brand rail, as the logo draws it (components/ui/Rail.jsx): line, + node, the logo's open gap with a
               charge crossing it from + to − (index.css, .rail-gap), − node, line */}
-          <div data-m="rail" aria-hidden="true" className="mb-7 flex w-[clamp(240px,40vw,540px)] items-center will-change-transform">
+          <div data-m="rail" aria-hidden="true" className="mb-6 flex w-[clamp(220px,32vw,440px)] items-center will-change-transform">
             <span className="h-1 flex-1 bg-brand-cyan" />
             <span className="grid size-[18px] flex-none place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">+</span>
             <span className="rail-gap is-live" />
             <span className="grid size-[18px] flex-none place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">−</span>
             <span className="h-1 flex-1 bg-brand-cyan" />
           </div>
-          <p data-m="rise" className="mb-9 max-w-[600px] will-change-transform text-[clamp(1.05rem,1.6vw,1.35rem)] leading-[1.55] text-[#E4E1F0]">
+          <p data-m="rise" className="mb-8 max-w-[560px] will-change-transform text-[clamp(1rem,1.3vw,1.18rem)] leading-[1.55] text-[#E4E1F0]">
             One domain. End-to-end expertise. Limitless possibilities.
           </p>
           <div data-m="rise" className="flex flex-wrap gap-4 will-change-transform">

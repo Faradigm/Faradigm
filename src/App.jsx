@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { startTracking, trackPage } from './lib/track.js';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
@@ -48,6 +49,7 @@ const adminProducts = () => import('./pages/admin/AdminProducts.jsx');
 const AdminProducts = named(adminProducts, 'AdminProducts');
 const AdminProductForm = named(adminProducts, 'AdminProductForm');
 const AdminDashboard = named(adminProducts, 'AdminDashboard');
+const AdminAnalytics = named(() => import('./pages/admin/AdminAnalytics.jsx'), 'AdminAnalytics');
 const AdminTeam = named(() => import('./pages/admin/AdminTeam.jsx'), 'AdminTeam');
 const AdminTestimonials = named(() => import('./pages/admin/AdminTestimonials.jsx'), 'AdminTestimonials');
 
@@ -55,9 +57,18 @@ const AdminTestimonials = named(() => import('./pages/admin/AdminTestimonials.js
 // doesn't jump up and back down). The admin gets its own frame skeleton.
 const RouteLoading = () => (typeof window !== 'undefined' && window.location.pathname.startsWith(ADMIN_BASE) ? <AdminFrameSkel /> : <PageSkeleton />);
 
+/** Analytics: one page view per public route (lib/track.js). The admin area is never tracked. */
+function PageTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => { startTracking(); }, []);
+  useEffect(() => { trackPage(pathname); }, [pathname]);
+  return null;
+}
+
 function Layout() {
   return (
     <>
+      <PageTracker />
       <ScrollManager />
       <SmoothScroll />
       {/* First Tab stop: keyboard and screen-reader users jump past the menu. Focuses <main> without touching the URL. */}
@@ -95,6 +106,7 @@ export default function App() {
           <Route path="products" element={<AdminProducts />} />
           <Route path="products/new" element={<AdminProductForm />} />
           <Route path="products/:id" element={<AdminProductForm />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="team" element={<AdminTeam />} />
           <Route path="testimonials" element={<AdminTestimonials />} />
           <Route path="account" element={<AdminAccount />} />

@@ -60,15 +60,17 @@ export const isPlainSpec = (s) => !s.columns || (s.columns.length === 2 && s.col
 // ---- building the catalogue from a flat product list -------------------------------------------
 // The bundled catalogue (~110 KB) is only needed when the API is unreachable, so it is fetched on demand
 export const fromStatic = async () => {
-  const { categories: staticCategories, products: staticProducts } = await import('../data/catalog.js');
-  return staticProducts.map((p, i) => {
+  const [{ categories: staticCategories, products: staticProducts }, { default: offering }] = await Promise.all([import('../data/catalog.js'), import('../data/offering.json')]);
+  const cardOf = new Map(offering.pcs.map((o) => [o.slug, o.offering]));
+  const list = staticProducts.map((p, i) => {
     const fam = staticCategories.find((c) => c.slug === p.family);
     const grp = fam.groups.find((g) => g.slug === p.group);
     return {
       ...p, order: i, familySlug: fam.slug, familyTitle: fam.title, groupSlug: grp.slug, groupTitle: grp.title, groupBlurb: grp.blurb,
-      image: `/products/${p.slug}.webp`, curves: p.hasCurves ? `/products/${p.slug}-curves.webp` : '', description: '',
+      image: `/products/${p.slug}.webp`, curves: p.hasCurves ? `/products/${p.slug}-curves.webp` : '', description: '', offering: cardOf.get(p.slug),
     };
   });
+  return [...list, ...offering.bess.map((b, i) => ({ ...b, order: list.length + i }))];
 };
 
 /** Families -> groups -> model slugs, in first-seen order (the products arrive sorted by `order`). */

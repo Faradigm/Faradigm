@@ -5,6 +5,7 @@ import { ADMIN_BASE } from '../../lib/admin.js';
 import { buildCatalog, optimize, photoUrl, posterUrl } from '../../lib/catalog.js';
 import { cn } from '../../lib/env.js';
 import { AdminDashSkel, AdminFormSkel, AdminListSkel } from '../../components/ui/Skeleton.jsx';
+import { FILTERS, RANGES } from '../../data/offeringFilters.js';
 import { btn, btnDanger, btnGhost, btnPrimary, inputClass, Notice, PageHead, useAdmin } from './AdminShell.jsx';
 
 const StatusPill = ({ status }) => (
@@ -245,7 +246,7 @@ export function AdminProducts() {
       ) : <button type="button" onClick={() => setConfirming(p._id)} className={btnDanger} aria-label={`Delete ${p.model}`}>Delete</button>}
     </div>
   );
-  const tags = (p) => (p.video || p.curves || p.catalog ? <span className="flex gap-1.5">{p.video && <Tag>Video</Tag>}{p.curves && <Tag>Curves</Tag>}{p.catalog && <Tag>PDF</Tag>}</span> : null);
+  const tags = (p) => (p.video || p.curves || p.catalog || p.offering?.range ? <span className="flex gap-1.5">{p.offering?.range && <Tag>{p.offering.range === 'bess' ? 'C&I' : 'EV'} offering</Tag>}{p.video && <Tag>Video</Tag>}{p.curves && <Tag>Curves</Tag>}{p.catalog && <Tag>PDF</Tag>}</span> : null);
 
   return (
     <>
@@ -342,7 +343,8 @@ export function AdminProducts() {
 let uid = 0;
 const withKey = (o) => ({ ...o, _k: ++uid });
 const blankSpec = () => withKey({ section: '', columns: ['Parameter', 'Value'], rows: [['', '']] });
-const blank = () => ({ model: '', sub: '', description: '', image: '', curves: '', video: '', catalog: '', familyTitle: '', groupTitle: '', groupBlurb: '', advantages: [], features: [], specs: [blankSpec()], status: 'draft' });
+const blankOffering = () => ({ range: '', badge: '', rating: '', line: '', efficiency: '', power: 0, tags: {} });
+const blank = () => ({ model: '', sub: '', description: '', image: '', curves: '', video: '', catalog: '', familyTitle: '', groupTitle: '', groupBlurb: '', advantages: [], features: [], specs: [blankSpec()], offering: blankOffering(), status: 'draft' });
 
 export const Label = ({ children, hint, error }) => (
   <span className="mb-1.5 block text-sm font-semibold text-ink">{children}{hint && <span className="ml-2 font-normal text-muted">{hint}</span>}{error && <span role="alert" className="mt-1 block font-normal text-brand-red">{error}</span>}</span>
@@ -354,7 +356,7 @@ const Card = ({ id, title, sub, children }) => (
     <div className="mt-5">{children}</div>
   </section>
 );
-const SECTIONS = [['basics', 'Basics'], ['category', 'Category'], ['specs', 'Specifications'], ['extras', 'Advantages & features'], ['video', 'Video'], ['catalog', 'Catalogue PDF'], ['visibility', 'Visibility']];
+const SECTIONS = [['basics', 'Basics'], ['category', 'Category'], ['offering', 'Offering card'], ['specs', 'Specifications'], ['extras', 'Advantages & features'], ['video', 'Video'], ['catalog', 'Catalogue PDF'], ['visibility', 'Visibility']];
 // What gets saved, without the editor-only keys, so "unsaved changes" compares like with like
 const snapshot = (f, fam, grp) => JSON.stringify([f, fam, grp], (k, v) => (k === '_k' ? undefined : v));
 
@@ -531,6 +533,66 @@ function SpecsEditor({ specs, onChange, error }) {
   );
 }
 
+/**
+ * The product's card on the Offering page (/products): which tab it is listed under (or none), what the card says,
+ * and its value in each of that tab's filters. Each filter suggests the values other products already use, so the
+ * same option is spelled the same way and the products share one checkbox.
+ */
+function OfferingEditor({ value, onChange, all, self }) {
+  const set = (patch) => onChange({ ...value, ...patch });
+  const groups = FILTERS[value.range] || [];
+  const used = (title) => {
+    const preset = groups.find((g) => g.title === title)?.options || [];
+    const others = all.filter((p) => p._id !== self && p.offering?.range === value.range).map((p) => p.offering?.tags?.[title]).filter(Boolean);
+    return [...new Set([...preset, ...others])];
+  };
+  const field = (name, label, hint, placeholder, extra = {}) => (
+    <label className="block">
+      <Label hint={hint}>{label}</Label>
+      <input value={value[name] ?? ''} onChange={(e) => set({ [name]: extra.type === 'number' ? e.target.value.replace(/[^\d.]/g, '') : e.target.value })} placeholder={placeholder} className={inputClass} {...extra} type="text" />
+    </label>
+  );
+  return (
+    <div className="grid gap-5">
+      <label className="block">
+        <Label hint="only published products are shown">Show on the Offering page</Label>
+        <select value={value.range} onChange={(e) => set({ range: e.target.value })} className={inputClass}>
+          <option value="">Not shown on the Offering page</option>
+          {RANGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+      </label>
+      {value.range && (
+        <>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {field('badge', 'Badge', 'over the photo', value.range === 'bess' ? 'BESS' : 'e.g. AC-DC')}
+            {field('rating', 'Headline figure', 'big text on the card', value.range === 'bess' ? 'e.g. 261 kWh' : 'e.g. 60 kW')}
+          </div>
+          {field('line', 'One line', 'under the figure; empty = the short description', value.range === 'bess' ? 'e.g. 125 kW · Liquid Cooled · 2800 kg' : 'e.g. AC-DC · 1500 V · <29 kg')}
+          <div className="grid gap-5 sm:grid-cols-2">
+            {field('power', 'Power in kW', 'number, for "Sort by power"', 'e.g. 60', { inputMode: 'decimal', type: 'number' })}
+            {field('efficiency', 'Peak efficiency', 'optional; shows the efficiency bar', 'e.g. >97%')}
+          </div>
+          <div>
+            <Label hint="pick a suggestion or type a new value; empty = not under that filter">Filters</Label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {groups.map((g) => {
+                const id = `offer-${g.title.replace(/\W+/g, '-')}`;
+                return (
+                  <label key={g.title} className="block">
+                    <span className="mb-1 block font-mono text-[11px] tracking-[.1em] text-muted uppercase">{g.title}</span>
+                    <input list={id} value={value.tags?.[g.title] ?? ''} onChange={(e) => set({ tags: { ...value.tags, [g.title]: e.target.value } })} className={inputClass} />
+                    <datalist id={id}>{used(g.title).map((v) => <option key={v} value={v} />)}</datalist>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 // ---- the form (add + edit) -----------------------------------------------------------------------
 
 const NEW = '__new';
@@ -562,7 +624,7 @@ export function AdminProductForm() {
         setAll(list);
         if (!id) { const f = blank(); setForm(f); setFam(''); setGrp(''); setSaved(null); setBaseline(snapshot(f, '', '')); return; }
         const p = await api.get(id);
-        const f = { ...blank(), ...p, specs: p.specs.map(withKey), advantages: p.advantages.map(withKey), features: p.features.map((x) => x) };
+        const f = { ...blank(), ...p, offering: { ...blankOffering(), ...p.offering, tags: { ...p.offering?.tags } }, specs: p.specs.map(withKey), advantages: p.advantages.map(withKey), features: p.features.map((x) => x) };
         setForm(f); setFam(p.familySlug); setGrp(p.groupSlug); setSaved({ slug: p.slug, status: p.status, updatedAt: p.updatedAt });
         setBaseline(snapshot(f, p.familySlug, p.groupSlug));
       } catch (e) { if (!sessionEnded(e)) setNote({ kind: 'error', text: e.message }); }
@@ -678,6 +740,10 @@ export function AdminProductForm() {
                 )}
               </label>
             </div>
+          </Card>
+
+          <Card id="offering" title="Offering card" sub="The product's card on the Offering page: which tab it is under, what the card says, and its filters.">
+            <OfferingEditor value={form.offering} onChange={(offering) => set({ offering })} all={all} self={id} />
           </Card>
 
           <Card id="specs" title="Specifications" sub="The technical tables on the product page. At least one row is needed to publish.">
