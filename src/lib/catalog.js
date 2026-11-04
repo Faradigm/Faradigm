@@ -18,10 +18,15 @@ export const videoUrl = (url) => cloudVideo(url, VIDEO_T, '.mp4');
 export const posterUrl = (url) => cloudVideo(url, POSTER_T, '.jpg');
 
 // Bundled photos (public/products/) ship a 640px copy in card/ for anything that asks for 640px or less.
+// PHOTO_V goes on their address: the logo-free photos (4 Nov 2026) kept the old file names, and browsers keep a photo
+// for up to a week, so without it a returning visitor still saw the old photo with the logo. Raise it whenever the
+// bundled photos are replaced again.
+const PHOTO_V = 2;
 export const photoUrl = (p, width) => {
   const url = p.image || `/products/${p.slug}.webp`;
   const bundled = url.match(/^\/products\/([\w-]+\.webp)$/);
-  return bundled && width && width <= 640 ? `/products/card/${bundled[1]}` : optimize(url, width);
+  if (!bundled) return optimize(url, width);
+  return `${width && width <= 640 ? `/products/card/${bundled[1]}` : url}?v=${PHOTO_V}`;
 };
 export const curvesUrl = (p, width) => optimize(p.curves || '', width);
 

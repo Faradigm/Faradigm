@@ -508,6 +508,8 @@ export function TrustedGrid() {
   const tiles = [0, 1, 2, 3].flatMap((round) =>
     partners.map((t) => {
       const copy = round > 0;
+      // An empty block, kept for a partner still to come
+      if (!t.name) return <li key={`${round}-${t.logo}`} aria-hidden="true" className="flex shrink-0"><div className={`${tile} min-h-[148px] max-sm:min-h-[124px]`} /></li>;
       const body = (
         <>
           <img src={`/partners/${t.logo}.webp`} alt={copy ? '' : `${t.name} logo`} width={t.w} height={t.h} loading="lazy" decoding="async" className="h-16 w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-110 max-sm:h-12" />

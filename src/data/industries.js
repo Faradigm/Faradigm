@@ -49,10 +49,11 @@ export const INDUSTRY_RANGES = [
     sub: 'Power Converter offerings',
     // The Home hero's photo while EV is highlighted: the same stand-in as the large photo below
     hero: { src: '/industries/ev-range.webp', srcSet: '/industries/ev-range-960.webp 960w, /industries/ev-range.webp 1920w', w: 1920, h: 1280, focus: '60% 50%', alt: 'An electric car charging at an EV charging station' },
-    // CONTENT 38 as sent on 4 Nov 2026 (docs/industries-content-preview): a headline, two small lines of points, one
-    // intro line, seven points as banners and a closing line, in the same layout as C&I
-    lead: 'Power that keeps up with every EV.',
-    minis: ['Compact. Efficient. Ready to integrate.', 'Design faster · Charge smarter · Scale freely'],
+    // CONTENT 38 as sent on 4 Nov 2026 (docs/industries-content-preview): one small line of points, one intro line,
+    // seven points as banners and a closing line, in the same layout as C&I. The team review of 4 Nov 2026 took off
+    // the headline ("Power that keeps up with every EV.") and the second small line (Design faster · Charge smarter ·
+    // Scale freely). The closing line will change; new wording to come from the team.
+    minis: ['Compact. Efficient. Ready to integrate.'],
     text: ['FaraDigm Power Converters are compact, highly-efficient modules that drop straight into your EV designs, with built-in protection and low standby consumption.'],
     points: [
       { title: 'Design once.', text: 'One module family powers every EV your customers plug in. Build your entire range on a single platform.' },

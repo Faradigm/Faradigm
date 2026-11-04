@@ -15,9 +15,9 @@ const words = (text) =>
     </span>
   ));
 
-// The two lines under the name (About brief, 4 Nov 2026: CONTENT 09 and 10)
-const LEAD = 'At Faradigm, we measure your exact requirement and handcraft the perfect solution.';
-const STORY = 'As DC Specialists, we don’t just deliver a product, we deliver a paradigm change.';
+// The line under the name (About brief, 4 Nov 2026: CONTENT 09 and 10). Team review, 4 Nov 2026: one line in one
+// format, set like the bold opening line at the top of the About page; "handcraft" became "create".
+const LINE = 'At Faradigm, we measure your exact requirement and create the perfect solution. As DC Specialists, we don’t just deliver a product, we deliver a paradigm change.';
 
 /**
  * Name origin, as "The name" chapter of the story design (docs/home-story-preview, animation A12 name merge).
@@ -124,10 +124,7 @@ export default function Equation() {
           </span>
         </div>
         {/* The logo plate is taller than the word row it sits over, so the lines start a little lower to clear it */}
-        <div className="mx-auto mt-[clamp(52px,7vw,92px)] max-w-[860px]">
-          <p className="m-0 mb-[18px] font-display text-[clamp(1.5rem,2.8vw,2.3rem)] leading-[1.18] font-extrabold text-white italic text-center!">{words(LEAD)}</p>
-          <p className="m-0 text-[clamp(1.15rem,1.8vw,1.45rem)] leading-[1.55] text-white/80 text-center!">{words(STORY)}</p>
-        </div>
+        <p className="mx-auto mt-[clamp(52px,7vw,92px)] mb-0 max-w-[760px] text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.45] font-bold text-white text-center!">{words(LINE)}</p>
         {/* A charge rail under the story, + to −, filling with cyan as the name comes together */}
         <div aria-hidden="true" className="mx-auto mt-[clamp(32px,4vw,48px)] flex max-w-[520px] items-center gap-3 font-mono text-sm font-medium">
           <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-cyan text-white">+</span>

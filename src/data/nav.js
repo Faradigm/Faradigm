@@ -16,7 +16,8 @@ import { site } from './content.js';
 // const appLinks = (id) => tab(id).items.map((label) => ({ label, to: `/solutions/${id}#${slugify(label)}` }));
 
 /**
- * The mega-menu. The Offering dropdown has two columns: By type (BESS, Power Converters) and In the field; Industries has C&I and EV.
+ * The mega-menu, in the order Home, Industries, Offering (team review, 4 Nov 2026). Industries has C&I and EV; the
+ * Offering dropdown lists the two types (BESS, Power Converters).
  * The site shows five pages: Home, Offering (/products), Industries, About Us and Contact Us.
  * The old Solutions menu, Service Support and News are commented out below (their pages are kept in the
  * codebase, see App.jsx).
@@ -24,34 +25,6 @@ import { site } from './content.js';
  */
 export const buildMenu = ({ categories }) => [
   { label: 'Home', to: '/', plain: true, columns: [] },
-  // Offering (the /products page), as in the Offering wireframe: the two product types open the page on their tile;
-  // "In the field" keeps the ultracapacitor pages and the KranKing case study
-  {
-    label: 'Offering',
-    to: '/products',
-    columns: [
-      {
-        title: 'By type',
-        to: '/products',
-        links: [
-          { label: 'BESS', detail: 'Battery energy storage', meta: '3', to: '/products?type=bess' },
-          { label: 'Power Converters', detail: 'AC-DC, DC-DC and bidirectional', meta: '31', to: '/products?type=pcs' },
-        ],
-      },
-      {
-        title: 'In the field',
-        to: '/products/faradigm-ultracapacitors',
-        links: [
-          { label: 'Faradigm® Ultracapacitors', to: '/products/faradigm-ultracapacitors' },
-          { label: 'Other Ultracapacitor OEMs', to: '/products/oem-ultracapacitors' },
-          { label: 'KranKing jump-start module', to: '/work/mil-grade-ultracapacitors' },
-        ],
-      },
-    ],
-    footer: [
-      { label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true },
-    ],
-  },
   {
     label: 'Industries',
     to: '/industries',
@@ -69,6 +42,25 @@ export const buildMenu = ({ categories }) => [
         to: '/industries?type=pcs',
         links: [{ label: 'Power Converter offerings', to: '/industries?type=pcs' }],
       },
+    ],
+  },
+  // Offering (the /products page): the two product types open the page on their tile. The "In the field" column
+  // (ultracapacitor pages, KranKing) is off the menu since the team review of 4 Nov 2026; the pages themselves stay.
+  {
+    label: 'Offering',
+    to: '/products',
+    columns: [
+      {
+        title: 'By type',
+        to: '/products',
+        links: [
+          { label: 'BESS', detail: 'Battery energy storage', meta: '3', to: '/products?type=bess' },
+          { label: 'Power Converters', detail: 'AC-DC, DC-DC and bidirectional', meta: '31', to: '/products?type=pcs' },
+        ],
+      },
+    ],
+    footer: [
+      { label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true },
     ],
   },
   /* Hidden: Solutions

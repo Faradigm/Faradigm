@@ -139,14 +139,16 @@ export const trusted = [
 ];
 
 // The About page's "Partnered with" tiles (public/partners, 200 px tall; w and h are the file's size).
-// Placeholder line-up for now, to be confirmed with the team (About page brief, 24 Oct 2026).
+// Team review, 4 Nov 2026: only Titan and Maxwell for now; the other tiles stay as empty blocks until the team sends
+// the rest (an entry with no `name` is drawn as an empty tile). Avana, Power One and Gautam Solar are off; their logos
+// stay in public/partners.
 // `url`: the company's own website, opened in a new tab when its tile is clicked (none found yet for Titan Smart Energy).
 export const partners = [
   { name: 'Titan Smart Energy', logo: 'titan-smart-energy', w: 598, h: 200 },
   { name: 'Maxwell Power', logo: 'maxwell', w: 645, h: 200, url: 'https://www.maxwellpower.cn/' },
-  { name: 'Avana Electrosystem Ltd.', logo: 'avana', w: 162, h: 200, url: 'https://avanaelectrosystems.com/' },
-  { name: 'Power One', logo: 'power-one', w: 321, h: 200, url: 'https://www.poweroneups.com/' },
-  { name: 'Gautam Solar', logo: 'gautam-solar', w: 200, h: 200, url: 'https://www.gautamsolar.com/' },
+  { logo: 'empty-1' },
+  { logo: 'empty-2' },
+  { logo: 'empty-3' },
 ];
 
 // The home page film: one scene per picture, in playing order. `img` names a file pair in src/assets/film
@@ -246,12 +248,13 @@ export const testimonials = [
   },
 ];
 
-// The footer's two link columns (no headings): pages first, then the company
+// The footer's two link columns (no headings): pages first (in the header's order, Industries before Offering), then
+// the company
 export const footerColumns = [
   [
     { to: '/', label: 'Home' },
-    { to: '/products', label: 'Offering' },
     { to: '/industries', label: 'Industries' },
+    { to: '/products', label: 'Offering' },
     { to: `${ADMIN_BASE}/login`, label: 'Admin Portal' },
   ],
   [

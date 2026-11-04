@@ -112,10 +112,6 @@ function DirectLines({ headless, animated }) {
           </li>
         ))}
       </ul>
-      <p className="mt-5 mb-0 flex items-center gap-2.5 font-mono text-xs tracking-[.1em] text-[#5CC4F4] uppercase">
-        <i aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#1FB978]" />
-        We reply within one working day
-      </p>
       {/* Contact page: where the works are, with directions */}
       {headless && (
         <div className="mt-6">

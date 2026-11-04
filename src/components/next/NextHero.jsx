@@ -6,7 +6,7 @@ import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
 import { INDUSTRY_RANGES } from '../../data/industries.js';
 
-const RANGE_MS = 5000; // the highlighted range (and its photo) moves on every 5 s
+const RANGE_MS = 3000; // the highlighted range (and its photo) moves on every 3 s (was 5 s; quickened 4 Nov 2026)
 
 /**
  * The C&I / EV strip under the hero buttons (Home wireframe): each name opens the Industries page on that range.
@@ -29,8 +29,8 @@ function RangeStrip({ at, tick, running, onStep }) {
                 aria-current={on ? 'true' : undefined}
                 className={`relative -mt-px block pt-[18px] pr-2 pb-1.5 no-underline transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] ${on ? 'text-white' : 'text-white/45 hover:text-white/85'}`}
               >
-                {/* The timer line: restarts with each new highlight (the key), and fills over the 5 s */}
-                {on && running && <i key={tick} aria-hidden="true" className="absolute top-0 right-2 left-0 h-[3px] origin-left bg-[#5CC4F4] motion-safe:animate-[hero-tm_5s_linear_forwards] motion-reduce:hidden" />}
+                {/* The timer line: restarts with each new highlight (the key), and fills over the 3 s */}
+                {on && running && <i key={tick} aria-hidden="true" className="absolute top-0 right-2 left-0 h-[3px] origin-left bg-[#5CC4F4] motion-safe:animate-[hero-tm_3s_linear_forwards] motion-reduce:hidden" />}
                 <b className="block font-display text-[clamp(1.05rem,1.6vw,1.32rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic">{r.name}</b>
               </Link>
             </li>
@@ -52,7 +52,7 @@ const letters = (text, glow = false) => [...text].map((c, i) => (
 /**
  * The home hero (Home wireframe): "Direct Current Specialists.", the line, Offering + Contact, and the C&I / EV strip.
  * The highlighted range's photo fills the hero behind the navy shade and fades across when the range changes (every
- * 5 s, or ‹ ›). As the opening intro uncovers the page the headline letters spin up one by one (the red letters
+ * 3 s, or ‹ ›). As the opening intro uncovers the page the headline letters spin up one by one (the red letters
  * flash), then the rest rises in; with a mouse the photo and the words drift apart in depth; scrolling away pulls the
  * headline apart and sinks the photo. The text is in the page from the start (search engines, reduced motion).
  */
@@ -141,7 +141,7 @@ export default function NextHero() {
               height={r.hero.h}
               decoding="async"
               fetchPriority={i === 0 ? 'high' : 'low'}
-              className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[1200ms,6000ms] ease-[cubic-bezier(.2,.7,.2,1),linear] motion-reduce:transition-none ${i === at ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}
+              className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[800ms,4000ms] ease-[cubic-bezier(.2,.7,.2,1),linear] motion-reduce:transition-none ${i === at ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}
               style={r.hero.focus ? { objectPosition: r.hero.focus } : undefined}
             />
           ))}
@@ -155,13 +155,14 @@ export default function NextHero() {
       <Wrap className="relative pb-[clamp(56px,7vw,96px)]">
         <div data-m="words" className="max-w-[700px] will-change-transform md:ml-[clamp(24px,5vw,88px)]">
           {/* Shown in capitals; the text itself is sentence case for search engines and screen readers */}
-          <h1 aria-label="Direct current specialists." className="mb-6 font-hero text-[clamp(2.3rem,5.6vw,5.1rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.05rem]">
+          <h1 aria-label="Direct current specialists" className="mb-6 font-hero text-[clamp(2.3rem,5.6vw,5.1rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.05rem]">
             <span aria-hidden="true" className="block whitespace-nowrap">
               <span className="text-brand-red">{letters('D', true)}</span>{letters('irect')}{' '}
               <span className="text-brand-red">{letters('C', true)}</span>{letters('urrent')}
             </span>{' '}
             <span aria-hidden="true" className="block whitespace-nowrap">
-              <span className="text-brand-red">{letters('Specialists', true)}</span><span className="text-brand-cyan">{letters('.')}</span>
+              {/* No full stop after Specialists (team review, 4 Nov 2026) */}
+              <span className="text-brand-red">{letters('Specialists', true)}</span>
             </span>
           </h1>
           {/* The brand rail, as the logo draws it (components/ui/Rail.jsx): line, + node, the logo's open gap with a

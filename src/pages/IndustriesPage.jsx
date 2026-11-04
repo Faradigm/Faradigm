@@ -55,15 +55,13 @@ function ProductRow({ range, cards }) {
 
   return (
     <div className="mt-[clamp(40px,5vw,60px)]">
-      <div className="mb-4 flex items-center gap-2.5">
-        <p className="m-0 font-mono text-[11px] tracking-[.14em] text-muted uppercase"><b className="font-medium text-heading">{range.sub}</b> · {cards.length} products</p>
-        {!fits && (
-          <>
-            <button type="button" aria-label="Scroll back" onClick={() => go(-1)} className={cn(arrow, 'ml-auto')}>‹</button>
-            <button type="button" aria-label="Scroll on" onClick={() => go(1)} className={arrow}>›</button>
-          </>
-        )}
-      </div>
+      {/* The "BESS offerings · 3 products" label is off (team review, 4 Nov 2026); the arrows show only when needed */}
+      {!fits && (
+        <div className="mb-4 flex items-center justify-end gap-2.5">
+          <button type="button" aria-label="Scroll back" onClick={() => go(-1)} className={arrow}>‹</button>
+          <button type="button" aria-label="Scroll on" onClick={() => go(1)} className={arrow}>›</button>
+        </div>
+      )}
       <ul ref={list} className="m-0 grid list-none auto-cols-[minmax(180px,1fr)] grid-flow-col gap-[18px] overflow-x-auto scroll-smooth p-0 pb-1.5 [scroll-snap-type:x_mandatory] max-sm:auto-cols-[78%]">
         {cards.map((c) => <Card key={c.model} c={c} />)}
       </ul>
@@ -119,19 +117,18 @@ function RangePanel({ range, cards }) {
           <span aria-hidden="true" className="text-[clamp(1.6rem,3vw,2.2rem)] leading-none text-brand-cyan transition-transform duration-200 group-hover:translate-x-1.5">→</span>
           <span className="sr-only">See all {range.sub}</span>
         </Link>
-        <span className="ml-auto font-mono text-[11px] tracking-[.14em] text-muted uppercase max-sm:hidden">{range.sub} · {cards.length} products</span>
       </div>
 
       {/* C&I: a headline over the text */}
       {range.lead && (
         <h3 className="mt-6 mb-0 max-w-[860px] font-display text-[clamp(1.35rem,2.3vw,1.85rem)] leading-tight font-extrabold text-heading italic">{range.lead}</h3>
       )}
-      {/* EV: two small lines of points under the headline */}
+      {/* EV: a small line of points (under the headline when there is one) */}
       {range.minis?.map((m, i) => (
-        <p key={m} className={cn('mb-0 font-mono text-[11.5px] tracking-[.12em] uppercase', i ? 'mt-1.5 text-muted' : 'mt-3 text-brand-cyan')}>{m}</p>
+        <p key={m} className={cn('mb-0 font-mono text-[11.5px] tracking-[.12em] uppercase', i ? 'mt-1.5 text-muted' : cn(range.lead ? 'mt-3' : 'mt-6', 'text-brand-cyan'))}>{m}</p>
       ))}
 
-      <div className={cn('grid max-w-[800px] gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted', range.lead ? 'mt-3' : 'mt-6')}>
+      <div className={cn('grid max-w-[800px] gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted', range.lead || range.minis ? 'mt-3' : 'mt-6')}>
         {range.text.map((t, i) => (
           <p key={t} className={cn('m-0', range.text.length > 1 && i === range.text.length - 1 && 'font-semibold text-heading')}>{t}</p>
         ))}
@@ -218,11 +215,8 @@ export default function IndustriesPage() {
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
         <Wrap>
           <BackLink className="mb-5 max-sm:mb-4" />
-          {/* The second line says what the page covers, for readers and search engines alike */}
-          <h1 className={cn(titleClass, 'text-white')}>
-            INDUSTRIES
-            <span className="mt-3 block font-mono text-[clamp(.8rem,1.2vw,.95rem)] font-medium tracking-[.14em] text-[#5CC4F4] not-italic">C&amp;I energy storage · EV power converters</span>
-          </h1>
+          {/* Just the title (the "C&I energy storage · EV power converters" line is off, team review 4 Nov 2026) */}
+          <h1 className={cn(titleClass, 'text-white')}>INDUSTRIES</h1>
           <Rail short />
         </Wrap>
       </section>
@@ -250,8 +244,8 @@ export default function IndustriesPage() {
                     on ? 'bg-brand-navy before:scale-100' : 'bg-surface-raised before:scale-0 hover:bg-surface-alt',
                   )}
                 >
+                  {/* Just the name (the "BESS offerings" / "Power Converter offerings" line under it is off, 4 Nov 2026) */}
                   <b className={cn('font-display text-[clamp(1.6rem,2.6vw,2.15rem)] leading-none font-extrabold italic', on ? 'text-white' : 'text-heading')}>{r.name}</b>
-                  <span className={cn('font-mono text-[10.5px] tracking-[.12em] uppercase max-sm:text-[9px] max-sm:tracking-[.06em]', on ? 'text-[#5CC4F4]' : 'text-muted')}>{r.sub}</span>
                 </button>
               );
             })}

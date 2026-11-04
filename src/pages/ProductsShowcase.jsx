@@ -124,7 +124,7 @@ function CustomCard({ list }) {
       </div>
       <div className="self-start">
         <Button to={enquire('Custom configuration')} variant="accent" arrow>Request a Custom Quote</Button>
-        <p className="mt-2.5 mb-0 font-mono text-[11px] tracking-[.08em] text-white/60">No obligation · Free consultation</p>
+        <p className="mt-2.5 mb-0 font-mono text-[11px] tracking-[.08em] text-white/60">No obligation</p>
       </div>
     </li>
   );
@@ -322,35 +322,23 @@ function Catalogue() {
     });
   }, { scope: root, dependencies: [tab, JSON.stringify(picked), at, sort, view], revertOnUpdate: true });
 
-  const effMax = Math.max(0, ...cards.map((c) => c.effV));
   const tilePhoto = (t) => t.img || (t.photo && productBySlug(t.photo) ? photoUrl(productBySlug(t.photo), CARD_W) : null);
 
   return (
     <>
-      {/* 01 Hero: crumb, title, rail and line; the two figures on the right; then 02 the two type tiles */}
+      {/* 01 Hero: back link, title, rail and line; then 02 the two type tiles (name, products count, photo) */}
       <section id="catalogue" data-theme="dark" className="relative isolate scroll-mt-20 overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(40px,5vw,64px)] text-white max-sm:pt-[108px]">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
         <WideWrap>
           <BackLink className="mb-5 max-sm:mb-4" />
           <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
             <div>
-              <span className="font-mono text-[11.5px] tracking-[.16em] text-[#5CC4F4] uppercase">Our products</span>
-              <h1 className={cn(titleClass, 'mt-2 text-white')}>
-                OFFERINGS
-                {/* What the range is, for readers and search engines alike */}
-                <span className="mt-3 block font-mono text-[clamp(.8rem,1.2vw,.95rem)] font-medium tracking-[.14em] text-[#5CC4F4] not-italic">BESS · Power converters</span>
-              </h1>
+              {/* Just the title: the "Our products" eyebrow and the "BESS · Power converters" line are off (team review, 4 Nov 2026) */}
+              <h1 className={cn(titleClass, 'text-white')}>OFFERINGS</h1>
               <Rail short />
               <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-end expertise. Limitless possibilities.</p>
             </div>
-            <dl className="m-0 grid grid-flow-col border border-white/15">
-              {[[cards.length, '', 'Products'], [effMax, '%', 'Peak efficiency']].map(([v, u, label]) => (
-                <div key={label} className="border-l border-white/15 px-[clamp(16px,2vw,24px)] py-4 first:border-l-0">
-                  <dd className="m-0 font-display text-[clamp(1.8rem,3vw,2.4rem)] leading-none font-extrabold italic">{v}<small className="ml-0.5 text-[.5em]">{u}</small></dd>
-                  <dt className="mt-2 font-mono text-[10.5px] tracking-[.14em] text-white/65 uppercase">{label}</dt>
-                </div>
-              ))}
-            </dl>
+            {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
 
           <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-4 max-md:-mx-6 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:scroll-px-6 max-md:px-6 max-md:pb-1 max-sm:-mx-[18px] max-sm:scroll-px-[18px] max-sm:px-[18px]">
@@ -370,7 +358,6 @@ function Catalogue() {
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn('font-mono text-[11px] tracking-[.14em]', on ? 'text-[#0077B0]' : 'text-[#5CC4F4]')}>0{i + 1}</span>
                     <span className="mt-1 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.02] font-extrabold italic">{t.name}</span>
-                    <span className={cn('mt-2 text-[14px] leading-snug', on ? 'text-[#575670]' : 'text-white/70')}>{t.desc}</span>
                     <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{cards.filter((c) => c.tab === t.id).length} products →</span>
                   </span>
                   <span className={cn('grid w-[clamp(90px,12vw,150px)] shrink-0 place-items-center overflow-hidden', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
