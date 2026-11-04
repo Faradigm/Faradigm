@@ -10,12 +10,20 @@ export const INDUSTRY_RANGES = [
     // The Home hero's photo while C&I is highlighted. Stand-in until the team sends a site photo: Unsplash photo by
     // Eric Stoynov (Unsplash License), cropped to 16:9 in public/home
     hero: { src: '/home/ci-hero.webp', srcSet: '/home/ci-hero-960.webp 960w, /home/ci-hero.webp 1600w', w: 1600, h: 900, alt: 'Battery energy storage racks for commercial and industrial sites' },
-    text: [
-      'Every business knows the sting of a surprise power bill, or the silence when the power cuts out mid-operation. FaraDigm provides integrated energy storage solutions that help shave peak charges and keep your operations powered through any outage.',
-      'We offer more than just a battery, our solutions offer Smart Operation, so you always know what your energy is doing, Enhanced Reliability you can count on, and the ability to scale with your growth, all of that with Low Maintenance.',
-      'So you spend less, waste less, and never stop.',
+    // CONTENT 04 as sent on 4 Nov 2026 (docs/industries-content-preview): a headline, one intro line, five square
+    // banners as points, and a closing line. Wording may change once the team sees it on the site.
+    lead: 'Surprise power bills. Sudden outages. Both end here.',
+    text: ['FaraDigm’s integrated energy storage turns your power problems into your advantage.'],
+    points: [
+      { title: 'Store smart.', text: 'Charge on cheap. Use it when tariffs peak. Let ToU metering work for you.' },
+      { title: 'Shave the peaks.', text: 'Flatten demand spikes. Cut fixed energy charges.' },
+      { title: 'Ditch the diesel.', text: 'Run DG sets less. Save on fuel, noise and maintenance.' },
+      { title: 'Stay powered.', text: 'Beat outages. Protect your equipment with steadier power.' },
+      { title: 'More than a battery:', text: 'Smart Operation. Enhanced Reliability. Scalable as you grow. Low Maintenance.' },
     ],
-    save: 'See how much your site can save',
+    close: 'Spend less. Waste less. Never stop.',
+    // The line in the band, then the OFFERINGS button after it (amended 4 Nov 2026; was "See how much your site can save")
+    save: ['Get Your Savings Estimate', 'Talk to Our Energy Experts', 'See How It Works'],
     // "Built for C&I": a round picture and a name each (descriptions not required).
     // manufacturing.webp is a stand-in framed to match the set: Pixabay vector 7466770, Pixabay Content License.
     built: [
@@ -41,9 +49,21 @@ export const INDUSTRY_RANGES = [
     sub: 'Power Converter offerings',
     // The Home hero's photo while EV is highlighted: the same stand-in as the large photo below
     hero: { src: '/industries/ev-range.webp', srcSet: '/industries/ev-range-960.webp 960w, /industries/ev-range.webp 1920w', w: 1920, h: 1280, focus: '60% 50%', alt: 'An electric car charging at an EV charging station' },
-    text: [
-      'FaraDigm offers compact, efficient and easy to integrate Power Converters, with built-in protections and low standby consumption, which are made to meet safety and compliance standards, from simple designs to high-reliability systems. Backed by FaraDigm’s Specialists you can reach directly.',
+    // CONTENT 38 as sent on 4 Nov 2026 (docs/industries-content-preview): a headline, two small lines of points, one
+    // intro line, seven points as banners and a closing line, in the same layout as C&I
+    lead: 'Power that keeps up with every EV.',
+    minis: ['Compact. Efficient. Ready to integrate.', 'Design faster · Charge smarter · Scale freely'],
+    text: ['FaraDigm Power Converters are compact, highly-efficient modules that drop straight into your EV designs, with built-in protection and low standby consumption.'],
+    points: [
+      { title: 'Design once.', text: 'One module family powers every EV your customers plug in. Build your entire range on a single platform.' },
+      { title: 'Made to fit.', text: 'Need something specific? Our modules can be customized to your voltage, current and configuration needs, so your product gets the power stage it was designed for, not a compromise.' },
+      { title: 'Stay at full speed.', text: 'Chargers keep their promised speed, even in harsh climates and high-heat sites.' },
+      { title: 'Waste less.', text: 'Efficient power means less heat, lower running costs for your buyers and a quieter fit for urban spaces.' },
+      { title: 'Scale freely.', text: 'Grow from compact units to high-power systems, and step into storage-integrated and V2G-ready products when you’re ready.' },
+      { title: 'Ship with confidence.', text: 'Built-in protection, easy diagnostics, low standby consumption and certified quality mean fewer service calls and a faster path from prototype to market.' },
+      { title: 'More than a module:', text: 'Easy Integration. Custom Options. Proven Reliability. Scalable as you grow. Specialists a call away.' },
     ],
+    close: 'Spend less. Charge more. Never slow down.',
     // Stand-in until the team sends its own: Unsplash photo by smart-me AG (Unsplash License)
     photo: { src: '/industries/ev-range-960.webp', srcSet: '/industries/ev-range-960.webp 960w, /industries/ev-range.webp 1920w', w: 1920, h: 1280, alt: 'A white electric car charging at a charging station' },
     // Only 4 Power Converters on this page; photos and links come from the catalogue (same model)

@@ -15,12 +15,14 @@ const words = (text) =>
     </span>
   ));
 
-const LEAD = 'Farad measures. Paradigm transforms.';
-const STORY = 'At Faradigm, we measure your exact requirement and handcraft the perfect solution. As DC Specialists, we don’t just deliver a product, we deliver a paradigm change.';
+// The two lines under the name (About brief, 4 Nov 2026: CONTENT 09 and 10)
+const LEAD = 'At Faradigm, we measure your exact requirement and handcraft the perfect solution.';
+const STORY = 'As DC Specialists, we don’t just deliver a product, we deliver a paradigm change.';
 
 /**
  * Name origin, as "The name" chapter of the story design (docs/home-story-preview, animation A12 name merge).
- * As the section comes into view, FARA·DS + PARA·DIGM grows in and the story plays by itself in about two seconds:
+ * As the section comes into view, FARA·DS + PARA·DIGM grows in and the story plays by itself in about one second
+ * (quickened on 4 Nov 2026; it was about two):
  * the extra letters (DS, PARA) fall away and spin off, the + shrinks, the gaps close so FARA and DIGM join into one
  * word that turns cyan, the real logo wipes in over it, the line underneath lights up word by word and a charge rail
  * fills. Scrolling back up past the same point rewinds it, a little faster, so it plays again on the way down.
@@ -55,24 +57,24 @@ export default function Equation() {
         const wds = q('[data-m=wd]');
         gsap.set(wds, { opacity: 0.12 });
 
-        // Plays (about 2 s) once the section's top has come a third of the way up the screen; scrolling back up past
+        // Plays (about 1 s) once the section's top has come a third of the way up the screen; scrolling back up past
         // that point rewinds it at 1.6 times the speed (about 1.2 s), ready to play again. A page that opens already
         // past it (a reload, a link further down) plays it straight away. Times in seconds.
         const tl = gsap.timeline({ paused: true });
-        tl.from(q('[data-m=eq]'), { scale: 0.75, opacity: 0, duration: 0.45, ease: 'power3.out' }, 0)
-          // A moment to read FARADS + PARADIGM, then the merge
+        tl.from(q('[data-m=eq]'), { scale: 0.75, opacity: 0, duration: 0.3, ease: 'power3.out' }, 0)
+          // A brief moment to read FARADS + PARADIGM, then the merge
           .to(q('[data-m=drop] [data-m=ch]'), {
             y: () => gsap.utils.random(120, 360), x: () => gsap.utils.random(-120, 120), rotate: () => gsap.utils.random(-90, 90),
-            opacity: 0, stagger: 0.03, duration: 0.4, ease: 'power2.in',
-          }, 0.75)
-          .to(op, { opacity: 0, scale: 0, duration: 0.25 }, 0.75)
-          .to([...drop, ...op], { width: 0, paddingLeft: 0, paddingRight: 0, duration: 0.35, ease: 'power3.inOut' }, 1)
-          .to(keep, { color: '#5CC4F4', duration: 0.2 }, 1.25)
-          .to(logo, { clipPath: 'inset(0 0% 0 0)', duration: 0.4, ease: 'power3.inOut' }, 1.4)
-          .to([...keep.map((k) => k.parentElement), ...op], { opacity: 0, duration: 0.2 }, 1.65)
-          .to(wds, { opacity: 1, stagger: 0.01, duration: 0.15 }, 1.5)
+            opacity: 0, stagger: 0.02, duration: 0.28, ease: 'power2.in',
+          }, 0.35)
+          .to(op, { opacity: 0, scale: 0, duration: 0.18 }, 0.35)
+          .to([...drop, ...op], { width: 0, paddingLeft: 0, paddingRight: 0, duration: 0.25, ease: 'power3.inOut' }, 0.5)
+          .to(keep, { color: '#5CC4F4', duration: 0.15 }, 0.68)
+          .to(logo, { clipPath: 'inset(0 0% 0 0)', duration: 0.3, ease: 'power3.inOut' }, 0.75)
+          .to([...keep.map((k) => k.parentElement), ...op], { opacity: 0, duration: 0.15 }, 0.95)
+          .to(wds, { opacity: 1, stagger: 0.008, duration: 0.12 }, 0.8)
           // The charge rail under the story fills from the merge to the last word
-          .fromTo(q('[data-m=fill]'), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'none' }, 0.75);
+          .fromTo(q('[data-m=fill]'), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'none' }, 0.35);
         // The speed is set before play() and reverse(): GSAP keeps the direction in the sign of the time scale, so
         // setting it after reverse() would turn the rewind back into a forward play
         ScrollTrigger.create({
@@ -121,9 +123,9 @@ export default function Equation() {
             <img src="/brand/faradigm-logo-720.webp" srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" sizes="(min-width: 1400px) 660px, 50vw" alt="Faradigm® logo" width="720" height="146" loading="lazy" decoding="async" className="block h-[clamp(48px,9.6vw,132px)] w-auto max-w-none" />
           </span>
         </div>
-        <div className="mx-auto mt-[clamp(36px,5vw,56px)] max-w-[780px]">
-          <p className="m-0 mb-[18px] font-display text-[clamp(1.5rem,3.2vw,2.6rem)] leading-[1.1] font-extrabold text-white italic text-center!">{words(LEAD)}</p>
-          <p className="m-0 text-[clamp(1rem,1.5vw,1.2rem)] leading-[1.6] text-white/70 text-center!">{words(STORY)}</p>
+        <div className="mx-auto mt-[clamp(36px,5vw,56px)] max-w-[860px]">
+          <p className="m-0 mb-[18px] font-display text-[clamp(1.5rem,2.8vw,2.3rem)] leading-[1.18] font-extrabold text-white italic text-center!">{words(LEAD)}</p>
+          <p className="m-0 text-[clamp(1.15rem,1.8vw,1.45rem)] leading-[1.55] text-white/80 text-center!">{words(STORY)}</p>
         </div>
         {/* A charge rail under the story, + to −, filling with cyan as the name comes together */}
         <div aria-hidden="true" className="mx-auto mt-[clamp(32px,4vw,48px)] flex max-w-[520px] items-center gap-3 font-mono text-sm font-medium">

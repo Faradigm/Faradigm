@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import PageHero from '../components/PageHero.jsx';
 // import About from '../components/About.jsx'; // the About page before the redesign
 import { Team } from '../components/AartechParent.jsx';
-import { AboutHero, Ticker, LeadershipMotion, TrustedGrid } from '../components/AboutSections.jsx';
+import { AboutHero, LeadershipMotion, TrustedGrid } from '../components/AboutSections.jsx';
 // Values and Journey (components/AboutSections.jsx) and the FAQ are kept in the codebase but left off About (About wireframe)
 import Equation from '../components/Equation.jsx';
 import Trust from '../components/Trust.jsx';
@@ -16,8 +16,8 @@ import Rail from '../components/ui/Rail.jsx';
 import { Section, WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 
-// Laid out as the About wireframe (docs/page-wireframes/about.html): hero (who we are, team photo), the ticker on its red
-// belt, our name (Farad + Paradigm), Our Specialists, Partnered with, then a closing band to Contact.
+// Laid out as the About wireframe (docs/page-wireframes/about.html), updated 4 Nov 2026: hero (who we are, our promise),
+// our name (Farad + Paradigm), Our Specialists, then Partnered with. The ticker and the closing band are off it.
 // The menus link into it at #trademark, #name, #leadership (Our Specialists) and #trusted.
 
 /** A navy band that ends a page on one button (About and Contact wireframes). */
@@ -47,18 +47,14 @@ export function AboutPage() {
     // Laid out across the full screen, lined up with the header and the footer
     <WidePage>
       <AboutHero />
-      <Ticker />
+      {/* The red ticker is off the About page (4 Nov 2026); Ticker stays in components/AboutSections.jsx */}
       {/* Our name: Farad + Paradigm (the Our Name page is hidden, so it lives here) */}
       <Equation />
       {/* Our Specialists (was Our Leadership); #leadership stays the anchor */}
       <Team index={null} eyebrow="The people behind it" title="Our" bold="Specialists" />
       <LeadershipMotion />
       <TrustedGrid />
-      <ClosingBand
-        eyebrow="Work with us"
-        title="Tell us about your application."
-        text="Share your energy storage pain point. Our team dives deep into your application and builds the right solution."
-      />
+      {/* The "Work with us" closing band is off the About page (4 Nov 2026) */}
       {/* Before the redesign; kept for reference:
       <PageHero eyebrow="About Us" title="A decade of energy storage," bold="one clear focus." />
       <About headless />

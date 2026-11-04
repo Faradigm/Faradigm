@@ -10,7 +10,8 @@ const RANGE_MS = 5000; // the highlighted range (and its photo) moves on every 5
 
 /**
  * The C&I / EV strip under the hero buttons (Home wireframe): each name opens the Industries page on that range.
- * The highlighted one is white, with a cyan timer line along its top; ‹ › step it by hand. `at` and `tick` live in
+ * The highlighted one is white, with a cyan timer line along its top; ‹ › step it by hand. Just the names (the
+ * "BESS offerings" / "Power Converter offerings" lines under them were taken off, 4 Nov 2026). `at` and `tick` live in
  * the hero, because the highlighted range also sets the photo behind it.
  */
 function RangeStrip({ at, tick, running, onStep }) {
@@ -31,7 +32,6 @@ function RangeStrip({ at, tick, running, onStep }) {
                 {/* The timer line: restarts with each new highlight (the key), and fills over the 5 s */}
                 {on && running && <i key={tick} aria-hidden="true" className="absolute top-0 right-2 left-0 h-[3px] origin-left bg-[#5CC4F4] motion-safe:animate-[hero-tm_5s_linear_forwards] motion-reduce:hidden" />}
                 <b className="block font-display text-[clamp(1.05rem,1.6vw,1.32rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic">{r.name}</b>
-                <span className="mt-1 block font-mono text-[11px] leading-snug tracking-[.12em] uppercase opacity-80 max-sm:text-[9.5px] max-sm:tracking-[.06em]">{r.sub}</span>
               </Link>
             </li>
           );

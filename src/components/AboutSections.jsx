@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { site, partners } from '../data/content.js';
+import { partners } from '../data/content.js';
 import useSeo from '../lib/seo.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import { SplitText } from 'gsap/SplitText';
@@ -41,12 +41,6 @@ const values = [
   { title: 'Self-reliance', text: "We build in India for India's critical systems, and say plainly what is made in-house." },
 ];
 
-// Vision and mission, under the team photo (wording as supplied, 23 Oct 2026)
-const statements = [
-  { label: 'Vision', text: 'Wherever India cannot afford a power failure, Faradigm is inside.' },
-  { label: 'Mission', text: 'We measure the need, engineer the DC power System, and stand behind it for life.' },
-];
-
 // The hero's current lines: thin rails across the band (positions in %), each with a pulse of current running along it
 const rails = [
   { dir: 'x', at: 19 },
@@ -56,26 +50,21 @@ const rails = [
   { dir: 'y', at: 88 },
 ];
 
-// The photo is rebuilt from a grid of tiles that flip in, then handed back to the real image
-const COLS = 8;
-const ROWS = 5;
-const PHOTO = '/about/fupl-team.webp';
-
 // Mono labels "decode" like an instrument readout
 const scramble = (el, delay = 0) => gsap.to(el, { scrambleText: { text: el.textContent, chars: '01+−DCAV', speed: 0.5, revealDelay: 0.25 }, duration: 1.1, delay });
 
 /**
- * Dark title band: who FaraDigm is on the left, the team photo with the vision and mission on the right.
+ * Dark title band (About brief, 4 Nov 2026: CONTENT 01-04): who FaraDigm is on the left, the promise in a framed panel
+ * on the right (where the team photo, vision and mission used to be).
  * Motion: thin current lines draw across the background and pulses of current keep running along them. Once the
- * opening intro uncovers the page, the title's letters spin up out of a blur (the red F and D flash), the copy
- * sharpens in, the photo is rebuilt from 40 flipping tiles behind a scan line, the labels decode and the vision
- * and mission light up word by word. With a mouse, a light follows the pointer and the photo card tilts towards it.
+ * opening intro uncovers the page, the title's letters spin up out of a blur and the copy sharpens in. With a mouse,
+ * a light follows the pointer.
  */
 export function AboutHero() {
   useSeo({
     title: 'About Us: The DC Specialist Since 2017',
     schema: { pageType: 'AboutPage' },
-    description: 'Since 2017, FaraDigm® has grown into an integrated DC player: energy storage, power converters and defence equipment. A 100% subsidiary of Aartech Solonics Ltd.',
+    description: 'Faradigm was built on a simple belief: remarkable things happen when curious minds, skilled hands and shared ambition come together. A 100% subsidiary of Aartech Solonics Ltd.',
   });
   const root = useRef(null);
 
@@ -95,69 +84,36 @@ export function AboutHero() {
           .to(pulse, { opacity: 0, duration: 0.4 }, '>-0.4');
       });
 
-      const fig = q('[data-m=photo]')[0];
-      const img = q('[data-m=photo] img')[0];
-      const tiles = q('[data-m=tile]');
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
       tl.from(q('[data-m=back]'), { x: -30, opacity: 0, duration: 0.7 })
         .from(q('[data-m=ch]'), {
           yPercent: 140, rotateX: -110, rotateZ: () => gsap.utils.random(-25, 25), opacity: 0, filter: 'blur(12px)',
           transformOrigin: '50% 100%', transformPerspective: 600, stagger: 0.045, duration: 1.3, clearProps: 'filter',
         }, 0.05)
-        .fromTo(q('h1 .text-accent'), { textShadow: '0 0 0 rgba(255,92,97,0)' }, { textShadow: '0 0 34px rgba(255,92,97,1)', duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0.9)
-        .from(q('[data-m=copy]'), { y: 40, opacity: 0, filter: 'blur(10px)', stagger: 0.14, duration: 1.1, clearProps: 'filter' }, 0.55)
-        // The photo: tiles flip in from the centre outwards, a scan line passes, then the real image takes over
-        .set(img, { opacity: 0 }, 0)
-        .fromTo(tiles, { rotateY: -100, rotateX: 25, scale: 0.4, opacity: 0, transformPerspective: 800 }, { rotateY: 0, rotateX: 0, scale: 1, opacity: 1, duration: 1.1, stagger: { grid: [ROWS, COLS], from: 'center', amount: 0.9 }, ease: 'power3.out' }, 0.3)
-        .fromTo(q('[data-m=scan]'), { yPercent: -100, opacity: 1 }, { yPercent: 1100, duration: 1.1, ease: 'power2.inOut' }, 1.3)
-        .set(img, { opacity: 1 }, 2.3)
-        .to(tiles, { opacity: 0, duration: 0.3 }, 2.3)
-        .set(q('[data-m=scan]'), { opacity: 0 })
-        .fromTo(fig, { boxShadow: '0 0 0px -10px rgba(0,152,222,0)' }, { boxShadow: '0 0 70px -10px rgba(0,152,222,.6)', duration: 0.6, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 2.2)
-        .from(q('[data-m=stmt]'), { y: 40, opacity: 0, stagger: 0.15, duration: 1 }, 1.4)
-        .from(q('[data-m=stmt] i'), { scaleX: 0, transformOrigin: '0 50%', stagger: 0.15, duration: 1.2 }, 1.5)
-        .from(q('[data-m=stmt] [data-m=w]'), { opacity: 0.08, y: 10, stagger: 0.05, duration: 0.6, ease: 'power2.out' }, 1.8);
-      q('[data-m=scr]').forEach((el, i) => tl.add(scramble(el), 1.5 + i * 0.15));
+        .from(q('[data-m=copy]'), { y: 40, opacity: 0, filter: 'blur(10px)', stagger: 0.14, duration: 1.1, clearProps: 'filter' }, 0.55);
 
       let off;
       if (introOut()) tl.play();
       else off = onIntroOut(() => tl.play());
 
-      // The photo card drifts a little slower than the page; the current lines drift slower still
-      gsap.to(q('[data-m=tilt]'), { y: 80, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } });
+      // The current lines drift slower than the page
       gsap.to(q('[data-m=rails]'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } });
       return () => off?.();
     });
 
-    // With a mouse: a light that follows the pointer, and the photo card tilting towards it with a moving glare
+    // With a mouse: a light that follows the pointer
     mm.add(`${MOTION} and ${FINE}`, () => {
       const el = root.current;
       const [spot] = q('[data-m=spot]');
-      const [card] = q('[data-m=tilt]');
-      const [glare] = q('[data-m=glare]');
       const sx = gsap.quickTo(spot, 'x', { duration: 0.8, ease: 'power3' });
       const sy = gsap.quickTo(spot, 'y', { duration: 0.8, ease: 'power3' });
-      const rx = gsap.quickTo(card, 'rotateX', { duration: 0.7, ease: 'power3' });
-      const ry = gsap.quickTo(card, 'rotateY', { duration: 0.7, ease: 'power3' });
-      gsap.set(card, { transformPerspective: 1100 });
       const move = (e) => {
         const r = el.getBoundingClientRect();
         sx(e.clientX - r.left);
         sy(e.clientY - r.top);
         gsap.to(spot, { opacity: 1, duration: 0.4, overwrite: 'auto' });
-        const c = card.getBoundingClientRect();
-        const nx = gsap.utils.clamp(-1, 1, (e.clientX - (c.left + c.width / 2)) / c.width);
-        const ny = gsap.utils.clamp(-1, 1, (e.clientY - (c.top + c.height / 2)) / c.height);
-        rx(-ny * 8);
-        ry(nx * 10);
-        gsap.to(glare, { opacity: 0.9, xPercent: nx * 30, yPercent: ny * 30, duration: 0.5, overwrite: 'auto' });
       };
-      const leave = () => {
-        gsap.to(spot, { opacity: 0, duration: 0.6, overwrite: 'auto' });
-        gsap.to(glare, { opacity: 0, duration: 0.6, overwrite: 'auto' });
-        rx(0);
-        ry(0);
-      };
+      const leave = () => gsap.to(spot, { opacity: 0, duration: 0.6, overwrite: 'auto' });
       el.addEventListener('pointermove', move);
       el.addEventListener('pointerleave', leave);
       return () => {
@@ -169,7 +125,7 @@ export function AboutHero() {
 
   return (
     <section ref={root} id="about" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(56px,7vw,96px)] text-white max-sm:pt-[108px]">
-      {/* A faint blueprint grid and a cyan glow behind the photo */}
+      {/* A faint blueprint grid and a cyan glow */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_85%_40%,rgba(0,152,222,.22),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
       {/* Thin current lines across the band, each with a pulse of current (drawn and set running by GSAP) */}
       <div data-m="rails" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -188,65 +144,37 @@ export function AboutHero() {
       {/* The pointer light (mouse only), centred on the pointer */}
       <div aria-hidden="true" data-m="spot" className="pointer-events-none absolute top-0 left-0 -z-10 -mt-[320px] -ml-[320px] size-[640px] rounded-full bg-[radial-gradient(circle,rgba(0,152,222,.22),transparent_65%)] opacity-0" />
 
-      <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] items-center gap-[clamp(32px,5vw,72px)] max-md:grid-cols-1">
+      <Wrap className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] items-center gap-[clamp(32px,5vw,80px)] max-md:grid-cols-1">
         <div>
           <div data-m="back"><BackLink className="mb-5 max-sm:mb-4" /></div>
-          {/* "About" in white; FaraDigm with its F and D in the logo red. Letters are split for the entrance, so the
-              heading carries its own label for screen readers. */}
-          <h1 aria-label="About FaraDigm®" className="text-[clamp(2.5rem,5.6vw,4.2rem)] leading-[1.02] font-extrabold tracking-[-.025em] text-white italic">
+          {/* CONTENT 01 (4 Nov 2026): the FaraDigm logo, then "About Us". The logo is the real one, full colour on its
+              white plate (as the brand asks). Letters are split for the entrance, so the heading carries its own label. */}
+          <span data-m="copy" className="mb-5 inline-block bg-white px-4 py-2.5">
+            <img src="/brand/faradigm-logo-720.webp" srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" sizes="220px" alt="Faradigm® logo" width="720" height="146" fetchPriority="high" className="block h-auto w-[clamp(160px,16vw,220px)]" />
+          </span>
+          <h1 aria-label="About Us" className="text-[clamp(2.5rem,5.6vw,4.2rem)] leading-[1.02] font-extrabold tracking-[-.025em] text-white italic">
             <span aria-hidden="true" className="inline-block whitespace-nowrap">{letters('About')}</span>{' '}
-            <span aria-hidden="true" className="inline-block whitespace-nowrap">
-              <span className="text-accent">{letters('F')}</span>{letters('ara')}<span className="text-accent">{letters('D')}</span>{letters('igm')}
-              <sup data-m="ch" className="inline-block text-[.4em] align-[1.1em]">®</sup>
-            </span>
+            <span aria-hidden="true" className="inline-block whitespace-nowrap">{letters('Us')}</span>
           </h1>
           <Rail short />
-          <p data-m="copy" className="mt-5 mb-0 max-w-[600px] text-[clamp(1.05rem,1.4vw,1.2rem)] leading-[1.65] text-white/80">
-            Our belief, “MOTTO” shapes our ambitions and actions every day since our inception in 2017. As a 100% subsidiary of Aartech Solonics Ltd., we have grown into an integrated DC player across energy storage devices &amp; solutions, power converters, and defence equipment. We have been powering commercial, industrial, and defence customers with customization, solutions, and more.
+          {/* CONTENT 02: the opening line, in bold. Left-aligned (not justified), so the bold line keeps even spacing */}
+          <p data-m="copy" className="mt-6 mb-0 max-w-[600px] text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.45] font-bold text-white text-left!">
+            Every great leap begins with a shift in thinking, and every shift begins with people.
           </p>
-          <p data-m="copy" className="mt-3 mb-0 max-w-[600px] text-[clamp(1.05rem,1.4vw,1.2rem)] leading-[1.65] text-white/80">
-            We are DC Specialist and are embracing the new energy future of electric mobility, energy storage, and stronger defence capability by making it India’s own.
-          </p>
-          {/* #trademark: the old "Registered trademark" menu anchor lands on the company line */}
-          <p data-m="copy" id="trademark" className="mt-4 mb-0 max-w-[600px] text-[15px] leading-[1.6] text-white/60">
-            FUPL (Faradigm Ultracapacitor Pvt. Ltd.) is a 100% subsidiary of{' '}
-            <a href={site.aartech} target="_blank" rel="noopener" className="font-semibold text-accent underline underline-offset-[3px] hover:decoration-2">Aartech Solonics Ltd.</a>
+          {/* CONTENT 03: the belief */}
+          <p data-m="copy" className="mt-4 mb-0 max-w-[600px] text-[clamp(1.05rem,1.4vw,1.2rem)] leading-[1.7] text-white/75 text-left!">
+            Faradigm was built on a simple belief: remarkable things happen when curious minds, skilled hands and shared ambition come together. A paradigm doesn’t shift on its own. It takes people willing to rethink what’s possible, and to do the careful work of making it real.
           </p>
         </div>
 
-        {/* The FUPL team, with the vision and mission under it; the whole card tilts towards the pointer */}
-        <div data-m="tilt" className="min-w-0 will-change-transform">
-          <figure data-m="photo" className="relative m-0 overflow-hidden border border-white/12">
-            <img src={PHOTO} alt="The FUPL team: DC Specialist" width="426" height="234" fetchPriority="high" className="block aspect-[426/234] w-full object-cover" />
-            {/* The tiles the photo is rebuilt from (only seen during the entrance) */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${COLS},1fr)`, gridTemplateRows: `repeat(${ROWS},1fr)` }}>
-              {Array.from({ length: COLS * ROWS }, (_, i) => (
-                <span
-                  key={i}
-                  data-m="tile"
-                  className="opacity-0 [backface-visibility:hidden]"
-                  style={{
-                    backgroundImage: `url(${PHOTO})`,
-                    backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
-                    backgroundPosition: `${((i % COLS) / (COLS - 1)) * 100}% ${(Math.floor(i / COLS) / (ROWS - 1)) * 100}%`,
-                  }}
-                />
-              ))}
-            </div>
-            <span aria-hidden="true" data-m="scan" className="pointer-events-none absolute inset-x-0 top-0 h-[10%] bg-[linear-gradient(180deg,transparent,rgba(92,196,244,.6),transparent)] opacity-0 mix-blend-screen" />
-            <span aria-hidden="true" data-m="glare" className="pointer-events-none absolute -inset-1/2 bg-[radial-gradient(circle_at_center,rgba(255,255,255,.22),transparent_45%)] opacity-0 mix-blend-overlay" />
-          </figure>
-          <dl className="m-0 grid grid-cols-2 border-x border-b border-white/12 bg-brand-navy-deep/60 backdrop-blur-[2px] max-sm:grid-cols-1">
-            {statements.map((s) => (
-              <div key={s.label} data-m="stmt" className="relative border-r border-white/12 px-5 py-5 last:border-r-0 max-sm:border-r-0 max-sm:border-b max-sm:last:border-b-0">
-                {/* A cyan hairline drawn along the top of each statement */}
-                <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,var(--color-brand-cyan),transparent)]" />
-                <dt data-m="scr" className="font-mono text-xs font-medium tracking-[.18em] text-[#5CC4F4] uppercase">{s.label}</dt>
-                <dd className="m-0 mt-2.5 font-display text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.35] font-extrabold text-white italic">{words(s.text)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {/* CONTENT 04: the promise, in a framed panel on the right (the cyan hairline and frame of the old vision and
+            mission boxes). The last line carries the weight. #trademark: the old "Registered trademark" menu anchor. */}
+        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative border border-white/12 bg-brand-navy-deep/60 p-[clamp(24px,3vw,40px)] backdrop-blur-[2px]">
+          <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,var(--color-brand-cyan),transparent)]" />
+          <p className="m-0 text-[clamp(1.05rem,1.35vw,1.15rem)] leading-[1.7] text-white/80 text-left!">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
+          <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.05rem,1.35vw,1.15rem)] leading-[1.7] text-white/80 text-left!">No two journeys are alike, so no two solutions should be.</p>
+          <p className="mt-5 mb-0 border-t border-white/12 pt-5 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-left!">At Faradigm, great engineering is only half the story. How it makes you feel is the other half.</p>
+        </aside>
       </Wrap>
     </section>
   );

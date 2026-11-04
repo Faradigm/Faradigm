@@ -14,7 +14,7 @@ import { track } from '../lib/track.js';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
 // team's product replies of 24 Oct 2026 (docs/products-content-preview):
-// 01 hero with two figures, 02 the C&I / EV tiles (?type=bess|pcs), 03 filters, 04 count + sort + grid / list +
+// 01 hero with two figures, 02 the BESS / Power Converters tiles (?type=bess|pcs), 03 filters, 04 count + sort + grid / list +
 // shortlist + chips, 05 cards (8 a page, then the custom configuration card), 06 pages, 07 closing band.
 // ?product=MXR200050B&from=Industries opens on that product: its page turned to and its card outlined.
 
@@ -43,14 +43,14 @@ function toCard(p) {
   };
 }
 
-// The two product types (the hero tiles), as on the Industries page: C&I = the BESS offerings, EV = the Power
+// The two product types (the hero tiles), named by product (4 Nov 2026; were C&I and EV, as on the Industries page): BESS and Power
 // Converter offerings. Defence Equipment is out. `photo` is a catalogue model whose photo stands for the type.
 const TABS = [
-  { id: 'bess', name: 'C&I', desc: 'BESS offerings: battery energy storage systems, air and liquid cooled.', img: '/industries/bess-125kw.webp' },
-  { id: 'pcs', name: 'EV', desc: 'Power Converter offerings: AC-DC, DC-DC and bidirectional modules.', photo: 'mxc150050b' },
+  { id: 'bess', name: 'BESS', desc: 'Battery energy storage systems for C&I sites, air and liquid cooled.', img: '/industries/bess-125kw.webp' },
+  { id: 'pcs', name: 'Power Converters', desc: 'AC-DC, DC-DC and bidirectional modules for EV charging.', photo: 'mxc150050b' },
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
-// 11 products a page; the custom configuration card fills the twelfth cell, so every page ends on "Request a quote"
+// 11 products a page; the custom configuration card fills the twelfth cell, so every page ends on "Request a Custom Quote"
 // and a full page fills its rows exactly at 6, 4, 3 or 2 cards a row
 const PER_PAGE = 11;
 
@@ -113,16 +113,19 @@ function Card({ c, saved, onSave, list, hl, from }) {
   );
 }
 
-/** The last cell of every page: a custom configuration, so each page ends on "Request a quote". */
+/** The last cell of every page: a custom configuration, so each page ends on "Request a Custom Quote". */
 function CustomCard({ list }) {
   return (
     <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
       <div>
         <span className="font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</span>
-        <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Need a custom configuration?</h3>
-        <p className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">Not on the list? Send the load and voltage and we will propose one.</p>
+        <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Need something different?</h3>
+        <p className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">Tell us your load and voltage. We’ll recommend the right configuration.</p>
       </div>
-      <Button to={enquire('Custom configuration')} variant="accent" arrow className="self-start">Request a quote</Button>
+      <div className="self-start">
+        <Button to={enquire('Custom configuration')} variant="accent" arrow>Request a Custom Quote</Button>
+        <p className="mt-2.5 mb-0 font-mono text-[11px] tracking-[.08em] text-white/60">No obligation · Free consultation</p>
+      </div>
     </li>
   );
 }
@@ -335,7 +338,7 @@ function Catalogue() {
               <h1 className={cn(titleClass, 'mt-2 text-white')}>
                 OFFERINGS
                 {/* What the range is, for readers and search engines alike */}
-                <span className="mt-3 block font-mono text-[clamp(.8rem,1.2vw,.95rem)] font-medium tracking-[.14em] text-[#5CC4F4] not-italic">BESS · EV power converters</span>
+                <span className="mt-3 block font-mono text-[clamp(.8rem,1.2vw,.95rem)] font-medium tracking-[.14em] text-[#5CC4F4] not-italic">BESS · Power converters</span>
               </h1>
               <Rail short />
               <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-end expertise. Limitless possibilities.</p>
@@ -366,12 +369,12 @@ function Catalogue() {
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn('font-mono text-[11px] tracking-[.14em]', on ? 'text-[#0077B0]' : 'text-[#5CC4F4]')}>0{i + 1}</span>
-                    <span className="mt-1 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-none font-extrabold italic">{t.name}</span>
+                    <span className="mt-1 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.02] font-extrabold italic">{t.name}</span>
                     <span className={cn('mt-2 text-[14px] leading-snug', on ? 'text-[#575670]' : 'text-white/70')}>{t.desc}</span>
                     <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{cards.filter((c) => c.tab === t.id).length} products →</span>
                   </span>
                   <span className={cn('grid w-[clamp(90px,12vw,150px)] shrink-0 place-items-center overflow-hidden', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
-                    {img ? <img src={img} alt={`${t.name}: ${t.desc.split(':')[0]}`} width="300" height="300" loading="lazy" decoding="async" className="max-h-[120px] w-full object-contain p-2" /> : null}
+                    {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className="max-h-[120px] w-full object-contain p-2" /> : null}
                   </span>
                 </button>
               );
@@ -432,6 +435,9 @@ function Catalogue() {
                   <button type="button" onClick={() => toggle(o.key)} aria-label={`Remove ${o.label}`} className="grid size-6 cursor-pointer place-items-center rounded-pill bg-surface-raised text-[14px] leading-none text-muted hover:text-accent">×</button>
                 </span>
               )) : <span className="text-[13.5px] text-muted">Tick a filter to narrow the list.</span>}
+              {chips.length > 0 && (
+                <button type="button" onClick={clear} className="ml-1 cursor-pointer font-mono text-xs tracking-[.06em] text-brand-red uppercase hover:underline">Clear all filters ✕</button>
+              )}
             </div>
 
             {/* 05 Cards: 11 a page, then the custom configuration card */}
@@ -462,13 +468,20 @@ function BuildWithUs() {
       <WideWrap className="flex flex-wrap items-center justify-between gap-8">
         <div>
           <span className="font-mono text-[11.5px] tracking-[.16em] text-[#5CC4F4] uppercase">Talk to an engineer</span>
-          <h2 className={cn(titleClass, 'mt-2 max-w-[800px] text-white')}>For Technical Consultation</h2>
-          <p className="mt-4 mb-0 max-w-[560px] text-[clamp(1rem,1.3vw,1.1rem)] leading-[1.6] text-white/75">Send the application and the conditions it runs in. We size storage and conversion to it.</p>
+          <h2 className={cn(titleClass, 'mt-2 max-w-[800px] text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.1] text-white')}>Let’s Engineer Your Power Setup</h2>
+          <p className="mt-4 mb-0 max-w-[560px] text-[clamp(1rem,1.3vw,1.1rem)] leading-[1.6] text-white/75">Tell us your application and operating conditions. We’ll size the right storage and conversion system for it.</p>
         </div>
         <div className="flex flex-wrap gap-4">
-          <Button to="/contact" variant="accent" arrow lean>Contact Us</Button>
-          <Button variant="secondary" href={site.catalogUrl} target="_blank" rel="noopener">Catalogue (PDF)</Button>
+          <Button to="/contact" variant="accent" arrow lean>Contact us</Button>
+          <Button variant="secondary" href={site.catalogUrl} target="_blank" rel="noopener">Download Catalogue (PDF)</Button>
         </div>
+        {/* 62: the phone and email, as on the Contact page */}
+        <p className="m-0 basis-full border-t border-white/12 pt-5 text-[14px] text-white/65">
+          Prefer to call?{' '}
+          <a href={site.phoneHref} className="text-white no-underline hover:underline">{site.phonePlain}</a>
+          {' · '}
+          <a href={`mailto:${site.email}`} className="text-white no-underline hover:underline">{site.email}</a>
+        </p>
       </WideWrap>
     </Section>
   );

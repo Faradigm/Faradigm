@@ -122,16 +122,44 @@ function RangePanel({ range, cards }) {
         <span className="ml-auto font-mono text-[11px] tracking-[.14em] text-muted uppercase max-sm:hidden">{range.sub} · {cards.length} products</span>
       </div>
 
-      <div className="mt-6 grid max-w-[800px] gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">
+      {/* C&I: a headline over the text */}
+      {range.lead && (
+        <h3 className="mt-6 mb-0 max-w-[860px] font-display text-[clamp(1.35rem,2.3vw,1.85rem)] leading-tight font-extrabold text-heading italic">{range.lead}</h3>
+      )}
+      {/* EV: two small lines of points under the headline */}
+      {range.minis?.map((m, i) => (
+        <p key={m} className={cn('mb-0 font-mono text-[11.5px] tracking-[.12em] uppercase', i ? 'mt-1.5 text-muted' : 'mt-3 text-brand-cyan')}>{m}</p>
+      ))}
+
+      <div className={cn('grid max-w-[800px] gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted', range.lead ? 'mt-3' : 'mt-6')}>
         {range.text.map((t, i) => (
           <p key={t} className={cn('m-0', range.text.length > 1 && i === range.text.length - 1 && 'font-semibold text-heading')}>{t}</p>
         ))}
       </div>
 
+      {/* C&I: the points as square banners, five across on large screens */}
+      {range.points && (
+        <ul className={cn('m-0 mt-7 grid list-none gap-3.5 p-0 max-xl:grid-cols-3 max-md:grid-cols-2', range.points.length > 5 ? 'grid-cols-4' : 'grid-cols-5')}>
+          {range.points.map((p) => (
+            <li key={p.title} className={cn('flex min-w-0 flex-col gap-2.5 border border-t-[3px] border-t-brand-cyan bg-surface-alt p-[clamp(14px,1.4vw,20px)] transition-colors duration-200 hover:border-t-brand-red max-xl:aspect-auto max-xl:min-h-[170px]', range.points.length > 5 ? 'min-h-[190px]' : 'aspect-square')}>
+              <b className="font-display text-[clamp(1.05rem,1.3vw,1.2rem)] leading-tight font-extrabold text-heading italic">{p.title}</b>
+              <span className="text-[14px] leading-[1.55] text-muted">{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {range.close && <p className="mt-7 mb-0 text-[clamp(1.05rem,1.4vw,1.2rem)] font-semibold text-heading">{range.close}</p>}
+
       {range.save && (
-        <div className="mt-7 flex flex-wrap items-center gap-5 border-l-[3px] border-brand-cyan bg-cyan-100 px-[clamp(18px,2.4vw,26px)] py-5 max-sm:flex-col max-sm:items-stretch">
-          <b className="font-display text-[clamp(1.25rem,2vw,1.5rem)] leading-tight font-extrabold text-brand-navy italic">{range.save}</b>
-          <Button to={`/products?type=${range.id}`} variant="accent" arrow className="ml-auto max-sm:ml-0">OFFERINGS</Button>
+        <div className="mt-7 border-l-[3px] border-brand-cyan bg-cyan-100 px-[clamp(18px,2.4vw,26px)] py-5">
+          <b className="font-display text-[clamp(1.1rem,1.7vw,1.35rem)] leading-snug font-extrabold text-brand-navy italic">
+            {range.save.map((s, i) => (
+              <span key={s} className="inline-block">{i > 0 && <span aria-hidden="true" className="mx-2.5 text-brand-cyan">·</span>}{s}</span>
+            ))}
+          </b>
+          {/* OFFERINGS after the line */}
+          <div className="mt-4"><Button to={`/products?type=${range.id}`} variant="accent" arrow className="max-sm:w-full">OFFERINGS</Button></div>
         </div>
       )}
 

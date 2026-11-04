@@ -16,7 +16,7 @@ import { site } from './content.js';
 // const appLinks = (id) => tab(id).items.map((label) => ({ label, to: `/solutions/${id}#${slugify(label)}` }));
 
 /**
- * The mega-menu. The Offering dropdown has two columns: By type (C&I, EV) and In the field; Industries has C&I and EV.
+ * The mega-menu. The Offering dropdown has two columns: By type (BESS, Power Converters) and In the field; Industries has C&I and EV.
  * The site shows five pages: Home, Offering (/products), Industries, About Us and Contact Us.
  * The old Solutions menu, Service Support and News are commented out below (their pages are kept in the
  * codebase, see App.jsx).
@@ -34,8 +34,8 @@ export const buildMenu = ({ categories }) => [
         title: 'By type',
         to: '/products',
         links: [
-          { label: 'C&I', detail: 'BESS offerings', meta: '3', to: '/products?type=bess' },
-          { label: 'EV', detail: 'Power Converter offerings', meta: '31', to: '/products?type=pcs' },
+          { label: 'BESS', detail: 'Battery energy storage', meta: '3', to: '/products?type=bess' },
+          { label: 'Power Converters', detail: 'AC-DC, DC-DC and bidirectional', meta: '31', to: '/products?type=pcs' },
         ],
       },
       {
