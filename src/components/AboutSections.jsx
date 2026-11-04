@@ -145,8 +145,9 @@ export function AboutHero() {
       <div aria-hidden="true" data-m="spot" className="pointer-events-none absolute top-0 left-0 -z-10 -mt-[320px] -ml-[320px] size-[640px] rounded-full bg-[radial-gradient(circle,rgba(0,152,222,.22),transparent_65%)] opacity-0" />
 
       <Wrap className="flex flex-col items-center text-center">
-        <div className="flex flex-col items-center">
-          <div data-m="back"><BackLink className="mb-5 max-sm:mb-4" /></div>
+        <div className="flex w-full flex-col items-center">
+          {/* The Back link stays on the left, as on every page; the rest is centred */}
+          <div data-m="back" className="self-start"><BackLink className="mb-5 max-sm:mb-4" /></div>
           {/* CONTENT 01 (4 Nov 2026): the FaraDigm logo, then "About Us". The logo is the real one, full colour on its
               white plate (as the brand asks). Letters are split for the entrance, so the heading carries its own label. */}
           <span data-m="copy" className="mb-5 inline-block bg-white px-4 py-2.5">
