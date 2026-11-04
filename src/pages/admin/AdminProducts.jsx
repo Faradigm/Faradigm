@@ -246,7 +246,7 @@ export function AdminProducts() {
       ) : <button type="button" onClick={() => setConfirming(p._id)} className={btnDanger} aria-label={`Delete ${p.model}`}>Delete</button>}
     </div>
   );
-  const tags = (p) => (p.video || p.curves || p.catalog || p.offering?.range ? <span className="flex gap-1.5">{p.offering?.range && <Tag>{p.offering.range === 'bess' ? 'C&I' : 'EV'} offering</Tag>}{p.video && <Tag>Video</Tag>}{p.curves && <Tag>Curves</Tag>}{p.catalog && <Tag>PDF</Tag>}</span> : null);
+  const tags = (p) => (p.video || p.curves || p.catalog || p.offering?.range ? <span className="flex gap-1.5">{p.offering?.range && <Tag>{p.offering.range === 'bess' ? 'BESS' : 'Power Converters'} offering</Tag>}{p.video && <Tag>Video</Tag>}{p.curves && <Tag>Curves</Tag>}{p.catalog && <Tag>PDF</Tag>}</span> : null);
 
   return (
     <>

@@ -16,4 +16,5 @@ export const FILTERS = {
   ],
 };
 
-export const RANGES = [['bess', 'C&I (BESS)'], ['pcs', 'EV (Power converters)']];
+// Named as the Offering page's tabs (4 Nov 2026)
+export const RANGES = [['bess', 'BESS (C&I)'], ['pcs', 'Power Converters (EV)']];

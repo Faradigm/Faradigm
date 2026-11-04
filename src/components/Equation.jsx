@@ -123,7 +123,8 @@ export default function Equation() {
             <img src="/brand/faradigm-logo-720.webp" srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" sizes="(min-width: 1400px) 660px, 50vw" alt="Faradigm® logo" width="720" height="146" loading="lazy" decoding="async" className="block h-[clamp(48px,9.6vw,132px)] w-auto max-w-none" />
           </span>
         </div>
-        <div className="mx-auto mt-[clamp(36px,5vw,56px)] max-w-[860px]">
+        {/* The logo plate is taller than the word row it sits over, so the lines start a little lower to clear it */}
+        <div className="mx-auto mt-[clamp(52px,7vw,92px)] max-w-[860px]">
           <p className="m-0 mb-[18px] font-display text-[clamp(1.5rem,2.8vw,2.3rem)] leading-[1.18] font-extrabold text-white italic text-center!">{words(LEAD)}</p>
           <p className="m-0 text-[clamp(1.15rem,1.8vw,1.45rem)] leading-[1.55] text-white/80 text-center!">{words(STORY)}</p>
         </div>
