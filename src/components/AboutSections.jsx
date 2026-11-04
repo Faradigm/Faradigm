@@ -54,8 +54,8 @@ const rails = [
 const scramble = (el, delay = 0) => gsap.to(el, { scrambleText: { text: el.textContent, chars: '01+−DCAV', speed: 0.5, revealDelay: 0.25 }, duration: 1.1, delay });
 
 /**
- * Dark title band (About brief, 4 Nov 2026: CONTENT 01-04): who FaraDigm is on the left, the promise in a framed panel
- * on the right (where the team photo, vision and mission used to be).
+ * Dark title band (About brief, 4 Nov 2026: CONTENT 01-04), everything centred: the logo, "About Us" (no + − line),
+ * the opening line, the belief, then the promise in a framed panel.
  * Motion: thin current lines draw across the background and pulses of current keep running along them. Once the
  * opening intro uncovers the page, the title's letters spin up out of a blur and the copy sharpens in. With a mouse,
  * a light follows the pointer.
@@ -144,8 +144,8 @@ export function AboutHero() {
       {/* The pointer light (mouse only), centred on the pointer */}
       <div aria-hidden="true" data-m="spot" className="pointer-events-none absolute top-0 left-0 -z-10 -mt-[320px] -ml-[320px] size-[640px] rounded-full bg-[radial-gradient(circle,rgba(0,152,222,.22),transparent_65%)] opacity-0" />
 
-      <Wrap className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] items-center gap-[clamp(32px,5vw,80px)] max-md:grid-cols-1">
-        <div>
+      <Wrap className="flex flex-col items-center text-center">
+        <div className="flex flex-col items-center">
           <div data-m="back"><BackLink className="mb-5 max-sm:mb-4" /></div>
           {/* CONTENT 01 (4 Nov 2026): the FaraDigm logo, then "About Us". The logo is the real one, full colour on its
               white plate (as the brand asks). Letters are split for the entrance, so the heading carries its own label. */}
@@ -156,24 +156,24 @@ export function AboutHero() {
             <span aria-hidden="true" className="inline-block whitespace-nowrap">{letters('About')}</span>{' '}
             <span aria-hidden="true" className="inline-block whitespace-nowrap">{letters('Us')}</span>
           </h1>
-          <Rail short />
-          {/* CONTENT 02: the opening line, in bold. Left-aligned (not justified), so the bold line keeps even spacing */}
-          <p data-m="copy" className="mt-6 mb-0 max-w-[600px] text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.45] font-bold text-white text-left!">
+          {/* CONTENT 02: the opening line, in bold, centred (the + − line under the heading is off, as the brief asks) */}
+          <p data-m="copy" className="mx-auto mt-6 mb-0 max-w-[640px] text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.45] font-bold text-white text-center!">
             Every great leap begins with a shift in thinking, and every shift begins with people.
           </p>
-          {/* CONTENT 03: the belief */}
-          <p data-m="copy" className="mt-4 mb-0 max-w-[600px] text-[clamp(1.05rem,1.4vw,1.2rem)] leading-[1.7] text-white/75 text-left!">
+          {/* CONTENT 03: the belief, centred */}
+          <p data-m="copy" className="mx-auto mt-4 mb-0 max-w-[680px] text-[clamp(1.05rem,1.4vw,1.2rem)] leading-[1.7] text-white/75 text-center!">
             Faradigm was built on a simple belief: remarkable things happen when curious minds, skilled hands and shared ambition come together. A paradigm doesn’t shift on its own. It takes people willing to rethink what’s possible, and to do the careful work of making it real.
           </p>
         </div>
 
-        {/* CONTENT 04: the promise, in a framed panel on the right (the cyan hairline and frame of the old vision and
-            mission boxes). The last line carries the weight. #trademark: the old "Registered trademark" menu anchor. */}
-        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative border border-white/12 bg-brand-navy-deep/60 p-[clamp(24px,3vw,40px)] backdrop-blur-[2px]">
-          <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,var(--color-brand-cyan),transparent)]" />
-          <p className="m-0 text-[clamp(1.05rem,1.35vw,1.15rem)] leading-[1.7] text-white/80 text-left!">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
-          <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.05rem,1.35vw,1.15rem)] leading-[1.7] text-white/80 text-left!">No two journeys are alike, so no two solutions should be.</p>
-          <p className="mt-5 mb-0 border-t border-white/12 pt-5 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-left!">At Faradigm, great engineering is only half the story. How it makes you feel is the other half.</p>
+        {/* CONTENT 04: the promise, in a framed panel under the text, every line centred (the cyan hairline and frame of
+            the old vision and mission boxes). The last line carries the weight. #trademark: the old "Registered
+            trademark" menu anchor. */}
+        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(32px,4vw,48px)] w-full max-w-[760px] border border-white/12 bg-brand-navy-deep/60 p-[clamp(24px,3vw,40px)] backdrop-blur-[2px]">
+          <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
+          <p className="m-0 text-[clamp(1.05rem,1.35vw,1.15rem)] leading-[1.7] text-white/80 text-center!">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
+          <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.05rem,1.35vw,1.15rem)] leading-[1.7] text-white/80 text-center!">No two journeys are alike, so no two solutions should be.</p>
+          <p className="mt-5 mb-0 border-t border-white/12 pt-5 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-center!">At Faradigm, great engineering is only half the story. How it makes you feel is the other half.</p>
         </aside>
       </Wrap>
     </section>

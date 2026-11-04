@@ -177,8 +177,8 @@ export default function NextHero() {
             One domain. End-to-end expertise. Limitless possibilities.
           </p>
           <div data-m="rise" className="flex flex-wrap gap-4 will-change-transform">
-            <Button to="/products" arrow lean className="max-sm:flex-auto">Offering</Button>
-            <Button to="/contact" variant="secondary" arrow lean className="max-sm:flex-auto">Contact</Button>
+            <Button to="/products" arrow lean className="max-sm:flex-auto">Offerings</Button>
+            <Button to="/contact" variant="secondary" arrow lean className="max-sm:flex-auto">Contact Us</Button>
           </div>
           <RangeStrip at={at} tick={tick} running={running} onStep={step} />
         </div>
