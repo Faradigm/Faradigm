@@ -3,13 +3,14 @@ import { aartech, footerColumns, site, social } from '../data/content.js';
 import Logo from './ui/Logo.jsx';
 import { WideWrap } from './ui/Layout.jsx';
 
-const label = 'mb-1 block font-mono text-[10.5px] font-medium tracking-[.14em] text-muted uppercase';
+// Every column starts with one of these labels on the same top line, then its items (5 Nov 2026: aligned)
+const label = 'mb-3 block font-mono text-[10.5px] font-medium tracking-[.14em] text-white/55 uppercase';
+const item = 'mb-2.5 leading-[1.45] last:mb-0';
 const link = 'hover:text-ink';
 
 // The works on a map, always shown: a picture of OpenStreetMap saved with the site (public/map/office-map.webp,
 // centred on the Mohasa-Babai Industrial Area at 22.7669 N, 77.8325 E), so nothing loads from a map service and no
 // cookies are set (the Privacy Policy promises visitors none). The pin marks the centre; a click opens Google Maps.
-// Also used beside the contact details on the Contact page (components/Contact.jsx)
 export function OfficeMap() {
   return (
     <a
@@ -38,11 +39,11 @@ const socialIcons = {
 export default function Footer() {
   const socials = social.filter((s) => s.href);
   return (
-    <footer data-theme="dark" className="bg-surface pt-8 pb-5 text-[15px] text-muted">
+    <footer data-theme="dark" className="bg-surface pt-12 pb-6 text-[15px] text-muted max-sm:pt-10">
       {/* The full-screen column, as the header */}
       <WideWrap>
-        <div className="grid grid-cols-[1.3fr_.8fr_.8fr_2.2fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
-          {/* Stacked and centred: the logo, "100 % subsidiary of" under it, the Aartech logo (opens the Aartech website), then Contact */}
+        <div className="grid grid-cols-[1.05fr_.7fr_.9fr_.75fr_2.5fr] gap-x-8 gap-y-10 lg:pr-14 max-lg:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
+          {/* Stacked and centred: the logo, "100 % subsidiary of" under it, then the Aartech logo (opens the Aartech website) */}
           <div className="flex flex-col items-center self-start text-center max-lg:col-span-3 max-sm:col-span-2">
             <Logo plate className="inline-flex" />
             <p className="mt-4 mb-2 font-mono text-[11px] font-medium tracking-[.14em] uppercase">100 % subsidiary of</p>
@@ -50,31 +51,36 @@ export default function Footer() {
             <a href={site.aartech} target="_blank" rel="noopener" className="inline-flex transition-opacity hover:opacity-85">
               <img src="/brand/aartech-logo-reversed.webp" alt="Aartech Solonics Ltd." width="105" height="61" loading="lazy" decoding="async" className="block h-[52px] w-auto" />
             </a>
-            {/* Contact, under the Aartech logo (5 Nov 2026) */}
-            <p className="mt-5 mb-0 text-sm leading-[1.55]">
-              <span className={label}>Contact</span>
-              {/* Block links with a little height, so each is an easy tap target on phones */}
-              <a href={site.phoneHref} className={`${link} block py-1`}>{site.phonePlain}</a>
-              <a href={`mailto:${site.email}`} className={`${link} block py-1`}>{site.email}</a>
-            </p>
           </div>
 
-          {/* Two plain link columns, no headings */}
-          {footerColumns.map((col, i) => (
-            <ul key={i} aria-label={`Footer links ${i + 1}`}>
-              {col.map((l) => (
-                <li key={l.label} className="mb-2.5">
-                  <Link to={l.to} className={link}>{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-          ))}
+          {/* Explore, Contact (before About Us, 5 Nov 2026) and Company: each a label, then its items, spaced alike */}
+          {footerColumns.map((col, i) => [
+            i === 1 && (
+              <div key="contact">
+                <span className={label}>Contact</span>
+                <ul className="m-0 list-none p-0">
+                  <li className={item}><a href={site.phoneHref} className={link}>{site.phonePlain}</a></li>
+                  <li className={item}><a href={`mailto:${site.email}`} className={`${link} [overflow-wrap:anywhere]`}>{site.email}</a></li>
+                </ul>
+              </div>
+            ),
+            <nav key={i} aria-label={i ? 'Company' : 'Explore'}>
+              <span className={label}>{i ? 'Company' : 'Explore'}</span>
+              <ul className="m-0 list-none p-0">
+                {col.map((l) => (
+                  <li key={l.label} className={item}>
+                    <Link to={l.to} className={link}>{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>,
+          ])}
 
-          {/* Where to find us: map, the two addresses and social links (Contact is under the Aartech logo) */}
-          <div className="grid grid-cols-[260px_1fr] gap-5 max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
+          {/* Where to find us: map, the two addresses and social links (Contact has its own column, before About Us) */}
+          <div className="grid grid-cols-[230px_1fr] gap-5 max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
             <OfficeMap />
-            <div className="text-sm leading-[1.55]">
-              <p className="mt-0 mb-3.5">
+            <div className="text-sm leading-[1.6]">
+              <p className="mt-0 mb-5">
                 <span className={label}>Manufacturing office</span>
                 <a href={site.mapsHref} target="_blank" rel="noopener" className={link}>{site.addressLine}</a>
               </p>
@@ -84,7 +90,7 @@ export default function Footer() {
                 <a href={site.registeredMapsHref} target="_blank" rel="noopener" className={link}>{aartech.office}</a>
               </p>
               {socials.length > 0 && (
-                <ul className="m-0 mt-3.5 flex gap-2.5">
+                <ul className="m-0 mt-5 flex gap-2.5">
                   {socials.map((s) => (
                     <li key={s.id}>
                       <a href={s.href} target="_blank" rel="noopener" aria-label={`FUPL on ${s.name}`} className="grid size-[34px] place-items-center border border-white/30 text-white transition-colors hover:border-brand-cyan hover:bg-brand-cyan">
@@ -97,8 +103,9 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        {/* The © row, part of the same footer: no dividing line, just a little space above it (tightened 5 Nov 2026) */}
-        <div className="mt-1 flex flex-wrap justify-between gap-4 text-sm max-sm:mt-5">
+        {/* The © row: a hairline across the footer, then the legal links (left), the parent line and © (right). Both rows
+            keep clear of the floating scroll gauge and chat button at the right edge (lg:pr-14) */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-sm lg:pr-14 max-sm:flex-col max-sm:items-start">
           {/* The legal links sit on the left and the © line on the right (5 Nov 2026), clear of the chat button */}
           <nav aria-label="Legal" className="flex gap-6">
             <Link to="/privacy-policy" className={link}>Privacy Policy</Link>

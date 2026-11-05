@@ -7,7 +7,7 @@ import { cn } from '../lib/env.js';
 import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes } from '../lib/motion.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import Reveal from './ui/Reveal.jsx';
-import { OfficeMap } from './Footer.jsx';
+// OfficeMap (./Footer.jsx): import it again with the map below
 import { Section, Wrap, useWide } from './ui/Layout.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -86,8 +86,8 @@ function DirectLines({ headless, animated }) {
     // 5 Nov 2026: only the Registered Address (Arera Colony, Bhopal) is listed, on the home page and the Contact page.
     // The Manufacturing Address row was taken off; to bring it back:
     // { key: 'works', icon: 'address', label: 'Manufacturing Address · Mon–Sat', text: site.addressLine, href: site.mapsHref, external: true },
-    // The Contact page's map below still shows the works, and carries the #address anchor the menu links to.
-    { key: 'registered', icon: 'address', label: 'Registered Address', text: aartech.office, href: site.registeredMapsHref, external: true },
+    // The Registered Address row carries the #address anchor the menu's "Visit Us" links to
+    { id: 'address', key: 'registered', icon: 'address', label: 'Registered Address', text: aartech.office, href: site.registeredMapsHref, external: true },
   ];
   return (
     <aside data-theme="dark" className="flex flex-col bg-brand-navy p-[clamp(28px,4vw,48px)] text-white">
@@ -116,13 +116,8 @@ function DirectLines({ headless, animated }) {
           </li>
         ))}
       </ul>
-      {/* Contact page: where the works are, with directions */}
-      {headless && (
-        <div id="address" className="mt-6 scroll-mt-28">
-          <OfficeMap />
-          <a href={site.mapsHref} target="_blank" rel="noopener" className="mt-3 inline-block font-mono text-xs tracking-[.1em] text-white/80 uppercase no-underline hover:text-white hover:underline">Get directions ↗</a>
-        </div>
-      )}
+      {/* The Contact page's map of the works and its "Get directions" link were taken off (5 Nov 2026). To bring back:
+          <div className="mt-6"><OfficeMap /><a href={site.mapsHref} target="_blank" rel="noopener" className="mt-3 inline-block font-mono text-xs tracking-[.1em] text-white/80 uppercase no-underline hover:text-white hover:underline">Get directions ↗</a></div> */}
     </aside>
   );
 }

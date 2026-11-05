@@ -2,30 +2,40 @@ import { useState } from 'react';
 import useInView from '../../hooks/useInView.js';
 import { cn } from '../../lib/env.js';
 
-// The three places on the stage, as a share of its width. The centre one is in front, full size; the two
-// at the sides stand behind it, smaller and a little darker. Closer together on phones, so all three fit.
-const SLOTS = [
-  { left: 'left-[26%] max-sm:left-[21%]', front: false },
-  { left: 'left-1/2', front: true },
-  { left: 'left-[74%] max-sm:left-[79%]', front: false },
-];
+// The places on the stage, as a share of its width, by how many cabinets stand on it. The front one is full size;
+// the others stand behind it, smaller and a little darker. Closer together on phones, so all fit.
+const LAYOUTS = {
+  // Three (EV): left, centre (front), right
+  3: [
+    { left: 'left-[26%] max-sm:left-[21%]', front: false },
+    { left: 'left-1/2', front: true },
+    { left: 'left-[74%] max-sm:left-[79%]', front: false },
+  ],
+  // Two (C&I): front a little left of centre, the other behind it to the right
+  2: [
+    { left: 'left-[40%] max-sm:left-[36%]', front: true },
+    { left: 'left-[64%] max-sm:left-[70%]', front: false },
+  ],
+};
 
 /**
- * EV: the team's power supply cabinets, cut out of their photos and stood together on a dark navy stage.
- * A blueprint grid and an outlined "1000V" sit behind them, they stand on a cyan floor line with a soft
- * reflection, and each one has a small mono label.
+ * A range's cabinets, cut out of their photos and stood together on a dark navy stage (Industries: EV and C&I).
+ * A blueprint grid and an outlined word (`big`, e.g. "1000V") sit behind them, they stand on a cyan floor line with
+ * a soft reflection, and each one has a small mono label. `caption` and `tag` are the small lines in the corners.
  *
- * One cabinet stands in front, the other two behind it. Clicking (or tapping, or Enter on) a cabinet at the
- * back swaps it with the front one: both glide to their new places and change size. The stage also says
- * which cabinet is in front, for screen readers.
+ * One cabinet stands in front, the others behind it. Clicking (or tapping, or Enter on) a cabinet at the back
+ * swaps it with the front one: both glide to their new places and change size. The stage also says which cabinet
+ * is in front, for screen readers.
  *
- * When the stage scrolls into view a cyan light sweeps across, the floor line charges from left to right and
- * the cabinets rise in one after another. Nothing moves for visitors who ask for reduced motion: the swap
- * then happens at once.
+ * When the stage scrolls into view a cyan light sweeps across, the floor line charges from left to right and the
+ * cabinets rise in one after another. Nothing moves for visitors who ask for reduced motion: the swap then happens
+ * at once.
  */
-export default function CabinetStage({ items }) {
+export default function CabinetStage({ items, caption = 'FaraDigm power supplies', tag = 'EV · DC', big = '1000V' }) {
   const [ref, seen] = useInView();
-  // slotOf[i] = which place cabinet i stands in. Starts with the order in the data: left, front, right.
+  const SLOTS = LAYOUTS[items.length] || LAYOUTS[3];
+  // slotOf[i] = which place cabinet i stands in. Starts with the order in the data (EV: left, front, right;
+  // C&I: front, back).
   const [slotOf, setSlotOf] = useState(() => items.map((_, i) => Math.min(i, SLOTS.length - 1)));
   const frontSlot = SLOTS.findIndex((s) => s.front);
   const frontItem = items[slotOf.indexOf(frontSlot)];
@@ -53,13 +63,13 @@ export default function CabinetStage({ items }) {
       {/* Light from above onto the front cabinet */}
       <div aria-hidden="true" className="absolute inset-x-[18%] top-[-30%] bottom-[20%] -z-10 bg-[radial-gradient(closest-side,rgba(0,152,222,.28),transparent)]" />
       {/* The shared rating, as an outline behind the cabinets */}
-      <span aria-hidden="true" className="ev-big pointer-events-none absolute inset-x-0 top-[6%] -z-10 text-center font-display text-[clamp(5.5rem,19vw,15rem)] leading-none font-extrabold italic select-none max-sm:top-[16%]">1000V</span>
+      <span aria-hidden="true" className="ev-big pointer-events-none absolute inset-x-0 top-[6%] -z-10 text-center font-display text-[clamp(5.5rem,19vw,15rem)] leading-none font-extrabold italic select-none max-sm:top-[16%]">{big}</span>
 
       <figcaption className="absolute top-4 left-5 z-30 font-mono text-[10.5px] tracking-[.18em] text-white/55 uppercase max-sm:left-4">
-        <span className="mr-2 inline-block size-1.5 rounded-full bg-brand-red align-middle" />FaraDigm power supplies
+        <span className="mr-2 inline-block size-1.5 rounded-full bg-brand-red align-middle" />{caption}
         <span className="sr-only">. In front: {frontItem?.label}. Choose a cabinet at the back to bring it to the front.</span>
       </figcaption>
-      <span aria-hidden="true" className="absolute top-4 right-5 z-30 font-mono text-[10.5px] tracking-[.18em] text-[#5CC4F4] uppercase max-sm:right-4">EV · DC</span>
+      <span aria-hidden="true" className="absolute top-4 right-5 z-30 font-mono text-[10.5px] tracking-[.18em] text-[#5CC4F4] uppercase max-sm:right-4">{tag}</span>
 
       {/* Floor: a thin line that charges from left to right */}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-[24%] h-px bg-white/10">

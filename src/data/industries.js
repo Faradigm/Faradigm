@@ -38,6 +38,13 @@ export const INDUSTRY_RANGES = [
       ['hospitals', 'Hospitals'],
       ['universities', 'Universities'],
     ],
+    // The BESS cabinets on the same stage as EV's (5 Nov 2026): the two cut-out photos, the front one first; click the
+    // one at the back to bring it forward (components/industries/CabinetStage.jsx)
+    stage: [
+      { src: '/products/card/bess-50kw.webp?v=3', w: 344, h: 750, label: 'Power-Bank · 50 kW', alt: 'FaraDigm Power-Bank 50K/100HB battery energy storage cabinet, 50 kW, 100.48 kWh' },
+      { src: '/products/card/bess-125kw.webp?v=3', w: 526, h: 713, label: 'Power-Source · 125 kW', alt: 'FaraDigm Power-Source 125K/261L battery energy storage cabinet, 125 kW, 261 kWh' },
+    ],
+    stageText: { caption: 'FaraDigm BESS cabinets', tag: 'C&I · BESS', big: 'BESS' },
     // The BESS cabinets (Power-Bank 50K/120HB removed from the range, 5 Nov 2026): the same cut-out photos as the
     // Offering cards (no sky behind them), `cutout` gives them the soft shadow
     products: [

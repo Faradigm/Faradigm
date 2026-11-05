@@ -152,8 +152,8 @@ function RangePanel({ range, cards }) {
         </div>
       )}
 
-      {/* EV: the team's cabinets, cut out and stood together on a stage */}
-      {range.stage && <CabinetStage items={range.stage} />}
+      {/* The range's cabinets, cut out and stood together on a stage (EV: three power supplies; C&I: the two BESS) */}
+      {range.stage && <CabinetStage key={range.id} items={range.stage} {...range.stageText} />}
 
     </div>
   );
