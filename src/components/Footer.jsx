@@ -107,11 +107,13 @@ export default function Footer() {
             keep clear of the floating scroll gauge and chat button at the right edge (lg:pr-14) */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-sm lg:pr-14 max-sm:flex-col max-sm:items-start">
           {/* The legal links sit on the left and the © line on the right (5 Nov 2026), clear of the chat button */}
-          <nav aria-label="Legal" className="flex gap-6">
-            <Link to="/privacy-policy" className={link}>Privacy Policy</Link>
-            {/* The cookie rules are a section of the Privacy Policy */}
-            <Link to="/privacy-policy#s4" className={link}>Cookie Policy</Link>
-          </nav>
+          {/* Privacy Policy and Cookie Policy are shown but not links for now (5 Nov 2026). The links were:
+              <Link to="/privacy-policy" className={link}>Privacy Policy</Link>
+              <Link to="/privacy-policy#s4" className={link}>Cookie Policy</Link>  (the cookie rules are a section of it) */}
+          <p className="m-0 flex gap-6">
+            <span aria-disabled="true" className="cursor-default">Privacy Policy</span>
+            <span aria-disabled="true" className="cursor-default">Cookie Policy</span>
+          </p>
           <span>FUPL. 100% Subsidiary of Aartech Solonics Ltd.</span>
           <span>© {new Date().getFullYear()} FUPL. All Rights Reserved.</span>
         </div>
