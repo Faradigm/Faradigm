@@ -565,11 +565,17 @@
   /* The journey steps are centred captions on one row from 921px; below that they stack and stay justified */
   @media (min-width: 921px) { .page-about main #journey p { text-align: inherit; hyphens: manual; -webkit-hyphens: manual; } }
 
-  /* .text-even (5 Nov 2026): multi-line paragraphs inside it are justified, so both edges run straight (Home "Why",
-     Industries, the product pages), as on the About page. No hyphenation (words stay whole); on phones the lines are
-     too short for even gaps, so the text sits left there. Centred text (text-center) is left alone. */
-  .text-even :is(p, li):not(.text-center) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
-  @media (max-width: 639px) { .text-even :is(p, li):not(.text-center) { text-align: left; } }
+  /* .even-lines (5 Nov 2026): multi-line paragraphs inside it are justified, so both edges run straight (Industries,
+     the product pages), as on the About page. No hyphenation (words stay whole); on phones the lines are too short
+     for even gaps, so the text sits left there. Not named text-*: the class merger (tailwind-merge) took a text-*
+     name for a colour and dropped it next to text-muted.
+     .even-center: the same for centred text: justified, with the last line centred (About hero, promise, our name). */
+  .even-lines :is(p, li) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
+  .even-center { text-align: justify !important; text-align-last: center; hyphens: manual; -webkit-hyphens: manual; }
+  @media (max-width: 639px) {
+    .even-lines :is(p, li) { text-align: left; }
+    .even-center { text-align: center !important; }
+  }
 
   /* Registration marks — the + node at the corners of engineered panels */
   .reg { position: relative; }

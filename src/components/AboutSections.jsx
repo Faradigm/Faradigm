@@ -175,7 +175,7 @@ export function AboutHero() {
             Every great leap begins with a shift in thinking, and every shift begins with people.
           </p>
           {/* CONTENT 03: the belief, centred, on the same measure as the promise panel below */}
-          <p data-m="copy" className="mx-auto mt-5 mb-0 max-w-[1000px] text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/78 hyphens-none text-center!">
+          <p data-m="copy" className="mx-auto mt-5 mb-0 max-w-[1000px] text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/78 hyphens-none even-center">
             Faradigm was built on a simple belief: remarkable things happen when curious minds, skilled hands and shared ambition come together. A paradigm doesn’t shift on its own. It takes people willing to rethink what’s possible, and to do the careful work of making it real.
           </p>
         </div>
@@ -185,8 +185,8 @@ export function AboutHero() {
             trademark" menu anchor. */}
         <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(36px,4.4vw,56px)] w-full max-w-[1000px] border border-white/12 bg-brand-navy-deep/70 px-[clamp(24px,4vw,56px)] py-[clamp(26px,3.2vw,44px)]">
           <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
-          <p className="m-0 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none text-center!">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
-          <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none text-center!">No two journeys are alike, so no two solutions should be.</p>
+          <p className="m-0 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
+          <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">No two journeys are alike, so no two solutions should be.</p>
           <p className="mt-5 mb-0 border-t border-white/12 pt-5 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-center!">At Faradigm, great engineering is only half the story.<br className="max-sm:hidden" /> How it makes you feel is the other half.</p>
         </aside>
       </Wrap>

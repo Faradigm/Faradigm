@@ -371,7 +371,7 @@ export function ProductDetail() {
         <Section className="pb-0">
           <Wrap>
             <Reveal><h2 className="mb-6 text-[clamp(1.5rem,2.8vw,2rem)]">Main features</h2></Reveal>
-            <ul className="text-even grid grid-cols-2 gap-x-10 max-md:grid-cols-1">
+            <ul className="even-lines grid grid-cols-2 gap-x-10 max-md:grid-cols-1">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-3.5 border-b py-3.5 text-[15px] leading-normal text-ink before:mt-2 before:size-[9px] before:shrink-0 before:bg-brand-cyan">{f}</li>
               ))}

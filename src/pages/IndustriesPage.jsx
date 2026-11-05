@@ -131,7 +131,7 @@ function RangePanel({ range, cards }) {
         <p key={m} className={cn('mb-0 font-mono text-[11.5px] tracking-[.12em] uppercase', i ? 'mt-1.5 text-muted' : cn(range.lead ? 'mt-3' : 'mt-6', 'text-brand-cyan'))}>{m}</p>
       ))}
 
-      <div className={cn('text-even grid max-w-[800px] gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted', range.lead || range.minis ? 'mt-3' : 'mt-6')}>
+      <div className={cn('even-lines grid gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted', range.lead || range.minis ? 'mt-3' : 'mt-6')}>
         {range.text.map((t, i) => (
           <p key={t} className={cn('m-0', range.text.length > 1 && i === range.text.length - 1 && 'font-semibold text-heading')}>{t}</p>
         ))}
