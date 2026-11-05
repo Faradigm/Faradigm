@@ -72,14 +72,16 @@ export const INDUSTRY_RANGES = [
       'This is more than a module. It’s easy integration, custom options, proven reliability and scalability that grows with you, with specialists just a call away.',
     ],
     close: 'Spend less. Charge more. Never slow down.',
-    // The team's own cabinet photos (5 Nov 2026), cut out of their backgrounds and stood together on a stage
-    // (components/industries/CabinetStage.jsx). Sent at 300 px wide; swap in larger cut-outs with the same names
-    // when the team has the originals. Order: left, centre (front), right.
-    stage: [
-      { src: '/industries/ev-cabinet-60kw.webp', w: 154, h: 307, label: '1000 VDC · 60 kW', alt: 'FaraDigm 1000 VDC 60 kW power supply cabinet with its control panel' },
-      { src: '/industries/ev-cabinet-45a.webp', w: 262, h: 376, label: '1000 V · 45 A', alt: 'FaraDigm 1000 V 45 A power supply cabinet with its rack of power modules' },
-      { src: '/industries/ev-cabinet-outputs.webp', w: 289, h: 380, label: 'Output termination', alt: 'FaraDigm power supply cabinet from the side, with its output termination sockets' },
-    ],
+    // The EV cabinet stage (three power supply cabinets) was taken off the EV tab (5 Nov 2026); C&I keeps its stage.
+    // To bring it back, uncomment:
+    // // The team's own cabinet photos (5 Nov 2026), cut out of their backgrounds and stood together on a stage
+    // // (components/industries/CabinetStage.jsx). Sent at 300 px wide; swap in larger cut-outs with the same names
+    // // when the team has the originals. Order: left, centre (front), right.
+    // stage: [
+    //   { src: '/industries/ev-cabinet-60kw.webp', w: 154, h: 307, label: '1000 VDC · 60 kW', alt: 'FaraDigm 1000 VDC 60 kW power supply cabinet with its control panel' },
+    //   { src: '/industries/ev-cabinet-45a.webp', w: 262, h: 376, label: '1000 V · 45 A', alt: 'FaraDigm 1000 V 45 A power supply cabinet with its rack of power modules' },
+    //   { src: '/industries/ev-cabinet-outputs.webp', w: 289, h: 380, label: 'Output termination', alt: 'FaraDigm power supply cabinet from the side, with its output termination sockets' },
+    // ],
     // Only 4 Power Converters on this page; photos and links come from the catalogue (same model)
     products: [
       { model: 'MXR150060B-850', line: 'AC-DC · 1500 V · <29 kg' },
