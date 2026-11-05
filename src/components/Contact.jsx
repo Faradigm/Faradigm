@@ -83,8 +83,10 @@ function DirectLines({ headless, animated }) {
     { key: 'email', label: 'Email', text: site.email, href: `mailto:${site.email}` },
     // Technical support opens a WhatsApp chat with the team
     { key: 'support', label: 'Technical support', text: 'Talk to an engineer on WhatsApp', href: `https://wa.me/${site.whatsappNumber}`, external: true },
-    // 5 Nov 2026: "Office" became the Manufacturing Address, and the Registered Address (Arera Colony, Bhopal) joined it
-    { id: 'address', key: 'address', label: 'Manufacturing Address · Mon–Sat', text: site.addressLine, href: site.mapsHref, external: true },
+    // 5 Nov 2026: only the Registered Address (Arera Colony, Bhopal) is listed, on the home page and the Contact page.
+    // The Manufacturing Address row was taken off; to bring it back:
+    // { key: 'works', icon: 'address', label: 'Manufacturing Address · Mon–Sat', text: site.addressLine, href: site.mapsHref, external: true },
+    // The Contact page's map below still shows the works, and carries the #address anchor the menu links to.
     { key: 'registered', icon: 'address', label: 'Registered Address', text: aartech.office, href: site.registeredMapsHref, external: true },
   ];
   return (
@@ -116,7 +118,7 @@ function DirectLines({ headless, animated }) {
       </ul>
       {/* Contact page: where the works are, with directions */}
       {headless && (
-        <div className="mt-6">
+        <div id="address" className="mt-6 scroll-mt-28">
           <OfficeMap />
           <a href={site.mapsHref} target="_blank" rel="noopener" className="mt-3 inline-block font-mono text-xs tracking-[.1em] text-white/80 uppercase no-underline hover:text-white hover:underline">Get directions ↗</a>
         </div>

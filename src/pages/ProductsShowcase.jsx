@@ -349,7 +349,8 @@ function Catalogue() {
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
 
-          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-4 max-md:-mx-6 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:scroll-px-6 max-md:px-6 max-md:pb-1 max-sm:-mx-[18px] max-sm:scroll-px-[18px] max-sm:px-[18px]">
+          {/* Two tiles side by side; stacked on phones (5 Nov 2026: was a sideways swipe that cut the second tile in half) */}
+          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-4 max-sm:grid-cols-1 max-sm:gap-3">
             {TABS.map((t, i) => {
               const on = t.id === tab;
               const img = tilePhoto(t);
@@ -361,7 +362,7 @@ function Catalogue() {
                   aria-selected={on}
                   aria-controls="offering-list"
                   onClick={() => pickTab(t.id)}
-                  className={cn('group flex min-w-0 cursor-pointer items-stretch gap-4 border p-4 text-left transition-colors duration-200 max-md:w-[78%] max-md:shrink-0 max-md:snap-start', on ? 'border-white bg-white text-brand-navy' : 'border-white/25 bg-[rgba(3,2,47,.45)] text-white hover:border-[#5CC4F4]')}
+                  className={cn('group flex min-w-0 cursor-pointer items-stretch gap-4 border p-4 text-left transition-colors duration-200', on ? 'border-white bg-white text-brand-navy' : 'border-white/25 bg-[rgba(3,2,47,.45)] text-white hover:border-[#5CC4F4]')}
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn('font-mono text-[11px] tracking-[.14em]', on ? 'text-[#0077B0]' : 'text-[#5CC4F4]')}>0{i + 1}</span>

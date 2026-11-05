@@ -210,7 +210,8 @@ export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team b
     <Section id="leadership" className="bg-surface-alt">
       <Wrap>
         <SectionHead index={index} eyebrow={eyebrow} title={title} bold={bold} center={center} />
-        {/* Full, uncropped portraits (all close to 9:16), three to a row; a short last row is centred */}
+        {/* Full, uncropped portraits (all close to 9:16), three to a row; a short last row is centred. On phones (one per
+            row, full width) they are cut to 4:5 from the top, so a profile is not a whole screen of photo */}
         <ul aria-busy={!team} className={cn('mx-auto my-0 flex list-none flex-wrap justify-center gap-[clamp(20px,3vw,32px)] p-0 max-md:max-w-[360px]', wide ? 'max-w-[1120px]' : 'max-w-[980px]', !team && 'min-h-[560px]')}>
           {team?.map((p, i) => (
             <Reveal
@@ -228,7 +229,7 @@ export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team b
                   width="196"
                   height="348"
                   style={stagger(i, 0.3, 0.15)}
-                  className={`aspect-[9/16] w-full scale-110 object-cover object-top transition-transform duration-[1400ms] ${ease} group-hover:!scale-[1.04] group-data-[in]/reveal:scale-100`}
+                  className={`aspect-[9/16] w-full scale-110 object-cover object-top max-md:aspect-[4/5] transition-transform duration-[1400ms] ${ease} group-hover:!scale-[1.04] group-data-[in]/reveal:scale-100`}
                 />
                 {/* The curtain: a navy panel that lifts away to uncover the photo */}
                 <span

@@ -64,8 +64,9 @@ function ProductRow({ range, cards }) {
           <button type="button" aria-label="Scroll on" onClick={() => go(1)} className={arrow}>›</button>
         </div>
       )}
-      <ul ref={list} className="m-0 grid list-none auto-cols-[minmax(220px,300px)] grid-flow-col justify-center gap-[18px] overflow-x-auto scroll-smooth p-0 pb-1.5 [scroll-snap-type:x_mandatory] max-sm:auto-cols-[78%]">
-        {/* Each card at most 300 px wide, the row centred (5 Nov 2026: they stretched across the whole column) */}
+      <ul ref={list} className="m-0 grid list-none auto-cols-[minmax(220px,300px)] grid-flow-col justify-center gap-[18px] max-sm:justify-start overflow-x-auto scroll-smooth p-0 pb-1.5 [scroll-snap-type:x_mandatory] max-sm:auto-cols-[78%]">
+        {/* Each card at most 300 px wide, the row centred (5 Nov 2026: they stretched across the whole column). On phones
+            the row is wider than the screen, so it starts at the left: centred, its start was pushed out of scroll reach */}
         {cards.map((c) => <Card key={c.model} c={c} />)}
       </ul>
     </div>

@@ -562,6 +562,8 @@
      keeps the gaps even on phones too. Centred captions (the journey steps on desktop, the name story) stay centred. */
   .page-about main :is(p, blockquote) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
   .page-about main #name p { text-align: inherit; hyphens: manual; -webkit-hyphens: manual; }
+  /* Phones: lines are too short for even word gaps when justified (the bios showed holes), so About text sits left */
+  @media (max-width: 639px) { .page-about main :is(p, blockquote) { text-align: left; } }
   /* The journey steps are centred captions on one row from 921px; below that they stack and stay justified */
   @media (min-width: 921px) { .page-about main #journey p { text-align: inherit; hyphens: manual; -webkit-hyphens: manual; } }
 
