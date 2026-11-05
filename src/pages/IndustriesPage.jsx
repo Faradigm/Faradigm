@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
+import CabinetStage from '../components/industries/CabinetStage.jsx';
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
@@ -134,18 +135,6 @@ function RangePanel({ range, cards }) {
         ))}
       </div>
 
-      {/* C&I: the points as square banners, five across on large screens */}
-      {range.points && (
-        <ul className={cn('m-0 mt-7 grid list-none gap-3.5 p-0 max-xl:grid-cols-3 max-md:grid-cols-2', range.points.length > 5 ? 'grid-cols-4' : 'grid-cols-5')}>
-          {range.points.map((p) => (
-            <li key={p.title} className={cn('flex min-w-0 flex-col gap-2.5 border border-t-[3px] border-t-brand-cyan bg-surface-alt p-[clamp(14px,1.4vw,20px)] transition-colors duration-200 hover:border-t-brand-red max-xl:aspect-auto max-xl:min-h-[170px]', range.points.length > 5 ? 'min-h-[190px]' : 'aspect-square')}>
-              <b className="font-display text-[clamp(1.05rem,1.3vw,1.2rem)] leading-tight font-extrabold text-heading italic">{p.title}</b>
-              <span className="text-[14px] leading-[1.55] text-muted">{p.text}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
       {range.close && <p className="mt-7 mb-0 text-[clamp(1.05rem,1.4vw,1.2rem)] font-semibold text-heading">{range.close}</p>}
 
       {range.save && (
@@ -160,19 +149,8 @@ function RangePanel({ range, cards }) {
         </div>
       )}
 
-      {range.photo && (
-        <img
-          src={range.photo.src}
-          srcSet={range.photo.srcSet}
-          sizes="(max-width: 1023px) calc(100vw - 48px), 860px"
-          alt={range.photo.alt}
-          width={range.photo.w}
-          height={range.photo.h}
-          loading="lazy"
-          decoding="async"
-          className="mt-8 aspect-[16/7] w-full object-cover max-sm:aspect-[4/3]"
-        />
-      )}
+      {/* EV: the team's cabinets, cut out and stood together on a stage */}
+      {range.stage && <CabinetStage items={range.stage} />}
 
     </div>
   );

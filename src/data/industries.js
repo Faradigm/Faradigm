@@ -10,20 +10,18 @@ export const INDUSTRY_RANGES = [
     // The Home hero's photo while C&I is highlighted. Stand-in until the team sends a site photo: Unsplash photo by
     // Eric Stoynov (Unsplash License), cropped to 16:9 in public/home
     hero: { src: '/home/ci-hero.webp', srcSet: '/home/ci-hero-960.webp 960w, /home/ci-hero.webp 1600w', w: 1600, h: 900, alt: 'Battery energy storage racks for commercial and industrial sites' },
-    // CONTENT 04 as sent on 4 Nov 2026 (docs/industries-content-preview): a headline, one intro line, five square
-    // banners as points, and a closing line. Wording may change once the team sees it on the site.
+    // CONTENT 04: a headline and the intro line, then (5 Nov 2026) three paragraphs in place of the five square
+    // banners. The last paragraph is set a little stronger, as the closing thought.
     lead: 'Surprise power bills. Sudden outages. Both end here.',
-    text: ['FaraDigm’s integrated energy storage turns your power problems into your advantage.'],
-    points: [
-      { title: 'Store smart.', text: 'Charge on cheap. Use it when tariffs peak. Let ToU metering work for you.' },
-      { title: 'Shave the peaks.', text: 'Flatten demand spikes. Cut fixed energy charges.' },
-      { title: 'Ditch the diesel.', text: 'Run DG sets less. Save on fuel, noise and maintenance.' },
-      { title: 'Stay powered.', text: 'Beat outages. Protect your equipment with steadier power.' },
-      { title: 'More than a battery:', text: 'Smart Operation. Enhanced Reliability. Scalable as you grow. Low Maintenance.' },
+    text: [
+      'FaraDigm’s integrated energy storage turns your power problems into your advantage.',
+      'Is your factory or facility paying more for power than it should? For most commercial and industrial businesses, the problem isn’t how much energy you use. It’s when you use it. Our energy storage system charges during low-tariff hours and powers your operations when rates peak, so Time-of-Use metering finally works in your favour. Demand spikes get flattened, fixed energy charges come down, and your monthly bill becomes something you can plan around instead of dread.',
+      'It also frees you from the diesel dependency that eats into your margins. Run your DG sets less and you save on fuel, reduce noise on the shop floor and cut the maintenance that comes with them. And when the grid goes down, your operations don’t. Production stays on track, and your machinery and sensitive equipment are protected from the voltage dips and sudden shutdowns that cause costly damage and downtime.',
+      'This is more than a battery. It brings smart operation that adapts to your load patterns, enhanced reliability for your most critical processes, and scalability that grows as your facility expands, all with low maintenance so your team can stay focused on production.',
     ],
     close: 'Spend less. Waste less. Never stop.',
-    // The line in the band, then the OFFERINGS button after it (amended 4 Nov 2026; was "See how much your site can save")
-    save: ['Get Your Savings Estimate', 'Talk to Our Energy Experts', 'See How It Works'],
+    // The line in the band, then the OFFERINGS button after it (5 Nov 2026: only "Get Your Savings Estimate" stays)
+    save: ['Get Your Savings Estimate'],
     // "Built for C&I": a round picture and a name each (descriptions not required).
     // manufacturing.webp is a stand-in framed to match the set: Pixabay vector 7466770, Pixabay Content License.
     built: [
@@ -36,10 +34,9 @@ export const INDUSTRY_RANGES = [
       ['hospitals', 'Hospitals'],
       ['universities', 'Universities'],
     ],
-    // The BESS cabinets. Power-Bank 50K/120HB has no photo of its own yet, so it shows the 50 kW Power-Bank cabinet.
+    // The BESS cabinets (Power-Bank 50K/120HB removed from the range, 5 Nov 2026)
     products: [
       { model: 'Power-Bank 50K/100HB', line: '50 kW · Air Cooled · 1350 kg', img: '/industries/bess-50kw.webp' },
-      { model: 'Power-Bank 50K/120HB', line: '50 kW · Air Cooled · 1500 kg', img: '/industries/bess-50kw.webp' },
       { model: 'Power-Source 125K/261L', line: '125 kW · Liquid Cooled · 2800 kg', img: '/industries/bess-125kw.webp' },
     ],
   },
@@ -49,24 +46,23 @@ export const INDUSTRY_RANGES = [
     sub: 'Power Converter offerings',
     // The Home hero's photo while EV is highlighted: the same stand-in as the large photo below
     hero: { src: '/industries/ev-range.webp', srcSet: '/industries/ev-range-960.webp 960w, /industries/ev-range.webp 1920w', w: 1920, h: 1280, focus: '60% 50%', alt: 'An electric car charging at an EV charging station' },
-    // CONTENT 38 as sent on 4 Nov 2026 (docs/industries-content-preview): one small line of points, one intro line,
-    // seven points as banners and a closing line, in the same layout as C&I. The team review of 4 Nov 2026 took off
-    // the headline ("Power that keeps up with every EV.") and the second small line (Design faster · Charge smarter ·
-    // Scale freely). The closing line will change; new wording to come from the team.
+    // CONTENT 38/15: the small line, then (5 Nov 2026) two paragraphs in place of the seven banners and the old
+    // intro line (the first paragraph now carries it). The last paragraph is set a little stronger. The team review
+    // of 4 Nov 2026 took off the headline and the second small line. The closing line will change; new wording to come.
     minis: ['Compact. Efficient. Ready to integrate.'],
-    text: ['FaraDigm Power Converters are compact, highly-efficient modules that drop straight into your EV designs, with built-in protection and low standby consumption.'],
-    points: [
-      { title: 'Design once.', text: 'One module family powers every EV your customers plug in. Build your entire range on a single platform.' },
-      { title: 'Made to fit.', text: 'Need something specific? Our modules can be customized to your voltage, current and configuration needs, so your product gets the power stage it was designed for, not a compromise.' },
-      { title: 'Stay at full speed.', text: 'Chargers keep their promised speed, even in harsh climates and high-heat sites.' },
-      { title: 'Waste less.', text: 'Efficient power means less heat, lower running costs for your buyers and a quieter fit for urban spaces.' },
-      { title: 'Scale freely.', text: 'Grow from compact units to high-power systems, and step into storage-integrated and V2G-ready products when you’re ready.' },
-      { title: 'Ship with confidence.', text: 'Built-in protection, easy diagnostics, low standby consumption and certified quality mean fewer service calls and a faster path from prototype to market.' },
-      { title: 'More than a module:', text: 'Easy Integration. Custom Options. Proven Reliability. Scalable as you grow. Specialists a call away.' },
+    text: [
+      'Building the next big EV solution? Start with a power platform that’s ready when you are. FaraDigm Power Converters are compact and highly efficient modules that drop straight into your EV solutions. They have built-in protection and offer low standby consumption. Design once and build your entire range on a single platform, so one module family powers your every solution. And if you need something specific, our modules can be customized to your configuration requirements, giving you the power stage your design was made for, not a compromise.',
+      'This is more than a module. It’s easy integration, custom options, proven reliability and scalability that grows with you, with specialists just a call away.',
     ],
     close: 'Spend less. Charge more. Never slow down.',
-    // Stand-in until the team sends its own: Unsplash photo by smart-me AG (Unsplash License)
-    photo: { src: '/industries/ev-range-960.webp', srcSet: '/industries/ev-range-960.webp 960w, /industries/ev-range.webp 1920w', w: 1920, h: 1280, alt: 'A white electric car charging at a charging station' },
+    // The team's own cabinet photos (5 Nov 2026), cut out of their backgrounds and stood together on a stage
+    // (components/industries/CabinetStage.jsx). Sent at 300 px wide; swap in larger cut-outs with the same names
+    // when the team has the originals. Order: left, centre (front), right.
+    stage: [
+      { src: '/industries/ev-cabinet-60kw.webp', w: 154, h: 307, label: '1000 VDC · 60 kW', alt: 'FaraDigm 1000 VDC 60 kW power supply cabinet with its control panel' },
+      { src: '/industries/ev-cabinet-45a.webp', w: 262, h: 376, label: '1000 V · 45 A', alt: 'FaraDigm 1000 V 45 A power supply cabinet with its rack of power modules' },
+      { src: '/industries/ev-cabinet-outputs.webp', w: 289, h: 380, label: 'Output termination', alt: 'FaraDigm power supply cabinet from the side, with its output termination sockets' },
+    ],
     // Only 4 Power Converters on this page; photos and links come from the catalogue (same model)
     products: [
       { model: 'MXR150060B-850', line: 'AC-DC · 1500 V · <29 kg' },

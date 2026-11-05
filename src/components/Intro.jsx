@@ -1,5 +1,4 @@
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import { areaNames } from '../data/content.js';
+import { useCallback, useEffect, useState } from 'react';
 import { prefersReducedMotion } from '../lib/env.js';
 import { markIntroOut } from '../lib/intro.js';
 
@@ -82,28 +81,18 @@ export default function Intro() {
         </div>
         {/* Brand line: headline in Archivo 800 italic (each word rises out of a mask), coloured like the logo:
             navy, with the D and C of Direct Current (DC) in its red and the full stop in its cyan.
-            Under it the three areas and Made in India in Plex Mono */}
+            The areas line and Made in India were removed (5 Nov 2026) */}
         <div className="intro-copy">
           <p className="intro-head">
-            <span className="sr-only">Direct Current Specialist.</span>
+            <span className="sr-only">Direct Current Specialists.</span>
             {[
               <><span className="text-brand-red">D</span>irect</>,
               <><span className="text-brand-red">C</span>urrent</>,
-              <>Specialist<span className="text-brand-cyan">.</span></>,
+              <>Specialists<span className="text-brand-cyan">.</span></>,
             ].map((w, i) => (
               <span key={i} className="intro-word" aria-hidden="true"><span style={{ animationDelay: `${1.75 + i * 0.14}s` }}>{w}</span></span>
             ))}
           </p>
-          {/* The three areas on one line; one per line, without the dots, wherever a single line would not fit */}
-          <p className="intro-sub">
-            {areaNames.map((name, i) => (
-              <Fragment key={name}>
-                {i > 0 && <span className="intro-dot" aria-hidden="true"> · </span>}
-                <span className="intro-area">{name}</span>
-              </Fragment>
-            ))}
-          </p>
-          <p className="intro-sub">Made in India</p>
         </div>
       </div>
       <div className="intro-block intro-b1" aria-hidden="true" />

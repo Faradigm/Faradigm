@@ -1,31 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { whyApps, whyProof } from '../../data/content.js';
+import { whyApps } from '../../data/content.js';
 import { cn } from '../../lib/env.js';
 import useInView from '../../hooks/useInView.js';
 import usePauseOffscreen from '../../hooks/usePauseOffscreen.js';
 import Eyebrow from '../ui/Eyebrow.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
-
-/**
- * The three reasons as one row under the line (Home wireframe): a dark panel split in three, each with the value
- * propositions it covers, its title and its text. Hovering a reason lights it and draws a cyan line along its top.
- */
-function Reasons() {
-  return (
-    <Reveal>
-      <ul className="m-0 mt-12 grid list-none grid-cols-3 border border-white/16 bg-[rgba(3,2,47,.74)] p-0 max-md:mt-9 max-md:grid-cols-1">
-        {whyProof.map((p) => (
-          <li key={p.id} className="relative px-7 py-[30px] transition-colors duration-300 before:absolute before:-top-px before:-left-px before:h-[3px] before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:bg-[rgba(92,196,244,.07)] hover:before:w-[calc(100%+2px)] [&+&]:border-l [&+&]:border-white/16 max-md:[&+&]:border-t max-md:[&+&]:border-l-0">
-            <span className="font-mono text-[11px] font-medium tracking-[.14em] text-[#5CC4F4] uppercase">{p.label}</span>
-            <h3 className="mt-3.5 mb-0 text-[1.5rem] leading-[1.1] font-extrabold text-white uppercase italic">{p.title}</h3>
-            <p className="mt-2.5 mb-0 text-[14.5px] leading-[1.6] text-white/72">{p.text}</p>
-          </li>
-        ))}
-      </ul>
-    </Reveal>
-  );
-}
 
 /** One picture card in the moving rows. A shimmering skeleton holds its place until the photo has loaded. */
 function AppCard({ app: a }) {
@@ -57,6 +37,13 @@ function AppCard({ app: a }) {
     </figure>
   );
 }
+
+// CONTENT 12, the paragraphs under the line (5 Nov 2026)
+const WHY_TEXT = [
+  'Faradigm is where deep expertise meets real-world manufacturing. Direct current is at the core of everything we do. As Direct Current Specialists, we bring focus, depth and precision to every solution. That sharp focus is how our specialists turn complex requirements into solutions that simply work.',
+  'Every solution we create is shaped by leading specialists and built on proven manufacturing expertise, making it innovative by design and dependable in practice. We don’t hand you something off the shelf and walk away. We listen, customize to your exact needs, and take it all the way from idea to reality.',
+  'No matter what you’re building, Faradigm gives you technology you can trust and a partner who truly understands your vision. We look forward to contributing to your success.',
+];
 
 const CARD = 316; // card width plus the gap
 const NUDGE = 'transform .6s cubic-bezier(.2,.7,.2,1)';
@@ -184,18 +171,19 @@ export default function Why({ rows = true }) {
         <div aria-hidden="true" className="why-grid absolute inset-0 -z-10" />
         <div aria-hidden="true" className="why-sheen absolute inset-0 -z-10" />
         <Wrap>
-          {/* No visible headline: the line itself leads. The h2 stays for search engines and screen readers. */}
+          {/* CONTENT 11 (the small label) and 12 (the line, then three paragraphs), as sent on 5 Nov 2026. The three
+              reasons that sat under the line (CONTENT 13 to 21) were removed then. The h2 stays for search engines and
+              screen readers. */}
           <Reveal>
-            <Eyebrow type>Why FaraDigm®</Eyebrow>
-            <h2 className="sr-only">Why FaraDigm®</h2>
-            {/* Justified from 601px up, so every line (the last too) starts and ends on the same edges; phones keep normal
-                left alignment, where justifying would open wide gaps between words. The width is in em, so the line breaks stay the same at every size: 30.75em gives three lines that are
-                already 91-100% full, so justifying only adds a little to each gap */}
-            <p className="m-0 text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.35] font-medium w-[30.75em] max-w-full text-white sm:text-justify sm:[text-align-last:justify]">
-              Faradigm is your trusted DC specialist. From advanced power converters and energy storage systems to integrated solutions, we make sure your energy is ready to perform the moment you need it.
+            <Eyebrow type>Why Faradigm?</Eyebrow>
+            <h2 className="sr-only">Why Faradigm?</h2>
+            <p className="m-0 max-w-[24em] text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white">
+              Because the best solutions are built with you, not just for you.
             </p>
+            <div className="mt-8 grid max-w-[760px] gap-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/78 max-md:mt-6">
+              {WHY_TEXT.map((t) => <p key={t.slice(0, 24)} className="m-0">{t}</p>)}
+            </div>
           </Reveal>
-          <Reasons />
         </Wrap>
       </Section>
 

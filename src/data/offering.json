@@ -650,59 +650,6 @@
    "groupTitle": "BESS Cabinets",
    "groupSlug": "bess-cabinets",
    "groupBlurb": "Battery energy storage systems for commercial and industrial sites",
-   "slug": "power-bank-50k-120hb",
-   "model": "Power-Bank 50K/120HB",
-   "image": "/products/bess-50kw.webp",
-   "sub": "50kW / 120.5kWh C&I Battery Energy Storage System",
-   "description": "Power-Bank 50K/120HB is a 50 kW, 120.5 kWh battery energy storage cabinet for commercial and industrial sites, intelligent air cooled.",
-   "specs": [
-    {
-     "section": "Basic Indicators",
-     "columns": [
-      "Parameter",
-      "Value"
-     ],
-     "rows": [
-      [
-       "Rated Power",
-       "50 kW"
-      ],
-      [
-       "System Capacity",
-       "120.5 kWh"
-      ],
-      [
-       "Cooling Method",
-       "Intelligent Air Cooled"
-      ],
-      [
-       "Weight",
-       "1500 kg"
-      ]
-     ]
-    }
-   ],
-   "offering": {
-    "range": "bess",
-    "badge": "BESS",
-    "rating": "120.5 kWh",
-    "line": "50 kW · Air Cooled · 1500 kg",
-    "efficiency": "",
-    "power": 50,
-    "tags": {
-     "Output Power": "50 kW",
-     "Cooling Method": "Intelligent Air Cooled",
-     "Weight": "1500 kg",
-     "System Capacity": "120.5 kWh"
-    }
-   }
-  },
-  {
-   "familyTitle": "C&I Energy Storage",
-   "familySlug": "c-and-i-energy-storage",
-   "groupTitle": "BESS Cabinets",
-   "groupSlug": "bess-cabinets",
-   "groupBlurb": "Battery energy storage systems for commercial and industrial sites",
    "slug": "power-source-125k-261l",
    "model": "Power-Source 125K/261L",
    "image": "/products/bess-125kw.webp",

@@ -8,7 +8,8 @@ export const site = {
   phonePlain: '+91 98930 21884',
   whatsappNumber: '919893021884',
   aartech: 'https://aartechsolonics.com',
-  catalogUrl: 'https://drive.google.com/file/d/1CkhKqALkdmjtrk54uxH1q2ukWXxK3CEm/view?usp=sharing',
+  // The product catalogue PDF, served by the site itself (client/public/catalogue), not Google Drive
+  catalogUrl: '/catalogue/faradigm-product-catalogue.pdf',
   addressLine: 'Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India',
   // Google Maps finds the industrial area by name (the plot number alone is not on the map)
   mapsHref: 'https://www.google.com/maps/search/?api=1&query=Mohasa+Babai+Industrial+Area%2C+Narmadapuram%2C+Madhya+Pradesh',

@@ -460,7 +460,7 @@ function BuildWithUs() {
         </div>
         <div className="flex flex-wrap gap-4">
           <Button to="/contact" variant="accent" arrow lean>Contact us</Button>
-          <Button variant="secondary" href={site.catalogUrl} target="_blank" rel="noopener">Download Catalogue (PDF)</Button>
+          <Button variant="secondary" href={site.catalogUrl} download="FaraDigm-Product-Catalogue.pdf">Download Catalogue (PDF)</Button>
         </div>
         {/* 62: the phone and email, as on the Contact page */}
         <p className="m-0 basis-full border-t border-white/12 pt-5 text-[14px] text-white/65">
