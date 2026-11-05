@@ -24,6 +24,11 @@
       "permanent": true
     },
     {
+      "source": "/products/power-bank-50k-120hb",
+      "destination": "/products?type=bess",
+      "permanent": true
+    },
+    {
       "source": "/work",
       "destination": "/industries",
       "permanent": true
@@ -176,7 +181,7 @@
       ]
     },
     {
-      "source": "/(products|aartech|range|why|brand|trusted)/(.*)\\.(webp|jpg|jpeg|png|svg)",
+      "source": "/(products|aartech|range|why|brand|trusted|home|industries|about|partners|map|og)/(.*)\\.(webp|jpg|jpeg|png|svg)",
       "headers": [
         {
           "key": "Cache-Control",

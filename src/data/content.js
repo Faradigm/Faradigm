@@ -5,11 +5,13 @@ export const site = {
   email: 'info@faradigm.com',
   phoneDisplay: '+91-9893021884',
   phoneHref: 'tel:+919893021884',
-  phonePlain: '+91 98930 21884',
+  phonePlain: '98930 21884', // shown without +91 (5 Nov 2026); phoneHref keeps the country code for dialling
   whatsappNumber: '919893021884',
   aartech: 'https://aartechsolonics.com',
   // The product catalogue PDF, served by the site itself (client/public/catalogue), not Google Drive
   catalogUrl: '/catalogue/faradigm-product-catalogue.pdf',
+  // The registered office (Aartech Solonics Ltd., Arera Colony, Bhopal) in Google Maps
+  registeredMapsHref: 'https://www.google.com/maps/search/?api=1&query=Ashirwad%2C+E-2%2F57%2C+Arera+Colony%2C+Bhopal+462016',
   addressLine: 'Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India',
   // Google Maps finds the industrial area by name (the plot number alone is not on the map)
   mapsHref: 'https://www.google.com/maps/search/?api=1&query=Mohasa+Babai+Industrial+Area%2C+Narmadapuram%2C+Madhya+Pradesh',

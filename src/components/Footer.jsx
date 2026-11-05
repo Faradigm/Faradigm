@@ -3,8 +3,6 @@ import { aartech, footerColumns, site, social } from '../data/content.js';
 import Logo from './ui/Logo.jsx';
 import { WideWrap } from './ui/Layout.jsx';
 
-// Opens the registered office (Aartech Solonics Ltd., Arera Colony, Bhopal) in Google Maps
-const REGISTERED_MAPS = 'https://www.google.com/maps/search/?api=1&query=Ashirwad%2C+E-2%2F57%2C+Arera+Colony%2C+Bhopal+462016';
 const label = 'mb-1 block font-mono text-[10.5px] font-medium tracking-[.14em] text-muted uppercase';
 const link = 'hover:text-ink';
 
@@ -44,7 +42,7 @@ export default function Footer() {
       {/* The full-screen column, as the header */}
       <WideWrap>
         <div className="grid grid-cols-[1.3fr_.8fr_.8fr_2.2fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
-          {/* Stacked and centred: the logo, "100 % subsidiary of" under it, then the Aartech logo (opens the Aartech website) */}
+          {/* Stacked and centred: the logo, "100 % subsidiary of" under it, the Aartech logo (opens the Aartech website), then Contact */}
           <div className="flex flex-col items-center self-start text-center max-lg:col-span-3 max-sm:col-span-2">
             <Logo plate className="inline-flex" />
             <p className="mt-4 mb-2 font-mono text-[11px] font-medium tracking-[.14em] uppercase">100 % subsidiary of</p>
@@ -52,6 +50,13 @@ export default function Footer() {
             <a href={site.aartech} target="_blank" rel="noopener" className="inline-flex transition-opacity hover:opacity-85">
               <img src="/brand/aartech-logo-reversed.webp" alt="Aartech Solonics Ltd." width="105" height="61" loading="lazy" decoding="async" className="block h-[52px] w-auto" />
             </a>
+            {/* Contact, under the Aartech logo (5 Nov 2026) */}
+            <p className="mt-5 mb-0 text-sm leading-[1.55]">
+              <span className={label}>Contact</span>
+              {/* Block links with a little height, so each is an easy tap target on phones */}
+              <a href={site.phoneHref} className={`${link} block py-1`}>{site.phonePlain}</a>
+              <a href={`mailto:${site.email}`} className={`${link} block py-1`}>{site.email}</a>
+            </p>
           </div>
 
           {/* Two plain link columns, no headings */}
@@ -65,24 +70,18 @@ export default function Footer() {
             </ul>
           ))}
 
-          {/* Where to find us: map, address, contact details and social links */}
+          {/* Where to find us: map, the two addresses and social links (Contact is under the Aartech logo) */}
           <div className="grid grid-cols-[260px_1fr] gap-5 max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
             <OfficeMap />
             <div className="text-sm leading-[1.55]">
               <p className="mt-0 mb-3.5">
-                <span className={label}>Office address</span>
+                <span className={label}>Manufacturing office</span>
                 <a href={site.mapsHref} target="_blank" rel="noopener" className={link}>{site.addressLine}</a>
               </p>
               {/* The parent company's registered office in Bhopal (5 Nov 2026) */}
-              <p className="mt-0 mb-3.5">
-                <span className={label}>Registered office</span>
-                <a href={REGISTERED_MAPS} target="_blank" rel="noopener" className={link}>{aartech.office}</a>
-              </p>
               <p className="m-0">
-                <span className={label}>Contact</span>
-                {/* Block links with a little height, so each is an easy tap target on phones */}
-                <a href={site.phoneHref} className={`${link} block py-1`}>{site.phonePlain}</a>
-                <a href={`mailto:${site.email}`} className={`${link} block py-1`}>{site.email}</a>
+                <span className={label}>Registered office</span>
+                <a href={site.registeredMapsHref} target="_blank" rel="noopener" className={link}>{aartech.office}</a>
               </p>
               {socials.length > 0 && (
                 <ul className="m-0 mt-3.5 flex gap-2.5">

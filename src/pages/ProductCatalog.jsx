@@ -266,6 +266,24 @@ const categorySchema = (family, modelsOf) => {
 function DetailPhoto({ p }) {
   const src = photoUrl(p, DETAIL_W);
   const [loaded, setLoaded] = useState(() => isWarm(src)); // already downloaded: no placeholder needed
+  // BESS cabinets are tall cut-outs: at full column width they ran a whole screen high, so they stand in a framed
+  // box of set height, centred on white with a soft shadow under them (5 Nov 2026)
+  if (p.offering?.range === 'bess') {
+    return (
+      <div className="reg flex h-[clamp(320px,40vw,500px)] items-center justify-center border bg-white px-6 py-8">
+        <img
+          src={src}
+          alt={p.sub ? `${p.model} — ${p.sub}` : p.model}
+          width="1320"
+          height="708"
+          fetchPriority="high"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          className={cn('block h-auto max-h-full w-auto max-w-full object-contain drop-shadow-[0_12px_18px_rgba(3,2,47,.2)] transition-opacity duration-300', !loaded && 'opacity-0')}
+        />
+      </div>
+    );
+  }
   return (
     <div className="reg border bg-surface-alt bg-cover bg-top" style={loaded ? undefined : { backgroundImage: `url("${photoUrl(p, CARD_W)}")` }}>
       <img
@@ -320,7 +338,7 @@ export function ProductDetail() {
                 </div>
               ))}
             </dl>
-            {p.description && p.sub && <p className="mt-6 mb-0 whitespace-pre-line text-muted">{p.description}</p>}
+            {p.description && p.sub && <p className="mt-6 mb-0 text-justify whitespace-pre-line text-muted hyphens-none max-sm:text-left">{p.description}</p>}
             <div className="mt-6 flex flex-wrap gap-4">
               <Button to={`/contact?product=${encodeURIComponent(p.model)}`} arrow>Request a quote</Button>
               {/* This model's own datasheet when the admin added one; otherwise the full product catalogue */}
@@ -341,7 +359,7 @@ export function ProductDetail() {
               {p.advantages.map((a, i) => (
                 <Reveal key={a.title} delay={i % 2} className="border border-l-4 border-l-brand-cyan bg-surface-raised p-6">
                   <h3 className="text-[1.15rem]">{a.title}</h3>
-                  {a.text && <p className="mt-2 mb-0 text-[15px] text-muted">{a.text}</p>}
+                  {a.text && <p className="mt-2 mb-0 text-justify text-[15px] text-muted hyphens-none max-sm:text-left">{a.text}</p>}
                 </Reveal>
               ))}
             </div>
@@ -353,7 +371,7 @@ export function ProductDetail() {
         <Section className="pb-0">
           <Wrap>
             <Reveal><h2 className="mb-6 text-[clamp(1.5rem,2.8vw,2rem)]">Main features</h2></Reveal>
-            <ul className="grid grid-cols-2 gap-x-10 max-md:grid-cols-1">
+            <ul className="text-even grid grid-cols-2 gap-x-10 max-md:grid-cols-1">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-3.5 border-b py-3.5 text-[15px] leading-normal text-ink before:mt-2 before:size-[9px] before:shrink-0 before:bg-brand-cyan">{f}</li>
               ))}

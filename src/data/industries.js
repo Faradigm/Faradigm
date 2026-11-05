@@ -38,10 +38,11 @@ export const INDUSTRY_RANGES = [
       ['hospitals', 'Hospitals'],
       ['universities', 'Universities'],
     ],
-    // The BESS cabinets (Power-Bank 50K/120HB removed from the range, 5 Nov 2026)
+    // The BESS cabinets (Power-Bank 50K/120HB removed from the range, 5 Nov 2026): the same cut-out photos as the
+    // Offering cards (no sky behind them), `cutout` gives them the soft shadow
     products: [
-      { model: 'Power-Bank 50K/100HB', line: '50 kW · Air Cooled · 1350 kg', img: '/industries/bess-50kw.webp' },
-      { model: 'Power-Source 125K/261L', line: '125 kW · Liquid Cooled · 2800 kg', img: '/industries/bess-125kw.webp' },
+      { model: 'Power-Bank 50K/100HB', line: '50 kW · Air Cooled · 1350 kg', img: '/products/card/bess-50kw.webp?v=3', cutout: true },
+      { model: 'Power-Source 125K/261L', line: '125 kW · Liquid Cooled · 2800 kg', img: '/products/card/bess-125kw.webp?v=3', cutout: true },
     ],
   },
   {

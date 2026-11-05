@@ -23,9 +23,10 @@ function Card({ c }) {
         to={c.to}
         className="group relative flex h-full flex-col overflow-hidden border bg-surface-raised no-underline transition-[border-color,box-shadow,translate] duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[3px] hover:border-brand-cyan hover:shadow-[0_18px_36px_-18px_rgba(6,4,72,.35)] hover:before:w-full"
       >
-        <span className="grid h-[200px] place-items-center bg-surface-alt p-4">
+        {/* Cut-out photos stand on white, so only the product shows; other photos keep the light panel */}
+        <span className={`grid place-items-center p-4 ${c.cutout ? 'h-[180px] bg-white' : 'h-[200px] bg-surface-alt'}`}>
           {c.img
-            ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className="h-[168px] w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03]" />
+            ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={`${c.cutout ? 'h-[148px]' : 'h-[168px]'} w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03] ${c.cutout ? 'drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]' : ''}`} />
             : <span className="font-mono text-[11px] tracking-[.12em] text-muted uppercase">Photo to come</span>}
         </span>
         <span className="flex flex-1 flex-col gap-1.5 px-5 pt-4 pb-5">
@@ -63,7 +64,8 @@ function ProductRow({ range, cards }) {
           <button type="button" aria-label="Scroll on" onClick={() => go(1)} className={arrow}>›</button>
         </div>
       )}
-      <ul ref={list} className="m-0 grid list-none auto-cols-[minmax(180px,1fr)] grid-flow-col gap-[18px] overflow-x-auto scroll-smooth p-0 pb-1.5 [scroll-snap-type:x_mandatory] max-sm:auto-cols-[78%]">
+      <ul ref={list} className="m-0 grid list-none auto-cols-[minmax(220px,300px)] grid-flow-col justify-center gap-[18px] overflow-x-auto scroll-smooth p-0 pb-1.5 [scroll-snap-type:x_mandatory] max-sm:auto-cols-[78%]">
+        {/* Each card at most 300 px wide, the row centred (5 Nov 2026: they stretched across the whole column) */}
         {cards.map((c) => <Card key={c.model} c={c} />)}
       </ul>
     </div>
@@ -129,7 +131,7 @@ function RangePanel({ range, cards }) {
         <p key={m} className={cn('mb-0 font-mono text-[11.5px] tracking-[.12em] uppercase', i ? 'mt-1.5 text-muted' : cn(range.lead ? 'mt-3' : 'mt-6', 'text-brand-cyan'))}>{m}</p>
       ))}
 
-      <div className={cn('grid max-w-[800px] gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted', range.lead || range.minis ? 'mt-3' : 'mt-6')}>
+      <div className={cn('text-even grid max-w-[800px] gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted', range.lead || range.minis ? 'mt-3' : 'mt-6')}>
         {range.text.map((t, i) => (
           <p key={t} className={cn('m-0', range.text.length > 1 && i === range.text.length - 1 && 'font-semibold text-heading')}>{t}</p>
         ))}
@@ -138,14 +140,14 @@ function RangePanel({ range, cards }) {
       {range.close && <p className="mt-7 mb-0 text-[clamp(1.05rem,1.4vw,1.2rem)] font-semibold text-heading">{range.close}</p>}
 
       {range.save && (
-        <div className="mt-7 border-l-[3px] border-brand-cyan bg-cyan-100 px-[clamp(18px,2.4vw,26px)] py-5">
+        // The line and OFFERINGS on one row, the button at the right end (5 Nov 2026; stacked on phones)
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-l-[3px] border-brand-cyan bg-cyan-100 px-[clamp(18px,2.4vw,26px)] py-5">
           <b className="font-display text-[clamp(1.1rem,1.7vw,1.35rem)] leading-snug font-extrabold text-brand-navy italic">
             {range.save.map((s, i) => (
               <span key={s} className="inline-block">{i > 0 && <span aria-hidden="true" className="mx-2.5 text-brand-cyan">·</span>}{s}</span>
             ))}
           </b>
-          {/* OFFERINGS after the line */}
-          <div className="mt-4"><Button to={`/products?type=${range.id}`} variant="accent" arrow className="max-sm:w-full">OFFERINGS</Button></div>
+          <Button to={`/products?type=${range.id}`} variant="accent" arrow className="shrink-0 max-sm:w-full">OFFERINGS</Button>
         </div>
       )}
 
@@ -158,7 +160,7 @@ function RangePanel({ range, cards }) {
 
 export default function IndustriesPage() {
   useSeo({
-    title: 'Industries: C&I Energy Storage & EV Power Converters',
+    title: 'Industries: C&I Energy Storage & EV Converters',
     description: 'FaraDigm for C&I and EV: battery energy storage that shaves peak charges and keeps sites powered, and compact, efficient Power Converters for EV charging.',
     image: '/og/industries.jpg',
     schema: { pageType: 'CollectionPage' },

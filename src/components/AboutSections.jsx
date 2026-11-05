@@ -484,9 +484,9 @@ export function LeadershipMotion() {
 }
 
 /**
- * Partnered with: the partners' logos on an endless strip (kept at #trusted, where the menus link). The strip
- * drifts, races when the page is scrolled and slows to a stop under the mouse; the heading's letters flip up first.
- * Without motion the tiles sit in a row that can be scrolled sideways.
+ * Partnered with: the partners' logos, centred in one still row (kept at #trusted, where the menus link). Only the
+ * named partners show; the empty blocks kept for partners to come stay out (5 Nov 2026, was an endless sliding strip
+ * with them in it). The heading's letters flip up as it comes into view; each tile opens the company's website.
  */
 export function TrustedGrid() {
   const root = useRef(null);
@@ -497,68 +497,43 @@ export function TrustedGrid() {
     mm.add(MOTION, () => {
       const head = new SplitText(q('h2'), { type: 'chars' });
       gsap.from(head.chars, { yPercent: 110, rotateX: -90, opacity: 0, stagger: 0.035, duration: 0.9, ease: 'expo.out', transformPerspective: 600, scrollTrigger: { trigger: q('h2'), start: 'top 85%' } });
-      const [strip] = q('[data-m=strip]');
-      const [track] = q('[data-m=track]');
-      gsap.from(strip, { opacity: 0, y: 50, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: strip, start: 'top 90%' } });
-      strip.classList.replace('overflow-x-auto', 'overflow-hidden');
-      const loop = marquee(track, { duration: 26 });
-      const pause = () => gsap.to(loop, { timeScale: 0, duration: 0.6, overwrite: true });
-      const play = () => gsap.to(loop, { timeScale: 1, duration: 0.6, overwrite: true });
-      strip.addEventListener('pointerenter', pause);
-      strip.addEventListener('pointerleave', play);
-      return () => {
-        strip.removeEventListener('pointerenter', pause);
-        strip.removeEventListener('pointerleave', play);
-        strip.classList.replace('overflow-hidden', 'overflow-x-auto');
-      };
+      gsap.from(q('[data-m=tile]'), { opacity: 0, y: 30, stagger: 0.12, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: q('[data-m=tiles]'), start: 'top 90%' } });
     });
   }, { scope: root });
 
-  // The strip holds the line-up four times over (two identical halves), so it never runs out
-  // Each tile opens the company's website in a new tab (a plain tile where there is no site yet). The copies that
-  // keep the strip looping are hidden from screen readers and skipped by Tab, so each company is announced once.
-  const tile = 'group relative flex w-[clamp(200px,20vw,260px)] shrink-0 flex-col items-center justify-center gap-4 overflow-hidden border bg-surface-raised px-4 py-7 text-center transition-[border-color,box-shadow] duration-300 before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-[20deg] before:bg-[linear-gradient(90deg,transparent,rgba(0,152,222,.16),transparent)] before:transition-[left] before:duration-700 hover:border-brand-cyan hover:shadow-[0_22px_44px_-24px_rgba(3,2,47,.45)] hover:before:left-[120%] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan';
-  const tiles = [0, 1, 2, 3].flatMap((round) =>
-    partners.map((t) => {
-      const copy = round > 0;
-      // An empty block, kept for a partner still to come
-      if (!t.name) return <li key={`${round}-${t.logo}`} aria-hidden="true" className="flex shrink-0"><div className={`${tile} min-h-[148px] max-sm:min-h-[124px]`} /></li>;
-      const body = (
-        <>
-          <img src={`/partners/${t.logo}.webp`} alt={copy ? '' : `${t.name} logo`} width={t.w} height={t.h} loading="lazy" decoding="async" className="h-16 w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-110 max-sm:h-12" />
-          <span className="text-[14.5px] leading-tight font-semibold text-heading">
-            {t.name}
-            {t.url && <span aria-hidden="true" className="ml-1 inline-block text-brand-cyan opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">↗</span>}
-          </span>
-        </>
-      );
-      return (
-        <li key={`${round}-${t.logo}`} aria-hidden={copy || undefined} className="flex shrink-0">
-          {t.url ? (
-            <a href={t.url} target="_blank" rel="noopener" tabIndex={copy ? -1 : undefined} aria-label={copy ? undefined : `${t.name} website (opens in a new tab)`} className={tile}>{body}</a>
-          ) : (
-            <div className={tile}>{body}</div>
-          )}
-        </li>
-      );
-    }),
-  );
+  const tile = 'group relative flex h-full w-full flex-col items-center justify-center gap-4 overflow-hidden border bg-surface-raised px-6 py-8 text-center no-underline transition-[border-color,box-shadow] duration-300 before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-[20deg] before:bg-[linear-gradient(90deg,transparent,rgba(0,152,222,.16),transparent)] before:transition-[left] before:duration-700 hover:border-brand-cyan hover:shadow-[0_22px_44px_-24px_rgba(3,2,47,.45)] hover:before:left-[120%] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan';
 
   return (
     <Section id="trusted" aria-labelledby="trusted-title">
       <div ref={root}>
         <Wrap>
-          <div className="mb-10">
+          <div className="mb-10 flex flex-col items-center text-center">
             <h2 id="trusted-title" className="text-[clamp(2rem,4vw,3rem)] leading-[1.06] font-extrabold tracking-[-.025em] italic">
               Partnered <b className="font-extrabold">with</b>
             </h2>
-            <Rail short />
+            <Rail short className="mx-auto" />
           </div>
+          <ul data-m="tiles" className="m-0 flex list-none flex-wrap justify-center gap-[clamp(16px,2.4vw,28px)] p-0">
+            {partners.filter((t) => t.name).map((t) => {
+              const body = (
+                <>
+                  <img src={`/partners/${t.logo}.webp`} alt={`${t.name} logo`} width={t.w} height={t.h} loading="lazy" decoding="async" className="h-16 w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-110 max-sm:h-12" />
+                  <span className="text-[14.5px] leading-tight font-semibold text-heading">
+                    {t.name}
+                    {t.url && <span aria-hidden="true" className="ml-1 inline-block text-brand-cyan opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">↗</span>}
+                  </span>
+                </>
+              );
+              return (
+                <li key={t.logo} data-m="tile" className="flex w-[clamp(240px,26vw,320px)] max-sm:w-full">
+                  {t.url
+                    ? <a href={t.url} target="_blank" rel="noopener" aria-label={`${t.name} website (opens in a new tab)`} className={tile}>{body}</a>
+                    : <div className={tile}>{body}</div>}
+                </li>
+              );
+            })}
+          </ul>
         </Wrap>
-        {/* Faded at both ends, so tiles slide in and out of view */}
-        <div data-m="strip" className="overflow-x-auto [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          <ul data-m="track" className="m-0 flex w-max list-none gap-4 p-0 py-2 pr-4">{tiles}</ul>
-        </div>
       </div>
     </Section>
   );

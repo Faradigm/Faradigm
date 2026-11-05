@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { site } from '../data/content.js';
+import { useSearchParams } from 'react-router-dom'; // Link: add back with the Privacy Policy link
+import { aartech, site } from '../data/content.js';
 import { ApiError, submitEnquiry } from '../lib/api.js';
 import { track, visitorId } from '../lib/track.js';
 import { cn } from '../lib/env.js';
@@ -83,7 +83,9 @@ function DirectLines({ headless, animated }) {
     { key: 'email', label: 'Email', text: site.email, href: `mailto:${site.email}` },
     // Technical support opens a WhatsApp chat with the team
     { key: 'support', label: 'Technical support', text: 'Talk to an engineer on WhatsApp', href: `https://wa.me/${site.whatsappNumber}`, external: true },
-    { id: 'address', key: 'address', label: 'Office · Mon–Sat', text: site.addressLine, href: site.mapsHref, external: true },
+    // 5 Nov 2026: "Office" became the Manufacturing Address, and the Registered Address (Arera Colony, Bhopal) joined it
+    { id: 'address', key: 'address', label: 'Manufacturing Address · Mon–Sat', text: site.addressLine, href: site.mapsHref, external: true },
+    { key: 'registered', icon: 'address', label: 'Registered Address', text: aartech.office, href: site.registeredMapsHref, external: true },
   ];
   return (
     <aside data-theme="dark" className="flex flex-col bg-brand-navy p-[clamp(28px,4vw,48px)] text-white">
@@ -103,7 +105,7 @@ function DirectLines({ headless, animated }) {
             >
               {/* Contact page: a cyan line sweeps along the top of the row on hover */}
               {animated && <i aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-[#5CC4F4] transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-x-100" />}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#5CC4F4] transition-transform duration-300 group-hover:scale-110">{icons[l.key]}</svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#5CC4F4] transition-transform duration-300 group-hover:scale-110">{icons[l.icon || l.key]}</svg>
               <span className="min-w-0">
                 <small className="mb-0.5 block text-[12.5px] text-white/55">{l.label}</small>
                 <span className="block leading-[1.5] [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-[3px]">{l.text}</span>
@@ -283,7 +285,9 @@ export default function Contact({ headless = false, animated = false }) {
             />
 
             <div data-m="send" className="mt-1.5 flex flex-wrap items-center justify-between gap-4">
-              <small className="text-[13px] text-muted">Used only to reply to this enquiry. <Link to="/privacy-policy" className="underline underline-offset-[3px] hover:text-ink">Privacy Policy</Link></small>
+              {/* "Privacy Policy" is off the box for now (5 Nov 2026); to bring it back, add after the sentence:
+                  <Link to="/privacy-policy" className="underline underline-offset-[3px] hover:text-ink">Privacy Policy</Link> */}
+              <small className="text-[13px] text-muted">Used only to reply to this enquiry.</small>
               <button
                 type="submit"
                 disabled={sending}

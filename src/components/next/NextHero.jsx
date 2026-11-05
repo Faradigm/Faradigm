@@ -64,6 +64,18 @@ export default function NextHero() {
   // `round` counts the passes through the ranges, so a range with several photos shows the next one each time
   const step = (d) => setAt(([i, t, r]) => [(i + d + n) % n, t + 1, r + (i + d >= n || i + d < 0 ? 1 : 0)]);
 
+  // Which photos are in the page: the first one from the start, then (once the ranges turn) the one on screen and the
+  // next in line, so each loads a few seconds before its turn. Mounting all of them at once made a phone fetch every
+  // hero photo before the page had settled.
+  const photoKey = (i, r) => `${i}-${r % [].concat(INDUSTRY_RANGES[i].hero).length}`;
+  const [mounted, setMounted] = useState(() => new Set([photoKey(0, 0)]));
+  useEffect(() => {
+    if (!running) return;
+    const keys = [photoKey(at, round), photoKey((at + 1) % n, round + (at + 1 >= n ? 1 : 0))];
+    setMounted((m) => (keys.every((k) => m.has(k)) ? m : new Set([...m, ...keys])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at, round, running]);
+
   // The ranges start turning once the intro uncovers the page (lib/intro.js)
   useEffect(() => {
     if (introOut()) setRunning(true);
@@ -137,6 +149,7 @@ export default function NextHero() {
             const photos = [].concat(r.hero);
             const pick = round % photos.length;
             return photos.map((h, j) => {
+              if (!mounted.has(`${i}-${j}`)) return null;
               const on = i === at && j === pick;
               return (
                 <img
@@ -148,7 +161,7 @@ export default function NextHero() {
                   width={h.w}
                   height={h.h}
                   decoding="async"
-                  // Only the very first photo is needed at once; the rest load in the background
+                  // The very first photo is the page's main image; the others load quietly ahead of their turn
                   fetchPriority={i === 0 && j === 0 ? 'high' : 'low'}
                   className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[800ms,4000ms] ease-[cubic-bezier(.2,.7,.2,1),linear] motion-reduce:transition-none ${on ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}
                   style={h.focus ? { objectPosition: h.focus } : undefined}

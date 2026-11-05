@@ -80,15 +80,15 @@ export default function Intro() {
           />
         </div>
         {/* Brand line: headline in Archivo 800 italic (each word rises out of a mask), coloured like the logo:
-            navy, with the D and C of Direct Current (DC) in its red and the full stop in its cyan.
+            navy, with the D and C of Direct Current (DC) and the word Specialists in its red, and no full stop (5 Nov 2026).
             The areas line and Made in India were removed (5 Nov 2026) */}
         <div className="intro-copy">
           <p className="intro-head">
-            <span className="sr-only">Direct Current Specialists.</span>
+            <span className="sr-only">Direct Current Specialists</span>
             {[
               <><span className="text-brand-red">D</span>irect</>,
               <><span className="text-brand-red">C</span>urrent</>,
-              <>Specialists<span className="text-brand-cyan">.</span></>,
+              <span className="text-brand-red">Specialists</span>,
             ].map((w, i) => (
               <span key={i} className="intro-word" aria-hidden="true"><span style={{ animationDelay: `${1.75 + i * 0.14}s` }}>{w}</span></span>
             ))}

@@ -129,6 +129,10 @@ export default function Why({ rows = true }) {
   // The photo starts loading once the band is within two screens. Not loading="lazy" on its own: the photo sits in
   // a layer clipped to nothing until its wipe, so the browser never counts it as visible and would never load it.
   const [nearRef, bgNear] = useInView({ rootMargin: '200% 0px 200% 0px' });
+  // Pre-rendering has no IntersectionObserver, so useInView says "in view" there; trusting it made the built page
+  // preload this below-the-fold photo ahead of the hero. It only turns eager once the page runs in the browser.
+  const [inBrowser, setInBrowser] = useState(false);
+  useEffect(() => setInBrowser(true), []);
   const [nudge, setNudge] = useState(null); // the last ‹ › press (a new object each time, so repeats count)
   return (
     <div ref={live}>
@@ -153,7 +157,7 @@ export default function Why({ rows = true }) {
             alt="Energy storage and DC power conversion equipment at a site"
             width="1536"
             height="1024"
-            loading={bgNear ? 'eager' : 'lazy'}
+            loading={inBrowser && bgNear ? 'eager' : 'lazy'}
             decoding="async"
             // Decoded before the wipe starts, so the browser never has to unpack the big photo mid-scroll
             onLoad={(e) => { const done = () => setBgLoaded(true); e.currentTarget.decode ? e.currentTarget.decode().then(done, done) : done(); }}
@@ -174,14 +178,16 @@ export default function Why({ rows = true }) {
           {/* CONTENT 11 (the small label) and 12 (the line, then three paragraphs), as sent on 5 Nov 2026. The three
               reasons that sat under the line (CONTENT 13 to 21) were removed then. The h2 stays for search engines and
               screen readers. */}
-          <Reveal>
+          {/* One column (5 Nov 2026): the line and the paragraphs share one width, the line broken after "with you,"
+              and the paragraphs justified, so both edges run straight */}
+          <Reveal className="max-w-[880px]">
             <Eyebrow type>Why Faradigm?</Eyebrow>
             <h2 className="sr-only">Why Faradigm?</h2>
-            <p className="m-0 max-w-[24em] text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white">
-              Because the best solutions are built with you, not just for you.
+            <p className="m-0 text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white">
+              Because the best solutions are built with you,<br className="max-md:hidden" /> not just for you.
             </p>
-            <div className="mt-8 grid max-w-[760px] gap-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/78 max-md:mt-6">
-              {WHY_TEXT.map((t) => <p key={t.slice(0, 24)} className="m-0">{t}</p>)}
+            <div className="mt-8 grid gap-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/78 max-md:mt-6">
+              {WHY_TEXT.map((t) => <p key={t.slice(0, 24)} className="m-0 text-justify hyphens-none max-sm:text-left">{t}</p>)}
             </div>
           </Reveal>
         </Wrap>

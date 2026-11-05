@@ -565,6 +565,12 @@
   /* The journey steps are centred captions on one row from 921px; below that they stack and stay justified */
   @media (min-width: 921px) { .page-about main #journey p { text-align: inherit; hyphens: manual; -webkit-hyphens: manual; } }
 
+  /* .text-even (5 Nov 2026): multi-line paragraphs inside it are justified, so both edges run straight (Home "Why",
+     Industries, the product pages), as on the About page. No hyphenation (words stay whole); on phones the lines are
+     too short for even gaps, so the text sits left there. Centred text (text-center) is left alone. */
+  .text-even :is(p, li):not(.text-center) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
+  @media (max-width: 639px) { .text-even :is(p, li):not(.text-center) { text-align: left; } }
+
   /* Registration marks — the + node at the corners of engineered panels */
   .reg { position: relative; }
   .reg > .mk {
