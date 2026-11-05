@@ -7,9 +7,13 @@ export const INDUSTRY_RANGES = [
     id: 'bess',
     name: 'C&I',
     sub: 'BESS offerings',
-    // The Home hero's photo while C&I is highlighted. Stand-in until the team sends a site photo: Unsplash photo by
-    // Eric Stoynov (Unsplash License), cropped to 16:9 in public/home
-    hero: { src: '/home/ci-hero.webp', srcSet: '/home/ci-hero-960.webp 960w, /home/ci-hero.webp 1600w', w: 1600, h: 900, alt: 'Battery energy storage racks for commercial and industrial sites' },
+    // The Home hero's photos while C&I is highlighted (5 Nov 2026, from the team): a factory office and warehouse at
+    // dusk, and an industrial park by day. Each time C&I comes round the hero shows the next one (as EV does). The
+    // first is the opening photo of the page, so it loads first. (Replaced the Unsplash stand-in, public/home/ci-hero.webp.)
+    hero: [
+      { src: '/home/ci-hero-1.webp', srcSet: '/home/ci-hero-1-960.webp 960w, /home/ci-hero-1.webp 1536w', w: 1536, h: 1024, focus: '50% 62%', alt: 'A factory office and warehouse with delivery trucks at dusk' },
+      { src: '/home/ci-hero-2.webp', srcSet: '/home/ci-hero-2-960.webp 960w, /home/ci-hero-2.webp 1536w', w: 1536, h: 1024, focus: '50% 58%', alt: 'An industrial park with a factory, warehouses with solar roofs and wind turbines beyond' },
+    ],
     // CONTENT 04: a headline and the intro line, then (5 Nov 2026) three paragraphs in place of the five square
     // banners. The last paragraph is set a little stronger, as the closing thought.
     lead: 'Surprise power bills. Sudden outages. Both end here.',
@@ -44,8 +48,13 @@ export const INDUSTRY_RANGES = [
     id: 'pcs',
     name: 'EV',
     sub: 'Power Converter offerings',
-    // The Home hero's photo while EV is highlighted: the same stand-in as the large photo below
-    hero: { src: '/industries/ev-range.webp', srcSet: '/industries/ev-range-960.webp 960w, /industries/ev-range.webp 1920w', w: 1920, h: 1280, focus: '60% 50%', alt: 'An electric car charging at an EV charging station' },
+    // The Home hero's photos while EV is highlighted (5 Nov 2026, from the team): two EV charging hubs by a city road.
+    // Each time EV comes round the hero shows the next one. Focus keeps the chargers in view on the right, clear of the
+    // words on the left. (Was the stand-in /industries/ev-range.webp, still used further down the Industries page.)
+    hero: [
+      { src: '/home/ev-hero-1.webp', srcSet: '/home/ev-hero-1-960.webp 960w, /home/ev-hero-1.webp 1536w', w: 1536, h: 1024, focus: '50% 62%', alt: 'Electric cars passing a solar-roofed EV charging station' },
+      { src: '/home/ev-hero-2.webp', srcSet: '/home/ev-hero-2-960.webp 960w, /home/ev-hero-2.webp 1536w', w: 1536, h: 1024, focus: '50% 55%', alt: 'An electric bus and cars by an EV charging hub with battery storage containers' },
+    ],
     // CONTENT 38/15: the small line, then (5 Nov 2026) two paragraphs in place of the seven banners and the old
     // intro line (the first paragraph now carries it). The last paragraph is set a little stronger. The team review
     // of 4 Nov 2026 took off the headline and the second small line. The closing line will change; new wording to come.

@@ -124,7 +124,23 @@ export function AboutHero() {
   }, { scope: root });
 
   return (
-    <section ref={root} id="about" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(56px,7vw,96px)] text-white max-sm:pt-[108px]">
+    <section ref={root} id="about" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[clamp(152px,17.5vw,380px)] pb-[clamp(64px,8vw,112px)] text-white max-sm:pt-[120px]">
+      {/* Backdrop: the same FaraDigm range photo as the home page's Why Faradigm band (UCESS, DC supplies, KranKing,
+          AAPM at a defence and grid site), under a navy shade that stays deep behind the centred text and thins
+          towards the edges so the equipment shows */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-[76px] bottom-0 -z-20">
+        <img
+          src="/range/scene-showcase.webp"
+          srcSet="/range/scene-showcase-768.webp 768w, /range/scene-showcase-1024.webp 1024w, /range/scene-showcase.webp 1536w"
+          sizes="(max-width: 767px) 1024px, 100vw"
+          alt=""
+          width="1536"
+          height="1024"
+          decoding="async"
+          className="size-full object-cover object-top opacity-90"
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_45%,rgba(3,2,47,.9),rgba(3,2,47,.62)_70%,rgba(3,2,47,.4)),linear-gradient(rgba(3,2,47,.15),rgba(3,2,47,.55)_55%,rgba(3,2,47,.9))] max-md:bg-[rgba(3,2,47,.86)]" />
+      </div>
       {/* A faint blueprint grid and a cyan glow */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_85%_40%,rgba(0,152,222,.22),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
       {/* Thin current lines across the band, each with a pulse of current (drawn and set running by GSAP) */}
@@ -148,21 +164,18 @@ export function AboutHero() {
         <div className="flex w-full flex-col items-center">
           {/* The Back link stays on the left, as on every page; the rest is centred */}
           <div data-m="back" className="self-start"><BackLink className="mb-5 max-sm:mb-4" /></div>
-          {/* CONTENT 01 (4 Nov 2026): the FaraDigm logo, then "About Us". The logo is the real one, full colour on its
-              white plate (as the brand asks). Letters are split for the entrance, so the heading carries its own label. */}
-          <span data-m="copy" className="mb-5 inline-block bg-white px-4 py-2.5">
-            <img src="/brand/faradigm-logo-720.webp" srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" sizes="220px" alt="Faradigm® logo" width="720" height="146" fetchPriority="high" className="block h-auto w-[clamp(160px,16vw,220px)]" />
-          </span>
-          <h1 aria-label="About Us" className="text-[clamp(2.5rem,5.6vw,4.2rem)] leading-[1.02] font-extrabold tracking-[-.025em] text-white italic">
+          {/* CONTENT 01: "About Us" (the logo above it was taken off on 5 Nov 2026; the header already carries it).
+              Letters are split for the entrance, so the heading carries its own label. */}
+          <h1 aria-label="About Us" className="m-0 text-[clamp(2.75rem,6vw,4.6rem)] leading-[1.02] font-extrabold tracking-[-.025em] text-white italic">
             <span aria-hidden="true" className="inline-block whitespace-nowrap">{letters('About')}</span>{' '}
             <span aria-hidden="true" className="inline-block whitespace-nowrap">{letters('Us')}</span>
           </h1>
           {/* CONTENT 02: the opening line, in bold, centred (the + − line under the heading is off, as the brief asks) */}
-          <p data-m="copy" className="mx-auto mt-6 mb-0 max-w-[640px] text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.45] font-bold text-white text-center!">
+          <p data-m="copy" className="mx-auto mt-[clamp(20px,2.4vw,28px)] mb-0 max-w-[1040px] text-[clamp(1.25rem,1.9vw,1.6rem)] leading-[1.4] font-bold text-pretty text-white text-center!">
             Every great leap begins with a shift in thinking, and every shift begins with people.
           </p>
-          {/* CONTENT 03: the belief, centred */}
-          <p data-m="copy" className="mx-auto mt-4 mb-0 max-w-[680px] text-[clamp(1.05rem,1.4vw,1.2rem)] leading-[1.7] text-white/75 text-center!">
+          {/* CONTENT 03: the belief, centred, on the same measure as the promise panel below */}
+          <p data-m="copy" className="mx-auto mt-5 mb-0 max-w-[1000px] text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/78 hyphens-none text-center!">
             Faradigm was built on a simple belief: remarkable things happen when curious minds, skilled hands and shared ambition come together. A paradigm doesn’t shift on its own. It takes people willing to rethink what’s possible, and to do the careful work of making it real.
           </p>
         </div>
@@ -170,11 +183,11 @@ export function AboutHero() {
         {/* CONTENT 04: the promise, in a framed panel under the text, every line centred (the cyan hairline and frame of
             the old vision and mission boxes). The last line carries the weight. #trademark: the old "Registered
             trademark" menu anchor. */}
-        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(32px,4vw,48px)] w-full max-w-[760px] border border-white/12 bg-brand-navy-deep/60 p-[clamp(24px,3vw,40px)] backdrop-blur-[2px]">
+        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(36px,4.4vw,56px)] w-full max-w-[1000px] border border-white/12 bg-brand-navy-deep/70 px-[clamp(24px,4vw,56px)] py-[clamp(26px,3.2vw,44px)]">
           <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
-          <p className="m-0 text-[clamp(1.05rem,1.35vw,1.15rem)] leading-[1.7] text-white/80 text-center!">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
-          <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.05rem,1.35vw,1.15rem)] leading-[1.7] text-white/80 text-center!">No two journeys are alike, so no two solutions should be.</p>
-          <p className="mt-5 mb-0 border-t border-white/12 pt-5 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-center!">At Faradigm, great engineering is only half the story. How it makes you feel is the other half.</p>
+          <p className="m-0 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none text-center!">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
+          <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none text-center!">No two journeys are alike, so no two solutions should be.</p>
+          <p className="mt-5 mb-0 border-t border-white/12 pt-5 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-center!">At Faradigm, great engineering is only half the story.<br className="max-sm:hidden" /> How it makes you feel is the other half.</p>
         </aside>
       </Wrap>
     </section>

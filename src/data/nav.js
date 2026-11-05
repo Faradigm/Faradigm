@@ -34,7 +34,7 @@ export const buildMenu = ({ categories }) => [
         to: '/industries?type=bess',
         links: [
           { label: 'BESS offerings', to: '/industries?type=bess' },
-          { label: 'Built for C&I', to: '/industries?type=bess' },
+          // "Built for C&I" was taken off this menu on 5 Nov 2026 (the band stays on the Industries page)
         ],
       },
       {
@@ -54,7 +54,7 @@ export const buildMenu = ({ categories }) => [
         title: 'By type',
         to: '/products',
         links: [
-          { label: 'BESS', detail: 'Battery energy storage', meta: '3', to: '/products?type=bess' },
+          { label: 'BESS', detail: 'Battery energy storage', meta: '2', to: '/products?type=bess' },
           { label: 'Power Converters', detail: 'AC-DC, DC-DC and bidirectional', meta: '31', to: '/products?type=pcs' },
         ],
       },

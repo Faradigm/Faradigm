@@ -46,7 +46,7 @@ function toCard(p) {
 // The two product types (the hero tiles), named by product (4 Nov 2026; were C&I and EV, as on the Industries page): BESS and Power
 // Converter offerings. Defence Equipment is out. `photo` is a catalogue model whose photo stands for the type.
 const TABS = [
-  { id: 'bess', name: 'BESS', desc: 'Battery energy storage systems for C&I sites, air and liquid cooled.', img: '/industries/bess-125kw.webp' },
+  { id: 'bess', name: 'BESS', desc: 'Battery energy storage systems for C&I sites, air and liquid cooled.', img: '/products/card/bess-125kw.webp?v=3' },
   { id: 'pcs', name: 'Power Converters', desc: 'AC-DC, DC-DC and bidirectional modules for EV charging.', photo: 'mxc150050b' },
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
@@ -76,7 +76,15 @@ function Card({ c, saved, onSave, list, hl, from }) {
         <span className="absolute top-3 left-3 z-[1] bg-brand-navy px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">{c.badge}</span>
         {hl && <span className="absolute bottom-3 left-3 z-[1] bg-brand-cyan px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">From {from}</span>}
         {c.img
-          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn('w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03]', list ? 'h-full max-h-[160px] min-h-[130px] p-3' : 'aspect-[16/9] p-2')} />
+          // BESS cabinets are cut-outs (no backdrop): a little more room and a soft shadow under them so the light
+          // grey cabinet stands off the white card
+          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn(
+              'w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03]',
+              // BESS cabinets stand tall, so their photo gets a taller frame than the wide converter photos
+              c.tab === 'bess'
+                ? cn('drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]', list ? 'h-full max-h-[210px] min-h-[180px] px-4 py-3' : 'aspect-[4/3] px-4 pt-4 pb-3')
+                : list ? 'h-full max-h-[160px] min-h-[130px] p-3' : 'aspect-[16/9] p-2',
+            )} />
           : <span className={cn('grid w-full place-items-center bg-surface-alt font-mono text-[11px] tracking-[.12em] text-muted uppercase', list ? 'h-full min-h-[150px]' : 'aspect-[16/9]')}>Photo to come</span>}
       </span>
       <div className={cn('flex min-w-0 flex-1 flex-col p-4', list && 'sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6')}>

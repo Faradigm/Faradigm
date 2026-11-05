@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
-import { footerColumns, site, social } from '../data/content.js';
+import { aartech, footerColumns, site, social } from '../data/content.js';
 import Logo from './ui/Logo.jsx';
 import { WideWrap } from './ui/Layout.jsx';
 
+// Opens the registered office (Aartech Solonics Ltd., Arera Colony, Bhopal) in Google Maps
+const REGISTERED_MAPS = 'https://www.google.com/maps/search/?api=1&query=Ashirwad%2C+E-2%2F57%2C+Arera+Colony%2C+Bhopal+462016';
 const label = 'mb-1 block font-mono text-[10.5px] font-medium tracking-[.14em] text-muted uppercase';
 const link = 'hover:text-ink';
 
@@ -71,14 +73,19 @@ export default function Footer() {
                 <span className={label}>Office address</span>
                 <a href={site.mapsHref} target="_blank" rel="noopener" className={link}>{site.addressLine}</a>
               </p>
+              {/* The parent company's registered office in Bhopal (5 Nov 2026) */}
               <p className="mt-0 mb-3.5">
+                <span className={label}>Registered office</span>
+                <a href={REGISTERED_MAPS} target="_blank" rel="noopener" className={link}>{aartech.office}</a>
+              </p>
+              <p className="m-0">
                 <span className={label}>Contact</span>
                 {/* Block links with a little height, so each is an easy tap target on phones */}
                 <a href={site.phoneHref} className={`${link} block py-1`}>{site.phonePlain}</a>
                 <a href={`mailto:${site.email}`} className={`${link} block py-1`}>{site.email}</a>
               </p>
               {socials.length > 0 && (
-                <ul className="flex gap-2.5">
+                <ul className="m-0 mt-3.5 flex gap-2.5">
                   {socials.map((s) => (
                     <li key={s.id}>
                       <a href={s.href} target="_blank" rel="noopener" aria-label={`FUPL on ${s.name}`} className="grid size-[34px] place-items-center border border-white/30 text-white transition-colors hover:border-brand-cyan hover:bg-brand-cyan">
@@ -91,15 +98,16 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        {/* The © row, part of the same footer: no dividing line, just a little space above it */}
-        <div className="mt-5 flex flex-wrap justify-between gap-4 text-sm">
-          <span>© {new Date().getFullYear()} FUPL. All Rights Reserved.</span>
-          <span>FUPL. 100% Subsidiary of Aartech Solonics Ltd.</span>
+        {/* The © row, part of the same footer: no dividing line, just a little space above it (tightened 5 Nov 2026) */}
+        <div className="mt-1 flex flex-wrap justify-between gap-4 text-sm max-sm:mt-5">
+          {/* The legal links sit on the left and the © line on the right (5 Nov 2026), clear of the chat button */}
           <nav aria-label="Legal" className="flex gap-6">
             <Link to="/privacy-policy" className={link}>Privacy Policy</Link>
             {/* The cookie rules are a section of the Privacy Policy */}
             <Link to="/privacy-policy#s4" className={link}>Cookie Policy</Link>
           </nav>
+          <span>FUPL. 100% Subsidiary of Aartech Solonics Ltd.</span>
+          <span>© {new Date().getFullYear()} FUPL. All Rights Reserved.</span>
         </div>
       </WideWrap>
     </footer>

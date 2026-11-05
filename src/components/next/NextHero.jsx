@@ -58,10 +58,11 @@ const letters = (text, glow = false) => [...text].map((c, i) => (
  */
 export default function NextHero() {
   const root = useRef(null);
-  const [[at, tick], setAt] = useState([0, 0]);
+  const [[at, tick, round], setAt] = useState([0, 0, 0]);
   const [running, setRunning] = useState(false);
   const n = INDUSTRY_RANGES.length;
-  const step = (d) => setAt(([i, t]) => [(i + d + n) % n, t + 1]);
+  // `round` counts the passes through the ranges, so a range with several photos shows the next one each time
+  const step = (d) => setAt(([i, t, r]) => [(i + d + n) % n, t + 1, r + (i + d >= n || i + d < 0 ? 1 : 0)]);
 
   // The ranges start turning once the intro uncovers the page (lib/intro.js)
   useEffect(() => {
@@ -129,22 +130,32 @@ export default function NextHero() {
     <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I and EV" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-sm:pt-[100px]">
       {/* One photo per range, stacked; the highlighted range's photo shows and the other fades out */}
       <div aria-hidden="true" data-m="stage" className="absolute inset-x-0 top-[76px] bottom-0 -z-20 overflow-hidden will-change-transform">
-        <div data-m="depth" className="absolute -inset-10 will-change-transform">
-          {INDUSTRY_RANGES.map((r, i) => (
-            <img
-              key={r.id}
-              src={r.hero.src}
-              srcSet={r.hero.srcSet}
-              sizes="100vw"
-              alt={r.hero.alt}
-              width={r.hero.w}
-              height={r.hero.h}
-              decoding="async"
-              fetchPriority={i === 0 ? 'high' : 'low'}
-              className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[800ms,4000ms] ease-[cubic-bezier(.2,.7,.2,1),linear] motion-reduce:transition-none ${i === at ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}
-              style={r.hero.focus ? { objectPosition: r.hero.focus } : undefined}
-            />
-          ))}
+        {/* -inset-5: 20 px spare round the photo, just past the 18 px the mouse depth moves it, so it is cropped no more than needed */}
+        <div data-m="depth" className="absolute -inset-5 will-change-transform">
+          {/* A range may have several photos (EV): each time it comes round, the next one shows (`round`) */}
+          {INDUSTRY_RANGES.flatMap((r, i) => {
+            const photos = [].concat(r.hero);
+            const pick = round % photos.length;
+            return photos.map((h, j) => {
+              const on = i === at && j === pick;
+              return (
+                <img
+                  key={`${r.id}-${j}`}
+                  src={h.src}
+                  srcSet={h.srcSet}
+                  sizes="100vw"
+                  alt={h.alt}
+                  width={h.w}
+                  height={h.h}
+                  decoding="async"
+                  // Only the very first photo is needed at once; the rest load in the background
+                  fetchPriority={i === 0 && j === 0 ? 'high' : 'low'}
+                  className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[800ms,4000ms] ease-[cubic-bezier(.2,.7,.2,1),linear] motion-reduce:transition-none ${on ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}
+                  style={h.focus ? { objectPosition: h.focus } : undefined}
+                />
+              );
+            });
+          })}
         </div>
       </div>
       {/* Darkens the photos on the way in and as the page scrolls away */}

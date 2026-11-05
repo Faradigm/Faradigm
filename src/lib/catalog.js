@@ -21,7 +21,7 @@ export const posterUrl = (url) => cloudVideo(url, POSTER_T, '.jpg');
 // PHOTO_V goes on their address: the logo-free photos (4 Nov 2026) kept the old file names, and browsers keep a photo
 // for up to a week, so without it a returning visitor still saw the old photo with the logo. Raise it whenever the
 // bundled photos are replaced again.
-const PHOTO_V = 2;
+const PHOTO_V = 3; // 3: BESS cabinet photos cut out of their sky backdrop (5 Nov 2026)
 export const photoUrl = (p, width) => {
   const url = p.image || `/products/${p.slug}.webp`;
   const bundled = url.match(/^\/products\/([\w-]+\.webp)$/);
@@ -112,7 +112,7 @@ const CatalogStatus = createContext('loading');
 
 // The last list the API returned. A returning visitor sees it at once while the fresh copy loads,
 // so products no longer wait on the API round trip; the fresh copy replaces it a moment later.
-const CACHE_KEY = 'faradigm:catalog:v1';
+const CACHE_KEY = 'faradigm:catalog:v2'; // v2 (5 Nov 2026): drops lists saved before Power-Bank 50K/120HB was deleted
 const readCache = () => {
   try {
     const list = JSON.parse(localStorage.getItem(CACHE_KEY));

@@ -6,7 +6,7 @@
 export const FILTERS = {
   bess: [
     { title: 'Output Power', options: ['50 kW', '125 kW'] },
-    { title: 'System Capacity', options: ['100.48 kWh', '120.5 kWh', '261 kWh'] },
+    { title: 'System Capacity', options: ['100.48 kWh', '261 kWh'] },
   ],
   pcs: [
     { title: 'Output Power', options: ['Up to 22 kW', '30 kW – 42.5 kW', '50 kW – 60 kW', '100 kW'] },

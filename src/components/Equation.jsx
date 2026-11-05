@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 // Layout effect in the browser (its cleanup runs before React removes the section), plain effect when pre-rendering
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 import { Wrap } from './ui/Layout.jsx';
+import Rail from './ui/Rail.jsx';
 
 // Splits a word into one span per letter, so each dropped letter can fall on its own
 const letters = (text) => [...text].map((c, i) => <span key={i} data-m="ch" className="inline-block">{c}</span>);
@@ -72,9 +73,7 @@ export default function Equation() {
           .to(keep, { color: '#5CC4F4', duration: 0.15 }, 0.68)
           .to(logo, { clipPath: 'inset(0 0% 0 0)', duration: 0.3, ease: 'power3.inOut' }, 0.75)
           .to([...keep.map((k) => k.parentElement), ...op], { opacity: 0, duration: 0.15 }, 0.95)
-          .to(wds, { opacity: 1, stagger: 0.008, duration: 0.12 }, 0.8)
-          // The charge rail under the story fills from the merge to the last word
-          .fromTo(q('[data-m=fill]'), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'none' }, 0.35);
+          .to(wds, { opacity: 1, stagger: 0.008, duration: 0.12 }, 0.8);
         // The speed is set before play() and reverse(): GSAP keeps the direction in the sign of the time scale, so
         // setting it after reverse() would turn the rewind back into a forward play
         ScrollTrigger.create({
@@ -125,14 +124,9 @@ export default function Equation() {
         </div>
         {/* The logo plate is taller than the word row it sits over, so the lines start a little lower to clear it */}
         <p className="mx-auto mt-[clamp(52px,7vw,92px)] mb-0 max-w-[760px] text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.45] font-bold text-white text-center!">{words(LINE)}</p>
-        {/* A charge rail under the story, + to −, filling with cyan as the name comes together */}
-        <div aria-hidden="true" className="mx-auto mt-[clamp(32px,4vw,48px)] flex max-w-[520px] items-center gap-3 font-mono text-sm font-medium">
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-cyan text-white">+</span>
-          <span className="relative h-0.5 flex-1 overflow-hidden bg-white/15">
-            <i data-m="fill" className="absolute inset-0 origin-left bg-[linear-gradient(90deg,#0098DE,#5CC4F4)] motion-safe:scale-x-0" />
-          </span>
-          <span className="grid size-6 shrink-0 place-items-center rounded-full border border-[#5CC4F4]/60 text-[#5CC4F4]">−</span>
-        </div>
+        {/* The brand rail under the story (line, + node, the logo's gap with a charge crossing it, − node, line), the
+            same one the other sections use (5 Nov 2026; it was a one-off bar that filled with cyan) */}
+        <Rail short className="mx-auto mt-[clamp(32px,4vw,48px)]" />
       </Wrap>
     </section>
   );
