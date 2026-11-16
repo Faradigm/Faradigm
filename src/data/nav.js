@@ -47,7 +47,7 @@ export const buildMenu = ({ categories }) => [
   // Offering (the /products page): the two product types open the page on their tile. The "In the field" column
   // (ultracapacitor pages, KranKing) is off the menu since the team review of 4 Nov 2026; the pages themselves stay.
   {
-    label: 'Offering',
+    label: 'Offerings', // was "Offering" (16 Nov 2026)
     to: '/products',
     columns: [
       {

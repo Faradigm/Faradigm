@@ -4,6 +4,7 @@ import Button from '../components/ui/Button.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
 import CabinetStage from '../components/industries/CabinetStage.jsx';
+import ModuleCabinet from '../components/industries/ModuleCabinet.jsx';
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
@@ -138,6 +139,18 @@ function RangePanel({ range, cards }) {
         ))}
       </div>
 
+      {/* C&I: the four value points, each a title and its line (CONTENT 4, 16 Nov 2026), plain text, no boxes */}
+      {range.points && (
+        <ul className="mt-7 mb-0 grid list-none gap-6 p-0">
+          {range.points.map((pt) => (
+            <li key={pt.title} className="border-l-[3px] border-brand-cyan pl-[clamp(16px,2vw,22px)]">
+              <h3 className="m-0 font-display text-[clamp(1.1rem,1.6vw,1.3rem)] leading-snug font-extrabold text-heading">{pt.title}</h3>
+              <p className="even-lines mt-1.5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{pt.text}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {range.close && <p className="mt-7 mb-0 text-[clamp(1.05rem,1.4vw,1.2rem)] font-semibold text-heading">{range.close}</p>}
 
       {range.save && (
@@ -246,12 +259,16 @@ export default function IndustriesPage() {
         </section>
       )}
 
-      {/* The range's products, across the full content width */}
-      <section className="bg-surface pb-[clamp(48px,6vw,80px)]">
-        <Wrap>
-          <ProductRow key={range.id} range={range} cards={cards} />
-        </Wrap>
-      </section>
+      {/* EV: the four Power Converters as modules in a 3D cabinet (16 Nov 2026, replaces its card row); C&I keeps its cards */}
+      {range.id === 'pcs' ? (
+        <div className="bg-surface pt-[clamp(40px,5vw,64px)]"><ModuleCabinet key={range.id} modules={cards} /></div>
+      ) : cards.length > 0 && (
+        <section className="bg-surface pb-[clamp(48px,6vw,80px)]">
+          <Wrap>
+            <ProductRow key={range.id} range={range} cards={cards} />
+          </Wrap>
+        </section>
+      )}
     </WidePage>
   );
 }

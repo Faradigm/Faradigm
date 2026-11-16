@@ -50,8 +50,8 @@ export function AboutPage() {
       {/* The red ticker is off the About page (4 Nov 2026); Ticker stays in components/AboutSections.jsx */}
       {/* Our name: Farad + Paradigm (the Our Name page is hidden, so it lives here) */}
       <Equation />
-      {/* Our Specialists (was Our Leadership); #leadership stays the anchor */}
-      <Team index={null} eyebrow="The people behind it" title="Our" bold="Specialists" center />
+      {/* Our DC Specialists (was Our Specialists, 16 Nov 2026; before that Our Leadership); #leadership stays the anchor */}
+      <Team index={null} eyebrow="The people behind it" title="Our" bold="DC Specialists" center />
       <LeadershipMotion />
       <TrustedGrid />
       {/* The "Work with us" closing band is off the About page (4 Nov 2026) */}

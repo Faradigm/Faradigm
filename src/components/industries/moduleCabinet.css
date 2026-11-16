@@ -1,0 +1,41 @@
+/* Industries · EV: the module cabinet (ModuleCabinet.jsx). Cabinet W 280, H 440, D 200 px. */
+.mc-stage { display: grid; place-items: center; min-height: 560px; perspective: 1500px; }
+.mc-turn { position: relative; transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(-26deg); }
+@media (prefers-reduced-motion: no-preference) { .mc-turn { animation: mc-sway 9s ease-in-out infinite alternate; } }
+@keyframes mc-sway { from { transform: rotateX(-8deg) rotateY(-30deg); } to { transform: rotateX(-6deg) rotateY(-18deg); } }
+.mc-cab { position: relative; width: 280px; height: 440px; transform-style: preserve-3d; }
+.mc-face { position: absolute; left: 0; top: 0; }
+.mc-front { width: 280px; height: 440px; transform: translateZ(100px); background: linear-gradient(160deg,#f4f6fa,#d9dee8); border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(3,2,47,.15); }
+.mc-side-r { width: 200px; height: 440px; left: 40px; transform: rotateY(90deg) translateZ(140px); background: linear-gradient(90deg,#b9c0cd,#9aa2b2); }
+.mc-side-l { width: 200px; height: 440px; left: 40px; transform: rotateY(-90deg) translateZ(140px); background: #9aa2b2; }
+.mc-top { width: 280px; height: 200px; top: 120px; transform: rotateX(90deg) translateZ(220px); background: linear-gradient(#e9edf3,#cfd5df); }
+.mc-panel { position: absolute; left: 20px; right: 20px; top: 18px; height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-radius: 3px; background: #1b1f2e; }
+.mc-screen { display: grid; gap: 2px; padding: 6px 10px; border-radius: 2px; background: #062a3d; font: 600 10px/1.2 ui-monospace,monospace; letter-spacing: .12em; color: #5CC4F4; }
+.mc-screen i { font-style: normal; color: #3ddc84; font-size: 9px; }
+.mc-lamps { display: flex; gap: 7px; }
+.mc-lamps b { width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+.mc-lamps b:nth-child(2) { background: #f5b301; box-shadow: none; opacity: .5; }
+.mc-lamps b:nth-child(3) { background: #e5484d; box-shadow: none; opacity: .5; }
+.mc-bay { position: absolute; left: 20px; width: 240px; height: var(--h); top: var(--y); background: #07081a; border-radius: 2px; box-shadow: inset 0 4px 12px rgba(0,0,0,.8); }
+.mc-vents { position: absolute; left: 40px; right: 40px; bottom: 18px; height: 40px; background: repeating-linear-gradient(90deg,#9aa2b2 0 3px,transparent 3px 9px); opacity: .7; }
+/* A drawer: 240 wide, its bay's height (--h), 170 deep, its front flush with the cabinet front */
+.mc-drawer { position: absolute; left: 20px; top: var(--y); width: 240px; height: var(--h); transform-style: preserve-3d; transform: translateZ(0); transition: transform .52s cubic-bezier(.2,.7,.2,1); cursor: pointer; }
+.mc-drawer.is-peek, .mc-drawer:hover { transform: translateZ(18px); }
+.mc-drawer.is-out { transform: translateZ(190px); }
+.mc-drawer > span { position: absolute; left: 0; top: 0; }
+.mc-d-front { width: 240px; height: var(--h); transform: translateZ(101px); border-radius: 2px; background: #1d3fae center / 100% 100% no-repeat; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 6px 14px -6px rgba(0,0,0,.6); }
+.mc-d-top, .mc-d-bottom { width: 240px; height: 170px; background: linear-gradient(#c7ccd6,#8d95a5); }
+.mc-d-top { top: -85px !important; transform: translateZ(16px) rotateX(90deg); }
+.mc-d-bottom { top: calc(var(--h) - 85px) !important; transform: translateZ(16px) rotateX(-90deg); background: #4b5160; }
+.mc-d-side { width: 170px; height: var(--h); background: linear-gradient(90deg,#6f7787,#9aa2b2); }
+.mc-d-left { left: -85px !important; transform: translateZ(16px) rotateY(-90deg); }
+.mc-d-right { left: 155px !important; transform: translateZ(16px) rotateY(90deg); }
+.mc-dot { left: -30px !important; top: calc(var(--h) / 2 - 11px) !important; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; transform: translateZ(101px); background: var(--color-brand-cyan); color: #fff; font: 600 11px/1 ui-monospace,monospace; box-shadow: 0 0 0 4px rgba(0,152,222,.25); }
+.mc-floor { position: absolute; left: -60px; right: -60px; bottom: -40px; height: 80px; border-radius: 50%; background: radial-gradient(closest-side,rgba(0,152,222,.35),transparent); transform: rotateX(90deg) translateZ(-40px); }
+/* Phones: smaller, and a little right of centre so a pulled-out module (it comes out toward the left) stays on screen */
+@media (max-width: 640px) { .mc-stage { min-height: 440px; } .mc-turn { scale: .66; translate: 34px 0; } }
+.mc-zoom .mc-backdrop { animation: mc-fade .25s ease both; }
+.mc-zoom .mc-card { animation: mc-zoom .45s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes mc-fade { from { opacity: 0; } }
+@keyframes mc-zoom { from { opacity: 0; transform: scale(.45) translateY(30px); } }
+@media (prefers-reduced-motion: reduce) { .mc-drawer { transition: none; } .mc-zoom .mc-card, .mc-zoom .mc-backdrop { animation: none; } }

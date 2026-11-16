@@ -3,9 +3,9 @@ import { ADMIN_BASE } from '../lib/admin.js';
 
 export const site = {
   email: 'info@faradigm.com',
-  phoneDisplay: '+91-9893021884',
+  phoneDisplay: '+91 98930 21884', // international format everywhere it is shown (MOM 13 Nov 2026)
   phoneHref: 'tel:+919893021884',
-  phonePlain: '98930 21884', // shown without +91 (5 Nov 2026); phoneHref keeps the country code for dialling
+  phonePlain: '+91 98930 21884', // +91 back on (MOM 13 Nov 2026: all numbers in international format; was without it since 5 Nov)
   whatsappNumber: '919893021884',
   aartech: 'https://aartechsolonics.com',
   // The product catalogue PDF, served by the site itself (client/public/catalogue), not Google Drive

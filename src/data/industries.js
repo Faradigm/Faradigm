@@ -19,9 +19,17 @@ export const INDUSTRY_RANGES = [
     lead: 'Surprise power bills. Sudden outages. Both end here.',
     text: [
       'FaraDigm’s integrated energy storage turns your power problems into your advantage.',
-      'Is your factory or facility paying more for power than it should? For most commercial and industrial businesses, the problem isn’t how much energy you use. It’s when you use it. Our energy storage system charges during low-tariff hours and powers your operations when rates peak, so Time-of-Use metering finally works in your favour. Demand spikes get flattened, fixed energy charges come down, and your monthly bill becomes something you can plan around instead of dread.',
-      'It also frees you from the diesel dependency that eats into your margins. Run your DG sets less and you save on fuel, reduce noise on the shop floor and cut the maintenance that comes with them. And when the grid goes down, your operations don’t. Production stays on track, and your machinery and sensitive equipment are protected from the voltage dips and sudden shutdowns that cause costly damage and downtime.',
-      'This is more than a battery. It brings smart operation that adapts to your load patterns, enhanced reliability for your most critical processes, and scalability that grows as your facility expands, all with low maintenance so your team can stay focused on production.',
+    ],
+    // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points, each a title and its line, in
+    // place of the three paragraphs. Was:
+    // 'Is your factory or facility paying more for power than it should? … instead of dread.',
+    // 'It also frees you from the diesel dependency … costly damage and downtime.',
+    // 'This is more than a battery. … stay focused on production.',
+    points: [
+      { title: 'Store low-cost / green energy', text: 'Charge your battery when solar is abundant or grid power is cheapest, then use it during peak-tariff hours. Time-of-Use metering finally works in your favour.' },
+      { title: 'Shave demand peaks', text: 'Flatten demand spikes and cut maximum demand charges. Your fixed energy costs come down, and your monthly bill becomes something you can plan around instead of dread.' },
+      { title: 'Reduce DG dependence', text: 'Let the battery handle routine short-duration demand and backup, so your DG sets run only when truly needed. Save on fuel, cut shop-floor noise and lower maintenance costs.' },
+      { title: 'Improve resilience + power quality', text: 'Smart EMS/STS orchestration picks the right energy source at the right time, balancing grid, solar, DG and battery. When the grid goes down, your operations don’t, and your machinery stays protected from voltage dips and sudden shutdowns.' },
     ],
     close: 'Spend less. Waste less. Never stop.',
     // The line in the band, then the OFFERINGS button after it (5 Nov 2026: only "Get Your Savings Estimate" stays)
@@ -45,12 +53,11 @@ export const INDUSTRY_RANGES = [
       { src: '/products/card/bess-125kw.webp?v=3', w: 526, h: 713, label: 'Power-Source · 125 kW', alt: 'FaraDigm Power-Source 125K/261L battery energy storage cabinet, 125 kW, 261 kWh' },
     ],
     stageText: { caption: 'FaraDigm BESS cabinets', tag: 'C&I · BESS', big: 'BESS' },
-    // The BESS cabinets (Power-Bank 50K/120HB removed from the range, 5 Nov 2026): the same cut-out photos as the
-    // Offering cards (no sky behind them), `cutout` gives them the soft shadow
-    products: [
-      { model: 'Power-Bank 50K/100HB', line: '50 kW · Air Cooled · 1350 kg', img: '/products/card/bess-50kw.webp?v=3', cutout: true },
-      { model: 'Power-Source 125K/261L', line: '125 kW · Liquid Cooled · 2800 kg', img: '/products/card/bess-125kw.webp?v=3', cutout: true },
-    ],
+    // The two BESS product cards at the end of C&I were taken off (CONTENT 4, 16 Nov 2026); the cabinets stay on the
+    // stage above and in the Offering page. To bring the cards back, put these in `products`:
+    // { model: 'Power-Bank 50K/100HB', line: '50 kW · Air Cooled · 1350 kg', img: '/products/card/bess-50kw.webp?v=3', cutout: true },
+    // { model: 'Power-Source 125K/261L', line: '125 kW · Liquid Cooled · 2800 kg', img: '/products/card/bess-125kw.webp?v=3', cutout: true },
+    products: [],
   },
   {
     id: 'pcs',
@@ -84,10 +91,12 @@ export const INDUSTRY_RANGES = [
     // ],
     // Only 4 Power Converters on this page; photos and links come from the catalogue (same model)
     products: [
-      { model: 'MXR150060B-850', line: 'AC-DC · 1500 V · <29 kg' },
-      { model: 'MXR100060B', line: 'AC-DC · 1000 V · <27 kg' },
-      { model: 'MXR200050B', line: 'AC-DC · 2000 V · <24 kg' },
-      { model: 'MXR150050B', line: 'AC-DC · 1500 V · ≤23 kg' },
+      // name/figures: shown in the EV module cabinet (16 Nov 2026), from the catalogue specs; fupl: add when supplied.
+      // front: the module's own front panel, cut from its product photo; u: 2 = the slim 60 kW units, 3 = the taller 50 kW ones
+      { model: 'MXR150060B-850', front: '/industries/modules/mxr150060b-850-front.webp', u: 2, name: '60 kW · 1500 V', line: 'AC-DC · 1500 V · <29 kg', figures: [['Rated power', '60 kW'], ['Output', 'Up to 1500 V DC'], ['Peak efficiency', '> 97%'], ['Weight', '< 29 kg']] },
+      { model: 'MXR100060B', front: '/industries/modules/mxr100060b-front.webp', u: 2, name: '60 kW · 1000 V', line: 'AC-DC · 1000 V · <27 kg', figures: [['Rated power', '60 kW'], ['Output', 'Up to 1000 V DC'], ['Peak efficiency', '> 97%'], ['Weight', '< 27 kg']] },
+      { model: 'MXR200050B', front: '/industries/modules/mxr200050b-front.webp', u: 3, name: '50 kW · 2000 V', line: 'AC-DC · 2000 V · <24 kg', figures: [['Rated power', '50 kW'], ['Output', 'Up to 2000 V DC'], ['Peak efficiency', '> 97%'], ['Weight', '< 24 kg']] },
+      { model: 'MXR150050B', front: '/industries/modules/mxr150050b-front.webp', u: 3, name: '50 kW · 1500 V', line: 'AC-DC · 1500 V · ≤23 kg', figures: [['Rated power', '50 kW'], ['Output', 'Up to 1500 V DC'], ['Peak efficiency', '> 97%'], ['Weight', '≤ 23 kg']] },
     ],
   },
 ];

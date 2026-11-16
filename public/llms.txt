@@ -26,7 +26,7 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [Service support](%SITE_URL%/support)
 - [News](%SITE_URL%/news)
 -->
-- [Contact](%SITE_URL%/contact): enquiry form; email info@faradigm.com, phone +91-9893021884
+- [Contact](%SITE_URL%/contact): enquiry form; email info@faradigm.com, phone +91 98930 21884
 - [Privacy Policy](%SITE_URL%/privacy-policy): what the site collects (contact form only, no analytics or tracking) and how to have it deleted
 - [Terms of Service](%SITE_URL%/terms-of-service)
 - Address: Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India

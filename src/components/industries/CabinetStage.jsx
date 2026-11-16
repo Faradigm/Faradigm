@@ -39,9 +39,12 @@ export default function CabinetStage({ items, caption = 'FaraDigm power supplies
   const [slotOf, setSlotOf] = useState(() => items.map((_, i) => Math.min(i, SLOTS.length - 1)));
   const frontSlot = SLOTS.findIndex((s) => s.front);
   const frontItem = items[slotOf.indexOf(frontSlot)];
+  // Until the visitor has swapped once, the "Click to view" badge on the back cabinet pulses
+  const [tried, setTried] = useState(false);
 
   // Swap the picked cabinet with the one in front
   const bringForward = (i) => {
+    setTried(true);
     setSlotOf((cur) => {
       if (cur[i] === frontSlot) return cur;
       const next = [...cur];
@@ -112,6 +115,24 @@ export default function CabinetStage({ items, caption = 'FaraDigm power supplies
                   {/* Contact shadow */}
                   <span aria-hidden="true" className="absolute -bottom-1.5 left-[8%] h-3 w-[84%] rounded-[50%] bg-black/60 blur-[6px]" />
                 </span>
+                {/* An info badge over each cabinet at the back (16 Nov 2026): tells the visitor it can be clicked. It sits in
+                    the free space above the cabinet (never on the photo), joined to its top by a short line, and keeps its
+                    real size however small the cabinet is drawn (like the labels). It moves to whichever cabinet is behind
+                    after a swap; its dot pulses until the first swap. */}
+                {!front && (
+                  <span aria-hidden="true" className="absolute bottom-full left-1/2 z-10 flex origin-bottom flex-col items-center [scale:calc(1/var(--s,1))] [translate:-50%_0]">
+                    <span className="flex items-center gap-1.5 rounded-full bg-brand-cyan py-1 pr-3 pl-1 font-mono text-[10px] font-medium tracking-[.12em] whitespace-nowrap text-white uppercase shadow-[0_8px_20px_-6px_rgba(0,152,222,.8)] transition-colors duration-200 group-hover:bg-white group-hover:text-brand-cyan max-sm:text-[9px]">
+                      <span className="relative grid size-4 place-items-center rounded-full bg-white font-sans text-[10px] leading-none font-bold text-brand-cyan normal-case group-hover:bg-brand-cyan group-hover:text-white">
+                        {!tried && <span className="absolute inset-0 rounded-full bg-white motion-safe:animate-ping" />}
+                        <span className="relative">i</span>
+                      </span>
+                      <span className="max-sm:hidden">Click to view</span>
+                      <span className="sm:hidden">Tap to view</span>
+                    </span>
+                    {/* The line down to the cabinet's top */}
+                    <span className="block h-3 w-px bg-brand-cyan max-sm:h-2" />
+                  </span>
+                )}
                 {/* Label under the floor (kept the same size whatever the cabinet's size) */}
                 <span
                   aria-hidden="true"
@@ -130,8 +151,9 @@ export default function CabinetStage({ items, caption = 'FaraDigm power supplies
       </div>
 
       {/* A hint, until the visitor has tried it */}
-      <span aria-hidden="true" className="absolute right-5 bottom-4 z-30 font-mono text-[10px] tracking-[.16em] text-white/45 uppercase max-sm:right-auto max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:whitespace-nowrap">
-        Select a cabinet to bring it forward
+      <span aria-hidden="true" className="absolute right-5 bottom-4 z-30 flex items-center gap-2 font-mono text-[10.5px] tracking-[.16em] text-white/75 uppercase max-sm:right-auto max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:whitespace-nowrap max-sm:text-[9.5px]">
+        <span className="grid size-4 place-items-center rounded-full border border-[#5CC4F4] font-sans text-[10px] leading-none font-bold text-[#5CC4F4] normal-case">i</span>
+        Click the cabinet at the back to bring it forward
       </span>
 
       {/* A light that sweeps across once as the stage comes into view */}
