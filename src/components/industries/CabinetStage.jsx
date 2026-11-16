@@ -153,7 +153,9 @@ export default function CabinetStage({ items, caption = 'FaraDigm power supplies
       {/* A hint, until the visitor has tried it */}
       <span aria-hidden="true" className="absolute right-5 bottom-4 z-30 flex items-center gap-2 font-mono text-[10.5px] tracking-[.16em] text-white/75 uppercase max-sm:right-auto max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:whitespace-nowrap max-sm:text-[9.5px]">
         <span className="grid size-4 place-items-center rounded-full border border-[#5CC4F4] font-sans text-[10px] leading-none font-bold text-[#5CC4F4] normal-case">i</span>
-        Click the cabinet at the back to bring it forward
+        <span className="max-sm:hidden">Click the cabinet at the back to bring it forward</span>
+        {/* Phones: shorter, so it fits the width of the stage */}
+        <span className="sm:hidden">Tap the back cabinet to swap</span>
       </span>
 
       {/* A light that sweeps across once as the stage comes into view */}
