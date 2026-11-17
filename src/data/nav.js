@@ -16,7 +16,7 @@ import { site } from './content.js';
 // const appLinks = (id) => tab(id).items.map((label) => ({ label, to: `/solutions/${id}#${slugify(label)}` }));
 
 /**
- * The mega-menu, in the order Home, Industries, Offering (team review, 4 Nov 2026). Industries has C&I and EV; the
+ * The mega-menu, in the order Home, Industries, Offering (team review, 4 Nov 2026). Industries has C&I, EV and Data Centers; the
  * Offering dropdown lists the two types (BESS, Power Converters).
  * The site shows five pages: Home, Offering (/products), Industries, About Us and Contact Us.
  * The old Solutions menu, Service Support and News are commented out below (their pages are kept in the
@@ -41,6 +41,12 @@ export const buildMenu = ({ categories }) => [
         title: 'EV',
         to: '/industries?type=pcs',
         links: [{ label: 'Power Converter offerings', to: '/industries?type=pcs' }],
+      },
+      // Data Centers (17 Nov 2026): the third range on the Industries page
+      {
+        title: 'Data Centers',
+        to: '/industries?type=dc',
+        links: [{ label: 'Data Center offerings', to: '/industries?type=dc' }],
       },
     ],
   },

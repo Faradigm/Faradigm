@@ -1,6 +1,6 @@
 // The Industries page (/industries), from the team's content of 2 Nov 2026 (docs/industries-content-preview) and the
-// high-fidelity wireframe (docs/page-wireframes/industries.html). Two ranges: C&I = the BESS offerings, EV = the
-// Power Converter offerings. Pictures live in public/industries.
+// high-fidelity wireframe (docs/page-wireframes/industries.html). Three ranges: C&I = the BESS offerings, EV = the
+// Power Converter offerings, Data Centers (17 Nov 2026, Phase 2). Pictures live in public/industries.
 
 export const INDUSTRY_RANGES = [
   {
@@ -99,4 +99,88 @@ export const INDUSTRY_RANGES = [
       { model: 'MXR150050B', front: '/industries/modules/mxr150050b-front.webp', u: 3, name: '50 kW · 1500 V', line: 'AC-DC · 1500 V · ≤23 kg', figures: [['Rated power', '50 kW'], ['Output', 'Up to 1500 V DC'], ['Peak efficiency', '> 97%'], ['Weight', '≤ 23 kg']] },
     ],
   },
+  // Data Centers (17 Nov 2026): the team's content, as in the wireframe docs/page-wireframes/industries-data-centers.html
+  // (CONTENT numbers in the comments). Section 01 is the team's CONTENT 00–10 (no buttons); sections 02 (challenge) and
+  // 07 (calculator) are removed; section 03 is "Modular and scalable" only; 04, 05, 06 and 08 are DATA_CENTERS.pdf.
+  // No Home hero photos, so the Home hero keeps C&I and EV only (HERO_RANGES below); no products yet.
+  {
+    id: 'dc',
+    name: 'Data Centers',
+    sub: 'Data Center offerings',
+    products: [],
+    dc: {
+      // SECTION 01 · Opening
+      headline: 'Shave off the Spikes. Keep the Savings', // 00
+      lead: 'Absorb the spikes so your facility doesn’t have to be built, billed or maintained around them.', // 01
+      stats: [['15+', 'years building ultracapacitor applications'], ['1M', 'charge-discharge cycles'], ['10+', 'years of service life']], // 04–09
+      // 10: the load profile, beside the headline (the team's image, 516 × 368)
+      chart: { src: '/industries/dc-load-profile.webp', w: 516, h: 368, alt: 'Illustrative load profile over one billing peak: the load without ultracapacitors spikes well above the grid draw with ultracapacitors, whose peak stays lower; the spike energy is supplied by the ultracapacitors' },
+      // SECTION 03 · Modular and scalable (45–54)
+      levelsLabel: 'Modular and scalable',
+      levels: [
+        { tag: 'Rack level', title: 'Closest to the GPUs', text: 'Buffers spikes where they start and protects each rack’s power path.' },
+        { tag: 'PDU level', title: 'Smooths a group of racks', text: 'Evens out the combined swings of a row or hall.' },
+        { tag: 'UPS level', title: 'Shaves the facility peak', text: 'Lowers the demand seen by the utility and takes cycling off the battery string.' },
+      ],
+      // SECTION 04 · The technology (55–68)
+      tech: {
+        eyebrow: 'Ultracapacitor technology',
+        title: 'Built for power that arrives in bursts',
+        points: [
+          { title: 'Lowest ₹/W', text: 'The lowest cost per watt of power delivered, which is the number that matters for spike buffering.' },
+          { title: 'Highest power density in class', text: 'More power in less rack and floor space.' },
+          { title: '1M charge-discharge cycles', text: 'Designed for the constant cycling of GPU workloads.' },
+          { title: 'Response time in seconds', text: 'Covers spikes as they happen, with no ramp-up delay on the grid side.' },
+          { title: 'Less strain on batteries', text: 'Batteries stop absorbing every spike, so they wear more slowly.' },
+          { title: 'Lasts 10+ years', text: 'Fewer replacement cycles, less planned downtime and less waste.' },
+        ],
+      },
+      // SECTION 05 · Why us (69–78)
+      why: {
+        eyebrow: 'Why us',
+        big: '15+',
+        words: 'years building ultracapacitor applications',
+        text: 'Our engineers and specialists in energy solutions design the full path from the grid connection to the rack.',
+        caps: [
+          { title: 'Power Systems', text: 'Grid interface, protection and facility-level integration.' },
+          { title: 'Power Electronics', text: 'Converters and controls that move spike energy in and out of the storage.' },
+          { title: 'Energy Storage', text: 'Ultracapacitor modules and hybrid designs with batteries.' },
+        ],
+      },
+      // SECTION 06 · An example (79–94)
+      roi: {
+        eyebrow: 'ROI example',
+        title: 'What a 1 MW data center can save',
+        text: 'Utilities bill demand charges on the highest peak of the month. Cutting spikes by 500 kW with ultracapacitors lowers that billed peak, and the saving repeats every month.',
+        rows: [
+          { label: 'Peak demand charge savings', value: '500 kW', text: 'Spike reduction for a 1 MW data center with ultracapacitors.' },
+          { label: 'Monthly savings', value: '$15,000', text: '$30 demand charge per kW × 500 kW.' },
+          { label: 'Ultracapacitor system cost', value: '$1M to $2M', text: 'Depending on capacity.' },
+          { label: 'ROI period', value: '~5 years', text: 'Factoring in savings and extended battery life.' },
+        ],
+        fine: 'The ROI period of about 5 years reflects the lower end of the system cost range and includes savings from longer battery life. Your result depends on your tariff, capacity and load profile.',
+      },
+      // SECTION 08 · Close and references (99–104)
+      cta: {
+        title: 'Find out what your spikes cost',
+        text: 'Our energy engineers will review your load profile and tariff and size a modular ultracapacitor system for your racks, PDUs or UPS.',
+        button: 'Request a site assessment',
+      },
+      refs: {
+        title: 'Industry references',
+        // Links only where the source is known for certain (the two arXiv papers); the rest are named as in the file
+        list: [
+          { label: 'Power Stabilization for AI Training Datacenters (arXiv 2508.14318)', href: 'https://arxiv.org/abs/2508.14318' },
+          { label: 'Peak Power Shaving for Reduced Electricity Costs in Cloud Data Centers (arXiv 2005.02428)', href: 'https://arxiv.org/abs/2005.02428' },
+          { label: 'Longsing Technology: Hybrid pulse capacitors for AI data centers' },
+          { label: 'Turtle: The data center energy infrastructure problem' },
+          { label: 'Eaton: Energy storage ownership white paper' },
+        ],
+        note: 'Savings and payback figures on this page are illustrative estimates and depend on site conditions.',
+      },
+    },
+  },
 ];
+
+// The Home hero rotates only the ranges that have photos (C&I and EV); Data Centers is on the Industries page only.
+export const HERO_RANGES = INDUSTRY_RANGES.filter((r) => r.hero);

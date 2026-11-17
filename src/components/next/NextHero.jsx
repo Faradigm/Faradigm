@@ -4,7 +4,7 @@ import { introOut, onIntroOut } from '../../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE } from '../../lib/motion.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
-import { INDUSTRY_RANGES } from '../../data/industries.js';
+import { HERO_RANGES as INDUSTRY_RANGES } from '../../data/industries.js'; // C&I and EV only (Data Centers has no hero photos)
 
 const RANGE_MS = 3000; // the highlighted range (and its photo) moves on every 3 s (was 5 s; quickened 4 Nov 2026)
 
