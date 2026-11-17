@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
@@ -7,15 +7,20 @@ import CabinetStage from '../components/industries/CabinetStage.jsx';
 import ModuleCabinet from '../components/industries/ModuleCabinet.jsx';
 import DataCenters from '../components/industries/DataCenters.jsx';
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
-import { INDUSTRY_RANGES } from '../data/industries.js';
+import { INDUSTRY_RANGES, rangePath } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
 import { cn } from '../lib/env.js';
+import { ZOOM_IMG, hoverZoom } from '../lib/hoverZoom.js';
+
+const cardZoom = hoverZoom(1.12, 0.6); // product photos ease in a little under the mouse (17 Nov 2026)
 import { CARD_W, photoUrl, useCatalog } from '../lib/catalog.js';
 
 // /industries, built from the high-fidelity wireframe (docs/page-wireframes/industries.html): the two ranges on the
 // left, the picked one on the right. C&I: its text, the Offerings button, "Built for C&I" and its BESS cabinets.
 // EV: its text, a large photo and 4 Power Converters. Data Centers (17 Nov 2026): its six parts (DataCenters.jsx).
-// The open range is in the address (?type=bess|pcs|dc), so the Home hero and shared links open straight on it.
+// Each range has its own page (17 Nov 2026, so search engines index all three): /industries/c-and-i, /industries/ev
+// and /industries/data-centers, each with its own title, description and H1 (the range's name). /industries shows
+// C&I and names /industries/c-and-i as its canonical; the old ?type=bess|pcs|dc links move to the range's page.
 
 /** A product card: the photo on a light panel, the model, one line, and where it goes. */
 function Card({ c }) {
@@ -23,12 +28,13 @@ function Card({ c }) {
     <li className="min-w-0 snap-start">
       <Link
         to={c.to}
+        {...cardZoom}
         className="group relative flex h-full flex-col overflow-hidden border bg-surface-raised no-underline transition-[border-color,box-shadow,translate] duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[3px] hover:border-brand-cyan hover:shadow-[0_18px_36px_-18px_rgba(6,4,72,.35)] hover:before:w-full"
       >
         {/* Cut-out photos stand on white, so only the product shows; other photos keep the light panel */}
-        <span className={`grid place-items-center p-4 ${c.cutout ? 'h-[180px] bg-white' : 'h-[200px] bg-surface-alt'}`}>
+        <span data-zoom className={`grid place-items-center overflow-hidden p-4 ${c.cutout ? 'h-[180px] bg-white' : 'h-[200px] bg-surface-alt'}`}>
           {c.img
-            ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={`${c.cutout ? 'h-[148px]' : 'h-[168px]'} w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03] ${c.cutout ? 'drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]' : ''}`} />
+            ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={`${c.cutout ? 'h-[148px]' : 'h-[168px]'} w-full object-contain ${ZOOM_IMG} ${c.cutout ? 'drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]' : ''}`} />
             : <span className="font-mono text-[11px] tracking-[.12em] text-muted uppercase">Photo to come</span>}
         </span>
         <span className="flex flex-1 flex-col gap-1.5 px-5 pt-4 pb-5">
@@ -103,7 +109,8 @@ function Industry({ id, name, hidden }) {
  */
 function BuiltRow({ built }) {
   return (
-    <div className="group/row relative mt-9 overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)] motion-reduce:overflow-x-auto max-sm:[mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+    // tabIndex: with reduced motion this row scrolls sideways, so keyboard users can reach it (and focus pauses the glide)
+    <div tabIndex={0} role="region" aria-label="Industries it is built for" className="group/row relative mt-9 overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)] motion-reduce:overflow-x-auto max-sm:[mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
       <ul aria-label="Industries" className="m-0 flex w-max list-none p-0 motion-safe:animate-[ind-marquee_34s_linear_infinite] group-hover/row:[animation-play-state:paused] group-focus-within/row:[animation-play-state:paused]">
         {built.map(([id, name]) => <Industry key={id} id={id} name={name} />)}
         {/* The second copy is only there for the loop: hidden from screen readers, and absent when motion is reduced */}
@@ -114,16 +121,17 @@ function BuiltRow({ built }) {
 }
 
 /** The picked range: name, dashed line, text and its own blocks (Built for and the products follow at full width). */
-function RangePanel({ range, cards }) {
+function RangePanel({ range, cards, Heading = 'h2' }) {
+  const Sub = Heading === 'h1' ? 'h2' : 'h3'; // one level under the range's name, so headings never skip a level
   return (
     <div key={range.id} id="range-panel" role="tabpanel" aria-label={range.name} className="min-w-0 motion-safe:animate-[ind-in_.45s_cubic-bezier(.2,.7,.2,1)_both]">
       <div className="flex items-center gap-4 border-b-2 border-dashed border-brand-cyan pb-4">
         {/* Data Centers has no products in the Offering page yet, so its name is not a link */}
         {range.dc ? (
-          <h2 className={cn(titleClass, 'm-0 text-heading')}>{range.name}</h2>
+          <Heading className={cn(titleClass, 'm-0 text-heading')}>{range.name}</Heading>
         ) : (
           <Link to={`/products?type=${range.id}`} className="group inline-flex items-center gap-4 no-underline">
-            <h2 className={cn(titleClass, 'm-0 text-heading')}>{range.name}</h2>
+            <Heading className={cn(titleClass, 'm-0 text-heading')}>{range.name}</Heading>
             <span aria-hidden="true" className="text-[clamp(1.6rem,3vw,2.2rem)] leading-none text-brand-cyan transition-transform duration-200 group-hover:translate-x-1.5">→</span>
             <span className="sr-only">See all {range.sub}</span>
           </Link>
@@ -132,7 +140,7 @@ function RangePanel({ range, cards }) {
 
       {/* C&I: a headline over the text */}
       {range.lead && (
-        <h3 className="mt-6 mb-0 max-w-[860px] font-display text-[clamp(1.35rem,2.3vw,1.85rem)] leading-tight font-extrabold text-heading italic">{range.lead}</h3>
+        <Sub className="mt-6 mb-0 max-w-[860px] font-display text-[clamp(1.35rem,2.3vw,1.85rem)] leading-tight font-extrabold text-heading italic">{range.lead}</Sub>
       )}
       {/* EV: a small line of points (under the headline when there is one) */}
       {range.minis?.map((m, i) => (
@@ -153,7 +161,7 @@ function RangePanel({ range, cards }) {
         <ul className="mt-7 mb-0 grid list-none gap-6 p-0">
           {range.points.map((pt) => (
             <li key={pt.title} className="border-l-[3px] border-brand-cyan pl-[clamp(16px,2vw,22px)]">
-              <h3 className="m-0 font-display text-[clamp(1.1rem,1.6vw,1.3rem)] leading-snug font-extrabold text-heading">{pt.title}</h3>
+              <Sub className="m-0 font-display text-[clamp(1.1rem,1.6vw,1.3rem)] leading-snug font-extrabold text-heading">{pt.title}</Sub>
               <p className="even-lines mt-1.5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{pt.text}</p>
             </li>
           ))}
@@ -182,16 +190,23 @@ function RangePanel({ range, cards }) {
 }
 
 export default function IndustriesPage() {
-  useSeo({
-    title: 'Industries: C&I Energy Storage, EV Converters & Data Centers',
-    description: 'FaraDigm for C&I, EV and data centers: battery energy storage that shaves peak charges, compact Power Converters for EV charging, and ultracapacitors that absorb data center power spikes.',
-    image: '/og/industries.jpg',
-    schema: { pageType: 'CollectionPage' },
-  });
+  const { range: slug } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  // An old ?type= link (shared before 17 Nov 2026) is moved to its range's own page below
+  const legacy = !slug ? INDUSTRY_RANGES.find((r) => r.id === params.get('type')) : null;
+  const range = INDUSTRY_RANGES.find((r) => r.slug === slug) || legacy || INDUSTRY_RANGES[0];
+  useSeo(slug
+    ? { title: range.seo.title, description: range.seo.description, crumb: range.name, image: '/og/industries.jpg', schema: { pageType: 'CollectionPage' } }
+    : {
+      title: 'Industries: C&I Storage, EV & Data Centers', // ≤ 60 characters with the site name
+      description: 'FaraDigm for C&I, EV and data centers: battery energy storage that shaves peak charges, compact Power Converters for EV charging, and ultracapacitors that absorb data center power spikes.',
+      image: '/og/industries.jpg',
+      schema: { pageType: 'CollectionPage' },
+      canonical: rangePath(INDUSTRY_RANGES[0]), // it shows C&I, whose own page is the one to index
+    });
   const { productBySlug } = useCatalog();
-  const [params, setParams] = useSearchParams();
-  const range = INDUSTRY_RANGES.find((r) => r.id === params.get('type')) || INDUSTRY_RANGES[0];
-  const pick = (id) => setParams({ type: id }, { replace: true, preventScrollReset: true });
+  const pick = (r) => navigate(rangePath(r), { replace: true, preventScrollReset: true });
   const tabs = useRef(null);
 
   // The cards open the Offering page on that product (its card outlined, tagged "From Industries");
@@ -208,9 +223,12 @@ export default function IndustriesPage() {
     const n = INDUSTRY_RANGES.length;
     const d = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
     const next = INDUSTRY_RANGES[(INDUSTRY_RANGES.indexOf(range) + d + n) % n];
-    pick(next.id);
+    pick(next);
     tabs.current?.querySelector(`[data-type=${next.id}]`)?.focus();
   };
+
+  if (legacy) return <Navigate to={rangePath(legacy)} replace />;
+  if (slug && !INDUSTRY_RANGES.some((r) => r.slug === slug)) return <Navigate to="/industries" replace />;
 
   return (
     // Laid out across the full screen, lined up with the header and the footer
@@ -221,7 +239,8 @@ export default function IndustriesPage() {
         <Wrap>
           <BackLink className="mb-5 max-sm:mb-4" />
           {/* Just the title (the "C&I energy storage · EV power converters" line is off, team review 4 Nov 2026) */}
-          <h1 className={cn(titleClass, 'text-white')}>INDUSTRIES</h1>
+          {/* On a range's own page the range's name is the H1 (below), so this title is plain text there */}
+          {slug ? <p className={cn(titleClass, 'm-0 font-display text-white')}>INDUSTRIES</p> : <h1 className={cn(titleClass, 'text-white')}>INDUSTRIES</h1>}
           <Rail short />
         </Wrap>
       </section>
@@ -234,28 +253,30 @@ export default function IndustriesPage() {
             {INDUSTRY_RANGES.map((r) => {
               const on = r.id === range.id;
               return (
-                <button
+                // Real links to each range's page, so search engines can follow them; the page swaps in place
+                <Link
                   key={r.id}
-                  type="button"
+                  to={rangePath(r)}
+                  replace
+                  preventScrollReset
                   role="tab"
                   data-type={r.id}
                   aria-selected={on}
                   aria-controls="range-panel"
                   tabIndex={on ? 0 : -1}
-                  onClick={() => pick(r.id)}
                   className={cn(
-                    'relative grid cursor-pointer justify-items-start gap-1.5 border-0 border-b px-6 py-7 text-left transition-colors duration-200 last:border-b-0 max-lg:justify-items-center max-lg:border-b-0 max-lg:px-3 max-lg:py-4 max-lg:text-center max-lg:[&+&]:border-l',
+                    'relative grid cursor-pointer no-underline justify-items-start gap-1.5 border-0 border-b px-6 py-7 text-left transition-colors duration-200 last:border-b-0 max-lg:justify-items-center max-lg:border-b-0 max-lg:px-3 max-lg:py-4 max-lg:text-center max-lg:[&+&]:border-l',
                     'before:absolute before:top-0 before:bottom-0 before:left-0 before:w-1 before:origin-top before:bg-brand-red before:transition-transform before:duration-300 max-lg:before:top-auto max-lg:before:right-0 max-lg:before:h-[3px] max-lg:before:w-auto max-lg:before:origin-left',
                     on ? 'bg-brand-navy before:scale-100' : 'bg-surface-raised before:scale-0 hover:bg-surface-alt',
                   )}
                 >
                   {/* Just the name (the "BESS offerings" / "Power Converter offerings" line under it is off, 4 Nov 2026) */}
                   <b className={cn('font-display text-[clamp(1.6rem,2.6vw,2.15rem)] leading-none font-extrabold italic max-sm:text-[1.3rem]', on ? 'text-white' : 'text-heading')}>{r.name}</b>
-                </button>
+                </Link>
               );
             })}
           </div>
-          <RangePanel range={range} cards={cards} />
+          <RangePanel range={range} cards={cards} Heading={slug ? 'h1' : 'h2'} />
         </Wrap>
       </section>
 

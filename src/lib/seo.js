@@ -41,8 +41,13 @@ const ORIGIN = import.meta.env.VITE_SITE_URL || '';
 export const ORG = { '@id': `${ORIGIN}/#organization` };
 const absolute = (src) => (src && src.startsWith('/') ? `${ORIGIN}${src}` : src);
 
-// The breadcrumb parent of a page: product, category and case study pages sit under the Offering page
-const parentOf = (pathname) => (/^\/(products|work)\/./.test(pathname) ? { name: 'Offering', path: '/products' } : null);
+// The breadcrumb parent of a page: product, category and case study pages sit under the Offerings page, and each
+// industry range (/industries/ev) under Industries
+const parentOf = (pathname) => {
+  if (/^\/(products|work)\/./.test(pathname)) return { name: 'Offerings', path: '/products' };
+  if (/^\/industries\/./.test(pathname)) return { name: 'Industries', path: '/industries' };
+  return null;
+};
 
 /**
  * The page's structured data (schema.org JSON-LD): a breadcrumb trail on every page but the home page, the
@@ -84,12 +89,13 @@ function graphFor({ name, description, url, image, schema }, pathname) {
  * The head values for one page: title, description (about 160 characters at most), canonical URL, robots,
  * the share image (link previews) and the structured data.
  */
-function headFor({ title, description, fullTitle, noindex, image, crumb, schema }, pathname) {
+function headFor({ title, description, fullTitle, noindex, image, crumb, schema, canonical }, pathname) {
   const head = {
     title: fullTitle || (title ? `${title} | ${SITE}` : SITE),
     // At build time there is no index.html to read the default from; scripts/prerender.mjs keeps the shell's own
     description: clamp(description || DEFAULT_DESCRIPTION),
-    url: `${ORIGIN}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`,
+    // `canonical`: a page that repeats another one names it (/industries shows the C&I page, so it points there)
+    url: `${ORIGIN}${canonical || (pathname === '/' ? '/' : pathname.replace(/\/+$/, ''))}`,
     robots: noindex ? 'noindex, follow' : 'index, follow',
     image: absolute(image) || null,
   };
@@ -127,9 +133,9 @@ export const takeSsrHead = () => {
  * Twitter tags that search engines and link previews read. `title` is the page's own name; the site
  * name is appended. The canonical is the path without query or hash, so ?product= links don't compete.
  */
-export default function useSeo({ title, description, fullTitle, noindex = false, image, crumb, schema } = {}) {
+export default function useSeo({ title, description, fullTitle, noindex = false, image, crumb, schema, canonical } = {}) {
   const { pathname } = useLocation();
-  const options = { title, description, fullTitle, noindex, image, crumb, schema };
+  const options = { title, description, fullTitle, noindex, image, crumb, schema, canonical };
   if (!isBrowser) ssrHead = headFor(options, pathname);
   const key = JSON.stringify(options);
   useEffect(() => {

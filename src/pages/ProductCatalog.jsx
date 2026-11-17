@@ -13,10 +13,10 @@ import LazyVideo from '../components/ui/LazyVideo.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { areas, site } from '../data/content.js';
 import { cn } from '../lib/env.js';
-import { ORG } from '../lib/seo.js';
 import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
 import { collectionFamily, powerConversionBySlug } from '../data/powerConversion.js';
-import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
+import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, powerTag, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
+import { ZOOM_HINT, hoverZoom } from '../lib/hoverZoom.js';
 
 const grid = 'grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0';
 
@@ -72,7 +72,7 @@ function Groups({ family, eager = false }) {
         <Rail className="mb-8 mt-4" />
       </Reveal>
       <div className={grid}>
-        {modelsOf(g).map((p, i) => <ProductCard key={p.slug} product={p} delay={i} eager={eager && gi === 0 && i < 3} />)}
+        {modelsOf(g).map((p, i) => <ProductCard key={p.slug} product={p} delay={i} eager={eager && gi === 0 && i === 0} />)}
       </div>
     </div>
   ));
@@ -149,7 +149,7 @@ export function ProductCategory() {
         title={family.title}
         seoTitle={`${family.title}: Models & Specifications`}
         crumb={family.title}
-        description={`${family.title} from FaraDigm®, made in India: ${family.blurb}. Every model with its full specifications and a quote on request.`}
+        description={`${family.title} from FaraDigm®: ${family.blurb}. Every model with its full specifications and a quote on request.`}
         schema={categorySchema(family, modelsOf)}
       >
         {family.blurb}.
@@ -222,7 +222,27 @@ const shareImage = (p) => {
   return src.startsWith('https://res.cloudinary.com/') ? src.replace('/image/upload/', '/image/upload/c_pad,w_1200,h_630,b_rgb:F4F4F9,f_jpg,q_auto/') : src;
 };
 
-/** A product page: the Product, made and sold by FaraDigm®, with its headline figures as properties. */
+/**
+ * A product's page title (17 Nov 2026): model, rating and type, e.g. "FUPLA0601500F-H0S 60 kW 1500 V EV Charging
+ * Module", since buyers search by rating. Shortened step by step to stay within what search results show (about 60
+ * characters with " | Faradigm®"); the rating is left out when the model name already says it (SkelMod 102V 88F).
+ */
+const TITLE_MAX = 63 - ' | Faradigm®'.length;
+function productSeoTitle(p, type) {
+  const tag = powerTag(p); // "60KW@1500V"
+  const rating = tag ? tag.split('@').map((x) => x.replace(/^([\d.]+)\s*([a-z].*)$/i, (m, n, u) => `${n} ${u.replace(/^KW$/i, 'kW')}`)).join(' ') : '';
+  const squash = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const rated = rating && !squash(p.model).includes(squash(rating)) ? ` ${rating}` : '';
+  const shorter = [type, type.replace(/^DC Charging Power Module$/, 'EV Charging Module').replace(/ Power /, ' '), type.replace(/ (Power|Charging) /g, ' ')];
+  const options = [...shorter.map((t) => `${p.model}${rated} ${t}`), `${p.model} ${type}`];
+  return options.find((t) => t.length <= TITLE_MAX) || p.model;
+}
+
+/**
+ * A product page: the Product, sold under the FaraDigm® brand, with its headline figures as properties. No
+ * manufacturer or country of origin (17 Nov 2026): several ranges are sourced from partners, so neither is the same
+ * for every product, and structured data must not claim what the page can't back up.
+ */
 const productSchema = (p, category, facts) => ({
   items: [
     {
@@ -236,8 +256,6 @@ const productSchema = (p, category, facts) => ({
       image: absUrl(photoUrl(p, DETAIL_W)),
       url: `${SITE_URL}/products/${p.slug}`,
       brand: { '@type': 'Brand', name: 'Faradigm®' },
-      manufacturer: ORG,
-      countryOfOrigin: 'IN',
       additionalProperty: facts.map(([name, value]) => ({ '@type': 'PropertyValue', name, value: String(value) })),
     },
   ],
@@ -263,6 +281,13 @@ const categorySchema = (family, modelsOf) => {
  * The product page's main image: not faded in, fetched first, and its box sized up front. Until the
  * sharp copy arrives, the card copy (already cached from the list the visitor tapped) shows underneath.
  */
+// The photo is a magnifier under the mouse: it eases in to 2.2× on the spot pointed at and glides after the cursor
+// (17 Nov 2026). The "Hover to zoom" hint shows only where a mouse can hover, and fades while zoomed.
+const detailZoom = hoverZoom(2.2);
+const ZoomHint = () => (
+  <span aria-hidden="true" className={ZOOM_HINT}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-3.5"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5" /></svg>Hover to zoom</span>
+);
+
 function DetailPhoto({ p }) {
   const src = photoUrl(p, DETAIL_W);
   const [loaded, setLoaded] = useState(() => isWarm(src)); // already downloaded: no placeholder needed
@@ -270,7 +295,7 @@ function DetailPhoto({ p }) {
   // box of set height, centred on white with a soft shadow under them (5 Nov 2026)
   if (p.offering?.range === 'bess') {
     return (
-      <div className="reg flex h-[clamp(320px,40vw,500px)] items-center justify-center border bg-white px-6 py-8">
+      <div data-zoom {...detailZoom} className="reg group/zoom flex h-[clamp(320px,40vw,500px)] cursor-zoom-in items-center justify-center overflow-hidden border bg-white px-6 py-8">
         <img
           src={src}
           alt={p.sub ? `${p.model} — ${p.sub}` : p.model}
@@ -279,13 +304,14 @@ function DetailPhoto({ p }) {
           fetchPriority="high"
           decoding="async"
           onLoad={() => setLoaded(true)}
-          className={cn('block h-auto max-h-full w-auto max-w-full object-contain drop-shadow-[0_12px_18px_rgba(3,2,47,.2)] transition-opacity duration-300', !loaded && 'opacity-0')}
+          className={cn('block h-auto max-h-full w-auto max-w-full object-contain drop-shadow-[0_12px_18px_rgba(3,2,47,.2)] transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(.22,.61,.36,1)] will-change-transform motion-reduce:transition-none', !loaded && 'opacity-0')}
         />
+        <ZoomHint />
       </div>
     );
   }
   return (
-    <div className="reg border bg-surface-alt bg-cover bg-top" style={loaded ? undefined : { backgroundImage: `url("${photoUrl(p, CARD_W)}")` }}>
+    <div data-zoom {...detailZoom} className="reg group/zoom cursor-zoom-in overflow-hidden border bg-surface-alt bg-cover bg-top" style={loaded ? undefined : { backgroundImage: `url("${photoUrl(p, CARD_W)}")` }}>
       <img
         src={src}
         alt={p.sub ? `${p.model} — ${p.sub}` : p.model}
@@ -294,8 +320,9 @@ function DetailPhoto({ p }) {
         fetchPriority="high"
         decoding="async"
         onLoad={() => setLoaded(true)}
-        className={cn('block h-auto w-full transition-opacity duration-300', !loaded && 'opacity-0')}
+        className={cn('block h-auto w-full transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(.22,.61,.36,1)] will-change-transform motion-reduce:transition-none', !loaded && 'opacity-0')}
       />
+      <ZoomHint />
     </div>
   );
 }
@@ -317,10 +344,10 @@ export function ProductDetail() {
       <PageHero
         eyebrow={family.title}
         title={p.model}
-        seoTitle={`${p.model} ${group?.title || family.title}`}
+        seoTitle={productSeoTitle(p, group?.title || family.title)}
         crumb={p.model}
         image={shareImage(p)}
-        description={`${p.model}${p.sub ? `: ${p.sub}` : ''}. ${group?.title || family.title} by FaraDigm®, made in India, with full specifications, curves and quotes.`}
+        description={`${p.model}${p.sub ? `: ${p.sub}` : ''}. ${group?.title || family.title} from FaraDigm®, with full specifications${p.curves ? ', characteristic curves' : ''} and a quote on request.`}
         schema={productSchema(p, group?.title || family.title, facts)}
       >
         {p.sub || p.description.slice(0, 160)}
@@ -396,7 +423,7 @@ export function ProductDetail() {
           <Wrap>
             <Reveal><h2 className="mb-6 text-[clamp(1.5rem,2.8vw,2rem)]">Characteristic curves</h2></Reveal>
             <Reveal className="border bg-surface-raised p-4">
-              <img src={curvesUrl(p, 1400)} alt={`Characteristic curves for ${p.model}`} loading="lazy" decoding="async" className="block h-auto w-full" />
+              <img src={curvesUrl(p, 1400)} alt={`Characteristic curves for ${p.model}`} width="1023" height="248" loading="lazy" decoding="async" className="block h-auto w-full" />
             </Reveal>
           </Wrap>
         </Section>

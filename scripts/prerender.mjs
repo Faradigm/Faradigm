@@ -26,6 +26,10 @@ const PAGES = [
   '/products/category/dc-dc-charging-modules',
   '/products/category/bidirectional-power-modules',
   '/industries',
+  // Each industry range's own page (17 Nov 2026)
+  '/industries/c-and-i',
+  '/industries/ev',
+  '/industries/data-centers',
   '/work/mil-grade-ultracapacitors',
   '/work/project-uplift',
   '/about',

@@ -90,7 +90,9 @@ export default function CabinetStage({ items, caption = 'FaraDigm power supplies
               type="button"
               onClick={() => bringForward(i)}
               aria-pressed={front}
-              aria-label={front ? `${it.label} (in front)` : `Bring ${it.label} to the front`}
+              // Front: a label. Back: its name is its visible text ("Click to view", the cabinet's name) plus a
+              // screen-reader note, so what is read out matches what is shown
+              aria-label={front ? `${it.label} (in front)` : undefined}
               className={cn(
                 'ev-slot group absolute bottom-0 h-[92%] -translate-x-1/2 border-0 bg-transparent p-0 max-sm:h-[80%]',
                 slot.left,
@@ -120,9 +122,9 @@ export default function CabinetStage({ items, caption = 'FaraDigm power supplies
                     real size however small the cabinet is drawn (like the labels). It moves to whichever cabinet is behind
                     after a swap; its dot pulses until the first swap. */}
                 {!front && (
-                  <span aria-hidden="true" className="absolute bottom-full left-1/2 z-10 flex origin-bottom flex-col items-center [scale:calc(1/var(--s,1))] [translate:-50%_0]">
-                    <span className="flex items-center gap-1.5 rounded-full bg-brand-cyan py-1 pr-3 pl-1 font-mono text-[10px] font-medium tracking-[.12em] whitespace-nowrap text-white uppercase shadow-[0_8px_20px_-6px_rgba(0,152,222,.8)] transition-colors duration-200 group-hover:bg-white group-hover:text-brand-cyan max-sm:text-[9px]">
-                      <span className="relative grid size-4 place-items-center rounded-full bg-white font-sans text-[10px] leading-none font-bold text-brand-cyan normal-case group-hover:bg-brand-cyan group-hover:text-white">
+                  <span className="absolute bottom-full left-1/2 z-10 flex origin-bottom flex-col items-center [scale:calc(1/var(--s,1))] [translate:-50%_0]">
+                    <span className="flex items-center gap-1.5 rounded-full bg-[#0077B0] py-1 pr-3 pl-1 font-mono text-[10px] font-medium tracking-[.12em] whitespace-nowrap text-white uppercase shadow-[0_8px_20px_-6px_rgba(0,152,222,.8)] transition-colors duration-200 group-hover:bg-white group-hover:text-brand-cyan max-sm:text-[9px]">
+                      <span aria-hidden="true" className="relative grid size-4 place-items-center rounded-full bg-white font-sans text-[10px] leading-none font-bold text-[#0077B0] normal-case group-hover:bg-[#0077B0] group-hover:text-white">
                         {!tried && <span className="absolute inset-0 rounded-full bg-white motion-safe:animate-ping" />}
                         <span className="relative">i</span>
                       </span>
@@ -135,7 +137,7 @@ export default function CabinetStage({ items, caption = 'FaraDigm power supplies
                 )}
                 {/* Label under the floor (kept the same size whatever the cabinet's size) */}
                 <span
-                  aria-hidden="true"
+                  aria-hidden={front || undefined}
                   className={cn(
                     'ev-label absolute top-[calc(100%+14px)] left-1/2 font-mono text-[11px] tracking-[.14em] whitespace-nowrap uppercase max-sm:w-[96px] max-sm:text-center max-sm:text-[9px] max-sm:leading-[1.35] max-sm:tracking-[.08em] max-sm:whitespace-normal',
                     front ? 'text-white' : 'text-white/55',
@@ -143,6 +145,7 @@ export default function CabinetStage({ items, caption = 'FaraDigm power supplies
                 >
                   <span className={cn('mx-auto mb-1.5 block h-3 w-px', front ? 'bg-brand-red' : 'bg-brand-cyan')} />
                   {it.label}
+                  {!front && <span className="sr-only">, bring it to the front</span>}
                 </span>
               </span>
             </button>

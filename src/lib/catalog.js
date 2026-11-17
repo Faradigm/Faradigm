@@ -4,10 +4,11 @@ import { fetchProducts } from './api.js';
 // ---- pure helpers (work on one product) ---------------------------------------------------------
 /**
  * Cloudinary images are delivered resized and re-encoded on the fly (f_auto = WebP/AVIF where the browser
- * supports it, q_auto = smart compression, w_ = at most this many pixels wide). Other URLs pass through.
+ * supports it, q_auto = smart compression, w_ = at most this many pixels wide). c_limit (17 Nov 2026) stops
+ * Cloudinary from enlarging a smaller original up to w_, which only made the file bigger. Other URLs pass through.
  */
 export const optimize = (url, width) =>
-  url && url.startsWith('https://res.cloudinary.com/') ? url.replace('/image/upload/', `/image/upload/f_auto,q_auto${width ? `,w_${width}` : ''}/`) : url;
+  url && url.startsWith('https://res.cloudinary.com/') ? url.replace('/image/upload/', `/image/upload/f_auto,q_auto${width ? `,c_limit,w_${width}` : ''}/`) : url;
 
 // Product videos: the compressed MP4 and poster frame Cloudinary builds at upload. These transformation
 // strings must match VIDEO_TRANSFORM / POSTER_TRANSFORM in server/src/lib/uploads.js, so the ready-made copy is served.
@@ -75,7 +76,7 @@ export const fromStatic = async () => {
       image: `/products/${p.slug}.webp`, curves: p.hasCurves ? `/products/${p.slug}-curves.webp` : '', description: '', offering: cardOf.get(p.slug),
     };
   });
-  return [...list, ...offering.bess.map((b, i) => ({ ...b, order: list.length + i }))];
+  return [...list, ...[...offering.bess, ...(offering.uc || [])].map((b, i) => ({ ...b, order: list.length + i }))];
 };
 
 /** Families -> groups -> model slugs, in first-seen order (the products arrive sorted by `order`). */

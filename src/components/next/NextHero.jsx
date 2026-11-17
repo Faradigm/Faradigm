@@ -4,7 +4,7 @@ import { introOut, onIntroOut } from '../../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE } from '../../lib/motion.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
-import { HERO_RANGES as INDUSTRY_RANGES } from '../../data/industries.js'; // C&I and EV only (Data Centers has no hero photos)
+import { HERO_RANGES as INDUSTRY_RANGES, rangePath } from '../../data/industries.js'; // C&I and EV only (Data Centers has no hero photos)
 
 const RANGE_MS = 3000; // the highlighted range (and its photo) moves on every 3 s (was 5 s; quickened 4 Nov 2026)
 
@@ -25,7 +25,7 @@ function RangeStrip({ at, tick, running, onStep }) {
           return (
             <li key={r.id} className="min-w-0 flex-1">
               <Link
-                to={`/industries?type=${r.id}`}
+                to={rangePath(r)}
                 aria-current={on ? 'true' : undefined}
                 className={`relative -mt-px block pt-[18px] pr-2 pb-1.5 no-underline transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] ${on ? 'text-white' : 'text-white/45 hover:text-white/85'}`}
               >

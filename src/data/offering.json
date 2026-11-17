@@ -697,5 +697,295 @@
     }
    }
   }
+ ],
+ "uc": [
+  {
+   "familyTitle": "Ultracapacitors",
+   "familySlug": "ultracapacitors",
+   "groupTitle": "Ultracapacitor Modules",
+   "groupSlug": "ultracapacitor-modules",
+   "groupBlurb": "Rack-mount ultracapacitor modules for fast, high-power energy storage",
+   "slug": "skelmod-102v-88f",
+   "model": "SkelMod 102V 88F",
+   "image": "/products/skelmod-102v-88f.webp",
+   "sub": "102 V DC, 88 F Ultracapacitor Module with Integrated Management System",
+   "description": "SkelMod 102V 88F is a 102 V DC, 88 F ultracapacitor module with ultra-low ESR and a long lifetime of 1 million duty cycles. Its integrated Ultracapacitor Management System balances the cells, it communicates over CAN bus, and it fits a 19 inch rack system.",
+   "features": [
+    "102 V DC nominal voltage",
+    "Ultra-low ESR",
+    "Long lifetime: 1 million duty cycles",
+    "Integrated Ultracapacitor Management System for effective cell balancing",
+    "CAN bus communication",
+    "19 inch rack system compatible"
+   ],
+   "advantages": [],
+   "specs": [
+    {
+     "section": "Electrical",
+     "rows": [
+      [
+       "Nominal Voltage",
+       "102 V"
+      ],
+      [
+       "Absolute Maximum Voltage",
+       "108 V"
+      ],
+      [
+       "Rated Capacitance",
+       "88 F"
+      ],
+      [
+       "Rated DC 10 ms ESR",
+       "6.2 mΩ"
+      ],
+      [
+       "Rated DC 1 s ESR",
+       "7.6 mΩ"
+      ],
+      [
+       "Specific Energy",
+       "4.8 Wh/kg"
+      ],
+      [
+       "Energy Density",
+       "4.3 Wh/L"
+      ],
+      [
+       "Maximum Series Voltage",
+       "1500 VDC*"
+      ],
+      [
+       "Rated Maximum Peak Current (for 1 s duration)",
+       "2689 A"
+      ],
+      [
+       "Typical Short Circuit Current",
+       "21.25 kA"
+      ],
+      [
+       "Maximum Stored Energy",
+       "127.1 Wh"
+      ]
+     ]
+    },
+    {
+     "section": "Rated Nominal Power (DC 10 ms ESR)",
+     "rows": [
+      [
+       "Power",
+       "419.5 kW"
+      ],
+      [
+       "Specific Power",
+       "15.8 kW/kg"
+      ],
+      [
+       "Power Density",
+       "14.2 kW/L"
+      ]
+     ]
+    },
+    {
+     "section": "Rated Practical Power (DC 1 s ESR)",
+     "rows": [
+      [
+       "Power",
+       "342.2 kW"
+      ],
+      [
+       "Specific Power",
+       "12.9 kW/kg"
+      ],
+      [
+       "Power Density",
+       "11.6 kW/L"
+      ]
+     ]
+    },
+    {
+     "section": "Cells",
+     "rows": [
+      [
+       "Cells in Total",
+       "36 pcs"
+      ],
+      [
+       "Cell Type",
+       "SCA3200"
+      ]
+     ]
+    },
+    {
+     "section": "Life",
+     "rows": [
+      [
+       "Life at 102 V and Maximum Operating Temperature",
+       "1500 hours"
+      ],
+      [
+       "Shelf Life @ RT, Uncharged",
+       "10 years"
+      ],
+      [
+       "Projected Cycle Life @ RT between 102 V and 56 V",
+       "1,000,000 cycles"
+      ]
+     ]
+    },
+    {
+     "section": "Temperature",
+     "rows": [
+      [
+       "Operating Temperature Range",
+       "-20 °C to +60 °C*"
+      ],
+      [
+       "Storage Temperature Range",
+       "-40 °C to +50 °C"
+      ]
+     ]
+    },
+    {
+     "section": "Ultracapacitor Management System",
+     "rows": [
+      [
+       "Nominal Auxiliary Supply Voltage",
+       "24 V"
+      ],
+      [
+       "Auxiliary Supply Voltage Range",
+       "16 V – 33 V"
+      ],
+      [
+       "Constant Current Consumption at 24 V DC",
+       "0.07 A**"
+      ],
+      [
+       "Cell Balancing Method",
+       "Controlled resistive balancing"
+      ],
+      [
+       "Temperature Monitor",
+       "6 NTC sensors"
+      ],
+      [
+       "Voltage Monitor",
+       "Individual cell"
+      ],
+      [
+       "Communication Interface",
+       "CAN bus 2.0B"
+      ]
+     ]
+    },
+    {
+     "section": "Connectors",
+     "rows": [
+      [
+       "Power Connector",
+       "Ø 13.5 mm through hole"
+      ],
+      [
+       "Signal Connectors",
+       "D-sub DE-9 male, D-sub DE-9 female"
+      ],
+      [
+       "Connector Location",
+       "Front"
+      ]
+     ]
+    },
+    {
+     "section": "Standards",
+     "rows": [
+      [
+       "International Protection Marking (Enclosure)",
+       "IEC 60529, IP 20"
+      ],
+      [
+       "Isolation Protection",
+       "IEC 62477-1, OVC2, PD2"
+      ],
+      [
+       "EMC Immunity",
+       "IEC 61000-6-2"
+      ],
+      [
+       "EMC Emissions",
+       "IEC 61000-6-3"
+      ]
+     ]
+    },
+    {
+     "section": "Thermal Parameters***",
+     "rows": [
+      [
+       "Thermal Resistance at ΔT 30 °C (Rth)",
+       "0.065 °C/W"
+      ],
+      [
+       "Thermal Capacitance (Cth)",
+       "25 kJ/°C"
+      ],
+      [
+       "Maximum Continuous Current (at ΔT 15 °C)",
+       "172 A"
+      ],
+      [
+       "Maximum Continuous Current (at ΔT 30 °C)",
+       "245 A"
+      ],
+      [
+       "Maximum Continuous Current (at ΔT 40 °C)",
+       "281 A"
+      ]
+     ]
+    },
+    {
+     "section": "Physical Parameters",
+     "rows": [
+      [
+       "Weight",
+       "26.5 kg (typical)"
+      ],
+      [
+       "Volume",
+       "29.6 L (typical)"
+      ]
+     ]
+    },
+    {
+     "section": "Notes",
+     "rows": [
+      [
+       "*",
+       "For the maximum series voltage, IE32 (EN 60721-3-3) requirements must be followed. For lower temperatures, contact us."
+      ],
+      [
+       "**",
+       "Inrush current for the auxiliary supply: 0.18 A."
+      ],
+      [
+       "***",
+       "Thermal parameters given for a cooling airflow rate of 85 CFM."
+      ]
+     ]
+    }
+   ],
+   "offering": {
+    "range": "uc",
+    "badge": "Ultracapacitor",
+    "rating": "102 V · 88 F",
+    "line": "419.5 kW · 127.1 Wh · 26.5 kg",
+    "efficiency": "",
+    "power": 419.5,
+    "tags": {
+     "Nominal Voltage": "102 V",
+     "Rated Capacitance": "88 F",
+     "Maximum Stored Energy": "127.1 Wh"
+    }
+   }
+  }
  ]
 }

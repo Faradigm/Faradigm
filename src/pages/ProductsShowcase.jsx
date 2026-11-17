@@ -10,15 +10,17 @@ import { cn } from '../lib/env.js';
 import { CARD_W, photoUrl, useCatalog, useCatalogStatus } from '../lib/catalog.js';
 import { gsap, useGSAP, MOTION } from '../lib/motion.js';
 import { FILTERS } from '../data/offeringFilters.js';
+import { ZOOM_IMG, hoverZoom } from '../lib/hoverZoom.js';
 import { track } from '../lib/track.js';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
 // team's product replies of 24 Oct 2026 (docs/products-content-preview):
-// 01 hero with two figures, 02 the BESS / Power Converters tiles (?type=bess|pcs), 03 filters, 04 count + sort + grid / list +
+// 01 hero with two figures, 02 the BESS / Power Converters / Ultracapacitors tiles (?type=bess|pcs|uc), 03 filters, 04 count + sort + grid / list +
 // shortlist + chips, 05 cards (8 a page, then the custom configuration card), 06 pages, 07 closing band.
 // ?product=MXR200050B&from=Industries opens on that product: its page turned to and its card outlined.
 
 const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
+const cardZoom = hoverZoom(1.12, 0.6); // the photo eases in a little under the mouse (17 Nov 2026)
 
 // ---- the products: each card comes from the product's "Offering card" in the admin ---------------------------
 
@@ -48,6 +50,8 @@ function toCard(p) {
 const TABS = [
   { id: 'bess', name: 'BESS', desc: 'Battery energy storage systems for C&I sites, air and liquid cooled.', img: '/products/card/bess-125kw.webp?v=3' },
   { id: 'pcs', name: 'Power Converters', desc: 'AC-DC, DC-DC and bidirectional modules for EV charging.', photo: 'mxc150050b' },
+  // 17 Nov 2026: the third type, from the team's "Offerings · UltraCapacitors" content (the SkelMod 102V 88F datasheet)
+  { id: 'uc', name: 'Ultracapacitors', desc: 'Rack-mount ultracapacitor modules for fast, high-power energy storage.', photo: 'skelmod-102v-88f' },
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
 // 11 products a page; the custom configuration card fills the twelfth cell, so every page ends on "Request a Custom Quote"
@@ -65,6 +69,7 @@ function Card({ c, saved, onSave, list, hl, from }) {
   return (
     <li
       id={hl ? 'offering-hl' : undefined}
+      {...cardZoom}
       data-m="card"
       className={cn(
         'group relative flex min-w-0 overflow-hidden border bg-surface-raised transition-colors duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full',
@@ -72,14 +77,14 @@ function Card({ c, saved, onSave, list, hl, from }) {
         hl && 'border-brand-cyan outline-3 outline-offset-2 outline-brand-cyan',
       )}
     >
-      <span className={cn('relative block shrink-0 overflow-hidden bg-white', list ? 'w-[200px] border-r max-sm:w-full max-sm:border-r-0 max-sm:border-b' : 'border-b')}>
+      <span data-zoom className={cn('relative block shrink-0 overflow-hidden bg-white', list ? 'w-[200px] border-r max-sm:w-full max-sm:border-r-0 max-sm:border-b' : 'border-b')}>
         <span className="absolute top-3 left-3 z-[1] bg-brand-navy px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">{c.badge}</span>
         {hl && <span className="absolute bottom-3 left-3 z-[1] bg-brand-cyan px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">From {from}</span>}
         {c.img
           // BESS cabinets are cut-outs (no backdrop): a little more room and a soft shadow under them so the light
           // grey cabinet stands off the white card
           ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn(
-              'w-full object-contain transition-transform duration-[600ms] group-hover:scale-[1.03]',
+              'w-full object-contain', ZOOM_IMG,
               // BESS cabinets stand tall, so their photo gets a taller frame than the wide converter photos
               c.tab === 'bess'
                 ? cn('drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]', list ? 'h-full max-h-[210px] min-h-[180px] px-4 py-3' : 'aspect-[4/3] px-4 pt-4 pb-3')
@@ -255,10 +260,10 @@ function Catalogue() {
   const loading = useCatalogStatus() === 'loading';
   const [params, setParams] = useSearchParams();
   // Every published product the admin has put on the Offering page, in the catalogue's order
-  const cards = useMemo(() => products.filter((p) => p.offering?.range === 'bess' || p.offering?.range === 'pcs').map(toCard), [products]);
+  const cards = useMemo(() => products.filter((p) => TABS.some((t) => t.id === p.offering?.range)).map(toCard), [products]);
 
   // Opened on one product (?product=MXR200050B&from=Industries): its type, the page it is on, its card outlined.
-  // Otherwise ?type=bess|pcs picks the tile (the Home hero, the menu and Industries link here that way).
+  // Otherwise ?type=bess|pcs|uc picks the tile (the Home hero, the menu and Industries link here that way).
   const wanted = params.get('product')?.toLowerCase();
   const hlCard = wanted ? cards.find((c) => c.key.toLowerCase() === wanted || c.model.toLowerCase() === wanted) : null;
   const from = params.get('from') || 'Industries';
@@ -349,8 +354,8 @@ function Catalogue() {
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
 
-          {/* Two tiles side by side; stacked on phones (5 Nov 2026: was a sideways swipe that cut the second tile in half) */}
-          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-4 max-sm:grid-cols-1 max-sm:gap-3">
+          {/* The tiles side by side (three since 17 Nov 2026); stacked below 1024 px so each keeps room for its name and photo */}
+          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-3 gap-4 max-lg:grid-cols-1 max-lg:gap-3">
             {TABS.map((t, i) => {
               const on = t.id === tab;
               const img = tilePhoto(t);
@@ -366,10 +371,10 @@ function Catalogue() {
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn('font-mono text-[11px] tracking-[.14em]', on ? 'text-[#0077B0]' : 'text-[#5CC4F4]')}>0{i + 1}</span>
-                    <span className="mt-1 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.02] font-extrabold italic">{t.name}</span>
-                    <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{cards.filter((c) => c.tab === t.id).length} products →</span>
+                    <span lang="en" className="mt-1 font-display text-[clamp(1.25rem,1.7vw,2.05rem)] leading-[1.02] font-extrabold [overflow-wrap:break-word] hyphens-auto italic max-lg:text-[clamp(1.6rem,4vw,2.2rem)]">{t.name}</span>
+                    <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{((n) => `${n} ${n === 1 ? 'product' : 'products'}`)(cards.filter((c) => c.tab === t.id).length)} →</span>
                   </span>
-                  <span className={cn('grid w-[clamp(90px,12vw,150px)] shrink-0 place-items-center overflow-hidden', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
+                  <span className={cn('grid w-[clamp(76px,8vw,140px)] shrink-0 place-items-center overflow-hidden max-lg:w-[clamp(90px,22vw,150px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
                     {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className="max-h-[120px] w-full object-contain p-2" /> : null}
                   </span>
                 </button>
@@ -395,7 +400,7 @@ function Catalogue() {
             <div className={cn('max-lg:hidden', open && 'max-lg:block')}>
               {groups.map((g) => (
                 <div key={g.title} role="group" aria-label={g.title} className="border-b px-5 py-4 last:border-b-0">
-                  <h4 className="m-0 mb-2.5 font-mono text-[11.5px] font-medium tracking-[.14em] text-muted uppercase not-italic">{g.title}</h4>
+                  <h3 className="m-0 mb-2.5 font-mono text-[11.5px] font-medium tracking-[.14em] text-muted uppercase not-italic">{g.title}</h3>
                   {g.options.map((o) => (
                     <label key={o.key} className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px] text-ink">
                       <input type="checkbox" checked={!!picked[o.key]} onChange={() => toggle(o.key)} className="size-4 cursor-pointer accent-[var(--color-brand-cyan)]" />
@@ -486,8 +491,8 @@ function BuildWithUs() {
 /** /products — the Offering page (docs/page-wireframes/products.html, high fidelity) */
 export function ProductsShowcasePage() {
   useSeo({
-    title: 'Offering: BESS & EV Power Converters',
-    description: 'FaraDigm® offerings: C&I battery energy storage systems (BESS) and EV Power Converters from 20 kW to 100 kW. Filter, shortlist and ask for a quote.',
+    title: 'Offering: BESS, EV Power Converters & Ultracapacitors',
+    description: 'FaraDigm® offerings: C&I battery energy storage systems (BESS), EV Power Converters from 20 kW to 100 kW and ultracapacitor modules. Filter, shortlist and ask for a quote.',
     schema: { pageType: 'CollectionPage' },
   });
   return (

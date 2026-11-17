@@ -31,26 +31,26 @@ export const buildMenu = ({ categories }) => [
     columns: [
       {
         title: 'C&I',
-        to: '/industries?type=bess',
+        to: '/industries/c-and-i',
         links: [
-          { label: 'BESS offerings', to: '/industries?type=bess' },
+          { label: 'BESS offerings', to: '/industries/c-and-i' },
           // "Built for C&I" was taken off this menu on 5 Nov 2026 (the band stays on the Industries page)
         ],
       },
       {
         title: 'EV',
-        to: '/industries?type=pcs',
-        links: [{ label: 'Power Converter offerings', to: '/industries?type=pcs' }],
+        to: '/industries/ev',
+        links: [{ label: 'Power Converter offerings', to: '/industries/ev' }],
       },
       // Data Centers (17 Nov 2026): the third range on the Industries page
       {
         title: 'Data Centers',
-        to: '/industries?type=dc',
-        links: [{ label: 'Data Center offerings', to: '/industries?type=dc' }],
+        to: '/industries/data-centers',
+        links: [{ label: 'Data Center offerings', to: '/industries/data-centers' }],
       },
     ],
   },
-  // Offering (the /products page): the two product types open the page on their tile. The "In the field" column
+  // Offering (the /products page): the three product types open the page on their tile. The "In the field" column
   // (ultracapacitor pages, KranKing) is off the menu since the team review of 4 Nov 2026; the pages themselves stay.
   {
     label: 'Offerings', // was "Offering" (16 Nov 2026)
@@ -62,6 +62,7 @@ export const buildMenu = ({ categories }) => [
         links: [
           { label: 'BESS', detail: 'Battery energy storage', meta: '2', to: '/products?type=bess' },
           { label: 'Power Converters', detail: 'AC-DC, DC-DC and bidirectional', meta: '31', to: '/products?type=pcs' },
+          { label: 'Ultracapacitors', detail: 'Rack-mount ultracapacitor modules', meta: '1', to: '/products?type=uc' }, // 17 Nov 2026
         ],
       },
     ],

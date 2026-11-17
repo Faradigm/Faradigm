@@ -11,6 +11,8 @@ export const cases = [
     // Headline figure for the case card (from the points below)
     stat: { value: 'JS55555', label: 'MIL grade qualified' },
     sub: 'Qualified by the Indian Army as a jump-start device for Class A vehicles.',
+    // Search results description (17 Nov 2026), from the points below
+    seoDescription: 'KranKing MIL grade ultracapacitors: JS55555 qualified, best-in-class ESR and pulse power, and qualified by the Indian Army to jump-start Class A vehicles.',
     points: [
       'JS55555 qualified',
       'Best-in-class ESR and pulse power capabilities',
@@ -27,6 +29,7 @@ export const cases = [
     stat: { value: '>25%', label: 'Energy savings in high-rise elevators' },
     partners: ['IIT Bombay', 'Johnson Lifts, Chennai', 'DST, Govt. of India'],
     sub: 'Ultracapacitor Powered Lift, built with IIT Bombay and M/s Johnson Lifts, Chennai.',
+    seoDescription: 'Project UPLIFT, an ultracapacitor powered lift built with IIT Bombay and Johnson Lifts: over 25% energy savings in high-rise elevators and rescue in power cuts.',
     points: [
       'More than 25% energy savings in high-rise elevators',
       'Seamless Automatic Rescue Device operation during power failure',

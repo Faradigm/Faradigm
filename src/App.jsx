@@ -129,6 +129,8 @@ export default function App() {
         <Route path="work" element={<Navigate to="/industries" replace />} />
         <Route path="work/:slug" element={<CaseStudy />} />
         <Route path="industries" element={<IndustriesPage />} />
+        {/* Each range's own page (17 Nov 2026): /industries/c-and-i, /industries/ev, /industries/data-centers */}
+        <Route path="industries/:range" element={<IndustriesPage />} />
         <Route path="about" element={<AboutPage />} />
         {/* Hidden pages; their content is folded into About (#name, #trusted, #testimonials)
         <Route path="about/name" element={<NamePage />} />

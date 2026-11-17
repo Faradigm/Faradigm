@@ -14,7 +14,13 @@ export const FILTERS = {
     { title: 'Conversion Type', options: ['AC-DC (Unidirectional)', 'DC-DC (Unidirectional)', 'DC-DC (Bidirectional)', 'AC-DC (Bidirectional)'] },
     { title: 'Peak Efficiency', options: ['93.5% – 96.5%', '97% – 97.5%', '98% – 98.5%', '99%'] },
   ],
+  // Ultracapacitors (17 Nov 2026, from the SkelMod 102V 88F datasheet)
+  uc: [
+    { title: 'Nominal Voltage', options: ['102 V'] },
+    { title: 'Rated Capacitance', options: ['88 F'] },
+    { title: 'Maximum Stored Energy', options: ['127.1 Wh'] },
+  ],
 };
 
 // Named as the Offering page's tabs (4 Nov 2026)
-export const RANGES = [['bess', 'BESS (C&I)'], ['pcs', 'Power Converters (EV)']];
+export const RANGES = [['bess', 'BESS (C&I)'], ['pcs', 'Power Converters (EV)'], ['uc', 'Ultracapacitors']];

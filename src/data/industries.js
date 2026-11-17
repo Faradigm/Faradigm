@@ -5,6 +5,12 @@
 export const INDUSTRY_RANGES = [
   {
     id: 'bess',
+    // Its own page (17 Nov 2026, for search): /industries/c-and-i, with its own title and description
+    slug: 'c-and-i',
+    seo: {
+      title: 'C&I Battery Energy Storage (BESS)',
+      description: 'Battery energy storage for C&I sites: store low-cost or green energy, shave demand peaks, reduce DG dependence and improve resilience and power quality.',
+    },
     name: 'C&I',
     sub: 'BESS offerings',
     // The Home hero's photos while C&I is highlighted (5 Nov 2026, from the team): a factory office and warehouse at
@@ -61,6 +67,11 @@ export const INDUSTRY_RANGES = [
   },
   {
     id: 'pcs',
+    slug: 'ev', // /industries/ev
+    seo: {
+      title: 'EV Charger Power Converter Modules',
+      description: 'Compact, efficient Power Converters that drop straight into your EV chargers: built-in protection, low standby use, one platform for every model, customizable.',
+    },
     name: 'EV',
     sub: 'Power Converter offerings',
     // The Home hero's photos while EV is highlighted (5 Nov 2026, from the team): two EV charging hubs by a city road.
@@ -105,6 +116,11 @@ export const INDUSTRY_RANGES = [
   // No Home hero photos, so the Home hero keeps C&I and EV only (HERO_RANGES below); no products yet.
   {
     id: 'dc',
+    slug: 'data-centers', // /industries/data-centers
+    seo: {
+      title: 'Data Centers: Ultracapacitor Peak Shaving',
+      description: 'Shave off the spikes, keep the savings: modular ultracapacitors at rack, PDU or UPS level absorb data center power spikes and cut peak demand charges.',
+    },
     name: 'Data Centers',
     sub: 'Data Center offerings',
     products: [],
@@ -184,3 +200,6 @@ export const INDUSTRY_RANGES = [
 
 // The Home hero rotates only the ranges that have photos (C&I and EV); Data Centers is on the Industries page only.
 export const HERO_RANGES = INDUSTRY_RANGES.filter((r) => r.hero);
+
+/** A range's own page, e.g. /industries/ev (the old ?type=bess|pcs|dc links still open it). */
+export const rangePath = (r) => `/industries/${r.slug}`;

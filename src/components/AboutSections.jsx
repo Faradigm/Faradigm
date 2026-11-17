@@ -132,10 +132,13 @@ export function AboutHero() {
         <img
           src="/range/scene-showcase.webp"
           srcSet="/range/scene-showcase-768.webp 768w, /range/scene-showcase-1024.webp 1024w, /range/scene-showcase.webp 1536w"
-          sizes="(max-width: 767px) 1024px, 100vw"
+          // The page's largest element: fetched first (17 Nov 2026). On phones it sits under an 86% navy shade, so the
+          // 1024 px file is plenty (the 1536 px one cost 85 KB more for no visible gain)
+          sizes="(max-width: 767px) 390px, 100vw"
           alt=""
           width="1536"
           height="1024"
+          fetchPriority="high"
           decoding="async"
           className="size-full object-cover object-top opacity-90"
         />

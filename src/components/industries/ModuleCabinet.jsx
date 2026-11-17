@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
 import { cn, prefersReducedMotion } from '../../lib/env.js';
+import { ZOOM_HINT, ZOOM_IMG, hoverZoom } from '../../lib/hoverZoom.js';
 import './moduleCabinet.css';
+
+const photoZoom = hoverZoom(2); // the module photo is a magnifier under the mouse (17 Nov 2026)
 
 // Industries · EV (16 Nov 2026, from the team's reference video "box_zoom_animation"): the four Power Converters
 // shown as modules racked inside a charger cabinet, drawn in 3D with CSS (no canvas). Pick one from the list or on the
@@ -64,10 +67,11 @@ function Zoom({ m, n, onClose }) {
     <div className="mc-zoom fixed inset-0 z-[90] grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="mc-zoom-title">
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="mc-backdrop absolute inset-0 cursor-default border-0 bg-brand-navy-deep/80" />
       <div className="mc-card relative grid w-full max-w-[920px] grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] overflow-hidden rounded-[6px] bg-brand-navy text-white shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ring-1 ring-white/10 max-md:max-h-[92vh] max-md:grid-cols-1 max-md:overflow-y-auto">
-        <div className="grid place-items-center bg-white p-[clamp(20px,3vw,36px)]">
+        <div data-zoom {...photoZoom} className={cn('group/zoom relative grid place-items-center overflow-hidden bg-white p-[clamp(20px,3vw,36px)]', m.img && 'cursor-zoom-in')}>
           {m.img
-            ? <img src={m.img} alt={`FaraDigm ${m.name} Power Converter module`} width="640" height="360" decoding="async" className="w-full max-w-[460px] object-contain mix-blend-multiply" />
+            ? <img src={m.img} alt={`FaraDigm ${m.name} Power Converter module`} width="640" height="360" decoding="async" className={`w-full max-w-[460px] object-contain mix-blend-multiply ${ZOOM_IMG}`} />
             : <span className="font-mono text-[11px] tracking-[.12em] text-muted uppercase">Photo to come</span>}
+          {m.img && <span aria-hidden="true" className={ZOOM_HINT}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-3.5"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5" /></svg>Hover to zoom</span>}
         </div>
         <div className="grid content-start gap-5 p-[clamp(22px,3vw,36px)]">
           <p className="m-0 font-mono text-[11.5px] tracking-[.14em] text-[#5CC4F4] uppercase">Module {String(n).padStart(2, '0')} · Power Converter</p>

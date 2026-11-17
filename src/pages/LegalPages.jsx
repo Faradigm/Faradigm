@@ -126,7 +126,7 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <>
-      <PageHero eyebrow="Legal" title="Terms of" bold="service." seoTitle="Terms of Service: Using This Website">
+      <PageHero eyebrow="Legal" title="Terms of" bold="service." seoTitle="Terms of Service: Using This Website" description="Terms for using the FaraDigm® website: product information, quotations and orders, intellectual property, liability, governing law and how to contact us.">
         The terms that apply when you use this website and the information on it.
       </PageHero>
       <LegalDoc

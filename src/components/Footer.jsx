@@ -11,16 +11,16 @@ const link = 'hover:text-ink';
 // The works on a map, always shown: a picture of OpenStreetMap saved with the site (public/map/office-map.webp,
 // centred on the Mohasa-Babai Industrial Area at 22.7669 N, 77.8325 E), so nothing loads from a map service and no
 // cookies are set (the Privacy Policy promises visitors none). The pin marks the centre; a click opens Google Maps.
+// Its name for screen readers is the map's alt text plus the credit line, so the visible text is part of it
 export function OfficeMap() {
   return (
     <a
       href={site.mapsHref}
       target="_blank"
       rel="noopener"
-      aria-label="Open the works at Mohasa-Babai Industrial Area in Google Maps"
       className="group relative block h-[160px] overflow-hidden border border-white/15 bg-[#f2efe9]"
     >
-      <img src="/map/office-map.webp" alt="Map of the FaraDigm works at Mohasa-Babai Industrial Area, Narmadapuram" width="520" height="380" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      <img src="/map/office-map.webp" alt="Open the FaraDigm works at Mohasa-Babai Industrial Area, Narmadapuram, in Google Maps." width="520" height="380" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
       <svg viewBox="0 0 24 32" aria-hidden="true" className="absolute top-1/2 left-1/2 h-9 w-7 -translate-x-1/2 -translate-y-full drop-shadow-[0_3px_4px_rgba(3,2,47,.35)]">
         <path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z" fill="#B9060B" />
         <circle cx="12" cy="12" r="4.5" fill="#fff" />
