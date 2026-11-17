@@ -16,7 +16,7 @@ import { cn } from '../lib/env.js';
 import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
 import { collectionFamily, powerConversionBySlug } from '../data/powerConversion.js';
 import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, powerTag, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
-import { ZOOM_HINT, hoverZoom } from '../lib/hoverZoom.js';
+import { ZOOM_HINT, ZOOM_HINT_MOUSE, ZOOM_HINT_TOUCH, clickZoom } from '../lib/hoverZoom.js';
 
 const grid = 'grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0';
 
@@ -281,11 +281,11 @@ const categorySchema = (family, modelsOf) => {
  * The product page's main image: not faded in, fetched first, and its box sized up front. Until the
  * sharp copy arrives, the card copy (already cached from the list the visitor tapped) shows underneath.
  */
-// The photo is a magnifier under the mouse: it eases in to 2.2× on the spot pointed at and glides after the cursor
-// (17 Nov 2026). The "Hover to zoom" hint shows only where a mouse can hover, and fades while zoomed.
-const detailZoom = hoverZoom(2.2);
+// Click (or tap) the photo to zoom in to 2.2× on that spot; while zoomed the mouse pans it; click again, Esc or moving
+// off the photo zooms out (17 Nov 2026). The "Click to zoom" hint ("Tap to zoom" on touch screens) fades while zoomed.
+const detailZoom = clickZoom(2.2);
 const ZoomHint = () => (
-  <span aria-hidden="true" className={ZOOM_HINT}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-3.5"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5" /></svg>Hover to zoom</span>
+  <span className={ZOOM_HINT}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-3.5"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5" /></svg><span className={ZOOM_HINT_MOUSE}>Click to zoom</span><span className={ZOOM_HINT_TOUCH}>Tap to zoom</span></span>
 );
 
 function DetailPhoto({ p }) {
@@ -295,7 +295,7 @@ function DetailPhoto({ p }) {
   // box of set height, centred on white with a soft shadow under them (5 Nov 2026)
   if (p.offering?.range === 'bess') {
     return (
-      <div data-zoom {...detailZoom} className="reg group/zoom flex h-[clamp(320px,40vw,500px)] cursor-zoom-in items-center justify-center overflow-hidden border bg-white px-6 py-8">
+      <div data-zoom {...detailZoom} className="reg group/zoom flex h-[clamp(320px,40vw,500px)] cursor-zoom-in items-center data-[zooming]:cursor-zoom-out justify-center overflow-hidden border bg-white px-6 py-8">
         <img
           src={src}
           alt={p.sub ? `${p.model} — ${p.sub}` : p.model}
@@ -311,7 +311,7 @@ function DetailPhoto({ p }) {
     );
   }
   return (
-    <div data-zoom {...detailZoom} className="reg group/zoom cursor-zoom-in overflow-hidden border bg-surface-alt bg-cover bg-top" style={loaded ? undefined : { backgroundImage: `url("${photoUrl(p, CARD_W)}")` }}>
+    <div data-zoom {...detailZoom} className="reg group/zoom cursor-zoom-in overflow-hidden border bg-surface-alt data-[zooming]:cursor-zoom-out bg-cover bg-top" style={loaded ? undefined : { backgroundImage: `url("${photoUrl(p, CARD_W)}")` }}>
       <img
         src={src}
         alt={p.sub ? `${p.model} — ${p.sub}` : p.model}

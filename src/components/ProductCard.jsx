@@ -1,8 +1,5 @@
 import { Link } from 'react-router-dom';
 import { CARD_W, DETAIL_W, photoUrl, powerTag, warmImage } from '../lib/catalog.js';
-import { ZOOM_IMG, hoverZoom } from '../lib/hoverZoom.js';
-
-const zoom = hoverZoom(1.12, 0.6); // the photo eases in a little under the mouse (17 Nov 2026)
 import Reveal from './ui/Reveal.jsx';
 
 /**
@@ -16,13 +13,12 @@ export default function ProductCard({ product: p, delay = 0, eager = false }) {
     <Reveal delay={delay % 3} className="h-full">
       <Link
         to={`/products/${p.slug}`}
-        {...zoom}
-        onPointerEnter={(e) => { warm(); zoom.onPointerEnter(e); }}
+        onPointerEnter={warm}
         onTouchStart={warm}
         onFocus={warm}
         className="charge-card group relative flex h-full flex-col overflow-hidden border bg-surface-raised transition-colors duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full"
       >
-        <span data-zoom className="wipe block overflow-hidden">
+        <span className="wipe block overflow-hidden">
         <img
           src={photoUrl(p, CARD_W)}
           alt={p.sub ? `${p.model} — ${p.sub}` : p.model}
@@ -31,7 +27,7 @@ export default function ProductCard({ product: p, delay = 0, eager = false }) {
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : 'auto'}
           decoding="async"
-          className={`aspect-[16/9] w-full bg-white object-contain ${ZOOM_IMG}`}
+          className="aspect-[16/9] w-full bg-white object-contain"
         />
         </span>
         <div className="flex flex-1 flex-col p-5">

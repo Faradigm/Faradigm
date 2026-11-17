@@ -10,7 +10,6 @@ import { cn } from '../lib/env.js';
 import { CARD_W, photoUrl, useCatalog, useCatalogStatus } from '../lib/catalog.js';
 import { gsap, useGSAP, MOTION } from '../lib/motion.js';
 import { FILTERS } from '../data/offeringFilters.js';
-import { ZOOM_IMG, hoverZoom } from '../lib/hoverZoom.js';
 import { track } from '../lib/track.js';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
@@ -20,7 +19,6 @@ import { track } from '../lib/track.js';
 // ?product=MXR200050B&from=Industries opens on that product: its page turned to and its card outlined.
 
 const enquire = (name) => `/contact?product=${encodeURIComponent(name)}`;
-const cardZoom = hoverZoom(1.12, 0.6); // the photo eases in a little under the mouse (17 Nov 2026)
 
 // ---- the products: each card comes from the product's "Offering card" in the admin ---------------------------
 
@@ -69,7 +67,6 @@ function Card({ c, saved, onSave, list, hl, from }) {
   return (
     <li
       id={hl ? 'offering-hl' : undefined}
-      {...cardZoom}
       data-m="card"
       className={cn(
         'group relative flex min-w-0 overflow-hidden border bg-surface-raised transition-colors duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full',
@@ -77,14 +74,14 @@ function Card({ c, saved, onSave, list, hl, from }) {
         hl && 'border-brand-cyan outline-3 outline-offset-2 outline-brand-cyan',
       )}
     >
-      <span data-zoom className={cn('relative block shrink-0 overflow-hidden bg-white', list ? 'w-[200px] border-r max-sm:w-full max-sm:border-r-0 max-sm:border-b' : 'border-b')}>
+      <span className={cn('relative block shrink-0 overflow-hidden bg-white', list ? 'w-[200px] border-r max-sm:w-full max-sm:border-r-0 max-sm:border-b' : 'border-b')}>
         <span className="absolute top-3 left-3 z-[1] bg-brand-navy px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">{c.badge}</span>
         {hl && <span className="absolute bottom-3 left-3 z-[1] bg-brand-cyan px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">From {from}</span>}
         {c.img
           // BESS cabinets are cut-outs (no backdrop): a little more room and a soft shadow under them so the light
           // grey cabinet stands off the white card
           ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn(
-              'w-full object-contain', ZOOM_IMG,
+              'w-full object-contain',
               // BESS cabinets stand tall, so their photo gets a taller frame than the wide converter photos
               c.tab === 'bess'
                 ? cn('drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]', list ? 'h-full max-h-[210px] min-h-[180px] px-4 py-3' : 'aspect-[4/3] px-4 pt-4 pb-3')

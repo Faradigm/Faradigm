@@ -10,9 +10,6 @@ import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES, rangePath } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
 import { cn } from '../lib/env.js';
-import { ZOOM_IMG, hoverZoom } from '../lib/hoverZoom.js';
-
-const cardZoom = hoverZoom(1.12, 0.6); // product photos ease in a little under the mouse (17 Nov 2026)
 import { CARD_W, photoUrl, useCatalog } from '../lib/catalog.js';
 
 // /industries, built from the high-fidelity wireframe (docs/page-wireframes/industries.html): the two ranges on the
@@ -28,13 +25,12 @@ function Card({ c }) {
     <li className="min-w-0 snap-start">
       <Link
         to={c.to}
-        {...cardZoom}
         className="group relative flex h-full flex-col overflow-hidden border bg-surface-raised no-underline transition-[border-color,box-shadow,translate] duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[3px] hover:border-brand-cyan hover:shadow-[0_18px_36px_-18px_rgba(6,4,72,.35)] hover:before:w-full"
       >
         {/* Cut-out photos stand on white, so only the product shows; other photos keep the light panel */}
-        <span data-zoom className={`grid place-items-center overflow-hidden p-4 ${c.cutout ? 'h-[180px] bg-white' : 'h-[200px] bg-surface-alt'}`}>
+        <span className={`grid place-items-center overflow-hidden p-4 ${c.cutout ? 'h-[180px] bg-white' : 'h-[200px] bg-surface-alt'}`}>
           {c.img
-            ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={`${c.cutout ? 'h-[148px]' : 'h-[168px]'} w-full object-contain ${ZOOM_IMG} ${c.cutout ? 'drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]' : ''}`} />
+            ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={`${c.cutout ? 'h-[148px]' : 'h-[168px]'} w-full object-contain ${c.cutout ? 'drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]' : ''}`} />
             : <span className="font-mono text-[11px] tracking-[.12em] text-muted uppercase">Photo to come</span>}
         </span>
         <span className="flex flex-1 flex-col gap-1.5 px-5 pt-4 pb-5">
