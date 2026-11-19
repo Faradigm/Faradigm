@@ -11,10 +11,12 @@ import { CARD_W, photoUrl, useCatalog, useCatalogStatus } from '../lib/catalog.j
 import { gsap, useGSAP, MOTION } from '../lib/motion.js';
 import { FILTERS } from '../data/offeringFilters.js';
 import { track } from '../lib/track.js';
+import FlywheelTeaser from '../components/offering/FlywheelTeaser.jsx';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
 // team's product replies of 24 Oct 2026 (docs/products-content-preview):
-// 01 hero with two figures, 02 the BESS / Power Converters / Ultracapacitors tiles (?type=bess|pcs|uc), 03 filters, 04 count + sort + grid / list +
+// 01 hero with two figures, 02 the BESS / Power Converters / Ultracapacitors / Flywheel tiles (?type=bess|pcs|uc|fw; Flywheel
+// is a "coming soon" teaser, components/offering/FlywheelTeaser.jsx, shown in place of 03–06), 03 filters, 04 count + sort + grid / list +
 // shortlist + chips, 05 cards (8 a page, then the custom configuration card), 06 pages, 07 closing band.
 // ?product=MXR200050B&from=Industries opens on that product: its page turned to and its card outlined.
 
@@ -50,6 +52,9 @@ const TABS = [
   { id: 'pcs', name: 'Power Converters', desc: 'AC-DC, DC-DC and bidirectional modules for EV charging.', photo: 'mxc150050b' },
   // 17 Nov 2026: the third type, from the team's "Offerings · UltraCapacitors" content (the SkelMod 102V 88F datasheet)
   { id: 'uc', name: 'Ultracapacitors', desc: 'Rack-mount ultracapacitor modules for fast, high-power energy storage.', photo: 'skelmod-102v-88f' },
+  // 19 Nov 2026: the fourth type, a teaser with no products yet (`soon`): picking it shows FlywheelTeaser instead of the list
+  // The tile is at most 150 px wide, so it gets the 300 px copy (11 KB); the teaser shows the 400 px one
+  { id: 'fw', name: 'Flywheel', desc: 'Flywheel energy storage, coming soon.', img: '/range/flywheel-300.webp', soon: true },
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
 // 11 products a page; the custom configuration card fills the twelfth cell, so every page ends on "Request a Custom Quote"
@@ -278,7 +283,7 @@ function Catalogue() {
 
   const inTab = cards.filter((c) => c.tab === tab);
   // The listed options first, in their order, then any other value the admin typed; only options some card has
-  const groups = FILTERS[tab]
+  const groups = (FILTERS[tab] || []) // the Flywheel teaser has no filters
     .map((g) => {
       const extra = [...new Set(inTab.map((c) => c.tags[g.title]).filter((v) => v && !g.options.includes(v)))].sort((a, b) => figure(a) - figure(b) || a.localeCompare(b));
       return { ...g, options: [...g.options, ...extra].map((label) => ({ label, key: `${g.title}|${label}`, count: inTab.filter((c) => c.tags[g.title] === label).length })).filter((o) => o.count) };
@@ -351,8 +356,9 @@ function Catalogue() {
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
 
-          {/* The tiles side by side (three since 17 Nov 2026); stacked below 1024 px so each keeps room for its name and photo */}
-          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-3 gap-4 max-lg:grid-cols-1 max-lg:gap-3">
+          {/* The tiles (four since 19 Nov 2026): two by two, four in a row from 1536 px, stacked on phones. At every
+              size the name is sized by its tile (cqw), so "Ultracapacitors" never breaks mid-word */}
+          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-3 max-sm:grid-cols-1 min-[1536px]:grid-cols-4 min-[1536px]:gap-4">
             {TABS.map((t, i) => {
               const on = t.id === tab;
               const img = tilePhoto(t);
@@ -364,15 +370,16 @@ function Catalogue() {
                   aria-selected={on}
                   aria-controls="offering-list"
                   onClick={() => pickTab(t.id)}
-                  className={cn('group flex min-w-0 cursor-pointer items-stretch gap-4 border p-4 text-left transition-colors duration-200', on ? 'border-white bg-white text-brand-navy' : 'border-white/25 bg-[rgba(3,2,47,.45)] text-white hover:border-[#5CC4F4]')}
+                  className={cn('group @container flex min-w-0 cursor-pointer items-stretch gap-4 border p-4 text-left transition-colors duration-200', on ?'border-white bg-white text-brand-navy' : 'border-white/25 bg-[rgba(3,2,47,.45)] text-white hover:border-[#5CC4F4]')}
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn('font-mono text-[11px] tracking-[.14em]', on ? 'text-[#0077B0]' : 'text-[#5CC4F4]')}>0{i + 1}</span>
-                    <span lang="en" className="mt-1 font-display text-[clamp(1.25rem,1.7vw,2.05rem)] leading-[1.02] font-extrabold [overflow-wrap:break-word] hyphens-auto italic max-lg:text-[clamp(1.6rem,4vw,2.2rem)]">{t.name}</span>
-                    <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{((n) => `${n} ${n === 1 ? 'product' : 'products'}`)(cards.filter((c) => c.tab === t.id).length)} →</span>
+                    <span lang="en" className="mt-1 font-display text-[clamp(1.1rem,6.5cqw,2.2rem)] leading-[1.02] max-sm:text-[clamp(1.25rem,7.5cqw,2.2rem)] font-extrabold [overflow-wrap:break-word] hyphens-auto italic">{t.name}</span>
+                    <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{t.soon ? 'Coming soon' : ((n) => `${n} ${n === 1 ? 'product' : 'products'}`)(cards.filter((c) => c.tab === t.id).length)} →</span>
                   </span>
-                  <span className={cn('grid w-[clamp(76px,8vw,140px)] shrink-0 place-items-center overflow-hidden max-lg:w-[clamp(90px,22vw,150px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
-                    {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className="max-h-[120px] w-full object-contain p-2" /> : null}
+                  <span className={cn('grid w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden max-sm:w-[clamp(90px,26vw,130px)] min-[1536px]:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
+                    {/* The Flywheel photo is a scene, so it fills its box; the product photos sit whole on white */}
+                    {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className={cn('w-full', t.soon ? 'h-full max-h-[140px] object-cover' : 'max-h-[120px] object-contain p-2')} /> : null}
                   </span>
                 </button>
               );
@@ -381,6 +388,8 @@ function Catalogue() {
         </WideWrap>
       </section>
 
+      {/* Flywheel has no products yet: its teaser takes the place of the filters and cards */}
+      {current.soon ? <FlywheelTeaser /> : (
       <section ref={root} id="offering-list" className="bg-surface py-[clamp(40px,5vw,64px)]">
         <WideWrap className="grid grid-cols-[270px_minmax(0,1fr)] items-start gap-[clamp(24px,2.4vw,40px)] max-lg:grid-cols-1">
           {/* 03 Filters: the type's own groups, each option with its count */}
@@ -452,6 +461,7 @@ function Catalogue() {
           </div>
         </WideWrap>
       </section>
+      )}
 
       <ShortlistDrawer open={drawer} onClose={() => setDrawer(false)} cards={savedCards} onRemove={toggleSave} />
     </>

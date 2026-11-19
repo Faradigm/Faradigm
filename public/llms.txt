@@ -4,7 +4,7 @@
 
 Key figures: incorporated 2017; registered office in Arera Colony, Bhopal; energy storage applications up to 5 MW; power converters up to 1500 V and 100 kW (AC-DC and DC-DC).
 
-Every page below is served as pre-rendered HTML, so it can be read without running JavaScript. Every public URL, including each product model, is listed in /sitemap.xml.
+Every page below is served as pre-rendered HTML, so it can be read without running JavaScript. Every public URL, including each product model, is listed in /sitemap.xml. Ask for any page with the header `Accept: text/markdown` to get it as markdown instead.
 
 ## Products
 
@@ -40,3 +40,4 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [Product API](%SITE_URL%/api/products): GET, no authentication, JSON. Every published product with its model, rating, features and full specification table. A product's page is %SITE_URL%/products/<slug>
 - [Status](%SITE_URL%/api/health): GET, JSON
 - [OpenAPI description](%SITE_URL%/openapi.json) and [API catalog](%SITE_URL%/.well-known/api-catalog)
+- [Agent skills](%SITE_URL%/.well-known/agent-skills/index.json): looking up products, and helping a person send an enquiry

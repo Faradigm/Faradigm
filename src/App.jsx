@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { startTracking, trackPage } from './lib/track.js';
+import { registerAgentTools } from './lib/webmcp.js';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
@@ -65,10 +66,18 @@ function PageTracker() {
   return null;
 }
 
+/** WebMCP: tools for an AI agent in the visitor's browser (lib/webmcp.js). Public pages only, never the admin. */
+function AgentTools() {
+  const navigate = useNavigate();
+  useEffect(() => registerAgentTools(navigate), [navigate]);
+  return null;
+}
+
 function Layout() {
   return (
     <>
       <PageTracker />
+      <AgentTools />
       <ScrollManager />
       <SmoothScroll />
       {/* First Tab stop: keyboard and screen-reader users jump past the menu. Focuses <main> without touching the URL. */}

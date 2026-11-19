@@ -63,6 +63,7 @@ export const buildMenu = ({ categories }) => [
           { label: 'BESS', detail: 'Battery energy storage', meta: '2', to: '/products?type=bess' },
           { label: 'Power Converters', detail: 'AC-DC, DC-DC and bidirectional', meta: '31', to: '/products?type=pcs' },
           { label: 'Ultracapacitors', detail: 'Rack-mount ultracapacitor modules', meta: '1', to: '/products?type=uc' }, // 17 Nov 2026
+          { label: 'Flywheel', detail: 'Coming soon', meta: 'Soon', to: '/products?type=fw' }, // 19 Nov 2026: a teaser, no products yet
         ],
       },
     ],

@@ -36,6 +36,16 @@
         "Which APIs does faradigm offer?",
         "Faradigm® API status"
       ]
+    },
+    {
+      "identifier": "urn:air:%SITE_HOST%:faradigm:agent-skills",
+      "displayName": "Faradigm® agent skills",
+      "type": "application/json",
+      "url": "%SITE_URL%/.well-known/agent-skills/index.json",
+      "representativeQueries": [
+        "How do I look up Faradigm® product specifications?",
+        "How do I send Faradigm® an enquiry?"
+      ]
     }
   ]
 }

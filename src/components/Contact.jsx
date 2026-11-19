@@ -257,7 +257,14 @@ export default function Contact({ headless = false, animated = false }) {
         <Card data-m="card" className={cn('mx-auto grid grid-cols-[.8fr_1.2fr]', wide ? 'max-w-[1440px]' : 'max-w-[1120px]', 'overflow-hidden rounded-[10px] bg-surface-raised shadow-[0_24px_60px_-30px_rgba(6,4,72,.3)] max-md:grid-cols-1 *:min-w-0')}>
           <DirectLines headless={headless} animated={animated} />
 
-          <form noValidate onSubmit={onSubmit} className="p-[clamp(28px,4vw,48px)]">
+          {/* toolname/tooldescription: declarative WebMCP, so a browser AI agent can fill this in for the visitor (who sends it) */}
+          <form
+            noValidate
+            onSubmit={onSubmit}
+            toolname="send_enquiry"
+            tooldescription="Send an enquiry to the Faradigm team: full name, organisation, email (for the reply) and the requirement. Only with the visitor's own details and their go-ahead."
+            className="p-[clamp(28px,4vw,48px)]"
+          >
             <h2 className="mt-0 mb-6 font-barlow text-[1.4rem] font-semibold text-heading not-italic">Send us your enquiry</h2>
 
             <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">

@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import TurndownService from 'turndown';
 
 // React's production server build (the server bundle is loaded below, after this is set)
 process.env.NODE_ENV ??= 'production';
@@ -129,6 +130,67 @@ function inlineBoundaries(html) {
   return out.replace(/<script>[\s\S]*?<\/script>/g, '');
 }
 
+/**
+ * Markdown for AI agents: each page's text as markdown, at dist/markdown/<route>.md (the home page is index.md).
+ * middleware.js answers a page request that asks for `Accept: text/markdown` with this copy instead of the HTML.
+ * Only the page's <main> is used (the site's header, menu and footer are left out), without forms, buttons, icons or
+ * anything hidden from screen readers.
+ */
+const turndown = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '*' });
+turndown.remove(['script', 'style', 'noscript', 'template', 'svg', 'canvas', 'video', 'iframe', 'form', 'button', 'dialog']);
+turndown.addRule('hidden', {
+  filter: (node) => node.getAttribute?.('aria-hidden') === 'true' || node.hasAttribute?.('hidden'),
+  replacement: () => '',
+});
+// Links and images with full addresses (the copy is read away from the site); decorative images (no alt) left out
+let pageOrigin = '';
+const absolute = (href) => { try { return new URL(href, pageOrigin).href; } catch { return href; } };
+// A heading drawn letter by letter is hidden from screen readers and named by aria-label: use that name
+turndown.addRule('labelledHeading', {
+  filter: (node) => /^H[1-6]$/.test(node.nodeName) && node.getAttribute('aria-label'),
+  replacement: (content, node) => {
+    const label = content.replace(/\s+/g, ' ').trim() || node.getAttribute('aria-label').trim();
+    return `\n\n${'#'.repeat(Number(node.nodeName[1]))} ${label}\n\n`;
+  },
+});
+// A link's words in one line, with a space between its parts (a card link holds a heading, a line of text and so on)
+const flatText = (node) => {
+  if (node.nodeType === 3) return node.nodeValue;
+  if (node.nodeType !== 1 || node.getAttribute('aria-hidden') === 'true' || ['SVG', 'svg', 'SCRIPT', 'STYLE'].includes(node.nodeName)) return '';
+  return [...node.childNodes].map(flatText).join(' ');
+};
+turndown.addRule('link', {
+  filter: (node) => node.nodeName === 'A' && node.getAttribute('href'),
+  replacement: (_, node) => {
+    const label = (flatText(node).replace(/\s+/g, ' ').trim() || node.getAttribute('aria-label') || '').replace(/[[\]]/g, '');
+    const href = node.getAttribute('href');
+    if (!label || href.startsWith('#')) return label;
+    return `[${label}](${absolute(href)})`;
+  },
+});
+turndown.addRule('image', {
+  filter: 'img',
+  replacement: (_, node) => {
+    const alt = (node.getAttribute('alt') || '').replace(/[[\]\n]/g, ' ').trim();
+    return alt ? `![${alt}](${absolute(node.getAttribute('src') || '')})` : '';
+  },
+});
+
+const yaml = (s) => JSON.stringify(String(s)); // a JSON string is a valid YAML double-quoted string
+
+function toMarkdown(page) {
+  pageOrigin = page.head?.url ? new URL(page.head.url).origin : 'https://faradigm.vercel.app';
+  const html = inlineBoundaries(page.html);
+  const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? html;
+  const body = turndown.turndown(main).replace(/\n{3,}/g, '\n\n').trim();
+  const front = ['---'];
+  if (page.head?.title) front.push(`title: ${yaml(page.head.title)}`);
+  if (page.head?.description) front.push(`description: ${yaml(page.head.description)}`);
+  if (page.head?.url) front.push(`url: ${yaml(page.head.url)}`);
+  front.push('---', '');
+  return `${front.join('\n')}\n${body}\n`;
+}
+
 const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 // The empty app shell, for any address that has no page of its own (new products, the admin, 404s)
 fs.writeFileSync(path.join(dist, 'spa.html'), shell);
@@ -149,7 +211,10 @@ for (const route of routes) {
   const file = route === '/' ? path.join(dist, 'index.html') : path.join(dist, `${route.slice(1)}.html`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, fill(shell, page, route));
+  const md = path.join(dist, 'markdown', route === '/' ? 'index.md' : `${route.slice(1)}.md`);
+  fs.mkdirSync(path.dirname(md), { recursive: true });
+  fs.writeFileSync(md, toMarkdown(page));
   written += 1;
 }
 fs.rmSync(ssrDir, { recursive: true, force: true });
-console.log(`[prerender] ${written} pages written to dist/`);
+console.log(`[prerender] ${written} pages written to dist/ (and their markdown copies to dist/markdown/)`);
