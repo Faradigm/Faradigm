@@ -6,9 +6,12 @@ const PLAY_MS = 3900; // the shutter and the logo (see .intro-* in index.css)
 const OUT_MS = 800; // the dissolve that uncovers the page
 
 // Plays every time the site is opened or refreshed (the layout mounts once per page load, so moving between
-// pages inside the site never replays it). Skipped for visitors who ask their device for reduced motion.
+// pages inside the site never replays it). Skipped for visitors who ask their device for reduced motion, and on
+// phones (19 Nov 2026): there it held the page back by almost 5 s and was most of the mobile PageSpeed loss.
+// Keep PHONE in step with the intro logo preloads' media in index.html.
 // Never part of the pre-rendered HTML (no window at build time): it only plays once the app is running.
-const shouldPlay = () => typeof window !== 'undefined' && !prefersReducedMotion;
+const PHONE = '(max-width: 767px)';
+const shouldPlay = () => typeof window !== 'undefined' && !prefersReducedMotion && !window.matchMedia(PHONE).matches;
 
 /**
  * Opening intro, "Colour shutter": three solid blocks cut at the logo's italic angle (Navy, Cyan, Red,

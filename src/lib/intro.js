@@ -3,6 +3,15 @@
 const EVENT = 'faradigm:intro-out';
 let out = false;
 
+/**
+ * True when the visitor already saw the pre-rendered page before the app started (phones, home page: index.html and
+ * scripts/prerender.mjs, data-early). Read when this module loads, before the app replaces that HTML. Entrance
+ * animations that would hide what is already on screen are skipped then.
+ */
+export const shownEarly = typeof document !== 'undefined'
+  && !!document.querySelector('#root[data-early]')
+  && window.matchMedia('(max-width: 767px)').matches;
+
 /** True once the page is visible: the intro is leaving, finished, was skipped, or never played. */
 export const introOut = () => out;
 

@@ -34,3 +34,9 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [Terms of Service](%SITE_URL%/terms-of-service)
 - Address: Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India
 - Registered office: Ashirwad, E-2/57, Arera Colony, Bhopal, Madhya Pradesh 462016, India
+
+## API
+
+- [Product API](%SITE_URL%/api/products): GET, no authentication, JSON. Every published product with its model, rating, features and full specification table. A product's page is %SITE_URL%/products/<slug>
+- [Status](%SITE_URL%/api/health): GET, JSON
+- [OpenAPI description](%SITE_URL%/openapi.json) and [API catalog](%SITE_URL%/.well-known/api-catalog)

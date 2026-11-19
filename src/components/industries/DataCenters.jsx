@@ -1,5 +1,6 @@
 import Button from '../ui/Button.jsx';
 import { cn } from '../../lib/env.js';
+import LoadProfileChart from './LoadProfileChart.jsx';
 
 // Industries · Data Centers (17 Nov 2026), from the wireframe docs/page-wireframes/industries-data-centers.html with the
 // team's content (data/industries.js → dc). Six parts, in the wireframe's section order: 01 opening (headline and line
@@ -25,7 +26,7 @@ export default function DataCenters({ dc }) {
           <p className={cn(lead, 'mt-4')}>{dc.lead}</p>
         </div>
         <figure className="m-0 max-xl:max-w-[560px]">
-          <img src={dc.chart.src} alt={dc.chart.alt} width={dc.chart.w} height={dc.chart.h} loading="lazy" decoding="async" className="block h-auto w-full rounded-md shadow-[0_18px_36px_-22px_rgba(6,4,72,.45)]" />
+          <LoadProfileChart label={dc.chart.alt} />
         </figure>
       </div>
       <dl className="mt-[clamp(28px,3.5vw,40px)] mb-0 grid grid-cols-3 border-t-2 border-brand-navy max-sm:grid-cols-1">

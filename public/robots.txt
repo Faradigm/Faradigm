@@ -1,5 +1,12 @@
+# AI use of this site's content: search, AI answers and model training are all allowed (19 Nov 2026), which is what
+# no signal means, so there is no Content-Signal line (contentsignals.org). Lighthouse/PageSpeed counts that line as an
+# "unknown directive" and takes SEO from 100 to 92. To restrict AI use later, add under User-agent, e.g.
+#   Content-Signal: search=yes, ai-input=yes, ai-train=no
 User-agent: *
 Allow: /
 Disallow: /api/
+# The public, read-only product API (described in /openapi.json and /.well-known/api-catalog)
+Allow: /api/products
+Allow: /api/health
 
 Sitemap: %SITE_URL%/sitemap.xml

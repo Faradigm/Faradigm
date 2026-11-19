@@ -10,6 +10,10 @@
 <meta name="theme-color" content="#03022F">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="%SITE_URL%/">
+<!-- For AI agents: the site guide, the API catalog and the agent resource catalog (public/llms.txt, public/.well-known) -->
+<link rel="describedby" type="text/markdown" href="/llms.txt">
+<link rel="api-catalog" href="/.well-known/api-catalog">
+<link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json">
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <!-- Link previews (WhatsApp, LinkedIn, X...). Each page updates the title, description and URL (src/lib/seo.js). -->
@@ -92,15 +96,17 @@
 <link rel="preconnect" href="https://res.cloudinary.com">
 <!-- The header logo is only requested once the app script has run; preloading it starts the download with the page -->
 <link rel="preload" as="image" type="image/webp" href="/src/assets/logo-small.webp" fetchpriority="high">
-<!-- The opening intro's logo is the first big paint on every page load -->
-<link rel="preload" as="image" type="image/webp" href="/brand/faradigm-logo-1360.webp" imagesrcset="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" imagesizes="(max-width: 600px) 78vw, min(54vw, 680px)" fetchpriority="high">
+<!-- The opening intro's logo is the first big paint on every page load. Phones have no intro (components/Intro.jsx, PHONE), so they skip it -->
+<link rel="preload" as="image" type="image/webp" href="/brand/faradigm-logo-1360.webp" imagesrcset="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" imagesizes="(max-width: 600px) 78vw, min(54vw, 680px)" media="(min-width: 768px)" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-italic-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/plex-sans-latin.woff2" crossorigin>
 <!-- The home headline's face (15 KB), so "Direct Current Specialist." is ready when the intro uncovers the page -->
 <link rel="preload" as="font" type="font/woff2" href="/fonts/saira-800-italic-latin.woff2" crossorigin>
 <!-- The build writes each page's HTML into #root for search engines; the app replaces it as it starts,
-     so it stays hidden until then (shown as-is when JavaScript is off) -->
-<style>#root[data-prerendered]{visibility:hidden}</style>
+     so it stays hidden until then (shown as-is when JavaScript is off). Phones see the home page's copy at once
+     (data-early, scripts/prerender.mjs): they have no intro to wait for, and it saves them the app's start-up time.
+     Keep 767px in step with PHONE in src/components/Intro.jsx. -->
+<style>#root[data-prerendered]{visibility:hidden}@media (max-width:767px){#root[data-prerendered][data-early]{visibility:visible}}</style>
 <noscript><style>#root[data-prerendered]{visibility:visible}</style></noscript>
 </head>
 <body>

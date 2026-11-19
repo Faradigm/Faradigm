@@ -1,0 +1,41 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Faradigm® Ultracapacitors Pvt. Ltd.",
+    "identifier": "did:web:%SITE_HOST%"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:%SITE_HOST%:faradigm:site-guide",
+      "displayName": "Faradigm® site guide for AI (llms.txt)",
+      "type": "text/markdown",
+      "url": "%SITE_URL%/llms.txt",
+      "representativeQueries": [
+        "What does Faradigm® make?",
+        "Indian manufacturer of C&I battery energy storage and EV charging power modules",
+        "Who makes MIL grade ultracapacitors in India?"
+      ]
+    },
+    {
+      "identifier": "urn:air:%SITE_HOST%:faradigm:product-api",
+      "displayName": "Faradigm® public product API (OpenAPI)",
+      "type": "application/vnd.oai.openapi+json",
+      "url": "%SITE_URL%/openapi.json",
+      "representativeQueries": [
+        "List Faradigm® EV DC charging power modules with their specifications",
+        "Find a 60 kW 1500 V AC-DC charging module",
+        "Faradigm® ultracapacitor module specifications"
+      ]
+    },
+    {
+      "identifier": "urn:air:%SITE_HOST%:faradigm:api-catalog",
+      "displayName": "Faradigm® API catalog",
+      "type": "application/linkset+json",
+      "url": "%SITE_URL%/.well-known/api-catalog",
+      "representativeQueries": [
+        "Which APIs does faradigm offer?",
+        "Faradigm® API status"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { introOut, onIntroOut } from '../../lib/intro.js';
+import { Link, useLocation } from 'react-router-dom';
+import { introOut, onIntroOut, shownEarly } from '../../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE } from '../../lib/motion.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
@@ -58,6 +58,9 @@ const letters = (text, glow = false) => [...text].map((c, i) => (
  */
 export default function NextHero() {
   const root = useRef(null);
+  // Only on the page load itself (react-router's first location has the key "default"), not when coming back to Home
+  const { key } = useLocation();
+  const [early] = useState(() => shownEarly && key === 'default');
   const [[at, tick, round], setAt] = useState([0, 0, 0]);
   const [running, setRunning] = useState(false);
   const n = INDUSTRY_RANGES.length;
@@ -118,7 +121,10 @@ export default function NextHero() {
         .from(q('[data-m=rise]'), { y: 46, opacity: 0, stagger: 0.12, duration: 1.1 }, 0.7)
         .from(q('[data-m=rail]'), { scaleX: 0, transformOrigin: '0 50%', duration: 1.4 }, 0.8);
       let off;
-      if (introOut()) tl.play();
+      // Already on screen before the app started (phones, lib/intro.js): jump to the end instead of hiding the words
+      // and bringing them back in. The scroll-away is still built (onComplete).
+      if (early) tl.progress(1);
+      else if (introOut()) tl.play();
       else off = onIntroOut(() => tl.play());
       return () => { off?.(); scatter?.scrollTrigger?.kill(); scatter?.kill(); };
     });

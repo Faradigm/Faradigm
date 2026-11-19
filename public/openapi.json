@@ -1,0 +1,73 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Faradigm® public product API",
+    "version": "1.0.0",
+    "description": "Read-only access to Faradigm®'s published products (energy storage, EV power converters, ultracapacitors). No authentication. For enquiries use the contact form on %SITE_URL%/contact or email info@faradigm.com."
+  },
+  "servers": [{ "url": "%SITE_URL%" }],
+  "paths": {
+    "/api/products": {
+      "get": {
+        "operationId": "listProducts",
+        "summary": "All published products, with their specifications",
+        "responses": {
+          "200": {
+            "description": "The published product list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": { "type": "string", "description": "The product page is %SITE_URL%/products/{slug}" },
+                          "model": { "type": "string" },
+                          "sub": { "type": "string", "description": "One-line rating, e.g. 60KW@1500V EV DC Charging Power Module" },
+                          "description": { "type": "string" },
+                          "image": { "type": "string" },
+                          "familySlug": { "type": "string" },
+                          "familyTitle": { "type": "string" },
+                          "groupTitle": { "type": "string" },
+                          "advantages": { "type": "array", "items": { "type": "object", "properties": { "title": { "type": "string" }, "text": { "type": "string" } } } },
+                          "features": { "type": "array", "items": { "type": "string" } },
+                          "specs": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "section": { "type": "string" },
+                                "columns": { "type": "array", "items": { "type": "string" } },
+                                "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": { "description": "Products are temporarily unavailable" }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Service status",
+        "responses": {
+          "200": {
+            "description": "The service is up",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "status": { "type": "string" }, "db": { "type": "string" } } } } }
+          }
+        }
+      }
+    }
+  }
+}

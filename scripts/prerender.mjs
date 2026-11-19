@@ -58,8 +58,12 @@ const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 const text = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** Puts the page's head values and its HTML into the built index.html. */
-function fill(shell, { html, head }) {
-  let out = shell.replace('<div id="root"></div>', `<div id="root" data-prerendered>${inlineBoundaries(html)}</div>`);
+function fill(shell, { html, head }, route) {
+  // data-early: on phones the home page is shown as soon as it arrives, before the app starts (index.html). Only the
+  // home page: it is in the main bundle and needs no product data, so the app's first render matches this HTML. The
+  // other pages first render a loading skeleton, which would flash between this HTML and the page.
+  const early = route === '/' ? ' data-early' : '';
+  let out = shell.replace('<div id="root"></div>', `<div id="root" data-prerendered${early}>${inlineBoundaries(html)}</div>`);
   if (!head) return out;
   const meta = (key, value) => {
     const re = new RegExp(`(<meta (?:name|property)="${key}" content=")[^"]*(")`);
@@ -144,7 +148,7 @@ for (const route of routes) {
   // /about -> about.html (served at /about by Vercel's cleanUrls and Express's extensions option)
   const file = route === '/' ? path.join(dist, 'index.html') : path.join(dist, `${route.slice(1)}.html`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, fill(shell, page));
+  fs.writeFileSync(file, fill(shell, page, route));
   written += 1;
 }
 fs.rmSync(ssrDir, { recursive: true, force: true });
