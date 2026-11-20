@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { aartech, site } from '../data/content.js';
 import { fetchTeam } from '../lib/api.js';
-import { optimize } from '../lib/catalog.js';
 import Reveal from './ui/Reveal.jsx';
 import CountUp from './ui/CountUp.jsx';
 import SectionHead from './ui/SectionHead.jsx';
 import Eyebrow from './ui/Eyebrow.jsx';
-import { Section, useWide, Wrap } from './ui/Layout.jsx';
+import { Section, Wrap } from './ui/Layout.jsx';
 import { cn } from '../lib/env.js';
+import SpecialistCards from './SpecialistCards.jsx';
 
 const linkClass = 'text-link underline underline-offset-[3px] hover:decoration-2';
 const ease = 'ease-[cubic-bezier(.16,1,.3,1)]';
@@ -190,7 +190,7 @@ function History() {
 }
 
 /**
- * Leadership team cards: a navy panel lifts off each portrait in turn, then name, role and credentials rise in.
+ * Leadership team: tall portrait cards with the name and role over the photo (SpecialistCards).
  * Also shown on its own on the About page, with its own heading (`index`, `title`, `bold`).
  */
 export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team behind', bold = 'Aartech & Faradigm®.', center = false }) {
@@ -204,55 +204,13 @@ export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team b
       .catch(() => alive && setTeam(builtIn()));
     return () => { alive = false; };
   }, []);
-  // On a full-screen page (About) the portraits grow a little with the column; their tall 9:16 shape keeps it modest
-  const wide = useWide();
   return (
     <Section id="leadership" className="bg-surface-alt">
       <Wrap>
         <SectionHead index={index} eyebrow={eyebrow} title={title} bold={bold} center={center} />
-        {/* Full, uncropped portraits (all close to 9:16), three to a row; a short last row is centred. On phones (one per
-            row, full width) they are cut to 4:5 from the top, so a profile is not a whole screen of photo */}
-        <ul aria-busy={!team} className={cn('mx-auto my-0 flex list-none flex-wrap justify-center gap-[clamp(20px,3vw,32px)] p-0 max-md:max-w-[360px]', wide ? 'max-w-[1120px]' : 'max-w-[980px]', !team && 'min-h-[560px]')}>
-          {team?.map((p, i) => (
-            <Reveal
-              as="li"
-              key={p.id || p.name}
-              delay={i * 1.5}
-              className="group relative flex w-[calc((100%_-_2_*_clamp(20px,3vw,32px))/3)] flex-col border bg-surface-raised max-md:w-full transition-[opacity,translate,border-color,box-shadow] duration-300 before:absolute before:top-0 before:left-0 before:z-[2] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-500 before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:shadow-[0_24px_48px_-28px_rgba(3,2,47,.45)] hover:before:w-full"
-            >
-              <div className="relative overflow-hidden bg-navy-100">
-                <img
-                  src={optimize(p.image, 600)}
-                  alt={p.name}
-                  loading="lazy"
-                  decoding="async"
-                  width="196"
-                  height="348"
-                  style={stagger(i, 0.3, 0.15)}
-                  className={`aspect-[9/16] w-full scale-110 object-cover object-top max-md:aspect-[4/5] transition-transform duration-[1400ms] ${ease} group-hover:!scale-[1.04] group-data-[in]/reveal:scale-100`}
-                />
-                {/* The curtain: a navy panel that lifts away to uncover the photo */}
-                <span
-                  aria-hidden="true"
-                  style={stagger(i, 0.3, 0.15)}
-                  className={`absolute inset-0 origin-top bg-brand-navy-deep transition-transform duration-[900ms] ${ease} group-data-[in]/reveal:scale-y-0`}
-                />
-                {/* A soft navy fade at the foot ties the different photo backdrops together */}
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(0deg,rgba(3,2,47,.35),transparent)]" />
-              </div>
-              <div className="flex flex-1 flex-col px-6 pt-5 pb-6">
-                <h3 className={`m-0 font-display text-[1.25rem] leading-tight font-semibold text-heading not-italic ${rise}`} style={stagger(i, 0.75, 0.15)}>{p.name}</h3>
-                <span className={`mt-2 block font-mono text-[11px] leading-[1.5] font-medium tracking-[.14em] text-muted uppercase ${rise}`} style={stagger(i, 0.85, 0.15)}>{p.role}</span>
-                <span
-                  aria-hidden="true"
-                  style={stagger(i, 1, 0.15)}
-                  className={`my-4 block h-0.5 w-10 origin-left scale-x-0 bg-brand-cyan transition-[scale,width] duration-700 ${ease} group-hover:w-20 group-data-[in]/reveal:scale-x-100`}
-                />
-                <p className={`m-0 text-[14.5px] leading-[1.6] text-muted ${rise}`} style={stagger(i, 1.05, 0.15)}>{p.bio}</p>
-              </div>
-            </Reveal>
-          ))}
-        </ul>
+        {/* The portraits as tall cards (20 Nov 2026, components/SpecialistCards.jsx): still and centred while they fit,
+            an endless, draggable loop once they do not */}
+        {team ? <SpecialistCards team={team} /> : <div aria-busy="true" className="min-h-[520px]" />}
       </Wrap>
     </Section>
   );
