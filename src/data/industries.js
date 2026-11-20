@@ -238,6 +238,7 @@ export const INDUSTRY_RANGES = [
       photos: [
         { src: '/industries/mobility-flywheel-outdoor.webp', alt: 'An OXTO flywheel unit, a large blue drum on a steel stand, outdoors' },
         { src: '/industries/mobility-flywheel-workshop.webp', alt: 'An OXTO Energy flywheel unit in the workshop beside its control cabinet' },
+        { src: '/industries/mobility-flywheel-team.webp', alt: 'Engineers in hard hats assembling and testing an OXTO Energy flywheel in the workshop' },
       ],
     },
   },

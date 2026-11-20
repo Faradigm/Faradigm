@@ -7,8 +7,8 @@ import { cn } from '../../lib/env.js';
 // docs/page-wireframes/industries-mobility.html (data/industries.js → mob). Headings: h2 per part, h3 per item (the
 // range's name above is the page's h1).
 //   01 opening: headline and line with the outdoor photo beside them, then the stat strip
-//   02 value points: "Built for what the grid needs most", four points with a line on the left, no boxes
-//   03 closing: "Why OXTO Flywheel", three short points beside the workshop photo
+//   02 value points: the team photo, then "Built for what the grid needs most", four points with a line on the left
+//   03 closing: "Why OXTO Flywheel", three short points, the workshop photo on the right
 //   06 close: a navy band, its question and the red email box (sent as an enquiry, as the Offerings Flywheel teaser)
 // Sections 04 (savings band) and 05 (product stage) have no content yet, so they are left out.
 // The two photos are 400 px square, so they are shown at most 400 px wide (any larger and they blur).
@@ -123,22 +123,25 @@ export default function Mobility({ mob }) {
         ))}
       </dl>
 
-      {/* 02 · Value points: four, two across, a line on the left */}
-      <section aria-labelledby="mob-needs" className={part}>
-        <h2 id="mob-needs" className={h2}>{needs.title}</h2>
-        <ul className="mt-6 mb-0 grid list-none grid-cols-2 gap-x-[clamp(24px,3vw,40px)] gap-y-6 p-0 max-sm:grid-cols-1">
-          {needs.points.map((pt) => (
-            <li key={pt.title} className="border-l-[3px] border-brand-cyan pl-[clamp(16px,2vw,22px)]">
-              <h3 className={h3item}>{pt.title}</h3>
-              <p className={small}>{pt.text}</p>
-            </li>
-          ))}
-        </ul>
+      {/* 02 · Value points: the team photo on the left, the four points beside it, each with a line on the left */}
+      <section aria-labelledby="mob-needs" className={cn(part, 'grid grid-cols-[minmax(0,360px)_minmax(0,1fr)] items-center gap-[clamp(24px,3vw,48px)] max-lg:grid-cols-1')}>
+        <Photo p={photos[2]} className="max-lg:order-last max-lg:max-w-[360px]" />
+        <div>
+          <h2 id="mob-needs" className={cn(h2, 'mt-0')}>{needs.title}</h2>
+          <ul className="mt-6 mb-0 grid list-none gap-5 p-0">
+            {needs.points.map((pt) => (
+              <li key={pt.title} className="border-l-[3px] border-brand-cyan pl-[clamp(16px,2vw,22px)]">
+                <h3 className={h3item}>{pt.title}</h3>
+                <p className={small}>{pt.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      {/* 03 · Why OXTO Flywheel: the workshop photo, its three points beside it */}
-      <section aria-labelledby="mob-why" className={cn(part, 'grid grid-cols-[minmax(0,360px)_minmax(0,1fr)] items-center gap-[clamp(24px,3vw,48px)] max-lg:grid-cols-1')}>
-        <Photo p={photos[1]} className="max-lg:order-last max-lg:max-w-[360px]" />
+      {/* 03 · Why OXTO Flywheel: its three points, the workshop photo on the right (the photos alternate sides) */}
+      <section aria-labelledby="mob-why" className={cn(part, 'grid grid-cols-[minmax(0,1fr)_minmax(0,360px)] items-center gap-[clamp(24px,3vw,48px)] max-lg:grid-cols-1')}>
+        <Photo p={photos[1]} className="order-last max-lg:max-w-[360px]" />
         <div>
           <h2 id="mob-why" className={cn(h2, 'mt-0')}>{why.title}</h2>
           <ul className="mt-5 mb-0 grid list-none gap-0 p-0">
