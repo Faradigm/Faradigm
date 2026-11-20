@@ -69,6 +69,10 @@
   --text-lg--line-height: 1.625;
   --text-xl--line-height: 1.625;
 
+  /* Text a little smaller site-wide (20 Nov 2026): the root is 15 px (see html below), so every rem text size is
+     6.25% smaller. Spacing is pinned to 4 px a step, so gaps, padding and layout stay exactly as they were. */
+  --spacing: 4px;
+
   --radius-control: 2px;
   --radius-pill: 999px;
   --shadow-popover: 0 4px 16px rgba(3,2,47,.14);
@@ -164,7 +168,7 @@
 @property --corner { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: hidden; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: hidden; font-size: 93.75%; }
   /* Smooth scrolling (components/SmoothScroll.jsx, Lenis): it moves the page itself, so the browser's own smoothing
      must be off while it runs; panels that scroll on their own keep their wheel (data-lenis-prevent) */
   html.lenis, html.lenis body { height: auto; }
@@ -173,7 +177,7 @@
   .lenis.lenis-stopped { overflow: hidden; }
   body {
     margin: 0; font-family: var(--font-sans); color: var(--ink); background: var(--surface);
-    line-height: 1.625; font-size: 16px; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    line-height: 1.625; font-size: 15px; -webkit-font-smoothing: antialiased; overflow-x: hidden;
   }
   /* Where supported, clip instead of hide: still no sideways scroll, but body does not become its own scroll box,
      so position: sticky works (the home page Why statement and cards). Must come after the body rule above. */
@@ -194,7 +198,7 @@
   /* Focus is a solid 2px cyan ring on every surface */
   :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-  @media (max-width: 600px) { body { font-size: 15.5px; } }
+  @media (max-width: 600px) { body { font-size: 14.5px; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
@@ -572,10 +576,12 @@
      for even gaps, so the text sits left there. Not named text-*: the class merger (tailwind-merge) took a text-*
      name for a colour and dropped it next to text-muted.
      .even-center: the same for centred text: justified, with the last line centred (About hero, promise, our name). */
-  .even-lines :is(p, li) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
+  /* 20 Nov 2026: also when the class sits on the paragraph itself (the C&I points, Data Centers, Mobility), which
+     the old ".even-lines p" rule missed, so those lines ran ragged on the right. */
+  .even-lines:is(p, li), .even-lines :is(p, li) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
   .even-center { text-align: justify !important; text-align-last: center; hyphens: manual; -webkit-hyphens: manual; }
   @media (max-width: 639px) {
-    .even-lines :is(p, li) { text-align: left; }
+    .even-lines:is(p, li), .even-lines :is(p, li) { text-align: left; }
     .even-center { text-align: center !important; }
   }
 

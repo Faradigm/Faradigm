@@ -154,11 +154,12 @@ function RangePanel({ range, cards, Heading = 'h2' }) {
       {/* Mobility: its OXTO Flywheel parts */}
       {range.mob && <Mobility mob={range.mob} />}
 
-      {/* C&I: the four value points, each a title and its line (CONTENT 4, 16 Nov 2026), plain text, no boxes */}
+      {/* C&I: the four value points, each a title and its line (CONTENT 4, 16 Nov 2026). Since 20 Nov 2026 each sits in
+          its own highlighted box, the boxes one under another at full width (a single long column) */}
       {range.points && (
-        <ul className="mt-7 mb-0 grid list-none gap-6 p-0">
+        <ul className="mt-7 mb-0 grid list-none grid-cols-1 gap-4 p-0">
           {range.points.map((pt) => (
-            <li key={pt.title} className="border-l-[3px] border-brand-cyan pl-[clamp(16px,2vw,22px)]">
+            <li key={pt.title} className="border border-l-[3px] border-l-brand-cyan bg-surface-alt px-[clamp(18px,2.2vw,26px)] py-5 transition-colors duration-200 hover:border-brand-cyan hover:bg-cyan-100">
               <Sub className="m-0 font-display text-[clamp(1.1rem,1.6vw,1.3rem)] leading-snug font-extrabold text-heading">{pt.title}</Sub>
               <p className="even-lines mt-1.5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{pt.text}</p>
             </li>
@@ -269,7 +270,8 @@ export default function IndustriesPage() {
                   )}
                 >
                   {/* Just the name (the "BESS offerings" / "Power Converter offerings" line under it is off, 4 Nov 2026) */}
-                  <b className={cn('font-display text-[clamp(1.6rem,2.6vw,2.15rem)] leading-none font-extrabold italic max-sm:text-[1rem]', on ? 'text-white' : 'text-heading')}>{r.name}</b>
+                  {/* One line each ("Data Centers" wrapped onto two, 20 Nov 2026); phones keep wrapping in their narrow tabs */}
+                  <b className={cn('font-display text-[clamp(1.4rem,2.1vw,1.85rem)] leading-none font-extrabold whitespace-nowrap italic max-sm:text-[1rem] max-sm:whitespace-normal', on ? 'text-white' : 'text-heading')}>{r.name}</b>
                 </Link>
               );
             })}
