@@ -4,28 +4,38 @@ import { introOut, onIntroOut, shownEarly } from '../../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE } from '../../lib/motion.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
-import { HERO_RANGES as INDUSTRY_RANGES, rangePath } from '../../data/industries.js'; // C&I and EV only (Data Centers has no hero photos)
+import { HERO_ITEMS as INDUSTRY_RANGES, rangePath } from '../../data/industries.js'; // C&I, EV, Data Centers, Mobility, R&D
 
 const RANGE_MS = 3000; // the highlighted range (and its photo) moves on every 3 s (was 5 s; quickened 4 Nov 2026)
 
 /**
- * The C&I / EV strip under the hero buttons (Home wireframe): each name opens the Industries page on that range.
+ * The strip under the hero buttons (Home wireframe): C&I, EV, Data Centers, Mobility and R&D (20 Nov 2026); each name
+ * opens its Industries page (R&D: About, Our DC Specialists). Each name takes its own width; when they do not all fit
+ * (phones) the row scrolls sideways and keeps the highlighted one in view.
  * The highlighted one is white, with a cyan timer line along its top; ‹ › step it by hand. Just the names (the
  * "BESS offerings" / "Power Converter offerings" lines under them were taken off, 4 Nov 2026). `at` and `tick` live in
  * the hero, because the highlighted range also sets the photo behind it.
  */
 function RangeStrip({ at, tick, running, onStep }) {
+  const list = useRef(null);
+  // Keep the highlighted name in view inside the row (the row only, never the page)
+  useEffect(() => {
+    const ol = list.current;
+    const li = ol?.children[at];
+    if (!ol || !li || ol.scrollWidth <= ol.clientWidth) return;
+    ol.scrollTo({ left: li.offsetLeft - ol.offsetLeft - 8, behavior: 'smooth' });
+  }, [at]);
   const btn = 'grid size-[42px] flex-none cursor-pointer place-items-center self-center rounded-full border border-white/35 bg-[rgba(3,2,47,.5)] text-xl leading-none text-white transition-colors duration-200 hover:border-brand-cyan hover:bg-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] max-sm:size-[34px] max-sm:text-[17px]';
   return (
-    <nav data-m="rise" aria-label="Industries" className="mt-9 flex max-w-[560px] items-stretch border-t border-white/25 will-change-transform max-sm:mt-8">
+    <nav data-m="rise" aria-label="Industries" className="mt-9 flex max-w-[700px] items-stretch border-t border-white/25 will-change-transform max-sm:mt-8">
       <button type="button" aria-label="Previous range" onClick={() => onStep(-1)} className={`${btn} mt-2.5 mr-[18px] max-sm:mr-2`}>‹</button>
-      <ol className="m-0 flex min-w-0 flex-1 list-none p-0">
+      <ol ref={list} className="m-0 flex min-w-0 flex-1 list-none gap-x-[clamp(14px,2.2vw,30px)] overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {INDUSTRY_RANGES.map((r, i) => {
           const on = i === at;
           return (
-            <li key={r.id} className="min-w-0 flex-1">
+            <li key={r.id} className="flex-none">
               <Link
-                to={rangePath(r)}
+                to={r.to || rangePath(r)}
                 aria-current={on ? 'true' : undefined}
                 className={`relative -mt-px block pt-[18px] pr-2 pb-1.5 no-underline transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] ${on ? 'text-white' : 'text-white/45 hover:text-white/85'}`}
               >
@@ -42,18 +52,17 @@ function RangeStrip({ at, tick, running, onStep }) {
   );
 }
 
-// One span per letter, so the headline can be built and pulled apart letter by letter. A `glow` letter carries a
-// copy of itself with the red glow drawn once (index.css, .hero-glow; a pseudo-element, so it is not page text); the
-// flash only fades that copy in and out. Animating the glow itself redrew a large blur per letter on every frame.
-const letters = (text, glow = false) => [...text].map((c, i) => (
-  <span key={i} data-m="ch" data-c={glow ? c : undefined} className={`inline-block will-change-transform ${glow ? 'hero-glow' : ''}`}>{c}</span>
+// One span per letter, so the headline can be built and pulled apart letter by letter. (The red letters' glow flash
+// as the intro lifted was removed on 20 Nov 2026, at the user's request: the letters stay plain.)
+const letters = (text) => [...text].map((c, i) => (
+  <span key={i} data-m="ch" className="inline-block will-change-transform">{c}</span>
 ));
 
 /**
  * The home hero (Home wireframe): "Direct Current Specialists.", the line, Offering + Contact, and the C&I / EV strip.
  * The highlighted range's photo fills the hero behind the navy shade and fades across when the range changes (every
- * 3 s, or ‹ ›). As the opening intro uncovers the page the headline letters spin up one by one (the red letters
- * flash), then the rest rises in; with a mouse the photo and the words drift apart in depth; scrolling away pulls the
+ * 3 s, or ‹ ›). As the opening intro uncovers the page the headline letters spin up one by one (no glow), then the
+ * rest rises in; with a mouse the photo and the words drift apart in depth; scrolling away pulls the
  * headline apart and sinks the photo. The text is in the page from the start (search engines, reduced motion).
  */
 export default function NextHero() {
@@ -117,7 +126,6 @@ export default function NextHero() {
           yPercent: 130, rotateX: -100, rotateZ: () => gsap.utils.random(-30, 30), opacity: 0,
           transformOrigin: '50% 100%', transformPerspective: 600, stagger: 0.04, duration: 1.3,
         }, 0.1)
-        .fromTo(q('h1 .hero-glow'), { '--glow': 0 }, { '--glow': 1, duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 1.1)
         .from(q('[data-m=rise]'), { y: 46, opacity: 0, stagger: 0.12, duration: 1.1 }, 0.7)
         .from(q('[data-m=rail]'), { scaleX: 0, transformOrigin: '0 50%', duration: 1.4 }, 0.8);
       let off;
@@ -145,7 +153,7 @@ export default function NextHero() {
   }, { scope: root });
 
   return (
-    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I and EV" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-sm:pt-[100px]">
+    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I, EV, Data Centers, Mobility and R&D" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-sm:pt-[100px]">
       {/* One photo per range, stacked; the highlighted range's photo shows and the other fades out */}
       <div aria-hidden="true" data-m="stage" className="absolute inset-x-0 top-[76px] bottom-0 -z-20 overflow-hidden will-change-transform">
         {/* -inset-5: 20 px spare round the photo, just past the 18 px the mouse depth moves it, so it is cropped no more than needed */}
@@ -169,7 +177,9 @@ export default function NextHero() {
                   decoding="async"
                   // The very first photo is the page's main image; the others load quietly ahead of their turn
                   fetchPriority={i === 0 && j === 0 ? 'high' : 'low'}
-                  className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[800ms,4000ms] ease-[cubic-bezier(.2,.7,.2,1),linear] motion-reduce:transition-none ${on ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}
+                  // `framed` (20 Nov 2026, Mobility's 400 px photo): shown whole as a square on the right at about its own
+                  // size, so it is neither cropped nor blown up across the screen; phones show it above the words
+                  className={`absolute object-cover transition-[opacity,scale] duration-[800ms,4000ms] ease-[cubic-bezier(.2,.7,.2,1),linear] motion-reduce:transition-none ${h.fit === 'framed' ? 'top-[calc(50%-24px)] right-[clamp(44px,8vw,140px)] aspect-square h-auto w-[min(34vw,460px)] -translate-y-1/2 rounded-md shadow-[0_30px_60px_-28px_rgba(0,0,0,.8)] ring-1 ring-white/15 max-lg:top-[96px] max-lg:right-1/2 max-lg:w-[min(64vw,300px)] max-lg:translate-x-1/2 max-lg:translate-y-0' : 'inset-0 size-full'} ${on ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`}
                   style={h.focus ? { objectPosition: h.focus } : undefined}
                 />
               );
@@ -187,12 +197,12 @@ export default function NextHero() {
           {/* Shown in capitals; the text itself is sentence case for search engines and screen readers */}
           <h1 aria-label="Direct current specialists" className="mb-6 font-hero text-[clamp(2.3rem,5.6vw,5.1rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.05rem]">
             <span aria-hidden="true" className="block whitespace-nowrap">
-              <span className="text-brand-red">{letters('D', true)}</span>{letters('irect')}{' '}
-              <span className="text-brand-red">{letters('C', true)}</span>{letters('urrent')}
+              <span className="text-brand-red">{letters('D')}</span>{letters('irect')}{' '}
+              <span className="text-brand-red">{letters('C')}</span>{letters('urrent')}
             </span>{' '}
             <span aria-hidden="true" className="block whitespace-nowrap">
               {/* No full stop after Specialists (team review, 4 Nov 2026) */}
-              <span className="text-brand-red">{letters('Specialists', true)}</span>
+              <span className="text-brand-red">{letters('Specialists')}</span>
             </span>
           </h1>
           {/* The brand rail, as the logo draws it (components/ui/Rail.jsx): line, + node, the logo's open gap with a

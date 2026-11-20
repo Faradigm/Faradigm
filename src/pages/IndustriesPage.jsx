@@ -4,7 +4,6 @@ import Button from '../components/ui/Button.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
 import CabinetStage from '../components/industries/CabinetStage.jsx';
-import ModuleCabinet from '../components/industries/ModuleCabinet.jsx';
 import DataCenters from '../components/industries/DataCenters.jsx';
 import Mobility from '../components/industries/Mobility.jsx';
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
@@ -245,7 +244,7 @@ export default function IndustriesPage() {
       </section>
 
       {/* No bottom padding when the products follow straight on (EV); C&I's Built for band needs it */}
-      <section className={cn('bg-surface pt-[clamp(40px,5vw,64px)]', range.built ? 'pb-[clamp(40px,5vw,64px)]' : 'pb-0')}>
+      <section className={cn('bg-surface pt-[clamp(40px,5vw,64px)]', range.built || range.id === 'pcs' ? 'pb-[clamp(40px,5vw,64px)]' : 'pb-0')}>
         <Wrap className="grid grid-cols-[250px_minmax(0,1fr)] items-start gap-[clamp(32px,4.5vw,56px)] max-lg:grid-cols-1">
           {/* The three ranges: a column that stays in view on large screens, three tabs side by side below that */}
           <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="vertical" onKeyDown={onKey} className="sticky top-[104px] grid border max-lg:static max-lg:grid-cols-4">
@@ -291,10 +290,9 @@ export default function IndustriesPage() {
         </section>
       )}
 
-      {/* EV: the four Power Converters as modules in a 3D cabinet (16 Nov 2026, replaces its card row); C&I keeps its cards */}
-      {range.id === 'pcs' ? (
-        <div className="bg-surface pt-[clamp(40px,5vw,64px)]"><ModuleCabinet key={range.id} modules={cards} /></div>
-      ) : cards.length > 0 && (
+      {/* EV's module cabinet ("Pick a module") moved to the Offerings page, Power Converters (20 Nov 2026); EV shows no
+          product row. Other ranges show their cards when they have any */}
+      {range.id !== 'pcs' && cards.length > 0 && (
         <section className="bg-surface pb-[clamp(48px,6vw,80px)]">
           <Wrap>
             <ProductRow key={range.id} range={range} cards={cards} />

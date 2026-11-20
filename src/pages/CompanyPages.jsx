@@ -17,7 +17,7 @@ import { Section, WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx
 import { site } from '../data/content.js';
 
 // Laid out as the About wireframe (docs/page-wireframes/about.html), updated 4 Nov 2026: hero (who we are, our promise),
-// our name (Farad + Paradigm), Our Specialists, then Partnered with. The ticker and the closing band are off it.
+// our name (Farad + Paradigm), Our Specialists, then Trusted Brands We Carry. The ticker and the closing band are off it.
 // The menus link into it at #trademark, #name, #leadership (Our Specialists) and #trusted.
 
 /** A navy band that ends a page on one button (About and Contact wireframes). */

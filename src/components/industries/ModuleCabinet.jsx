@@ -54,7 +54,7 @@ function Drawer({ i, m, at, out, onPick }) {
 }
 
 /** The zoomed module: photo on white, its rating, four figures, and where to see it in full. */
-function Zoom({ m, n, onClose }) {
+function Zoom({ m, n, onClose, cta }) {
   const close = useRef(null);
   useEffect(() => {
     close.current?.focus({ preventScroll: true });
@@ -86,7 +86,7 @@ function Zoom({ m, n, onClose }) {
             ))}
           </dl>
           <div className="flex flex-wrap gap-3 pt-1">
-            <Button to={m.to} variant="accent" arrow className="max-sm:w-full">VIEW IN OFFERING</Button>
+            <Button to={m.to} variant="accent" arrow className="max-sm:w-full">{cta}</Button>
             <button ref={close} type="button" onClick={onClose} className="min-h-12 cursor-pointer rounded-control border-2 border-white/30 bg-transparent px-5 text-[15px] font-semibold text-white transition-colors duration-200 hover:border-white max-sm:w-full">
               Back in the cabinet
             </button>
@@ -98,7 +98,7 @@ function Zoom({ m, n, onClose }) {
   );
 }
 
-export default function ModuleCabinet({ modules }) {
+export default function ModuleCabinet({ modules, cta = 'VIEW IN OFFERING' }) {
   const [out, setOut] = useState(null); // the drawer pulled out of the cabinet
   const [zoom, setZoom] = useState(null); // the drawer shown zoomed in
   const timer = useRef(0);
@@ -122,7 +122,7 @@ export default function ModuleCabinet({ modules }) {
   };
 
   return (
-    <section data-theme="dark" aria-labelledby="mc-title" className="relative isolate overflow-hidden bg-brand-navy-deep py-[clamp(56px,7vw,96px)] text-white">
+    <section data-theme="dark" aria-labelledby="mc-title" className="relative isolate overflow-hidden border-b border-[rgba(255,255,255,.12)] bg-brand-navy-deep py-[clamp(56px,7vw,96px)] text-white">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(40%_60%_at_75%_50%,rgba(0,152,222,.22),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
       <Wrap className="grid grid-cols-[minmax(0,380px)_minmax(0,1fr)] items-center gap-[clamp(32px,5vw,72px)] max-lg:grid-cols-1">
         <div>
@@ -179,7 +179,7 @@ export default function ModuleCabinet({ modules }) {
         </div>
       </Wrap>
 
-      {zoom !== null && <Zoom m={modules[zoom]} n={zoom + 1} onClose={close} />}
+      {zoom !== null && <Zoom m={modules[zoom]} n={zoom + 1} onClose={close} cta={cta} />}
     </section>
   );
 }

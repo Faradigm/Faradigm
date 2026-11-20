@@ -141,7 +141,7 @@ export const trusted = [
   { name: 'Johnson Lifts', logo: 'johnson-lifts', w: 659, h: 200 },
 ];
 
-// The About page's "Partnered with" tiles (public/partners, 200 px tall; w and h are the file's size).
+// The About page's "Trusted Brands We Carry" tiles (was "Partnered with" until 20 Nov 2026) (public/partners, 200 px tall; w and h are the file's size).
 // Team review, 4 Nov 2026: only Titan and Maxwell for now; the other tiles stay as empty blocks until the team sends
 // the rest (an entry with no `name` is drawn as an empty tile). Avana, Power One and Gautam Solar are off; their logos
 // stay in public/partners.
@@ -149,6 +149,8 @@ export const trusted = [
 export const partners = [
   { name: 'Titan Smart Energy', logo: 'titan-smart-energy', w: 598, h: 200 },
   { name: 'Maxwell Power', logo: 'maxwell', w: 645, h: 200, url: 'https://www.maxwellpower.cn/' },
+  // 20 Nov 2026, at the user's request (the logo they sent, 402 × 124)
+  { name: 'Skeleton Technologies', logo: 'skeleton', w: 402, h: 124, url: 'https://www.skeletontech.com/' },
   { logo: 'empty-1' },
   { logo: 'empty-2' },
   { logo: 'empty-3' },

@@ -12,6 +12,7 @@ import { gsap, useGSAP, MOTION } from '../lib/motion.js';
 import { FILTERS } from '../data/offeringFilters.js';
 import { track } from '../lib/track.js';
 import FlywheelTeaser from '../components/offering/FlywheelTeaser.jsx';
+import RangeShowcase from '../components/offering/RangeShowcase.jsx';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
 // team's product replies of 24 Oct 2026 (docs/products-content-preview):
@@ -462,6 +463,9 @@ function Catalogue() {
         </WideWrap>
       </section>
       )}
+
+      {/* Up close (20 Nov 2026, moved from the Industries page): BESS, the cabinet stage; Power Converters, the module cabinet */}
+      <RangeShowcase tab={tab} />
 
       <ShortlistDrawer open={drawer} onClose={() => setDrawer(false)} cards={savedCards} onRemove={toggleSave} />
     </>

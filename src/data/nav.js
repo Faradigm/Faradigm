@@ -115,7 +115,7 @@ export const buildMenu = ({ categories }) => [
       {
         title: 'Partners',
         to: '/about#trusted',
-        links: [{ label: 'Partnered with', to: '/about#trusted' }],
+        links: [{ label: 'Trusted Brands We Carry', to: '/about#trusted' }],
       },
     ],
   },

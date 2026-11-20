@@ -2,6 +2,7 @@ import useSeo from '../lib/seo.js';
 import { WidePage } from '../components/ui/Layout.jsx';
 import NextHero from '../components/next/NextHero.jsx';
 import Why from '../components/home/Why.jsx';
+import WhyDc from '../components/home/WhyDc.jsx';
 import Contact from '../components/Contact.jsx';
 import StickyEnquiry from '../components/StickyEnquiry.jsx';
 
@@ -14,6 +15,8 @@ export default function Home() {
     // Laid out across the full screen, lined up with the header and the footer
     <WidePage>
       <NextHero />
+      {/* Why DC? (20 Nov 2026): AC won the grid, why FaraDigm chose DC */}
+      <WhyDc />
       {/* Why FaraDigm®: the line and the three reasons (without the "Where it goes to work" rows) */}
       <Why rows={false} />
       {/* The enquiry form on the landing page itself */}

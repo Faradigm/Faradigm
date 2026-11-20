@@ -24,7 +24,7 @@ export function ScrollMeter() {
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none fixed top-1/2 right-[18px] z-[45] flex -translate-y-1/2 flex-col items-center gap-1.5 px-1.5 pt-2 pb-1.5 opacity-0 transition-opacity duration-[400ms] max-xl:hidden',
+        'pointer-events-none fixed top-1/2 right-[3px] z-[45] flex -translate-y-1/2 flex-col items-center gap-1.5 px-0 pt-2 pb-1.5 opacity-0 transition-opacity duration-[400ms] max-xl:hidden',
         show && 'opacity-100',
       )}
     >
@@ -37,7 +37,7 @@ export function ScrollMeter() {
           <div className="absolute inset-0 origin-bottom bg-brand-cyan" style={{ transform: `scaleY(${pct / 100})` }} />
         </div>
       </div>
-      <div className="min-w-11 pt-0.5 text-center font-mono text-[11px] leading-[1.2] font-medium tracking-[.08em] text-brand-cyan">
+      <div className="min-w-8 pt-0.5 text-center font-mono text-[10px] leading-[1.2] font-medium tracking-[.08em] text-brand-cyan">
         <span>{pct}%</span>
       </div>
     </div>

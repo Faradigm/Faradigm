@@ -38,11 +38,11 @@ function AppCard({ app: a }) {
   );
 }
 
-// CONTENT 12, the paragraphs under the line (5 Nov 2026)
+// CONTENT 12, the paragraphs under the line (updated 20 Nov 2026 with the team's new wording)
 const WHY_TEXT = [
-  'Faradigm is where deep expertise meets real-world manufacturing. Direct current is at the core of everything we do. As Direct Current Specialists, we bring focus, depth and precision to every solution. That sharp focus is how our specialists turn complex requirements into solutions that simply work.',
-  'Every solution we create is shaped by leading specialists and built on proven manufacturing expertise, making it innovative by design and dependable in practice. We don’t hand you something off the shelf and walk away. We listen, customize to your exact needs, and take it all the way from idea to reality.',
-  'No matter what you’re building, Faradigm gives you technology you can trust and a partner who truly understands your vision. We look forward to contributing to your success.',
+  'Faradigm is where deep expertise meets real-world manufacturing. Direct current is at the core of everything we do, and it is the reason we exist. As Direct Current Specialists, we bring focus, depth and precision to every solution, so when your idea runs on DC, you already have someone who understands it. That sharp focus is how our specialists turn complex requirements into solutions that simply work.',
+  'Every solution we create is shaped by leading specialists and built on proven manufacturing expertise, making it innovative by design and dependable in practice. We don’t hand you something off the shelf and walk away. We listen, customise to your exact needs, and take it all the way from idea to reality, until you can look at what you’ve built and feel proud of it.',
+  'No matter what you’re building, Faradigm gives you the accurate technology and a partner who truly understands your vision. Wherever your work meets direct current, we want to be right there with you, curious about your challenge and committed to your success.',
 ];
 
 const CARD = 316; // card width plus the gap

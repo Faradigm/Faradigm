@@ -550,10 +550,6 @@
   .hero-live::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 1.5px solid #5CC4F4; animation: hero-live 2s ease-out var(--d, 0s) infinite; }
   @keyframes hero-live { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
   /* Scroll cue: a dot of current dropping down a thin line */
-  /* The hero headline's red flash (components/next/NextHero.jsx): a copy of the letter with its glow, drawn once and
-     faded in and out (--glow) */
-  .hero-glow { position: relative; --glow: 0; }
-  .hero-glow::after { content: attr(data-c); position: absolute; inset: 0; pointer-events: none; text-shadow: 0 0 38px rgba(255,60,66,.95); opacity: var(--glow); will-change: opacity; }
   .hero-cue { display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; }
   .hero-cue:hover span { color: #fff; }
   .hero-cue i { position: relative; width: 1px; height: 44px; overflow: hidden; background: rgba(255,255,255,.25); }

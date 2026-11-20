@@ -53,12 +53,18 @@ export const INDUSTRY_RANGES = [
       ['universities', 'Universities'],
     ],
     // The BESS cabinets on the same stage as EV's (5 Nov 2026): the two cut-out photos, the front one first; click the
-    // one at the back to bring it forward (components/industries/CabinetStage.jsx)
-    stage: [
+    // one at the back to bring it forward (components/industries/CabinetStage.jsx). Since 20 Nov 2026 the stage is on
+    // the Offerings page's BESS tab (components/offering/RangeShowcase.jsx), not on C&I: hence offerStage, not stage.
+    offerStage: [
       { src: '/products/card/bess-50kw.webp?v=3', w: 344, h: 750, label: 'Power-Bank · 50 kW', alt: 'FaraDigm Power-Bank 50K/100HB battery energy storage cabinet, 50 kW, 100.48 kWh' },
       { src: '/products/card/bess-125kw.webp?v=3', w: 526, h: 713, label: 'Power-Source · 125 kW', alt: 'FaraDigm Power-Source 125K/261L battery energy storage cabinet, 125 kW, 261 kWh' },
     ],
     stageText: { caption: 'FaraDigm BESS cabinets', tag: 'C&I · BESS', big: 'BESS' },
+    // Their key figures under the stage on the Offerings page (from the product cards)
+    offerSpecs: [
+      { label: 'Air cooled', model: 'Power-Bank 50K/100HB', figures: [['Power', '50 kW'], ['Energy', '100.48 kWh'], ['Weight', '1350 kg']] },
+      { label: 'Liquid cooled', model: 'Power-Source 125K/261L', figures: [['Power', '125 kW'], ['Energy', '261 kWh'], ['Weight', '2800 kg']] },
+    ],
     // The two BESS product cards at the end of C&I were taken off (CONTENT 4, 16 Nov 2026); the cabinets stay on the
     // stage above and in the Offering page. To bring the cards back, put these in `products`:
     // { model: 'Power-Bank 50K/100HB', line: '50 kW · Air Cooled · 1350 kg', img: '/products/card/bess-50kw.webp?v=3', cutout: true },
@@ -123,6 +129,11 @@ export const INDUSTRY_RANGES = [
     },
     name: 'Data Centers',
     sub: 'Data Center offerings',
+    // The Home hero's photo while Data Centers is highlighted (20 Nov 2026, from the team; 600 px, a stand-in until the
+    // team sends the full-size background)
+    hero: [
+      { src: '/home/dc-hero.webp', w: 600, h: 600, focus: '50% 50%', alt: 'A data center aisle between rows of server racks' },
+    ],
     products: [],
     dc: {
       // SECTION 01 · Opening
@@ -197,6 +208,11 @@ export const INDUSTRY_RANGES = [
     name: 'Mobility',
     sub: 'Flywheel offerings',
     offer: 'fw',
+    // The Home hero's photo while Mobility is highlighted (20 Nov 2026; the 400 px workshop photo, a stand-in until the
+    // team sends the full-size background)
+    hero: [
+      { src: '/industries/mobility-flywheel-workshop.webp', w: 400, h: 400, fit: 'framed', alt: 'An OXTO Energy flywheel unit in the workshop' },
+    ],
     products: [],
     mob: {
       // SECTION 01 · Opening
@@ -244,8 +260,20 @@ export const INDUSTRY_RANGES = [
   },
 ];
 
-// The Home hero rotates only the ranges that have photos (C&I and EV); Data Centers is on the Industries page only.
+// The Home hero rotates the ranges that have photos (C&I, EV, Data Centers and Mobility since 20 Nov 2026).
 export const HERO_RANGES = INDUSTRY_RANGES.filter((r) => r.hero);
+
+// The Home hero's strip: the ranges, then R&D (20 Nov 2026). R&D has no page of its own yet, so it opens About on
+// Our DC Specialists; its photo is the FaraDigm range showcase until the team sends the R&D background.
+export const HERO_ITEMS = [
+  ...HERO_RANGES,
+  {
+    id: 'rnd',
+    name: 'R&D',
+    to: '/about#leadership',
+    hero: [{ src: '/range/scene-showcase.webp', srcSet: '/range/scene-showcase-1024.webp 1024w, /range/scene-showcase.webp 1536w', w: 1536, h: 1024, focus: '50% 60%', alt: 'FaraDigm energy storage and DC power equipment at a site' }],
+  },
+];
 
 /** A range's own page, e.g. /industries/ev (the old ?type=bess|pcs|dc links still open it). */
 export const rangePath = (r) => `/industries/${r.slug}`;

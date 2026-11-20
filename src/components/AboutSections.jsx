@@ -487,7 +487,7 @@ export function LeadershipMotion() {
 }
 
 /**
- * Partnered with: the partners' logos, centred in one still row (kept at #trusted, where the menus link). Only the
+ * Trusted Brands We Carry (was "Partnered with", 20 Nov 2026): the partners' logos, centred in one still row (kept at #trusted, where the menus link). Only the
  * named partners show; the empty blocks kept for partners to come stay out (5 Nov 2026, was an endless sliding strip
  * with them in it). The heading's letters flip up as it comes into view; each tile opens the company's website.
  */
@@ -512,7 +512,7 @@ export function TrustedGrid() {
         <Wrap>
           <div className="mb-10 flex flex-col items-center text-center">
             <h2 id="trusted-title" className="text-[clamp(2rem,4vw,3rem)] leading-[1.06] font-extrabold tracking-[-.025em] italic">
-              Partnered <b className="font-extrabold">with</b>
+              Trusted Brands We Carry
             </h2>
             <Rail short className="mx-auto" />
           </div>

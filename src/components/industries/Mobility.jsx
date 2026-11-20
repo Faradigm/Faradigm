@@ -105,23 +105,32 @@ export default function Mobility({ mob }) {
   const { stats, needs, why, cta, photos } = mob;
   return (
     <div>
-      {/* 01 · Opening: the headline and its line, the outdoor photo beside them; the stat strip underneath */}
-      <div className="mt-7 grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] items-center gap-[clamp(24px,3vw,40px)] max-xl:grid-cols-1">
+      {/* 01 · Opening (20 Nov 2026: tightened): the headline, its line and the key figures as a table in one column,
+          the outdoor photo beside them, both starting at the top, so no empty band sits above or below the words */}
+      <div className="mt-7 grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] items-start gap-[clamp(24px,3vw,40px)] max-xl:grid-cols-1">
         <div>
           <h2 className="m-0 font-display text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.05] font-extrabold text-heading italic">{mob.headline}</h2>
           <p className={lead}>{mob.lead}</p>
+          <table className="mt-6 w-full max-w-[760px] border-collapse border border-l-[3px] border-l-brand-cyan bg-surface-raised text-left">
+            <caption className="sr-only">OXTO Flywheel key figures</caption>
+            <thead>
+              <tr className="bg-brand-navy text-white">
+                <th scope="col" className="px-[clamp(14px,1.8vw,20px)] py-2.5 font-mono text-[11px] font-medium tracking-[.14em] uppercase">Specification</th>
+                <th scope="col" className="px-[clamp(14px,1.8vw,20px)] py-2.5 text-right font-mono text-[11px] font-medium tracking-[.14em] uppercase">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stats.map(([b, s], i) => (
+                <tr key={s} className={cn('border-t', i % 2 && 'bg-surface-alt')}>
+                  <th scope="row" className="px-[clamp(14px,1.8vw,20px)] py-2.5 text-[15px] font-normal text-muted">{s}</th>
+                  <td className="px-[clamp(14px,1.8vw,20px)] py-2.5 text-right font-display text-[clamp(1.05rem,1.4vw,1.2rem)] font-extrabold whitespace-nowrap text-heading italic max-sm:whitespace-normal">{b}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
         <Photo p={photos[0]} className="max-xl:max-w-[360px]" />
       </div>
-      <dl className="mt-[clamp(28px,3.5vw,40px)] mb-0 grid grid-cols-4 gap-y-5 border-t-2 border-brand-navy max-lg:grid-cols-3 max-sm:grid-cols-2">
-        {/* Seven figures: on wide screens the long "65 kW → multi-MW" takes two columns, so the strip fills 4 + 4 */}
-        {stats.map(([b, s]) => (
-          <div key={s} className={cn('pt-4 pr-4', b.length > 12 && b.includes('→') && 'lg:col-span-2')}>
-            <dt className="font-display text-[clamp(1.35rem,2.2vw,1.8rem)] leading-tight font-extrabold text-heading italic">{b}</dt>
-            <dd className="m-0 mt-1.5 text-[15px] text-muted">{s}</dd>
-          </div>
-        ))}
-      </dl>
 
       {/* 02 · Value points: the team photo on the left, the four points beside it, each with a line on the left */}
       <section aria-labelledby="mob-needs" className={cn(part, 'grid grid-cols-[minmax(0,360px)_minmax(0,1fr)] items-center gap-[clamp(24px,3vw,48px)] max-lg:grid-cols-1')}>
