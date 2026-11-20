@@ -19,6 +19,7 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [C&I](%SITE_URL%/industries/c-and-i): battery energy storage for commercial and industrial sites: store low-cost or green energy, shave demand peaks, reduce DG dependence, improve resilience and power quality
 - [EV](%SITE_URL%/industries/ev): compact, efficient Power Converter modules for EV chargers, customizable
 - [Data Centers](%SITE_URL%/industries/data-centers): modular ultracapacitors at rack, PDU or UPS level that absorb data center power spikes and cut peak demand charges; includes a 1 MW ROI example
+- [Mobility](%SITE_URL%/industries/mobility): OXTO Flywheels that store energy as rotational momentum for renewable-heavy grids: 4 ms response, >90% round-trip efficiency, unlimited cycles, 65 kW to multi-MW clusters, -45°C to +65°C
 - [MIL Grade Ultracapacitors (KranKing)](%SITE_URL%/work/mil-grade-ultracapacitors): qualified by the Indian Army as a jump-start device for Class A vehicles
 - [Project UPLIFT](%SITE_URL%/work/project-uplift): energy savings in high-rise elevators
 

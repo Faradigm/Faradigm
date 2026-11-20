@@ -6,6 +6,7 @@ import Rail from '../components/ui/Rail.jsx';
 import CabinetStage from '../components/industries/CabinetStage.jsx';
 import ModuleCabinet from '../components/industries/ModuleCabinet.jsx';
 import DataCenters from '../components/industries/DataCenters.jsx';
+import Mobility from '../components/industries/Mobility.jsx';
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES, rangePath } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
@@ -16,7 +17,7 @@ import { CARD_W, photoUrl, useCatalog } from '../lib/catalog.js';
 // left, the picked one on the right. C&I: its text, the Offerings button, "Built for C&I" and its BESS cabinets.
 // EV: its text, a large photo and 4 Power Converters. Data Centers (17 Nov 2026): its six parts (DataCenters.jsx).
 // Each range has its own page (17 Nov 2026, so search engines index all three): /industries/c-and-i, /industries/ev
-// and /industries/data-centers, each with its own title, description and H1 (the range's name). /industries shows
+// and /industries/data-centers (and /industries/mobility, 20 Nov 2026), each with its own title, description and H1 (the range's name). /industries shows
 // C&I and names /industries/c-and-i as its canonical; the old ?type=bess|pcs|dc links move to the range's page.
 
 /** A product card: the photo on a light panel, the model, one line, and where it goes. */
@@ -126,7 +127,7 @@ function RangePanel({ range, cards, Heading = 'h2' }) {
         {range.dc ? (
           <Heading className={cn(titleClass, 'm-0 text-heading')}>{range.name}</Heading>
         ) : (
-          <Link to={`/products?type=${range.id}`} className="group inline-flex items-center gap-4 no-underline">
+          <Link to={`/products?type=${range.offer || range.id}`} className="group inline-flex items-center gap-4 no-underline">
             <Heading className={cn(titleClass, 'm-0 text-heading')}>{range.name}</Heading>
             <span className="sr-only">See all {range.sub}</span>
           </Link>
@@ -150,6 +151,8 @@ function RangePanel({ range, cards, Heading = 'h2' }) {
 
       {/* Data Centers: its six parts */}
       {range.dc && <DataCenters dc={range.dc} />}
+      {/* Mobility: its OXTO Flywheel parts */}
+      {range.mob && <Mobility mob={range.mob} />}
 
       {/* C&I: the four value points, each a title and its line (CONTENT 4, 16 Nov 2026), plain text, no boxes */}
       {range.points && (
@@ -194,8 +197,8 @@ export default function IndustriesPage() {
   useSeo(slug
     ? { title: range.seo.title, description: range.seo.description, crumb: range.name, image: '/og/industries.jpg', schema: { pageType: 'CollectionPage' } }
     : {
-      title: 'Industries: C&I Storage, EV & Data Centers', // ≤ 60 characters with the site name
-      description: 'FaraDigm for C&I, EV and data centers: battery energy storage that shaves peak charges, compact Power Converters for EV charging, and ultracapacitors that absorb data center power spikes.',
+      title: 'Industries: C&I, EV, Data Centers & Mobility', // ≤ 60 characters with the site name
+      description: 'FaraDigm for C&I, EV and data centers: battery energy storage that shaves peak charges, compact Power Converters for EV charging, ultracapacitors that absorb data center power spikes, and OXTO Flywheels for grid stability.',
       image: '/og/industries.jpg',
       schema: { pageType: 'CollectionPage' },
       canonical: rangePath(INDUSTRY_RANGES[0]), // it shows C&I, whose own page is the one to index
@@ -244,7 +247,7 @@ export default function IndustriesPage() {
       <section className={cn('bg-surface pt-[clamp(40px,5vw,64px)]', range.built ? 'pb-[clamp(40px,5vw,64px)]' : 'pb-0')}>
         <Wrap className="grid grid-cols-[250px_minmax(0,1fr)] items-start gap-[clamp(32px,4.5vw,56px)] max-lg:grid-cols-1">
           {/* The three ranges: a column that stays in view on large screens, three tabs side by side below that */}
-          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="vertical" onKeyDown={onKey} className="sticky top-[104px] grid border max-lg:static max-lg:grid-cols-3">
+          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="vertical" onKeyDown={onKey} className="sticky top-[104px] grid border max-lg:static max-lg:grid-cols-4">
             {INDUSTRY_RANGES.map((r) => {
               const on = r.id === range.id;
               return (
@@ -266,7 +269,7 @@ export default function IndustriesPage() {
                   )}
                 >
                   {/* Just the name (the "BESS offerings" / "Power Converter offerings" line under it is off, 4 Nov 2026) */}
-                  <b className={cn('font-display text-[clamp(1.6rem,2.6vw,2.15rem)] leading-none font-extrabold italic max-sm:text-[1.3rem]', on ? 'text-white' : 'text-heading')}>{r.name}</b>
+                  <b className={cn('font-display text-[clamp(1.6rem,2.6vw,2.15rem)] leading-none font-extrabold italic max-sm:text-[1rem]', on ? 'text-white' : 'text-heading')}>{r.name}</b>
                 </Link>
               );
             })}

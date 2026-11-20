@@ -31,6 +31,7 @@ const PAGES = [
   '/industries/c-and-i',
   '/industries/ev',
   '/industries/data-centers',
+  '/industries/mobility',
   '/work/mil-grade-ultracapacitors',
   '/work/project-uplift',
   '/about',

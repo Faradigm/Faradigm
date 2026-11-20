@@ -184,6 +184,63 @@ export const INDUSTRY_RANGES = [
       },
     },
   },
+  // Mobility (20 Nov 2026): the team's OXTO Flywheel content, laid out from the wireframe
+  // docs/page-wireframes/industries-mobility.html (components/industries/Mobility.jsx). Its name links to the Flywheel
+  // tile of the Offerings page. No Home hero photos and no products yet.
+  {
+    id: 'mob',
+    slug: 'mobility', // /industries/mobility
+    seo: {
+      title: 'Mobility: OXTO Flywheel Energy Storage',
+      description: 'OXTO Flywheels store energy as rotational momentum: 4 ms response, >90% round-trip efficiency, unlimited cycles and -45°C to +65°C operation for renewable-heavy grids.',
+    },
+    name: 'Mobility',
+    sub: 'Flywheel offerings',
+    offer: 'fw',
+    products: [],
+    mob: {
+      // SECTION 01 · Opening
+      headline: 'Stability stored in motion',
+      lead: 'OXTO Flywheels store energy as rotational momentum, giving renewable-heavy grids the rapid response, stability and endurance that batteries struggle to match.',
+      stats: [
+        ['4 ms', 'Response time'],
+        ['>90%', 'Round-trip efficiency'],
+        ['100%', 'Depth of Discharge'],
+        ['Unlimited', 'Cycles'],
+        ['5 kWh', 'Energy capacity per unit'],
+        ['65 kW → multi-MW', 'Scalable clusters'],
+        ['-45°C to +65°C', 'Operating temperature'],
+      ],
+      // SECTION 02 · Value points
+      needs: {
+        title: 'Built for what the grid needs most',
+        points: [
+          { title: 'Grid Stability', text: 'Instant power response smooths out the ups and downs of renewable generation.' },
+          { title: 'Uninterrupted Power Supply', text: 'Seamless, lag-free power when it matters.' },
+          { title: 'Hybrid Systems', text: 'Works alongside other energy sources and storage.' },
+          { title: 'Lower Cost, No Rare Earths', text: 'Built without rare earth metals, so it costs less.' },
+        ],
+      },
+      // SECTION 03 · Closing
+      why: {
+        title: 'Why OXTO Flywheel',
+        points: [
+          { title: 'Deploy fast', text: 'Quick installation in varied environments.' },
+          { title: 'Scale your way', text: 'Group units into clusters, from 65 kW up to multi-MW.' },
+          { title: 'Work anywhere', text: 'Operates from -45°C to +65°C.' },
+        ],
+      },
+      // SECTION 06 · Close: the email goes to the team as an enquiry
+      cta: {
+        title: 'Ready to see what a Flywheel can do for your grid?',
+        label: 'Drop your email to know more',
+      },
+      photos: [
+        { src: '/industries/mobility-flywheel-outdoor.webp', alt: 'An OXTO flywheel unit, a large blue drum on a steel stand, outdoors' },
+        { src: '/industries/mobility-flywheel-workshop.webp', alt: 'An OXTO Energy flywheel unit in the workshop beside its control cabinet' },
+      ],
+    },
+  },
 ];
 
 // The Home hero rotates only the ranges that have photos (C&I and EV); Data Centers is on the Industries page only.

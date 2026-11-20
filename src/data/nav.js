@@ -48,6 +48,12 @@ export const buildMenu = ({ categories }) => [
         to: '/industries/data-centers',
         links: [{ label: 'Data Center offerings', to: '/industries/data-centers' }],
       },
+      // Mobility (20 Nov 2026): the fourth range, OXTO Flywheels
+      {
+        title: 'Mobility',
+        to: '/industries/mobility',
+        links: [{ label: 'Flywheel offerings', to: '/industries/mobility' }],
+      },
     ],
   },
   // Offering (the /products page): the three product types open the page on their tile. The "In the field" column
