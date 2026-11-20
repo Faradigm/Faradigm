@@ -6,7 +6,7 @@ import LoadProfileChart from './LoadProfileChart.jsx';
 // team's content (data/industries.js → dc). Six parts, in the wireframe's section order: 01 opening (headline and line
 // with the load-profile chart beside them, then three figures). Headings: h2 per part, h3 per item (the range's
 // name above is the page's h1), 03 modular and scalable, 04 the technology, 05 why us,
-// 06 the 1 MW example, 08 the close and references. (Sections 02 and 07 were removed by the team.)
+// 06 the 1 MW example, 08 the close. (Sections 02 and 07, and the references under 08, were removed by the team.)
 
 const eyebrow = 'm-0 font-mono text-[11.5px] tracking-[.14em] text-brand-cyan uppercase';
 const h3 = 'mt-2.5 mb-0 font-display text-[clamp(1.5rem,2.6vw,2.1rem)] leading-tight font-extrabold text-heading italic';
@@ -16,7 +16,7 @@ const small = 'mt-1 mb-0 text-[15px] leading-relaxed text-muted';
 const part = 'mt-[clamp(48px,6vw,72px)]';
 
 export default function DataCenters({ dc }) {
-  const { tech, why, roi, cta, refs } = dc;
+  const { tech, why, roi, cta } = dc;
   return (
     <div>
       {/* 01 · Opening: the headline and its line, the load profile beside them; the three figures underneath */}
@@ -105,23 +105,13 @@ export default function DataCenters({ dc }) {
         <p className="mt-3.5 mb-0 text-sm leading-relaxed text-muted">{roi.fine}</p>
       </section>
 
-      {/* 08 · Close: a navy band with the button to Contact, then the references and the note */}
+      {/* 08 · Close: a navy band with the button to Contact */}
       <section aria-labelledby="dc-cta" data-theme="dark" className={cn(part, 'bg-brand-navy-deep px-[clamp(20px,3.5vw,40px)] py-[clamp(26px,3.5vw,38px)] text-white')}>
         <h2 id="dc-cta" className="m-0 font-display text-[clamp(1.6rem,3vw,2.3rem)] leading-tight font-extrabold italic">{cta.title}</h2>
         <p className="mt-3 mb-6 max-w-[680px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-white/80">{cta.text}</p>
         <Button to="/contact" variant="accent" arrow className="max-sm:w-full">{cta.button}</Button>
       </section>
-      <div className="mt-7 pb-[clamp(48px,6vw,80px)]">
-        <h2 className="m-0 text-[15px] leading-normal font-semibold text-heading">{refs.title}</h2>
-        <ul className="mt-2.5 mb-0 grid list-disc gap-1.5 pl-5 text-sm leading-relaxed text-muted">
-          {refs.list.map((r) => (
-            <li key={r.label}>
-              {r.href ? <a href={r.href} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-2">{r.label}</a> : r.label}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3.5 mb-0 text-[13px] text-muted">{refs.note}</p>
-      </div>
+      <div aria-hidden="true" className="pb-[clamp(48px,6vw,80px)]" />
     </div>
   );
 }

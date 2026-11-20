@@ -134,8 +134,8 @@ function CustomCard({ list }) {
     <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
       <div>
         <span className="font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</span>
-        <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Need something different?</h3>
-        <p className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">Tell us your load and voltage. We’ll recommend the right configuration.</p>
+        <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Have a unique requirement? Let’s customize it for you.</h3>
+        <p className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">Tell us about your operations. We’ll recommend the perfect configuration.</p>
       </div>
       <div className="self-start">
         <Button to={enquire('Custom configuration')} variant="accent" arrow>Request a Custom Quote</Button>

@@ -128,7 +128,6 @@ function RangePanel({ range, cards, Heading = 'h2' }) {
         ) : (
           <Link to={`/products?type=${range.id}`} className="group inline-flex items-center gap-4 no-underline">
             <Heading className={cn(titleClass, 'm-0 text-heading')}>{range.name}</Heading>
-            <span aria-hidden="true" className="text-[clamp(1.6rem,3vw,2.2rem)] leading-none text-brand-cyan transition-transform duration-200 group-hover:translate-x-1.5">→</span>
             <span className="sr-only">See all {range.sub}</span>
           </Link>
         )}

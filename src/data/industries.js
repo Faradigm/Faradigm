@@ -176,23 +176,11 @@ export const INDUSTRY_RANGES = [
         ],
         fine: 'The ROI period of about 5 years reflects the lower end of the system cost range and includes savings from longer battery life. Your result depends on your tariff, capacity and load profile.',
       },
-      // SECTION 08 · Close and references (99–104)
+      // SECTION 08 · Close (99–104; the industry references were removed by the team, 20 Nov 2026)
       cta: {
         title: 'Find out what your spikes cost',
         text: 'Our energy engineers will review your load profile and tariff and size a modular ultracapacitor system for your racks, PDUs or UPS.',
         button: 'Request a site assessment',
-      },
-      refs: {
-        title: 'Industry references',
-        // Links only where the source is known for certain (the two arXiv papers); the rest are named as in the file
-        list: [
-          { label: 'Power Stabilization for AI Training Datacenters (arXiv 2508.14318)', href: 'https://arxiv.org/abs/2508.14318' },
-          { label: 'Peak Power Shaving for Reduced Electricity Costs in Cloud Data Centers (arXiv 2005.02428)', href: 'https://arxiv.org/abs/2005.02428' },
-          { label: 'Longsing Technology: Hybrid pulse capacitors for AI data centers' },
-          { label: 'Turtle: The data center energy infrastructure problem' },
-          { label: 'Eaton: Energy storage ownership white paper' },
-        ],
-        note: 'Savings and payback figures on this page are illustrative estimates and depend on site conditions.',
       },
     },
   },
