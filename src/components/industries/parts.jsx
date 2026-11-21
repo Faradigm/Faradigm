@@ -56,7 +56,13 @@ export function Opening({ open, Heading = 'h2' }) {
           <Button to={open.secondary.to} variant="secondary" className="max-sm:w-full">{open.secondary.label}</Button>
         </div>
       </div>
-      {media}
+      {/* A short line under the picture, in the same block, when the range has one (C&I) */}
+      {open.caption ? (
+        <figure className="m-0 min-w-0">
+          {media}
+          <figcaption className="mt-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-relaxed text-muted">{open.caption}</figcaption>
+        </figure>
+      ) : media}
     </div>
   );
 }
@@ -67,7 +73,8 @@ export function Features({ f, id }) {
     <section aria-labelledby={id} className={part}>
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
         <h2 id={id} className={cn(h2, 'max-w-[860px]')}>{f.title}</h2>
-        <p className={cn(note, 'max-w-[380px]')}>{f.text}</p>
+        {/* One line on wide screens (21 Nov 2026; it wrapped in a 380 px column); it moves under the headline when they don't fit side by side */}
+        {f.text && <p className={cn(note, 'xl:whitespace-nowrap')}>{f.text}</p>}
       </div>
       <ul className="mt-7 mb-0 grid list-none grid-cols-4 gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
         {f.items.map((pt) => <ValueBox key={pt.title} pt={pt} />)}

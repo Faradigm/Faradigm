@@ -31,11 +31,12 @@ export const INDUSTRY_RANGES = [
       primary: { label: 'Get a savings estimate', to: `/contact?product=${encodeURIComponent('C&I savings estimate')}` },
       secondary: { label: 'Talk to an energy expert', to: '/contact' },
       photo: { src: '/home/ci-hero-1.webp', srcSet: '/home/ci-hero-1-960.webp 960w, /home/ci-hero-1.webp 1536w', w: 1536, h: 1024, alt: 'A factory office and warehouse with delivery trucks at dusk' },
+      // Under the photo, in the same block (21 Nov 2026; was beside the "Surprise power bills" headline)
+      caption: 'FaraDigm’s integrated energy storage turns your power problems into your advantage.',
     },
     // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points; icon: components/industries/LineIcon.jsx
     features: {
       title: 'Surprise power bills. Sudden outages. Both end here.',
-      text: 'FaraDigm’s integrated energy storage turns your power problems into your advantage.',
       items: [
         { icon: 'leaf', title: 'Store low-cost / green energy', text: 'Charge your battery when solar is abundant or grid power is cheapest, then use it during peak-tariff hours. Time-of-Use metering finally works in your favour.' },
         { icon: 'peak', title: 'Shave demand peaks', text: 'Flatten demand spikes and cut maximum demand charges. Your fixed energy costs come down, and your monthly bill becomes something you can plan around instead of dread.' },
