@@ -17,7 +17,9 @@ export default function SmoothScroll() {
 
   useEffect(() => {
     if (!window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return undefined;
-    const l = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4), wheelMultiplier: 1, touchMultiplier: 1 });
+    // lerp 0.18 (21 Nov 2026): the page follows the wheel within a few frames. It was duration 1.1 s, so every scroll
+    // kept gliding for over a second after the wheel stopped, which felt laggy
+    const l = new Lenis({ lerp: 0.18, wheelMultiplier: 1, touchMultiplier: 1 });
     lenis.current = l;
     l.on('scroll', ScrollTrigger.update);
     const tick = (time) => l.raf(time * 1000);

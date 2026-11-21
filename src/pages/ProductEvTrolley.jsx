@@ -35,7 +35,7 @@ function Gallery() {
             aria-label={`Show the ${ph.label.toLowerCase()}`}
             className={cn('grid aspect-[4/3] cursor-pointer place-items-center overflow-hidden rounded-sm border-2 bg-white p-0 transition-colors duration-200', at === i ? 'border-brand-navy' : 'border-line hover:border-brand-cyan')}
           >
-            <img src={ph.src} alt="" width={ph.w} height={ph.h} loading="lazy" decoding="async" className={cn('h-full w-full', i === 0 ? 'object-cover' : 'object-contain p-1')} />
+            <img src={ph.thumb || ph.src} alt="" width={ph.w} height={ph.h} loading="lazy" decoding="async" className={cn('h-full w-full', i === 0 ? 'object-cover' : 'object-contain p-1')} />
           </button>
         ))}
       </div>

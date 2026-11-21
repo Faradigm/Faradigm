@@ -16,7 +16,7 @@ export const EVT = {
   custom: enquire('EV Trolley · custom configuration'),
   catalogue: '/catalogues/electric-utility-trolley-v3.pdf',
   photos: [
-    { src: '/products/ev-trolley/trolley-render.webp', w: 888, h: 667, label: 'Render', alt: 'Electric Utility Trolley V3.0: a flat-bed trolley with a handlebar, a stand-on rear platform and four 16-inch off-road wheels' },
+    { src: '/products/ev-trolley/trolley-render.webp', thumb: '/products/ev-trolley/trolley-render-600.webp', w: 888, h: 667, label: 'Render', alt: 'Electric Utility Trolley V3.0: a flat-bed trolley with a handlebar, a stand-on rear platform and four 16-inch off-road wheels' },
     { src: '/products/ev-trolley/trolley-diagram.webp', w: 472, h: 311, label: 'Labelled diagram', alt: 'Labelled diagram of the trolley: handle, control box, dala, battery box, differential and solid rubber wheels' },
   ],
   // The key figures beside the photo
