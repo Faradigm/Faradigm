@@ -61,18 +61,14 @@ export const buildMenu = ({ categories }) => [
   {
     label: 'Offerings', // was "Offering" (16 Nov 2026)
     to: '/products',
+    // One column per type, the type's name over one line, laid out like the Industries menu (21 Nov 2026; was one
+    // "By type" list)
     columns: [
-      {
-        title: 'By type',
-        to: '/products',
-        links: [
-          { label: 'BESS', detail: 'Battery energy storage', meta: '2', to: '/products?type=bess' },
-          { label: 'Power Converters', detail: 'AC-DC, DC-DC and bidirectional', meta: '31', to: '/products?type=pcs' },
-          { label: 'Ultracapacitors', detail: 'Rack-mount ultracapacitor modules', meta: '1', to: '/products?type=uc' }, // 17 Nov 2026
-          { label: 'Flywheel', detail: 'Coming soon', meta: 'Soon', to: '/products?type=fw' }, // 19 Nov 2026: a teaser, no products yet
-          { label: 'EV Trolley', detail: 'Electric utility trolleys', meta: '1', to: '/products?type=evt' }, // 21 Nov 2026
-        ],
-      },
+      { title: 'BESS', to: '/products?type=bess', links: [{ label: 'Battery energy storage', to: '/products?type=bess' }] },
+      { title: 'Power Converters', to: '/products?type=pcs', links: [{ label: 'AC-DC, DC-DC and bidirectional', to: '/products?type=pcs' }] },
+      { title: 'Ultracapacitors', to: '/products?type=uc', links: [{ label: 'Rack-mount ultracapacitor modules', to: '/products?type=uc' }] },
+      { title: 'Flywheel', to: '/products?type=fw', links: [{ label: 'Coming soon', to: '/products?type=fw' }] },
+      { title: 'EV Trolley', to: '/products?type=evt', links: [{ label: 'Electric utility trolleys', to: '/products?type=evt' }] },
     ],
     footer: [
       { label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true },

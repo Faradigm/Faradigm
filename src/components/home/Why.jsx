@@ -128,7 +128,7 @@ export default function Why({ rows = true }) {
   const [bgRef, bgSeen] = useInView({ threshold: 0.15 }); // ...and until the band scrolls into view
   // The photo starts loading once the band is within two screens. Not loading="lazy" on its own: the photo sits in
   // a layer clipped to nothing until its wipe, so the browser never counts it as visible and would never load it.
-  const [nearRef, bgNear] = useInView({ rootMargin: '200% 0px 200% 0px' });
+  const [nearRef, bgNear] = useInView({ rootMargin: '100% 0px 100% 0px' }); // one screen ahead (21 Nov 2026; was two, which fetched it on page load)
   // Pre-rendering has no IntersectionObserver, so useInView says "in view" there; trusting it made the built page
   // preload this below-the-fold photo ahead of the hero. It only turns eager once the page runs in the browser.
   const [inBrowser, setInBrowser] = useState(false);

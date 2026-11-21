@@ -188,6 +188,21 @@ export default function IndustriesPage() {
   const { productBySlug } = useCatalog();
   const pick = (r) => navigate(rangePath(r), { replace: true, preventScrollReset: true });
   const tabs = useRef(null);
+  // Picking a range from the tabs further down the page: start the new range at its top
+  const toPanel = () => requestAnimationFrame(() => {
+    const top = document.getElementById('range-panel')?.getBoundingClientRect().top;
+    if (top !== undefined && top < 0) window.scrollTo({ top: window.scrollY + top - 150 });
+  });
+  // The sticky tabs sit under the fixed header, whose height changes as it shrinks on scroll
+  useEffect(() => {
+    const hdr = document.querySelector('header');
+    if (!hdr) return undefined;
+    const set = () => document.documentElement.style.setProperty('--hdr', `${Math.round(hdr.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(hdr);
+    return () => ro.disconnect();
+  }, []);
 
   // The cards open the Offering page on that product (its card outlined, tagged "From Industries");
   // Power Converter photos come from the catalogue (same model)
@@ -226,10 +241,11 @@ export default function IndustriesPage() {
       </section>
 
       {/* No bottom padding when the products follow straight on (EV); C&I's Built for band needs it */}
-      <section className="bg-surface pt-[clamp(40px,5vw,64px)] pb-[clamp(40px,5vw,64px)]">
+      {/* The ranges as a row of tabs (new wireframe, 21 Nov 2026), kept in view under the header all the way down the
+          page, so the range can be changed from anywhere (21 Nov 2026) */}
+      <div className="sticky top-[var(--hdr,64px)] z-40 border-b border-dashed border-brand-cyan bg-surface shadow-[0_8px_16px_-14px_rgba(3,2,47,.35)]">
         <Wrap>
-          {/* The ranges as a row of tabs over the page (new wireframe, 21 Nov 2026; was a column on the left) */}
-          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="horizontal" onKeyDown={onKey} className="flex flex-wrap gap-2 border-b border-dashed border-brand-cyan pb-4">
+          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="horizontal" onKeyDown={onKey} className="flex flex-wrap gap-2 py-3">
             {INDUSTRY_RANGES.map((r) => {
               const on = r.id === range.id;
               return (
@@ -239,6 +255,7 @@ export default function IndustriesPage() {
                   to={rangePath(r)}
                   replace
                   preventScrollReset
+                  onClick={toPanel}
                   role="tab"
                   data-type={r.id}
                   aria-selected={on}
@@ -254,7 +271,12 @@ export default function IndustriesPage() {
               );
             })}
           </div>
-          <div className="mt-[clamp(28px,4vw,48px)]">
+        </Wrap>
+      </div>
+
+      <section className="bg-surface pt-[clamp(28px,4vw,48px)] pb-[clamp(40px,5vw,64px)]">
+        <Wrap>
+          <div>
           <RangePanel range={range} Heading={slug ? 'h1' : 'h2'} />
           </div>
         </Wrap>

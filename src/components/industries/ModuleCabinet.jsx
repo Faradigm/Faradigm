@@ -69,7 +69,7 @@ function Zoom({ m, n, onClose, cta }) {
       <div className="mc-card relative grid w-full max-w-[920px] grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] overflow-hidden rounded-[6px] bg-brand-navy text-white shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ring-1 ring-white/10 max-md:max-h-[92vh] max-md:grid-cols-1 max-md:overflow-y-auto">
         <div {...(m.img ? photoZoom : {})} className={cn('group/zoom relative grid place-items-center overflow-hidden bg-white p-[clamp(20px,3vw,36px)]', m.img && 'cursor-zoom-in data-[zooming]:cursor-zoom-out')}>
           {m.img
-            ? <img src={m.img} alt={`FaraDigm ${m.name} Power Converter module`} width="640" height="360" decoding="async" className={`w-full max-w-[460px] object-contain mix-blend-multiply ${ZOOM_IMG}`} />
+            ? <img src={m.img} alt={`FaraDigm ${m.name} Power Converter module`} width="640" height="360" loading="lazy" decoding="async" className={`w-full max-w-[460px] object-contain mix-blend-multiply ${ZOOM_IMG}`} />
             : <span className="font-mono text-[11px] tracking-[.12em] text-muted uppercase">Photo to come</span>}
           {m.img && <span className={ZOOM_HINT}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-3.5"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5" /></svg><span className={ZOOM_HINT_MOUSE}>Click to zoom</span><span className={ZOOM_HINT_TOUCH}>Tap to zoom</span></span>}
         </div>

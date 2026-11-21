@@ -9,8 +9,8 @@ import LoadProfileChart from './LoadProfileChart.jsx';
 export const eyebrow = 'm-0 font-mono text-[11.5px] tracking-[.14em] text-brand-cyan uppercase';
 export const h2 = 'm-0 font-display text-[clamp(1.4rem,2.2vw,1.75rem)] leading-tight font-extrabold text-heading italic';
 export const h3item = 'm-0 text-[1.0625rem] leading-snug font-semibold text-heading';
-export const small = 'mt-1.5 mb-0 text-[15px] leading-relaxed text-muted';
-export const note = 'm-0 text-[15px] leading-relaxed text-muted';
+export const small = 'even-lines mt-1.5 mb-0 text-[15px] leading-relaxed text-muted';
+export const note = 'even-lines m-0 text-[15px] leading-relaxed text-muted';
 /** The space between two parts of a range. */
 export const part = 'mt-[clamp(48px,6vw,80px)]';
 /** A grey band that runs to both edges of the screen while its content stays in the page column. */
@@ -50,7 +50,7 @@ export function Opening({ open, Heading = 'h2' }) {
       <div>
         <p className={eyebrow}>{open.eyebrow}</p>
         <Heading className="mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic">{open.headline}</Heading>
-        <p className="mt-5 mb-0 max-w-[600px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{open.text}</p>
+        <p className="even-lines mt-5 mb-0 max-w-[600px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{open.text}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button to={open.primary.to} variant="primary" arrow className="max-sm:w-full">{open.primary.label}</Button>
           <Button to={open.secondary.to} variant="secondary" className="max-sm:w-full">{open.secondary.label}</Button>
@@ -79,10 +79,11 @@ export function Features({ f, id }) {
 /** One value box: the drawing in its circle, the title and its line. */
 export function ValueBox({ pt }) {
   return (
-    <li className="flex flex-col gap-3 rounded-md border bg-surface-alt p-[clamp(18px,2vw,24px)] transition-[border-color,translate] duration-200 hover:-translate-y-[3px] hover:border-brand-cyan">
-      <IconDot name={pt.icon} />
+    // A light cyan tint with a cyan edge, so the boxes stand out from the white page (21 Nov 2026)
+    <li className="flex flex-col gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan bg-[#EEF8FD] p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)] transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-brand-cyan">
+      <IconDot name={pt.icon} className="bg-white" />
       <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading">{pt.title}</h3>
-      <p className="m-0 text-[15px] leading-[1.65] text-muted">{pt.text}</p>
+      <p className="even-lines m-0 text-[15px] leading-[1.65] text-muted">{pt.text}</p>
     </li>
   );
 }

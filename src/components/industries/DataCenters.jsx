@@ -46,7 +46,7 @@ export default function DataCenters({ dc }) {
         </div>
         <ul className="mt-7 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-1">
           {levels.items.map((l) => (
-            <li key={l.tag} className="grid content-start gap-3 border bg-surface-raised p-[clamp(18px,2vw,24px)]">
+            <li key={l.tag} className="grid content-start gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan bg-[#EEF8FD] p-[clamp(18px,2vw,24px)]">
               <span className={tag}>{l.tag}</span>
               <div>
                 <h3 className={h3item}>{l.title}</h3>
@@ -75,7 +75,7 @@ export default function DataCenters({ dc }) {
         <p className={cn(note, 'mt-2.5 max-w-[760px]')}>{team.text}</p>
         <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-1">
           {team.caps.map((c) => (
-            <li key={c.title} className="border bg-surface-raised p-[clamp(18px,2vw,24px)]">
+            <li key={c.title} className="rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan bg-[#EEF8FD] p-[clamp(18px,2vw,24px)]">
               <h3 className={h3item}>{c.title}</h3>
               <p className={small}>{c.text}</p>
             </li>
