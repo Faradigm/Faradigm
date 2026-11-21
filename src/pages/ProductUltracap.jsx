@@ -78,8 +78,10 @@ export default function ProductUltracap() {
         <div className="mt-6 grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-start gap-[clamp(28px,4vw,56px)] max-lg:grid-cols-1">
           {/* Click to zoom; the zoomed view loads the 900 px photo whatever the screen */}
           {p.photo ? (
-            <ZoomFrame key={p.slug} label={`Zoom into the ${p.model} photo`} className="grid aspect-[4/3] place-items-center rounded-md border bg-white p-[clamp(16px,3vw,32px)]">
-              <img src={ucPhoto(p)} alt={p.model} width="900" height="680" fetchPriority="high" decoding="async" className={cn('h-full w-full object-contain', ZOOM_IMG)} />
+            // The photo fills the box edge to edge less its padding and is fitted whole (object-contain), so tall photos
+            // like the LE-64 are never cut off (21 Nov 2026: the box let them grow past its height)
+            <ZoomFrame key={p.slug} label={`Zoom into the ${p.model} photo`} className="aspect-[4/3] rounded-md border bg-white">
+              <img src={ucPhoto(p)} alt={p.model} width="1200" height="900" fetchPriority="high" decoding="async" className={cn('absolute inset-0 block size-full object-contain p-[clamp(16px,3vw,32px)]', ZOOM_IMG)} />
             </ZoomFrame>
           ) : (
             <div className="grid aspect-[4/3] place-items-center rounded-md border bg-white">
