@@ -9,7 +9,7 @@ import LoadProfileChart from './LoadProfileChart.jsx';
 export const eyebrow = 'm-0 font-mono text-[11.5px] tracking-[.14em] text-brand-cyan uppercase';
 export const h2 = 'm-0 font-display text-[clamp(1.4rem,2.2vw,1.75rem)] leading-tight font-extrabold text-heading italic';
 export const h3item = 'm-0 text-[1.0625rem] leading-snug font-semibold text-heading';
-export const small = 'even-lines mt-1.5 mb-0 text-[15px] leading-relaxed text-muted';
+export const small = 'even-box mt-1.5 mb-0 text-[15px] leading-relaxed text-muted';
 export const note = 'even-lines m-0 text-[15px] leading-relaxed text-muted';
 /** The space between two parts of a range. */
 export const part = 'mt-[clamp(48px,6vw,80px)]';
@@ -83,7 +83,7 @@ export function ValueBox({ pt }) {
     <li className="flex flex-col gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan bg-[#EEF8FD] p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)] transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-brand-cyan">
       <IconDot name={pt.icon} className="bg-white" />
       <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading">{pt.title}</h3>
-      <p className="even-lines m-0 text-[15px] leading-[1.65] text-muted">{pt.text}</p>
+      <p className="even-box m-0 text-[15px] leading-[1.65] text-muted">{pt.text}</p>
     </li>
   );
 }

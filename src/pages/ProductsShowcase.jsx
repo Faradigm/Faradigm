@@ -14,6 +14,7 @@ import { track } from '../lib/track.js';
 import FlywheelTeaser from '../components/offering/FlywheelTeaser.jsx';
 import RangeShowcase from '../components/offering/RangeShowcase.jsx';
 import { EVT_CARD } from '../data/evTrolley.js';
+import { UC_CARDS, UC_CUSTOM } from '../data/ultracaps.js';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
 // team's product replies of 24 Oct 2026 (docs/products-content-preview):
@@ -53,7 +54,8 @@ const TABS = [
   { id: 'bess', name: 'BESS', desc: 'Battery energy storage systems for C&I sites, air and liquid cooled.', img: '/products/card/bess-125kw.webp?v=3' },
   { id: 'pcs', name: 'Power Converters', desc: 'AC-DC, DC-DC and bidirectional modules for EV charging.', photo: 'mxc150050b' },
   // 17 Nov 2026: the third type, from the team's "Offerings · UltraCapacitors" content (the SkelMod 102V 88F datasheet)
-  { id: 'uc', name: 'Ultracapacitors', desc: 'Rack-mount ultracapacitor modules for fast, high-power energy storage.', photo: 'skelmod-102v-88f' },
+  // 21 Nov 2026: the team's six ultracapacitor products (data/ultracaps.js) replace the catalogue's SkelMod card here
+  { id: 'uc', name: 'Ultracapacitors', desc: 'Short-duration power for peak support, backup and engine starting, in boxes, bank assemblies, modules and units.', img: '/products/uc/kranking-24dg72-440.webp' },
   // 19 Nov 2026: the fourth type, a teaser with no products yet (`soon`): picking it shows FlywheelTeaser instead of the list
   // The tile is at most 150 px wide, so it gets the 300 px copy (11 KB); the teaser shows the 400 px one
   { id: 'fw', name: 'Flywheel', desc: 'Flywheel energy storage, coming soon.', img: '/range/flywheel-300.webp', soon: true },
@@ -62,7 +64,10 @@ const TABS = [
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
 // The EV Trolley tab sorts by range instead of power and efficiency (no Load sort: the load figure is off its card)
-const SORTS_BY_TAB = { evt: [['default', 'Default'], ['range', 'Range'], ['az', 'A–Z']] };
+const SORTS_BY_TAB = {
+  evt: [['default', 'Default'], ['range', 'Range'], ['az', 'A–Z']],
+  uc: [['default', 'Default'], ['power', 'Voltage'], ['energy', 'Energy'], ['az', 'A–Z']], // power holds the volts for these cards
+};
 /** Does the card sit under this option? A card's tag may be one value or, for the EV Trolley, several. */
 const hasTag = (c, group, label) => [].concat(c.tags[group] ?? []).includes(label);
 // 11 products a page; the custom configuration card fills the twelfth cell, so every page ends on "Request a Custom Quote"
@@ -139,16 +144,16 @@ function Card({ c, saved, onSave, list, hl, from }) {
 }
 
 /** The last cell of every page: a custom configuration, so each page ends on "Request a Custom Quote". */
-function CustomCard({ list }) {
+function CustomCard({ list, tab }) {
   return (
     <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
       <div>
         <span className="font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</span>
         <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Have a unique requirement? Let’s customize it for you.</h3>
-        <p className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">Tell us about your operations. We’ll recommend the perfect configuration.</p>
+        <p className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">{tab === 'uc' ? 'Tell us your voltage, energy and discharge profile.' : 'Tell us about your operations.'} We’ll recommend the perfect configuration.</p>
       </div>
       <div className="self-start">
-        <Button to={enquire('Custom configuration')} variant="accent" arrow>Request a Custom Quote</Button>
+        <Button to={tab === 'uc' ? UC_CUSTOM : enquire('Custom configuration')} variant="accent" arrow>Request a Custom Quote</Button>
         <p className="mt-2.5 mb-0 font-mono text-[11px] tracking-[.08em] text-white/60">No obligation</p>
       </div>
     </li>
@@ -273,7 +278,9 @@ function Catalogue() {
   const [params, setParams] = useSearchParams();
   // Every published product the admin has put on the Offering page, in the catalogue's order
   // ... then the EV Trolley, which is not from the admin (data/evTrolley.js)
-  const cards = useMemo(() => [...products.filter((p) => TABS.some((t) => t.id === p.offering?.range)).map(toCard), EVT_CARD], [products]);
+  // ... then the six ultracapacitors and the EV Trolley, which are not from the admin (data/ultracaps.js, data/evTrolley.js).
+  // The catalogue's own ultracapacitor cards are left out of the tab: it lists the team's six (21 Nov 2026)
+  const cards = useMemo(() => [...products.filter((p) => TABS.some((t) => t.id === p.offering?.range) && p.offering.range !== 'uc').map(toCard), ...UC_CARDS, EVT_CARD], [products]);
 
   // Opened on one product (?product=MXR200050B&from=Industries): its type, the page it is on, its card outlined.
   // Otherwise ?type=bess|pcs|uc picks the tile (the Home hero, the menu and Industries link here that way).
@@ -304,6 +311,7 @@ function Catalogue() {
   let shown = inTab.filter((c) => active.every(({ g, on }) => on.some((o) => hasTag(c, g.title, o.label))));
   if (sort === 'power') shown = [...shown].sort((a, b) => b.power - a.power || (b.effV || 0) - (a.effV || 0));
   if (sort === 'eff') shown = [...shown].sort((a, b) => (b.effV || 0) - (a.effV || 0));
+  if (sort === 'energy') shown = [...shown].sort((a, b) => (b.energyKJ || 0) - (a.energyKJ || 0));
   if (sort === 'range') shown = [...shown].sort((a, b) => (b.rangeKm || 0) - (a.rangeKm || 0));
   if (sort === 'az') shown = [...shown].sort((a, b) => a.model.localeCompare(b.model));
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
@@ -463,13 +471,19 @@ function Catalogue() {
             {shown.length ? (
               <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-6')}>
                 {visible.map((c) => <Card key={c.key} c={c} list={view === 'list'} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />)}
-                <CustomCard list={view === 'list'} />
+                <CustomCard list={view === 'list'} tab={tab} />
               </ul>
             ) : loading ? null : (
               <p className="mt-6 border border-dashed p-8 text-center! text-muted">No products match these filters. <button type="button" onClick={clear} className="cursor-pointer font-semibold text-link underline">Clear filters</button></p>
             )}
             {/* 06 Pages */}
             <Pagination page={at} pages={pages} onPage={goTo} />
+            {tab === 'uc' && (
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border bg-surface-alt px-[clamp(18px,2.4vw,28px)] py-5">
+                <p className="m-0 font-display text-[clamp(1.1rem,1.7vw,1.35rem)] leading-snug font-extrabold text-heading italic">Not sure which ultracapacitor fits your system?</p>
+                <Button to="/contact" variant="secondary" arrow>Talk to a specialist</Button>
+              </div>
+            )}
           </div>
         </WideWrap>
       </section>

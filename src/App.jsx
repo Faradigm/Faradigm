@@ -23,6 +23,7 @@ const ProductCategory = named(catalog, 'ProductCategory');
 const ProductDetail = named(catalog, 'ProductDetail');
 const ProductFaradigm = lazy(() => import('./pages/ProductFaradigm.jsx'));
 const ProductEvTrolley = lazy(() => import('./pages/ProductEvTrolley.jsx'));
+const ProductUltracap = lazy(() => import('./pages/ProductUltracap.jsx'));
 const ProductOEM = lazy(() => import('./pages/ProductOEM.jsx'));
 // Hidden for now: the site shows only Home, Products, Industries, About and Contact.
 // The pages below are kept in the codebase; uncomment them (and their routes) to bring them back.
@@ -129,6 +130,8 @@ export default function App() {
         <Route path="products/faradigm-ultracapacitors" element={<ProductFaradigm />} />
         {/* The EV Trolley (21 Nov 2026) has its own page, not from the admin (data/evTrolley.js) */}
         <Route path="products/electric-utility-trolley-v3" element={<ProductEvTrolley />} />
+        {/* The six ultracapacitors (21 Nov 2026), not from the admin (data/ultracaps.js) */}
+        <Route path="products/ultracapacitors/:slug" element={<ProductUltracap />} />
         <Route path="products/oem-ultracapacitors" element={<ProductOEM />} />
         <Route path="products/:slug" element={<ProductDetail />} />
         {/* Hidden pages (see the note at the top of this file)

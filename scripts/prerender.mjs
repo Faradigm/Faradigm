@@ -22,6 +22,13 @@ const PAGES = [
   '/products',
   '/products/faradigm-ultracapacitors',
   '/products/electric-utility-trolley-v3', // 21 Nov 2026, the EV Trolley (not in the database)
+  // 21 Nov 2026, the six ultracapacitors (not in the database)
+  '/products/ultracapacitors/faradigm-24pp-20',
+  '/products/ultracapacitors/faradigm-28pp-9-8-p',
+  '/products/ultracapacitors/faradigm-100pp-75',
+  '/products/ultracapacitors/faradigm-340pp-40',
+  '/products/ultracapacitors/kranking-24dg72',
+  '/products/ultracapacitors/kranking-le-64',
   '/products/oem-ultracapacitors',
   // The Power Conversion collections in the Products menu (src/data/powerConversion.js)
   '/products/category/ac-dc-charging-modules',

@@ -66,7 +66,7 @@ export const buildMenu = ({ categories }) => [
     columns: [
       { title: 'BESS', to: '/products?type=bess', links: [{ label: 'Battery energy storage', to: '/products?type=bess' }] },
       { title: 'Power Converters', to: '/products?type=pcs', links: [{ label: 'AC-DC, DC-DC and bidirectional', to: '/products?type=pcs' }] },
-      { title: 'Ultracapacitors', to: '/products?type=uc', links: [{ label: 'Rack-mount ultracapacitor modules', to: '/products?type=uc' }] },
+      { title: 'Ultracapacitors', to: '/products?type=uc', links: [{ label: 'Boxes, bank assemblies, modules and units', to: '/products?type=uc' }] },
       { title: 'Flywheel', to: '/products?type=fw', links: [{ label: 'Coming soon', to: '/products?type=fw' }] },
       { title: 'EV Trolley', to: '/products?type=evt', links: [{ label: 'Electric utility trolleys', to: '/products?type=evt' }] },
     ],

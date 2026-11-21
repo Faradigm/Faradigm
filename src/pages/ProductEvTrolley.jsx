@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import Rail from '../components/ui/Rail.jsx';
+import ZoomFrame from '../components/ui/ZoomFrame.jsx';
+import { ZOOM_IMG } from '../lib/hoverZoom.js';
 import { Wrap } from '../components/ui/Layout.jsx';
 import LineIcon from '../components/industries/LineIcon.jsx';
 import { bleed, eyebrow, h2 } from '../components/industries/parts.jsx';
@@ -22,9 +24,10 @@ function Gallery() {
   const p = EVT.photos[at];
   return (
     <div className="min-w-0">
-      <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-md border bg-[#EEF3F8]">
-        <img key={p.src} src={p.src} alt={p.alt} width={p.w} height={p.h} fetchPriority="high" decoding="async" className={cn('h-full w-full', at === 0 ? 'object-cover' : 'object-contain bg-white p-4')} />
-      </div>
+      {/* Click to zoom (a new frame for each photo, so switching photos starts zoomed out) */}
+      <ZoomFrame key={p.src} label={`Zoom into the ${p.label.toLowerCase()}`} className="grid aspect-[4/3] place-items-center rounded-md border bg-[#EEF3F8]">
+        <img src={p.src} alt={p.alt} width={p.w} height={p.h} fetchPriority="high" decoding="async" className={cn('h-full w-full', ZOOM_IMG, at === 0 ? 'object-cover' : 'object-contain bg-white p-4')} />
+      </ZoomFrame>
       <div role="group" aria-label="Photos" className="mt-3 grid grid-cols-4 gap-3 max-sm:grid-cols-3">
         {EVT.photos.map((ph, i) => (
           <button
@@ -107,7 +110,7 @@ export default function ProductEvTrolley() {
                 ))}
               </dl>
 
-              <p className="mt-6 mb-0 text-[15.5px] leading-[1.7] text-muted">{EVT.description}</p>
+              <p className="even-lines mt-6 mb-0 text-[15.5px] leading-[1.7] text-muted">{EVT.description}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button to={EVT.quote} arrow>Request a quote</Button>
                 <Button href={EVT.catalogue} target="_blank" rel="noopener" variant="secondary">Catalogue (PDF) ↓</Button>
@@ -139,7 +142,7 @@ export default function ProductEvTrolley() {
               {EVT.hood.parts.map((pt) => (
                 <li key={pt.title} className="border-t-[3px] border-t-brand-cyan bg-surface-raised p-[clamp(16px,2vw,22px)] shadow-[0_10px_24px_-20px_rgba(3,2,47,.5)]">
                   <h3 className="m-0 text-[1.0625rem] font-semibold text-heading">{pt.title}</h3>
-                  <ul className="mt-2.5 mb-0 grid list-disc gap-1.5 pl-4.5 text-[14.5px] leading-relaxed text-muted marker:text-brand-cyan">
+                  <ul className="even-box mt-2.5 mb-0 grid list-disc gap-1.5 pl-4.5 text-[14.5px] leading-relaxed text-muted marker:text-brand-cyan">
                     {pt.lines.map((l) => <li key={l}>{l}</li>)}
                   </ul>
                 </li>

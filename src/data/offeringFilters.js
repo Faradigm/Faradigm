@@ -14,11 +14,12 @@ export const FILTERS = {
     { title: 'Conversion Type', options: ['AC-DC (Unidirectional)', 'DC-DC (Unidirectional)', 'DC-DC (Bidirectional)', 'AC-DC (Bidirectional)'] },
     { title: 'Peak Efficiency', options: ['93.5% – 96.5%', '97% – 97.5%', '98% – 98.5%', '99%'] },
   ],
-  // Ultracapacitors (17 Nov 2026, from the SkelMod 102V 88F datasheet)
+  // Ultracapacitors (21 Nov 2026, from the team's ultracapacitor product pages; the six products are in data/ultracaps.js)
   uc: [
-    { title: 'Nominal Voltage', options: ['102 V'] },
-    { title: 'Rated Capacitance', options: ['88 F'] },
-    { title: 'Maximum Stored Energy', options: ['127.1 Wh'] },
+    { title: 'Type', options: ['Box', 'Bank assembly', 'Module', 'Unit'] },
+    { title: 'Application', options: ['Defence & ground vehicles', 'IC engine cranking & starting'] },
+    { title: 'System Voltage', options: ['24 V DC', '28 V DC', '72 V DC', '100 V DC', '340 V DC'] },
+    { title: 'Ingress Protection', options: ['IP67', 'IP21'] },
   ],
   // EV Trolley (21 Nov 2026, from its wireframe; the Load Capacity group is left out, on request). Its card is in
   // data/evTrolley.js; only options some card has are shown

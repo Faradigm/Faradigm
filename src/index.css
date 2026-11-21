@@ -575,9 +575,13 @@
   /* 20 Nov 2026: also when the class sits on the paragraph itself (the C&I points, Data Centers, Mobility), which
      the old ".even-lines p" rule missed, so those lines ran ragged on the right. */
   .even-lines:is(p, li), .even-lines :is(p, li) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
+  /* .even-box (21 Nov 2026): the same in narrow boxes (feature boxes, short descriptions). Their lines are too short to
+     justify with whole words (wide gaps between them), so long words may break at the line end with a hyphen. */
+  .even-box:is(p, li), .even-box :is(p, li) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
   .even-center { text-align: justify !important; text-align-last: center; hyphens: manual; -webkit-hyphens: manual; }
   @media (max-width: 639px) {
     .even-lines:is(p, li), .even-lines :is(p, li) { text-align: left; }
+    .even-box:is(p, li), .even-box :is(p, li) { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
     .even-center { text-align: center !important; }
   }
 
