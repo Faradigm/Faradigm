@@ -21,6 +21,7 @@ const PAGES = [
   '/',
   '/products',
   '/products/faradigm-ultracapacitors',
+  '/products/electric-utility-trolley-v3', // 21 Nov 2026, the EV Trolley (not in the database)
   '/products/oem-ultracapacitors',
   // The Power Conversion collections in the Products menu (src/data/powerConversion.js)
   '/products/category/ac-dc-charging-modules',

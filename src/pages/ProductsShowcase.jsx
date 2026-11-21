@@ -13,10 +13,11 @@ import { FILTERS } from '../data/offeringFilters.js';
 import { track } from '../lib/track.js';
 import FlywheelTeaser from '../components/offering/FlywheelTeaser.jsx';
 import RangeShowcase from '../components/offering/RangeShowcase.jsx';
+import { EVT_CARD } from '../data/evTrolley.js';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
 // team's product replies of 24 Oct 2026 (docs/products-content-preview):
-// 01 hero with two figures, 02 the BESS / Power Converters / Ultracapacitors / Flywheel tiles (?type=bess|pcs|uc|fw; Flywheel
+// 01 hero with two figures, 02 the BESS / Power Converters / Ultracapacitors / Flywheel / EV Trolley tiles (?type=bess|pcs|uc|fw|evt; Flywheel
 // is a "coming soon" teaser, components/offering/FlywheelTeaser.jsx, shown in place of 03–06), 03 filters, 04 count + sort + grid / list +
 // shortlist + chips, 05 cards (8 a page, then the custom configuration card), 06 pages, 07 closing band.
 // ?product=MXR200050B&from=Industries opens on that product: its page turned to and its card outlined.
@@ -56,8 +57,14 @@ const TABS = [
   // 19 Nov 2026: the fourth type, a teaser with no products yet (`soon`): picking it shows FlywheelTeaser instead of the list
   // The tile is at most 150 px wide, so it gets the 300 px copy (11 KB); the teaser shows the 400 px one
   { id: 'fw', name: 'Flywheel', desc: 'Flywheel energy storage, coming soon.', img: '/range/flywheel-300.webp', soon: true },
+  // 21 Nov 2026: the fifth type, the Electric Utility Trolley (data/evTrolley.js; its card is not from the admin)
+  { id: 'evt', name: 'EV Trolley', desc: 'Battery-operated utility trolleys for moving materials on the shop floor.', img: '/products/ev-trolley/trolley-render-600.webp' },
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
+// The EV Trolley tab sorts by range instead of power and efficiency (no Load sort: the load figure is off its card)
+const SORTS_BY_TAB = { evt: [['default', 'Default'], ['range', 'Range'], ['az', 'A–Z']] };
+/** Does the card sit under this option? A card's tag may be one value or, for the EV Trolley, several. */
+const hasTag = (c, group, label) => [].concat(c.tags[group] ?? []).includes(label);
 // 11 products a page; the custom configuration card fills the twelfth cell, so every page ends on "Request a Custom Quote"
 // and a full page fills its rows exactly at 6, 4, 3 or 2 cards a row
 const PER_PAGE = 11;
@@ -91,6 +98,8 @@ function Card({ c, saved, onSave, list, hl, from }) {
               // BESS cabinets stand tall, so their photo gets a taller frame than the wide converter photos
               c.tab === 'bess'
                 ? cn('drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]', list ? 'h-full max-h-[210px] min-h-[180px] px-4 py-3' : 'aspect-[4/3] px-4 pt-4 pb-3')
+                // The trolley render has its own light studio backdrop, so it fills the frame
+                : c.tab === 'evt' ? cn('object-cover', list ? 'h-full max-h-[170px] min-h-[150px]' : 'aspect-[4/3]')
                 : list ? 'h-full max-h-[160px] min-h-[130px] p-3' : 'aspect-[16/9] p-2',
             )} />
           : <span className={cn('grid w-full place-items-center bg-surface-alt font-mono text-[11px] tracking-[.12em] text-muted uppercase', list ? 'h-full min-h-[150px]' : 'aspect-[16/9]')}>Photo to come</span>}
@@ -98,7 +107,7 @@ function Card({ c, saved, onSave, list, hl, from }) {
       <div className={cn('flex min-w-0 flex-1 flex-col p-4', list && 'sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6')}>
         <div className="min-w-0">
           <h3 className="m-0 min-w-0 text-[1rem] [overflow-wrap:anywhere]">{c.model}</h3>
-          <b className="mt-1.5 block font-display text-[1.25rem] leading-tight font-extrabold text-heading italic">{c.rating}</b>
+          {c.rating && <b className="mt-1.5 block font-display text-[1.25rem] leading-tight font-extrabold text-heading italic">{c.rating}</b>}
           <p className="mt-1 mb-0 text-[13px] leading-[19px] text-muted">{c.line}</p>
           {c.bar && (
             <span className="mt-3 flex items-center gap-3 font-mono text-xs tracking-[.04em] text-muted">
@@ -190,7 +199,7 @@ function ShortlistDrawer({ open, onClose, cards, onRemove }) {
             <li key={c.key} className="flex items-center gap-3 border-b px-6 py-3.5">
               <div className="min-w-0 flex-1">
                 <span className="block text-[15px] font-semibold text-heading [overflow-wrap:anywhere]">{c.model}</span>
-                <small className="block font-mono text-[11px] tracking-[.06em] text-muted uppercase">{c.rating} · {c.badge}</small>
+                <small className="block font-mono text-[11px] tracking-[.06em] text-muted uppercase">{c.rating ? `${c.rating} · ${c.badge}` : c.badge}</small>
               </div>
               <button type="button" onClick={() => onRemove(c.key)} aria-label={`Remove ${c.model}`} className="grid size-8 cursor-pointer place-items-center rounded-control border text-muted hover:border-brand-red hover:text-brand-red">×</button>
             </li>
@@ -263,7 +272,8 @@ function Catalogue() {
   const loading = useCatalogStatus() === 'loading';
   const [params, setParams] = useSearchParams();
   // Every published product the admin has put on the Offering page, in the catalogue's order
-  const cards = useMemo(() => products.filter((p) => TABS.some((t) => t.id === p.offering?.range)).map(toCard), [products]);
+  // ... then the EV Trolley, which is not from the admin (data/evTrolley.js)
+  const cards = useMemo(() => [...products.filter((p) => TABS.some((t) => t.id === p.offering?.range)).map(toCard), EVT_CARD], [products]);
 
   // Opened on one product (?product=MXR200050B&from=Industries): its type, the page it is on, its card outlined.
   // Otherwise ?type=bess|pcs|uc picks the tile (the Home hero, the menu and Industries link here that way).
@@ -286,14 +296,15 @@ function Catalogue() {
   // The listed options first, in their order, then any other value the admin typed; only options some card has
   const groups = (FILTERS[tab] || []) // the Flywheel teaser has no filters
     .map((g) => {
-      const extra = [...new Set(inTab.map((c) => c.tags[g.title]).filter((v) => v && !g.options.includes(v)))].sort((a, b) => figure(a) - figure(b) || a.localeCompare(b));
-      return { ...g, options: [...g.options, ...extra].map((label) => ({ label, key: `${g.title}|${label}`, count: inTab.filter((c) => c.tags[g.title] === label).length })).filter((o) => o.count) };
+      const extra = [...new Set(inTab.flatMap((c) => [].concat(c.tags[g.title] ?? [])).filter((v) => v && !g.options.includes(v)))].sort((a, b) => figure(a) - figure(b) || a.localeCompare(b));
+      return { ...g, options: [...g.options, ...extra].map((label) => ({ label, key: `${g.title}|${label}`, count: inTab.filter((c) => hasTag(c, g.title, label)).length })).filter((o) => o.count) };
     })
     .filter((g) => g.options.length);
   const active = groups.map((g) => ({ g, on: g.options.filter((o) => picked[o.key]) })).filter((x) => x.on.length);
-  let shown = inTab.filter((c) => active.every(({ g, on }) => on.some((o) => c.tags[g.title] === o.label)));
+  let shown = inTab.filter((c) => active.every(({ g, on }) => on.some((o) => hasTag(c, g.title, o.label))));
   if (sort === 'power') shown = [...shown].sort((a, b) => b.power - a.power || (b.effV || 0) - (a.effV || 0));
   if (sort === 'eff') shown = [...shown].sort((a, b) => (b.effV || 0) - (a.effV || 0));
+  if (sort === 'range') shown = [...shown].sort((a, b) => (b.rangeKm || 0) - (a.rangeKm || 0));
   if (sort === 'az') shown = [...shown].sort((a, b) => a.model.localeCompare(b.model));
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
   // The highlighted product's page comes first, until the visitor turns the page or changes the list
@@ -307,7 +318,7 @@ function Catalogue() {
   const current = TABS.find((t) => t.id === tab);
 
   const reset = () => { setPage(1); setSeek(false); };
-  const pickTab = (id) => { setParams({ type: id }, { replace: true, preventScrollReset: true }); setPicked({}); reset(); };
+  const pickTab = (id) => { setParams({ type: id }, { replace: true, preventScrollReset: true }); setPicked({}); setSort('default'); reset(); };
   const toggle = (key) => { setPicked((p) => ({ ...p, [key]: !p[key] })); reset(); };
   const clear = () => { setPicked({}); reset(); };
   const pickSort = (k) => { setSort(k); reset(); };
@@ -357,9 +368,9 @@ function Catalogue() {
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
 
-          {/* The tiles (four since 19 Nov 2026): two by two, four in a row from 1536 px, stacked on phones. At every
-              size the name is sized by its tile (cqw), so "Ultracapacitors" never breaks mid-word */}
-          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-3 max-sm:grid-cols-1 min-[1536px]:grid-cols-4 min-[1536px]:gap-4">
+          {/* The tiles (five since 21 Nov 2026): two a row, three from 1024 px, all five in a row from 1536 px, stacked
+              on phones. At every size the name is sized by its tile (cqw), so "Ultracapacitors" never breaks mid-word */}
+          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-3 max-sm:grid-cols-1 lg:grid-cols-3 min-[1536px]:grid-cols-5 min-[1536px]:gap-4">
             {TABS.map((t, i) => {
               const on = t.id === tab;
               const img = tilePhoto(t);
@@ -380,7 +391,7 @@ function Catalogue() {
                   </span>
                   <span className={cn('grid w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden max-sm:w-[clamp(90px,26vw,130px)] min-[1536px]:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
                     {/* The Flywheel photo is a scene, so it fills its box; the product photos sit whole on white */}
-                    {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className={cn('w-full', t.soon ? 'h-full max-h-[140px] object-cover' : 'max-h-[120px] object-contain p-2')} /> : null}
+                    {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className={cn('w-full', t.soon ? 'h-full max-h-[140px] object-cover' : t.id === 'evt' ? 'h-full max-h-[140px] object-cover' : 'max-h-[120px] object-contain p-2')} /> : null}
                   </span>
                 </button>
               );
@@ -430,7 +441,7 @@ function Catalogue() {
                 Showing <b className="text-heading">{visible.length ? `${first + 1}–${first + visible.length}` : 0}</b> of <b className="text-heading">{shown.length}</b> {active.length ? 'matching' : `in ${current.name}`}
               </p>
               <span className="font-mono text-[11px] tracking-[.12em] text-muted uppercase max-sm:hidden">Sort</span>
-              <Seg label="Sort" items={SORTS} value={sort} onPick={pickSort} className="max-sm:hidden" />
+              <Seg label="Sort" items={SORTS_BY_TAB[tab] || SORTS} value={sort} onPick={pickSort} className="max-sm:hidden" />
               <Seg label="View" items={[['grid', '▦ Grid'], ['list', '☰ List']]} value={view} onPick={setView} className="max-sm:hidden" />
               <button type="button" onClick={() => setDrawer(true)} aria-label={`Your shortlist, ${saved.length} saved`} className="inline-flex min-h-9 cursor-pointer items-center gap-2 border px-3 font-mono text-[12px] text-heading transition-colors duration-200 hover:border-brand-red">
                 <span className={saved.length ? 'text-brand-red' : 'text-muted'}>♥</span><b className="font-medium">{saved.length}</b>
@@ -503,7 +514,7 @@ function BuildWithUs() {
 export function ProductsShowcasePage() {
   useSeo({
     title: 'Offering: BESS, EV Power Converters & Ultracapacitors',
-    description: 'FaraDigm® offerings: C&I battery energy storage systems (BESS), EV Power Converters from 20 kW to 100 kW and ultracapacitor modules. Filter, shortlist and ask for a quote.',
+    description: 'FaraDigm® offerings: C&I battery energy storage systems (BESS), EV Power Converters from 20 kW to 100 kW, ultracapacitor modules and electric utility trolleys. Filter, shortlist and ask for a quote.',
     schema: { pageType: 'CollectionPage' },
   });
   return (

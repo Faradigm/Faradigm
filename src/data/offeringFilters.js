@@ -20,6 +20,14 @@ export const FILTERS = {
     { title: 'Rated Capacitance', options: ['88 F'] },
     { title: 'Maximum Stored Energy', options: ['127.1 Wh'] },
   ],
+  // EV Trolley (21 Nov 2026, from its wireframe; the Load Capacity group is left out, on request). Its card is in
+  // data/evTrolley.js; only options some card has are shown
+  evt: [
+    { title: 'Category', options: ['Electric Mobility', 'Material handling', 'BESS'] },
+    { title: 'Battery', options: ['Lithium-ion', 'Lead-acid'] },
+    { title: 'Voltage', options: ['48 V', 'Other'] },
+    { title: 'Terrain', options: ['Light uneven', 'Muddy & sandy', 'Outdoor: rain, dust & sunlight'] },
+  ],
 };
 
 // Named as the Offering page's tabs (4 Nov 2026)

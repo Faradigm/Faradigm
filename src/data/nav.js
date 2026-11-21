@@ -70,6 +70,7 @@ export const buildMenu = ({ categories }) => [
           { label: 'Power Converters', detail: 'AC-DC, DC-DC and bidirectional', meta: '31', to: '/products?type=pcs' },
           { label: 'Ultracapacitors', detail: 'Rack-mount ultracapacitor modules', meta: '1', to: '/products?type=uc' }, // 17 Nov 2026
           { label: 'Flywheel', detail: 'Coming soon', meta: 'Soon', to: '/products?type=fw' }, // 19 Nov 2026: a teaser, no products yet
+          { label: 'EV Trolley', detail: 'Electric utility trolleys', meta: '1', to: '/products?type=evt' }, // 21 Nov 2026
         ],
       },
     ],

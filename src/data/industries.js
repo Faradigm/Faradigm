@@ -20,30 +20,34 @@ export const INDUSTRY_RANGES = [
       { src: '/home/ci-hero-1.webp', srcSet: '/home/ci-hero-1-960.webp 960w, /home/ci-hero-1.webp 1536w', w: 1536, h: 1024, focus: '50% 62%', alt: 'A factory office and warehouse with delivery trucks at dusk' },
       { src: '/home/ci-hero-2.webp', srcSet: '/home/ci-hero-2-960.webp 960w, /home/ci-hero-2.webp 1536w', w: 1536, h: 1024, focus: '50% 58%', alt: 'An industrial park with a factory, warehouses with solar roofs and wind turbines beyond' },
     ],
-    // CONTENT 04: a headline and the intro line, then (5 Nov 2026) three paragraphs in place of the five square
-    // banners. The last paragraph is set a little stronger, as the closing thought.
-    lead: 'Surprise power bills. Sudden outages. Both end here.',
-    text: [
-      'FaraDigm’s integrated energy storage turns your power problems into your advantage.',
-    ],
-    // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points, each a title and its line, in
-    // place of the three paragraphs. Was:
-    // 'Is your factory or facility paying more for power than it should? … instead of dread.',
-    // 'It also frees you from the diesel dependency … costly damage and downtime.',
-    // 'This is more than a battery. … stay focused on production.',
-    points: [
-      { title: 'Store low-cost / green energy', text: 'Charge your battery when solar is abundant or grid power is cheapest, then use it during peak-tariff hours. Time-of-Use metering finally works in your favour.' },
-      { title: 'Shave demand peaks', text: 'Flatten demand spikes and cut maximum demand charges. Your fixed energy costs come down, and your monthly bill becomes something you can plan around instead of dread.' },
-      { title: 'Reduce DG dependence', text: 'Let the battery handle routine short-duration demand and backup, so your DG sets run only when truly needed. Save on fuel, cut shop-floor noise and lower maintenance costs.' },
-      { title: 'Improve resilience + power quality', text: 'Smart EMS/STS orchestration picks the right energy source at the right time, balancing grid, solar, DG and battery. When the grid goes down, your operations don’t, and your machinery stays protected from voltage dips and sudden shutdowns.' },
-    ],
-    close: 'Spend less. Waste less. Never stop.',
-    // The line in the band, then the OFFERINGS button after it (5 Nov 2026: only "Get Your Savings Estimate" stays)
-    save: ['Get Your Savings Estimate'],
+    // The new wireframes (21 Nov 2026) give every range the same frame (pages/IndustriesPage.jsx):
+    //   open  · the opening: small line, headline (the page's H1), text, two buttons and a picture beside them
+    //   band  · the navy closing band: its line, a short note and one button
+    // and in between each range's own sections. C&I: the four value points as four boxes in a row, then "Built for C&I".
+    open: {
+      eyebrow: 'FaraDigm for Commercial & Industrial',
+      headline: 'Take control of what you pay for power, and what happens when it fails.',
+      text: 'One integrated storage system for factories, warehouses, hospitals, campuses and commercial buildings. Surprise power bills. Sudden outages. Both end here.',
+      primary: { label: 'Get a savings estimate', to: `/contact?product=${encodeURIComponent('C&I savings estimate')}` },
+      secondary: { label: 'Talk to an energy expert', to: '/contact' },
+      photo: { src: '/home/ci-hero-1.webp', srcSet: '/home/ci-hero-1-960.webp 960w, /home/ci-hero-1.webp 1536w', w: 1536, h: 1024, alt: 'A factory office and warehouse with delivery trucks at dusk' },
+    },
+    // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points; icon: components/industries/LineIcon.jsx
+    features: {
+      title: 'Surprise power bills. Sudden outages. Both end here.',
+      text: 'FaraDigm’s integrated energy storage turns your power problems into your advantage.',
+      items: [
+        { icon: 'leaf', title: 'Store low-cost / green energy', text: 'Charge your battery when solar is abundant or grid power is cheapest, then use it during peak-tariff hours. Time-of-Use metering finally works in your favour.' },
+        { icon: 'peak', title: 'Shave demand peaks', text: 'Flatten demand spikes and cut maximum demand charges. Your fixed energy costs come down, and your monthly bill becomes something you can plan around instead of dread.' },
+        { icon: 'dg', title: 'Reduce DG dependence', text: 'Let the battery handle routine short-duration demand and backup, so your DG sets run only when truly needed. Save on fuel, cut shop-floor noise and lower maintenance costs.' },
+        { icon: 'shield', title: 'Improve resilience + power quality', text: 'Smart EMS/STS orchestration picks the right energy source at the right time, balancing grid, solar, DG and battery. When the grid goes down, your operations don’t, and your machinery stays protected from voltage dips and sudden shutdowns.' },
+      ],
+    },
+    band: { title: 'Spend less. Waste less. Never stop.', text: 'See what storage could save your site.', button: { label: 'Get a savings estimate', to: `/contact?product=${encodeURIComponent('C&I savings estimate')}` } },
     // "Built for C&I": a round picture and a name each (descriptions not required).
     // manufacturing.webp is a stand-in framed to match the set: Pixabay vector 7466770, Pixabay Content License.
     built: [
-      ['manufacturing', 'Manufacturing Plants'],
+      // In the new wireframe's order (21 Nov 2026)
       ['heavy-industries', 'Heavy Industries'],
       ['cold-chain', 'Warehousing & Cold Chains'],
       ['hotels', 'Hotels'],
@@ -51,6 +55,7 @@ export const INDUSTRY_RANGES = [
       ['shopping', 'Shopping Complexes'],
       ['hospitals', 'Hospitals'],
       ['universities', 'Universities'],
+      ['manufacturing', 'Manufacturing Plants'],
     ],
     // The BESS cabinets on the same stage as EV's (5 Nov 2026): the two cut-out photos, the front one first; click the
     // one at the back to bring it forward (components/industries/CabinetStage.jsx). Since 20 Nov 2026 the stage is on
@@ -87,15 +92,52 @@ export const INDUSTRY_RANGES = [
       { src: '/home/ev-hero-1.webp', srcSet: '/home/ev-hero-1-960.webp 960w, /home/ev-hero-1.webp 1536w', w: 1536, h: 1024, focus: '50% 62%', alt: 'Electric cars passing a solar-roofed EV charging station' },
       { src: '/home/ev-hero-2.webp', srcSet: '/home/ev-hero-2-960.webp 960w, /home/ev-hero-2.webp 1536w', w: 1536, h: 1024, focus: '50% 55%', alt: 'An electric bus and cars by an EV charging hub with battery storage containers' },
     ],
-    // CONTENT 38/15: the small line, then (5 Nov 2026) two paragraphs in place of the seven banners and the old
-    // intro line (the first paragraph now carries it). The last paragraph is set a little stronger. The team review
-    // of 4 Nov 2026 took off the headline and the second small line. The closing line will change; new wording to come.
-    minis: ['Compact. Efficient. Ready to integrate.'],
-    text: [
-      'Building the next big EV solution? Start with a power platform that’s ready when you are. FaraDigm Power Converters are compact and highly efficient modules that drop straight into your EV solutions. They have built-in protection and offer low standby consumption. Design once and build your entire range on a single platform, so one module family powers your every solution. And if you need something specific, our modules can be customized to your configuration requirements, giving you the power stage your design was made for, not a compromise.',
-      'This is more than a module. It’s easy integration, custom options, proven reliability and scalability that grows with you, with specialists just a call away.',
-    ],
-    close: 'Spend less. Charge more. Never slow down.',
+    // The new EV wireframe (21 Nov 2026): the opening with a module photo, four value boxes, "This is more than a
+    // module" with its four points, "Built for EV makers" and the closing band. (Before: the small line, two paragraphs
+    // and the closing line.)
+    open: {
+      eyebrow: 'Compact. Efficient. Ready to integrate.',
+      headline: 'Building the next big EV solution? Start with a power platform that’s ready when you are.',
+      text: 'FaraDigm Power Converters are compact, highly efficient modules that drop straight into your EV solutions, with the protection, flexibility and support to take you from first design to full range.',
+      primary: { label: 'Request a datasheet', to: `/contact?product=${encodeURIComponent('Power Converter datasheet')}` },
+      secondary: { label: 'Talk to a specialist', to: '/contact' },
+      // The wireframe asks for a Power Converter module (ideally inside a charger): the module's product photo until
+      // the team has one in a charger. `product`: shown whole on a light panel, not cropped
+      photo: { src: '/products/card/mxr150060b-850.webp', w: 640, h: 343, product: true, alt: 'FaraDigm MXR150060B-850 Power Converter module, 60 kW, 1500 V' },
+    },
+    features: {
+      title: 'The power stage your design was made for, not a compromise.',
+      text: 'Four reasons engineers build on FaraDigm Power Converters.',
+      items: [
+        { icon: 'module', title: 'Compact and highly efficient', text: 'Modules that drop straight into your EV solutions, so more of your enclosure and your energy goes to the product, not the power stage.' },
+        { icon: 'standby', title: 'Protected, with low standby draw', text: 'Built-in protection and low standby consumption, so your charger stays safe in the field and sips power when idle.' },
+        { icon: 'layers', title: 'Design once, build your whole range', text: 'One module family powers every solution in your line-up. Develop and certify on a single platform, then scale it across products.' },
+        { icon: 'sliders', title: 'Customized to your configuration', text: 'Need something specific? Our modules can be tailored to your configuration requirements, giving you exactly the power stage you need.' },
+      ],
+    },
+    // "Proven reliability" has a note in the wireframe to add field hours / installs: add them to its text when known
+    more: {
+      title: 'This is more than a module.',
+      text: 'Specialists are just a call away, from first prototype to volume production.',
+      items: [
+        { title: 'Easy integration', text: 'Drop-in modules that shorten your design cycle.' },
+        { title: 'Custom options', text: 'Configured around your requirements.' },
+        { title: 'Proven reliability', text: 'A platform you can put your name on.' },
+        { title: 'Scalability', text: 'Grows with you, from one product to a full range.' },
+      ],
+    },
+    // "Built for EV makers": a drawing in a coloured ring and a name each (ring colours as in the wireframe)
+    makers: {
+      title: 'Built for EV makers',
+      items: [
+        { icon: 'charger', name: 'Charger manufacturers', ring: '#5CC4F4' },
+        { icon: 'network', name: 'System integrators', ring: '#6CC9A0' },
+        { icon: 'bolt', name: 'Fast-charging hubs', ring: '#F0A868' },
+        { icon: 'depot', name: 'Fleet & depot charging', ring: '#9A8BE0' },
+        { icon: 'bus', name: 'Bus & truck electrification', ring: '#7C74D8' },
+      ],
+    },
+    band: { title: 'Spend less. Charge more. Never slow down.', text: 'Tell us your configuration and we’ll point you to the right module.', button: { label: 'Request a datasheet', to: `/contact?product=${encodeURIComponent('Power Converter datasheet')}` } },
     // The EV cabinet stage (three power supply cabinets) was taken off the EV tab (5 Nov 2026); C&I keeps its stage.
     // To bring it back, uncomment:
     // // The team's own cabinet photos (5 Nov 2026), cut out of their backgrounds and stood together on a stage
@@ -135,24 +177,42 @@ export const INDUSTRY_RANGES = [
       { src: '/home/dc-hero.webp', w: 600, h: 600, focus: '50% 50%', alt: 'A data center aisle between rows of server racks' },
     ],
     products: [],
+    // The new Data Centers wireframe (21 Nov 2026): the opening with the load-profile chart, "A spike lasts seconds",
+    // the levels, the technology, the team, then the closing band (components/industries/DataCenters.jsx). The three
+    // figures under the opening and the 1 MW ROI example are not in it, so they are off. Were:
+    //   stats: 15+ years building ultracapacitor applications · 1M charge-discharge cycles · 10+ years of service life
+    //   roi: 'What a 1 MW data center can save': 500 kW peak cut · $15,000 a month · $1M to $2M system · ~5 year ROI
+    open: {
+      eyebrow: 'Ultracapacitor spike buffering for AI & GPU data centers',
+      headline: 'Shave off the spikes. Keep the savings.',
+      text: 'GPU workloads draw power in sharp bursts. Absorb the spikes so your facility doesn’t have to be built, billed or maintained around them.',
+      primary: { label: 'Get a spike assessment', to: `/contact?product=${encodeURIComponent('Data center spike assessment')}` },
+      secondary: { label: 'Talk to a specialist', to: '/contact' },
+      // The chart beside the opening (components/industries/LoadProfileChart.jsx)
+      chart: 'Illustrative load profile over one billing peak: the load without ultracapacitors spikes well above the grid draw with ultracapacitors, whose peak stays lower; the spike energy is supplied by the ultracapacitors',
+    },
     dc: {
-      // SECTION 01 · Opening
-      headline: 'Shave off the Spikes. Keep the Savings', // 00
-      lead: 'Absorb the spikes so your facility doesn’t have to be built, billed or maintained around them.', // 01
-      stats: [['15+', 'years building ultracapacitor applications'], ['1M', 'charge-discharge cycles'], ['10+', 'years of service life']], // 04–09
-      // 10: the load profile, beside the headline (the team's image, 516 × 368)
-      chart: { src: '/industries/dc-load-profile.webp', w: 516, h: 368, alt: 'Illustrative load profile over one billing peak: the load without ultracapacitors spikes well above the grid draw with ultracapacitors, whose peak stays lower; the spike energy is supplied by the ultracapacitors' },
-      // SECTION 03 · Modular and scalable (45–54)
-      levelsLabel: 'Modular and scalable',
-      levels: [
-        { tag: 'Rack level', title: 'Closest to the GPUs', text: 'Buffers spikes where they start and protects each rack’s power path.' },
-        { tag: 'PDU level', title: 'Smooths a group of racks', text: 'Evens out the combined swings of a row or hall.' },
-        { tag: 'UPS level', title: 'Shaves the facility peak', text: 'Lowers the demand seen by the utility and takes cycling off the battery string.' },
-      ],
-      // SECTION 04 · The technology (55–68)
+      cost: {
+        title: 'A spike lasts seconds. Its cost lasts years.',
+        items: [
+          { title: 'Built around them', text: 'Grid connections, transformers and UPS capacity get sized for the peak, not for the average load you actually run.' },
+          { title: 'Billed on them', text: 'One brief spike can set your demand charge for the whole billing period.' },
+          { title: 'Maintained around them', text: 'Every spike cycles your batteries, so they wear faster and get replaced sooner.' },
+        ],
+      },
+      levels: {
+        eyebrow: 'Modular and scalable',
+        title: 'Add it where it counts, at any level.',
+        path: ['Grid', 'UPS level', 'PDU level', 'Rack level'],
+        items: [
+          { tag: 'UPS level', title: 'Shaves the facility peak', text: 'Lowers the demand seen by the utility and takes cycling off the battery string.' },
+          { tag: 'PDU level', title: 'Smooths a group of racks', text: 'Evens out the combined swings of a row or hall.' },
+          { tag: 'Rack level', title: 'Closest to the GPUs', text: 'Buffers spikes where they start and protects each rack’s power path.' },
+        ],
+      },
       tech: {
         eyebrow: 'Ultracapacitor technology',
-        title: 'Built for power that arrives in bursts',
+        title: 'Built for power that arrives in bursts.',
         points: [
           { title: 'Lowest ₹/W', text: 'The lowest cost per watt of power delivered, which is the number that matters for spike buffering.' },
           { title: 'Highest power density in class', text: 'More power in less rack and floor space.' },
@@ -162,38 +222,17 @@ export const INDUSTRY_RANGES = [
           { title: 'Lasts 10+ years', text: 'Fewer replacement cycles, less planned downtime and less waste.' },
         ],
       },
-      // SECTION 05 · Why us (69–78)
-      why: {
-        eyebrow: 'Why us',
-        big: '15+',
-        words: 'years building ultracapacitor applications',
-        text: 'Our engineers and specialists in energy solutions design the full path from the grid connection to the rack.',
+      team: {
+        title: 'One team, from the grid connection to the rack.',
+        text: 'Our engineers and specialists in energy solutions design the full path, so the pieces work as one system.',
         caps: [
           { title: 'Power Systems', text: 'Grid interface, protection and facility-level integration.' },
           { title: 'Power Electronics', text: 'Converters and controls that move spike energy in and out of the storage.' },
           { title: 'Energy Storage', text: 'Ultracapacitor modules and hybrid designs with batteries.' },
         ],
       },
-      // SECTION 06 · An example (79–94)
-      roi: {
-        eyebrow: 'ROI example',
-        title: 'What a 1 MW data center can save',
-        text: 'Utilities bill demand charges on the highest peak of the month. Cutting spikes by 500 kW with ultracapacitors lowers that billed peak, and the saving repeats every month.',
-        rows: [
-          { label: 'Peak demand charge savings', value: '500 kW', text: 'Spike reduction for a 1 MW data center with ultracapacitors.' },
-          { label: 'Monthly savings', value: '$15,000', text: '$30 demand charge per kW × 500 kW.' },
-          { label: 'Ultracapacitor system cost', value: '$1M to $2M', text: 'Depending on capacity.' },
-          { label: 'ROI period', value: '~5 years', text: 'Factoring in savings and extended battery life.' },
-        ],
-        fine: 'The ROI period of about 5 years reflects the lower end of the system cost range and includes savings from longer battery life. Your result depends on your tariff, capacity and load profile.',
-      },
-      // SECTION 08 · Close (99–104; the industry references were removed by the team, 20 Nov 2026)
-      cta: {
-        title: 'Find out what your spikes cost',
-        text: 'Our energy engineers will review your load profile and tariff and size a modular ultracapacitor system for your racks, PDUs or UPS.',
-        button: 'Request a site assessment',
-      },
     },
+    band: { title: 'Flatten the peaks. Keep the racks running.', text: 'Share your load profile and we’ll show you what spike buffering could save.', button: { label: 'Get a spike assessment', to: `/contact?product=${encodeURIComponent('Data center spike assessment')}` } },
   },
   // Mobility (20 Nov 2026): the team's OXTO Flywheel content, laid out from the wireframe
   // docs/page-wireframes/industries-mobility.html (components/industries/Mobility.jsx). Its name links to the Flywheel
@@ -214,49 +253,55 @@ export const INDUSTRY_RANGES = [
       { src: '/industries/mobility-flywheel-workshop.webp', w: 400, h: 400, fit: 'framed', alt: 'An OXTO Energy flywheel unit in the workshop' },
     ],
     products: [],
+    // The new Mobility wireframe (21 Nov 2026): the opening with the outdoor photo, four figures, the value boxes beside
+    // the team photo, the specification table beside the workshop photo, "Why OXTO Flywheel" and the closing band
+    // (components/industries/Mobility.jsx). The email box at the end is replaced by the band's button. The photos are
+    // 400 px square, so they are shown at most 400 px wide (any larger and they blur).
+    open: {
+      eyebrow: 'OXTO Flywheel · Energy stored as motion',
+      headline: 'Stability stored in motion.',
+      text: 'OXTO Flywheels store energy as rotational momentum, giving renewable-heavy grids the rapid response, stability and endurance that batteries struggle to match.',
+      primary: { label: 'Request the spec sheet', to: `/contact?product=${encodeURIComponent('OXTO Flywheel spec sheet')}` },
+      secondary: { label: 'Talk to a specialist', to: '/contact' },
+      photo: { src: '/industries/mobility-flywheel-outdoor.webp', w: 400, h: 400, small: true, alt: 'An OXTO flywheel unit, a large blue drum on a steel stand, outdoors' },
+    },
     mob: {
-      // SECTION 01 · Opening
-      headline: 'Stability stored in motion',
-      lead: 'OXTO Flywheels store energy as rotational momentum, giving renewable-heavy grids the rapid response, stability and endurance that batteries struggle to match.',
-      stats: [
-        ['4 ms', 'Response time'],
-        ['>90%', 'Round-trip efficiency'],
-        ['100%', 'Depth of Discharge'],
-        ['Unlimited', 'Cycles'],
-        ['5 kWh', 'Energy capacity per unit'],
-        ['65 kW → multi-MW', 'Scalable clusters'],
-        ['-45°C to +65°C', 'Operating temperature'],
-      ],
-      // SECTION 02 · Value points
+      figures: [['4 ms', 'Response time'], ['>90%', 'Round-trip efficiency'], ['100%', 'Depth of discharge'], ['Unlimited', 'Cycles']],
       needs: {
-        title: 'Built for what the grid needs most',
+        title: 'Built for what the grid needs most.',
+        photo: { src: '/industries/mobility-flywheel-team.webp', alt: 'Engineers in hard hats assembling and testing an OXTO Energy flywheel in the workshop' },
         points: [
-          { title: 'Grid Stability', text: 'Instant power response smooths out the ups and downs of renewable generation.' },
-          { title: 'Uninterrupted Power Supply', text: 'Seamless, lag-free power when it matters.' },
-          { title: 'Hybrid Systems', text: 'Works alongside other energy sources and storage.' },
-          { title: 'Lower Cost, No Rare Earths', text: 'Built without rare earth metals, so it costs less.' },
+          { icon: 'wave', title: 'Grid Stability', text: 'Instant power response smooths out the ups and downs of renewable generation.' },
+          { icon: 'plug', title: 'Uninterrupted Power Supply', text: 'Seamless, lag-free power when it matters.' },
+          { icon: 'hybrid', title: 'Hybrid Systems', text: 'Works alongside other energy sources and storage.' },
+          { icon: 'coin', title: 'Lower Cost, No Rare Earths', text: 'Built without rare earth metals, so it costs less.' },
         ],
       },
-      // SECTION 03 · Closing
+      specs: {
+        eyebrow: 'Specifications',
+        title: 'The numbers, at a glance.',
+        photo: { src: '/industries/mobility-flywheel-workshop.webp', alt: 'An OXTO Energy flywheel unit in the workshop beside its control cabinet' },
+        rows: [
+          ['Response time', '4 ms'],
+          ['Round-trip efficiency', '>90%'],
+          ['Depth of Discharge', '100%'],
+          ['Cycles', 'Unlimited'],
+          ['Energy capacity per unit', '5 kWh'],
+          ['Scalable clusters', '65 kW → multi-MW'],
+          ['Operating temperature', '-45°C to +65°C'],
+        ],
+      },
       why: {
-        title: 'Why OXTO Flywheel',
+        title: 'Why OXTO Flywheel.',
+        text: 'Quick to install, easy to grow, and ready for tough conditions.',
         points: [
           { title: 'Deploy fast', text: 'Quick installation in varied environments.' },
           { title: 'Scale your way', text: 'Group units into clusters, from 65 kW up to multi-MW.' },
           { title: 'Work anywhere', text: 'Operates from -45°C to +65°C.' },
         ],
       },
-      // SECTION 06 · Close: the email goes to the team as an enquiry
-      cta: {
-        title: 'Ready to see what a Flywheel can do for your grid?',
-        label: 'Drop your email to know more',
-      },
-      photos: [
-        { src: '/industries/mobility-flywheel-outdoor.webp', alt: 'An OXTO flywheel unit, a large blue drum on a steel stand, outdoors' },
-        { src: '/industries/mobility-flywheel-workshop.webp', alt: 'An OXTO Energy flywheel unit in the workshop beside its control cabinet' },
-        { src: '/industries/mobility-flywheel-team.webp', alt: 'Engineers in hard hats assembling and testing an OXTO Energy flywheel in the workshop' },
-      ],
     },
+    band: { title: 'Respond in milliseconds. Cycle without limits. Run anywhere.', text: 'Tell us about your grid and we’ll size a flywheel cluster for it.', button: { label: 'Request the spec sheet', to: `/contact?product=${encodeURIComponent('OXTO Flywheel spec sheet')}` } },
   },
 ];
 

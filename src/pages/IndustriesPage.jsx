@@ -3,9 +3,10 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import Button from '../components/ui/Button.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
-import CabinetStage from '../components/industries/CabinetStage.jsx';
 import DataCenters from '../components/industries/DataCenters.jsx';
 import Mobility from '../components/industries/Mobility.jsx';
+import LineIcon from '../components/industries/LineIcon.jsx';
+import { Features, Opening, bleed, h2, h3item, note, part, small } from '../components/industries/parts.jsx';
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES, rangePath } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
@@ -116,74 +117,55 @@ function BuiltRow({ built }) {
   );
 }
 
-/** The picked range: name, dashed line, text and its own blocks (Built for and the products follow at full width). */
-function RangePanel({ range, cards, Heading = 'h2' }) {
-  const Sub = Heading === 'h1' ? 'h2' : 'h3'; // one level under the range's name, so headings never skip a level
+/** EV · "This is more than a module": the headline and its line on the left, the four points with a line over each. */
+function EvMore({ more }) {
+  return (
+    <section aria-labelledby="ev-more" className={cn(part, bleed, 'grid grid-cols-[minmax(0,.9fr)_minmax(0,2fr)] items-start gap-[clamp(24px,4vw,56px)] max-lg:grid-cols-1')}>
+      <div>
+        <h2 id="ev-more" className={h2}>{more.title}</h2>
+        <p className={cn(note, 'mt-2.5')}>{more.text}</p>
+      </div>
+      <ul className="m-0 grid list-none grid-cols-4 gap-x-[clamp(16px,2vw,28px)] gap-y-6 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
+        {more.items.map((it) => (
+          <li key={it.title} className="border-t-2 border-brand-cyan pt-3.5">
+            <h3 className={h3item}>{it.title}</h3>
+            <p className={small}>{it.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * The picked range (new wireframes, 21 Nov 2026): the opening, then the range's own parts. "Built for", the closing
+ * band and any product row follow at full width (IndustriesPage below).
+ */
+function RangePanel({ range, Heading = 'h2' }) {
   return (
     <div key={range.id} id="range-panel" role="tabpanel" aria-label={range.name} className="min-w-0 motion-safe:animate-[ind-in_.45s_cubic-bezier(.2,.7,.2,1)_both]">
-      <div className="flex items-center gap-4 border-b-2 border-dashed border-brand-cyan pb-4">
-        {/* Data Centers has no products in the Offering page yet, so its name is not a link */}
-        {range.dc ? (
-          <Heading className={cn(titleClass, 'm-0 text-heading')}>{range.name}</Heading>
-        ) : (
-          <Link to={`/products?type=${range.offer || range.id}`} className="group inline-flex items-center gap-4 no-underline">
-            <Heading className={cn(titleClass, 'm-0 text-heading')}>{range.name}</Heading>
-            <span className="sr-only">See all {range.sub}</span>
-          </Link>
-        )}
-      </div>
-
-      {/* C&I: a headline over the text */}
-      {range.lead && (
-        <Sub className="mt-6 mb-0 max-w-[860px] font-display text-[clamp(1.35rem,2.3vw,1.85rem)] leading-tight font-extrabold text-heading italic">{range.lead}</Sub>
-      )}
-      {/* EV: a small line of points (under the headline when there is one) */}
-      {range.minis?.map((m, i) => (
-        <p key={m} className={cn('mb-0 font-mono text-[11.5px] tracking-[.12em] uppercase', i ? 'mt-1.5 text-muted' : cn(range.lead ? 'mt-3' : 'mt-6', 'text-brand-cyan'))}>{m}</p>
-      ))}
-
-      {range.text && <div className={cn('even-lines grid gap-3.5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted', range.lead || range.minis ? 'mt-3' : 'mt-6')}>
-        {range.text.map((t, i) => (
-          <p key={t} className={cn('m-0', range.text.length > 1 && i === range.text.length - 1 && 'font-semibold text-heading')}>{t}</p>
-        ))}
-      </div>}
-
-      {/* Data Centers: its six parts */}
+      <Opening open={range.open} Heading={Heading} />
+      {range.features && <Features f={range.features} id={`${range.id}-features`} />}
+      {range.more && <EvMore more={range.more} />}
       {range.dc && <DataCenters dc={range.dc} />}
-      {/* Mobility: its OXTO Flywheel parts */}
       {range.mob && <Mobility mob={range.mob} />}
-
-      {/* C&I: the four value points, each a title and its line (CONTENT 4, 16 Nov 2026). Since 20 Nov 2026 each sits in
-          its own highlighted box, the boxes one under another at full width (a single long column) */}
-      {range.points && (
-        <ul className="mt-7 mb-0 grid list-none grid-cols-1 gap-4 p-0">
-          {range.points.map((pt) => (
-            <li key={pt.title} className="border border-l-[3px] border-l-brand-cyan bg-surface-alt px-[clamp(18px,2.2vw,26px)] py-5 transition-colors duration-200 hover:border-brand-cyan hover:bg-cyan-100">
-              <Sub className="m-0 font-display text-[clamp(1.1rem,1.6vw,1.3rem)] leading-snug font-extrabold text-heading">{pt.title}</Sub>
-              <p className="even-lines mt-1.5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{pt.text}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {range.close && <p className="mt-7 mb-0 text-[clamp(1.05rem,1.4vw,1.2rem)] font-semibold text-heading">{range.close}</p>}
-
-      {range.save && (
-        // The line and OFFERINGS on one row, the button at the right end (5 Nov 2026; stacked on phones)
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-l-[3px] border-brand-cyan bg-cyan-100 px-[clamp(18px,2.4vw,26px)] py-5">
-          <b className="font-display text-[clamp(1.1rem,1.7vw,1.35rem)] leading-snug font-extrabold text-brand-navy italic">
-            {range.save.map((s, i) => (
-              <span key={s} className="inline-block">{i > 0 && <span aria-hidden="true" className="mx-2.5 text-brand-cyan">·</span>}{s}</span>
-            ))}
-          </b>
-          <Button to={`/products?type=${range.id}`} variant="accent" arrow className="shrink-0 max-sm:w-full">OFFERINGS</Button>
-        </div>
-      )}
-
-      {/* The range's cabinets, cut out and stood together on a stage (EV: three power supplies; C&I: the two BESS) */}
-      {range.stage && <CabinetStage key={range.id} items={range.stage} {...range.stageText} />}
-
     </div>
+  );
+}
+
+/** Built for EV makers: a drawing in a coloured ring and a name each, five across (they all fit, so it stands still). */
+function MakersRow({ items }) {
+  return (
+    <ul className="m-0 mt-9 grid list-none grid-cols-5 gap-x-4 gap-y-7 p-0 max-lg:grid-cols-3 max-sm:grid-cols-2">
+      {items.map((m) => (
+        <li key={m.name} className="group/mk grid content-start justify-items-center gap-3 text-center">
+          <span className="grid size-24 place-items-center rounded-full border-2 bg-surface-raised text-brand-navy transition-transform duration-300 group-hover/mk:-translate-y-1 max-sm:size-[76px]" style={{ borderColor: m.ring }}>
+            <LineIcon name={m.icon} size={34} />
+          </span>
+          <span className="text-[13.5px] leading-snug font-semibold text-heading max-sm:text-[12.5px]">{m.name}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -244,10 +226,10 @@ export default function IndustriesPage() {
       </section>
 
       {/* No bottom padding when the products follow straight on (EV); C&I's Built for band needs it */}
-      <section className={cn('bg-surface pt-[clamp(40px,5vw,64px)]', range.built || range.id === 'pcs' ? 'pb-[clamp(40px,5vw,64px)]' : 'pb-0')}>
-        <Wrap className="grid grid-cols-[250px_minmax(0,1fr)] items-start gap-[clamp(32px,4.5vw,56px)] max-lg:grid-cols-1">
-          {/* The three ranges: a column that stays in view on large screens, three tabs side by side below that */}
-          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="vertical" onKeyDown={onKey} className="sticky top-[104px] grid border max-lg:static max-lg:grid-cols-4">
+      <section className="bg-surface pt-[clamp(40px,5vw,64px)] pb-[clamp(40px,5vw,64px)]">
+        <Wrap>
+          {/* The ranges as a row of tabs over the page (new wireframe, 21 Nov 2026; was a column on the left) */}
+          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="horizontal" onKeyDown={onKey} className="flex flex-wrap gap-2 border-b border-dashed border-brand-cyan pb-4">
             {INDUSTRY_RANGES.map((r) => {
               const on = r.id === range.id;
               return (
@@ -263,30 +245,45 @@ export default function IndustriesPage() {
                   aria-controls="range-panel"
                   tabIndex={on ? 0 : -1}
                   className={cn(
-                    'relative grid cursor-pointer no-underline justify-items-start gap-1.5 border-0 border-b px-6 py-7 text-left transition-colors duration-200 last:border-b-0 max-lg:justify-items-center max-lg:border-b-0 max-lg:px-3 max-lg:py-4 max-lg:text-center max-lg:[&+&]:border-l',
-                    'before:absolute before:top-0 before:bottom-0 before:left-0 before:w-1 before:origin-top before:bg-brand-red before:transition-transform before:duration-300 max-lg:before:top-auto max-lg:before:right-0 max-lg:before:h-[3px] max-lg:before:w-auto max-lg:before:origin-left',
-                    on ? 'bg-brand-navy before:scale-100' : 'bg-surface-raised before:scale-0 hover:bg-surface-alt',
+                    'rounded-sm border px-5 py-2.5 font-display text-[15px] leading-none font-extrabold whitespace-nowrap italic no-underline transition-colors duration-200 max-sm:px-3.5 max-sm:text-[13.5px]',
+                    on ? 'border-brand-navy bg-brand-navy text-white' : 'bg-surface-raised text-heading hover:border-brand-navy',
                   )}
                 >
-                  {/* Just the name (the "BESS offerings" / "Power Converter offerings" line under it is off, 4 Nov 2026) */}
-                  {/* One line each ("Data Centers" wrapped onto two, 20 Nov 2026); phones keep wrapping in their narrow tabs */}
-                  <b className={cn('font-display text-[clamp(1.4rem,2.1vw,1.85rem)] leading-none font-extrabold whitespace-nowrap italic max-sm:text-[1rem] max-sm:whitespace-normal', on ? 'text-white' : 'text-heading')}>{r.name}</b>
+                  {r.name}
                 </Link>
               );
             })}
           </div>
-          <RangePanel range={range} cards={cards} Heading={slug ? 'h1' : 'h2'} />
+          <div className="mt-[clamp(28px,4vw,48px)]">
+          <RangePanel range={range} Heading={slug ? 'h1' : 'h2'} />
+          </div>
         </Wrap>
       </section>
 
-      {/* Built for C&I: a band from edge to edge of the screen, the industries gliding across it */}
-      {range.built && (
-        <section key={`built-${range.id}`} aria-labelledby="built-title" className="overflow-hidden border-y bg-surface-alt py-[clamp(40px,5vw,60px)]">
+      {/* Built for: a band from edge to edge of the screen. C&I: its industries gliding across it; EV: its makers */}
+      {(range.built || range.makers) && (
+        <section key={`built-${range.id}`} aria-labelledby="built-title" className={cn('overflow-hidden py-[clamp(40px,5vw,60px)]', range.built ? 'border-y bg-surface-alt' : 'bg-surface pt-0')}>
           <Wrap>
-            <h2 id="built-title" className="m-0 text-center text-[clamp(1.6rem,3vw,2.1rem)] leading-tight text-heading italic">BUILT FOR {range.name}</h2>
+            <h2 id="built-title" className="m-0 text-center text-[clamp(1.6rem,3vw,2.1rem)] leading-tight text-heading uppercase italic">{range.makers ? range.makers.title : `Built for ${range.name}`}</h2>
             <Rail short className="mx-auto mt-3" />
+            {range.makers && <MakersRow items={range.makers.items} />}
           </Wrap>
-          <BuiltRow built={range.built} />
+          {range.built && <BuiltRow built={range.built} />}
+        </section>
+      )}
+
+      {/* The closing band: the line, a short note and the range's button on navy */}
+      {range.band && (
+        <section className={cn('bg-surface pb-[clamp(48px,6vw,80px)]', range.built ? 'pt-[clamp(40px,5vw,64px)]' : 'pt-0')}>
+          <Wrap>
+            <div data-theme="dark" className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5 bg-brand-navy-deep px-[clamp(20px,3.5vw,44px)] py-[clamp(26px,3.5vw,38px)] text-white">
+              <div>
+                <h2 className="m-0 font-display text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-extrabold italic">{range.band.title}</h2>
+                <p className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80">{range.band.text}</p>
+              </div>
+              <Button to={range.band.button.to} variant="primary" arrow className="shrink-0 max-sm:w-full">{range.band.button.label}</Button>
+            </div>
+          </Wrap>
         </section>
       )}
 
