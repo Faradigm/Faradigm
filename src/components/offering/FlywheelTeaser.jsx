@@ -111,7 +111,7 @@ export default function FlywheelTeaser() {
   return (
     <section id="offering-list" aria-labelledby="fw-title" className="bg-surface py-[clamp(48px,6vw,88px)]">
       {/* The words, then the photo right beside them (at most 440 px, its own size), lined up with the page's left edge */}
-      <WideWrap className="grid grid-cols-[minmax(0,760px)_minmax(0,440px)] items-center gap-[clamp(32px,5vw,96px)] max-lg:grid-cols-1">
+      <WideWrap className="grid grid-cols-[minmax(0,760px)_minmax(0,440px)] items-stretch gap-[clamp(32px,5vw,96px)] max-lg:grid-cols-1">
         <div>
           <span className="font-mono text-[11.5px] tracking-[.16em] text-[#0077B0] uppercase">Flywheel · Coming soon</span>
           <h2 id="fw-title" className={cn(titleClass, 'mt-2 text-[clamp(2rem,4vw,3.4rem)] leading-[1.02]')}>Something big is spinning up.</h2>
@@ -147,8 +147,9 @@ export default function FlywheelTeaser() {
           </div>
         </div>
 
-        {/* The photo is 400 px square, so it is shown at most 440 px wide (any larger and it blurs) */}
-        <figure className="m-0 w-full max-w-[440px]">
+        {/* The photo is 400 px square, so it is shown at most 440 px wide (any larger and it blurs). 23 Nov 2026: on wide
+            screens it runs the text column's full height, so photo and text start and end on the same lines */}
+        <figure className="m-0 w-full max-w-[440px] lg:h-full">
           <img
             src="/range/flywheel.webp"
             alt="An OXTO Energy flywheel unit, a large blue drum, on the workshop floor"
@@ -156,7 +157,7 @@ export default function FlywheelTeaser() {
             height="400"
             loading="lazy"
             decoding="async"
-            className="block aspect-square w-full rounded-md object-cover shadow-[0_18px_36px_-22px_rgba(6,4,72,.45)]"
+            className="block aspect-square w-full rounded-md object-cover lg:aspect-auto lg:h-full shadow-[0_18px_36px_-22px_rgba(6,4,72,.45)]"
           />
         </figure>
       </WideWrap>

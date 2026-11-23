@@ -44,7 +44,7 @@ export default function Footer() {
       <WideWrap>
         <div className="grid grid-cols-[1.05fr_.7fr_.9fr_.75fr_2.5fr] gap-x-8 gap-y-10 lg:pr-14 max-lg:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
           {/* Stacked and centred: the logo, "100 % subsidiary of" under it, then the Aartech logo (opens the Aartech website) */}
-          <div className="flex flex-col items-center self-start text-center max-lg:col-span-3 max-sm:col-span-2">
+          <div className="flex flex-col items-start self-start text-left max-lg:col-span-3 max-sm:col-span-2">
             <Logo plate className="inline-flex" />
             <p className="mt-4 mb-2 font-mono text-[11px] font-medium tracking-[.14em] uppercase">100 % subsidiary of</p>
             {/* Aartech Solonics' own reversed logo (white and red, with SOLONICS), made for dark backgrounds */}

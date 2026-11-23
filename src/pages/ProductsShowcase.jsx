@@ -143,10 +143,21 @@ function Card({ c, saved, onSave, list, hl, from }) {
   );
 }
 
+// 23 Nov 2026: in the grid the custom card widens to fill the rest of its row (n = product cards before it). The class
+// names are written out whole so Tailwind finds them: SPAN[cols][span]
+const SPAN = {
+  2: ['', '', 'sm:col-span-2'],
+  3: ['', '', 'md:col-span-2', 'md:col-span-3'],
+  4: ['', '', 'xl:col-span-2', 'xl:col-span-3', 'xl:col-span-4'],
+  6: ['', '', 'min-[1700px]:col-span-2', 'min-[1700px]:col-span-3', 'min-[1700px]:col-span-4', 'min-[1700px]:col-span-5', 'min-[1700px]:col-span-6'],
+};
+const RESET = { 3: 'md:col-span-1', 4: 'xl:col-span-1', 6: 'min-[1700px]:col-span-1' };
+const fillRow = (n) => [2, 3, 4, 6].map((c) => SPAN[c][c - (n % c)] || RESET[c] || '').join(' ');
+
 /** The last cell of every page: a custom configuration, so each page ends on "Request a Custom Quote". */
-function CustomCard({ list, tab }) {
+function CustomCard({ list, tab, n = 0 }) {
   return (
-    <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
+    <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', !list && fillRow(n), list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
       <div>
         <span className="font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</span>
         <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Have a unique requirement? Let’s customize it for you.</h3>
@@ -394,12 +405,12 @@ function Catalogue() {
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn('font-mono text-[11px] tracking-[.14em]', on ? 'text-[#0077B0]' : 'text-[#5CC4F4]')}>0{i + 1}</span>
-                    <span lang="en" className="mt-1 font-display text-[clamp(1.1rem,6.5cqw,2.2rem)] leading-[1.02] max-sm:text-[clamp(1.25rem,7.5cqw,2.2rem)] font-extrabold [overflow-wrap:break-word] hyphens-auto italic">{t.name}</span>
+                    <span lang="en" className="mt-1 font-display text-[clamp(.95rem,5.6cqw,2.2rem)] leading-[1.02] max-sm:text-[clamp(1.25rem,7.5cqw,2.2rem)] font-extrabold [overflow-wrap:normal] hyphens-none italic">{t.name}</span>
                     <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{t.soon ? 'Coming soon' : ((n) => `${n} ${n === 1 ? 'product' : 'products'}`)(cards.filter((c) => c.tab === t.id).length)} →</span>
                   </span>
                   <span className={cn('grid w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden max-sm:w-[clamp(90px,26vw,130px)] min-[1536px]:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
                     {/* The Flywheel photo is a scene, so it fills its box; the product photos sit whole on white */}
-                    {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className={cn('w-full', t.soon ? 'h-full max-h-[140px] object-cover' : t.id === 'evt' ? 'h-full max-h-[140px] object-cover' : 'max-h-[120px] object-contain p-2')} /> : null}
+                    {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className={cn('h-[110px] w-full object-contain', !t.soon && t.id !== 'evt' && 'p-2')} /> : null}
                   </span>
                 </button>
               );
@@ -471,7 +482,7 @@ function Catalogue() {
             {shown.length ? (
               <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-6')}>
                 {visible.map((c) => <Card key={c.key} c={c} list={view === 'list'} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />)}
-                <CustomCard list={view === 'list'} tab={tab} />
+                <CustomCard list={view === 'list'} tab={tab} n={visible.length} />
               </ul>
             ) : loading ? null : (
               <p className="mt-6 border border-dashed p-8 text-center! text-muted">No products match these filters. <button type="button" onClick={clear} className="cursor-pointer font-semibold text-link underline">Clear filters</button></p>
@@ -490,7 +501,8 @@ function Catalogue() {
       )}
 
       {/* Up close (20 Nov 2026, moved from the Industries page): BESS, the cabinet stage; Power Converters, the module cabinet */}
-      <RangeShowcase tab={tab} />
+      {/* 23 Nov 2026: BESS "Meet the cabinets" removed at the team's request; Power Converters keep theirs */}
+      {tab !== 'bess' && <RangeShowcase tab={tab} />}
 
       <ShortlistDrawer open={drawer} onClose={() => setDrawer(false)} cards={savedCards} onRemove={toggleSave} />
     </>

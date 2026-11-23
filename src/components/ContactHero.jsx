@@ -99,7 +99,7 @@ export default function ContactHero() {
   }, { scope: root });
 
   return (
-    <section ref={root} data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(48px,6vw,80px)] text-white max-sm:pt-[108px]">
+    <section ref={root} data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(28px,3.5vw,44px)] text-white max-sm:pt-[108px]">
       {/* A faint blueprint grid and a cyan glow on the right */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
       <div data-m="rails" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -128,11 +128,6 @@ export default function ContactHero() {
           </h1>
           <div data-m="copy"><Rail short /></div>
           <p data-m="copy" className="mt-5 mb-0 max-w-[720px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">{LEDE}</p>
-          {/* The office days, as a small badge */}
-          <span data-m="copy" className="mt-6 inline-flex items-center gap-2.5 border border-white/25 bg-white/5 px-3.5 py-2 font-mono text-xs tracking-[.12em] text-white/85 uppercase">
-            <i aria-hidden="true" className="size-2 rounded-full bg-[#1FB978]" />
-            Office open · Mon–Sat
-          </span>
         </div>
       </Wrap>
     </section>

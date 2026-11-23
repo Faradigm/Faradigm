@@ -250,7 +250,7 @@ export default function Contact({ headless = false, animated = false }) {
   const wide = useWide();
 
   return (
-    <Section id="contact" className="bg-surface-alt font-barlow text-ink">
+    <Section id="contact" className={cn('bg-surface-alt font-barlow text-ink', headless && 'pt-[clamp(24px,3vw,40px)]!')}>
       <Wrap>
         {/* One card: the navy details panel on the left, the form on the right (the Contact page animates it itself) */}
         <div ref={root} className="contents">
