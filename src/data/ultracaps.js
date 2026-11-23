@@ -184,6 +184,37 @@ export const UC_PRODUCTS = [
     ],
     related: ['kranking-24dg72', 'faradigm-340pp-40', 'faradigm-24pp-20'],
   },
+  // 23 Nov 2026: back on the tab, from the SkelMod_UC_102V_88F datasheet (SMA102V88FAF)
+  {
+    slug: 'skelmod-102v-88f',
+    model: 'SkelMod 102V 88F Ultracapacitor Module',
+    type: 'Module', application: 'Rack-mount energy storage', badge: 'Rack Module', ip: 'IP20',
+    voltage: '102 V DC', volts: 102, energyKJ: 458,
+    line: '88 F · 127.1 Wh · 419.5 kW · 19 inch rack',
+    sub: '102 V DC · 88 F · integrated Ultracapacitor Management System',
+    photo: 'skelmod-102v-88f',
+    figures: [['Nominal voltage', '102 V DC'], ['Capacitance', '88 F'], ['Stored energy', '127.1 Wh'], ['Nominal power', '419.5 kW'], ['ESR (DC 10 ms)', '6.2 mΩ'], ['Cycle life', '1,000,000 cycles']],
+    description: 'A 102 V DC, 88 F ultracapacitor module with ultra-low ESR and a lifetime of 1 million duty cycles. Its integrated Ultracapacitor Management System balances all 36 cells, it communicates over CAN bus, and it fits a 19 inch rack system.',
+    featuresTitle: 'High power, in a 19 inch rack.',
+    features: [
+      { icon: 'bolt', title: 'Ultra-low ESR', text: '6.2 mΩ at DC 10 ms, for 419.5 kW nominal power and a peak current of 2689 A for 1 s.' },
+      { icon: 'module', title: 'Integrated management', text: 'Controlled resistive balancing, individual cell voltage monitoring and 6 NTC temperature sensors.' },
+      { icon: 'plug', title: 'CAN bus communication', text: 'CAN bus 2.0B interface on D-sub DE-9 signal connectors, with front-mounted connectors.' },
+      { icon: 'shield', title: 'Long lifetime', text: '1 million cycles between 102 V and 56 V, and a 10-year shelf life uncharged.' },
+    ],
+    stats: [['88 F', 'rated capacitance'], ['127.1 Wh', 'maximum stored energy'], ['419.5 kW', 'nominal power'], ['1,000,000', 'duty cycles']],
+    specs: [
+      ['Electrical', [['Model Number', 'SMA102V88FAF'], ['Nominal Voltage', '102 V'], ['Absolute Maximum Voltage', '108 V'], ['Rated Capacitance', '88 F'], ['Rated DC 10 ms ESR', '6.2 mΩ'], ['Rated DC 1 s ESR', '7.6 mΩ'], ['Specific Energy', '4.8 Wh/kg'], ['Energy Density', '4.3 Wh/L'], ['Maximum Series Voltage', '1500 V DC'], ['Rated Maximum Peak Current (1 s)', '2689 A'], ['Typical Short Circuit Current', '21.25 kA'], ['Maximum Stored Energy', '127.1 Wh'], ['Cells in Total', '36'], ['Cell Type', 'SCA3200']]],
+      ['Rated nominal power (DC 10 ms ESR)', [['Power', '419.5 kW'], ['Specific Power', '15.8 kW/kg'], ['Power Density', '14.2 kW/L']]],
+      ['Rated practical power (DC 1 s ESR)', [['Power', '342.2 kW'], ['Specific Power', '12.9 kW/kg'], ['Power Density', '11.6 kW/L']]],
+      ['Life', [['Life at 102 V and Maximum Operating Temperature', '1500 hours'], ['Shelf Life at RT, Uncharged', '10 years'], ['Projected Cycle Life at RT (102 V to 56 V)', '1,000,000 cycles']]],
+      ['Ultracapacitor management system', [['Nominal Auxiliary Supply Voltage', '24 V'], ['Auxiliary Supply Voltage Range', '16–33 V'], ['Constant Current Consumption at 24 V DC', '0.07 A'], ['Cell Balancing Method', 'Controlled resistive balancing'], ['Temperature Monitor', '6 NTC sensors'], ['Voltage Monitor', 'Individual cell'], ['Communication Interface', 'CAN bus 2.0B']]],
+      ['Connectors', [['Power Connector', 'Ø 13.5 mm through hole'], ['Signal Connectors', 'D-sub DE-9 male / D-sub DE-9 female'], ['Connector Location', 'Front']]],
+      ['Thermal & physical', [['Thermal Resistance (Rth)', '0.065 °C/W'], ['Thermal Capacitance (Cth)', '25 kJ/°C'], ['Maximum Continuous Current (ΔT 15 °C)', '172 A'], ['Maximum Continuous Current (ΔT 30 °C)', '245 A'], ['Maximum Continuous Current (ΔT 40 °C)', '281 A'], ['Typical Mass', '26.5 kg'], ['Typical Volume', '29.6 L']]],
+      ['Standards & environment', [['Ingress Protection', 'IEC 60529, IP20'], ['Isolation Protection', 'IEC 62477-1, OVC2, PD2'], ['EMC Immunity', 'IEC 61000-6-2'], ['EMC Emissions', 'IEC 61000-6-3'], ['Operating Temperature', '-20°C to +60°C'], ['Storage Temperature', '-40°C to +50°C']]],
+    ],
+    related: ['faradigm-340pp-40', 'faradigm-100pp-75', 'kranking-24dg72'],
+  },
 ];
 
 export const ucBySlug = (slug) => UC_PRODUCTS.find((p) => p.slug === slug);
