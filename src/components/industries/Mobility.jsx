@@ -29,8 +29,8 @@ export default function Mobility({ mob }) {
         ))}
       </dl>
 
-      <section aria-labelledby="mob-needs" className={cn(part, 'grid grid-cols-[minmax(0,400px)_minmax(0,1fr)] items-start gap-[clamp(24px,3vw,48px)] max-lg:grid-cols-1')}>
-        <Photo p={needs.photo} className="max-lg:order-last max-lg:justify-self-center" />
+      <section aria-labelledby="mob-needs" className={cn(part, 'grid grid-cols-[minmax(0,400px)_minmax(0,1fr)] items-stretch gap-[clamp(24px,3vw,48px)] max-lg:grid-cols-1')}>
+        <Photo p={needs.photo} className="max-lg:order-last max-lg:justify-self-center lg:aspect-auto lg:h-full" />
         <div>
           <h2 id="mob-needs" className={h2}>{needs.title}</h2>
           <ul className="mt-5 mb-0 grid list-none grid-cols-2 gap-4 p-0 max-sm:grid-cols-1">
@@ -39,7 +39,7 @@ export default function Mobility({ mob }) {
         </div>
       </section>
 
-      <section aria-labelledby="mob-specs" className={cn(part, bleed, 'grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-[clamp(24px,3vw,48px)] max-lg:grid-cols-1')}>
+      <section aria-labelledby="mob-specs" className={cn(part, bleed, 'grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-stretch gap-[clamp(24px,3vw,48px)] max-lg:grid-cols-1')}>
         <div>
           <p className={eyebrow}>{specs.eyebrow}</p>
           <h2 id="mob-specs" className={cn(h2, 'mt-2.5')}>{specs.title}</h2>
@@ -61,17 +61,16 @@ export default function Mobility({ mob }) {
             </tbody>
           </table>
         </div>
-        <Photo p={specs.photo} className="justify-self-center" />
+        <Photo p={specs.photo} className="justify-self-center lg:aspect-auto lg:h-full" />
       </section>
 
-      <section aria-labelledby="mob-why" className={cn(part, 'grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-start gap-[clamp(24px,4vw,56px)] max-lg:grid-cols-1')}>
-        <div>
-          <h2 id="mob-why" className={h2}>{why.title}</h2>
-          <p className={cn(note, 'mt-2.5')}>{why.text}</p>
-        </div>
-        <ol className="m-0 list-none border-b p-0">
+      {/* 23 Nov 2026: the headline and its line, then the three points in one row under them */}
+      <section aria-labelledby="mob-why" className={part}>
+        <h2 id="mob-why" className={h2}>{why.title}</h2>
+        <p className={cn(note, 'mt-2.5')}>{why.text}</p>
+        <ol className="m-0 mt-6 grid list-none grid-cols-3 gap-x-[clamp(20px,3vw,40px)] gap-y-5 p-0 max-md:grid-cols-1">
           {why.points.map((pt, i) => (
-            <li key={pt.title} className="grid grid-cols-[56px_minmax(0,1fr)] items-baseline border-t py-4">
+            <li key={pt.title} className="grid grid-cols-[48px_minmax(0,1fr)] items-baseline border-t-2 border-brand-cyan pt-4">
               <span aria-hidden="true" className="font-display text-[clamp(1.3rem,2vw,1.6rem)] leading-none font-extrabold text-brand-cyan italic">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <h3 className={h3item}>{pt.title}</h3>

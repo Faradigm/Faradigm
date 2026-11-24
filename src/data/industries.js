@@ -29,14 +29,14 @@ export const INDUSTRY_RANGES = [
       headline: 'Take control of what you pay for power, and what happens when it fails.',
       text: 'One integrated storage system for factories, warehouses, hospitals, campuses and commercial buildings. Surprise power bills. Sudden outages. Both end here.',
       primary: { label: 'Get a savings estimate', to: `/contact?product=${encodeURIComponent('C&I savings estimate')}` },
-      secondary: { label: 'Talk to an energy expert', to: '/contact' },
+      secondary: { label: 'Talk to a DC Specialist', to: '/contact' },
       photo: { src: '/home/ci-hero-1.webp', srcSet: '/home/ci-hero-1-960.webp 960w, /home/ci-hero-1.webp 1536w', w: 1536, h: 1024, alt: 'A factory office and warehouse with delivery trucks at dusk' },
-      // Under the photo, in the same block (21 Nov 2026; was beside the "Surprise power bills" headline)
-      caption: 'FaraDigm’s integrated energy storage turns your power problems into your advantage.',
     },
     // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points; icon: components/industries/LineIcon.jsx
     features: {
       title: 'Surprise power bills. Sudden outages. Both end here.',
+      // Under the headline, above the boxes (23 Nov 2026; was under the opening photo)
+      text: 'FaraDigm’s integrated energy storage turns your power problems into your advantage.',
       items: [
         { icon: 'leaf', title: 'Store low-cost / green energy', text: 'Charge your battery when solar is abundant or grid power is cheapest, then use it during peak-tariff hours. Time-of-Use metering finally works in your favour.' },
         { icon: 'peak', title: 'Shave demand peaks', text: 'Flatten demand spikes and cut maximum demand charges. Your fixed energy costs come down, and your monthly bill becomes something you can plan around instead of dread.' },
@@ -251,8 +251,8 @@ export const INDUSTRY_RANGES = [
     // The Home hero's photo while Mobility is highlighted (20 Nov 2026; the 400 px workshop photo, a stand-in until the
     // team sends the full-size background)
     hero: [
-      { src: '/industries/mobility-flywheel-workshop.webp', w: 400, h: 400, fit: 'framed', alt: 'An OXTO Energy flywheel unit in the workshop' },
-    ],
+  { src: '/home/mobility-hero.webp', srcSet: '/home/mobility-hero-960.webp 960w, /home/mobility-hero.webp 1200w', w: 1200, h: 675, focus: '71% 50%', alt: 'A large blue OXTO Energy flywheel on a steel stand in a workshop' },
+],
     products: [],
     // The new Mobility wireframe (21 Nov 2026): the opening with the outdoor photo, four figures, the value boxes beside
     // the team photo, the specification table beside the workshop photo, "Why OXTO Flywheel" and the closing band

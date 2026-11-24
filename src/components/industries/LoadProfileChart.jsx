@@ -25,14 +25,14 @@ const AREA = `${line((v) => Math.max(v, PEAK_LO))}L${X1} ${py(PEAK_LO)}L${X0} ${
 
 const ORANGE = '#F5A26B', CYAN = '#3CC4F5';
 
-export default function LoadProfileChart({ label }) {
+export default function LoadProfileChart({ label, fill = false }) {
   return (
-    <div className="rounded-md bg-brand-navy-deep p-[clamp(14px,2vw,22px)] text-white shadow-[0_18px_36px_-22px_rgba(6,4,72,.45)]">
+    <div className={`${fill ? 'lg:flex lg:h-full lg:flex-col ' : ''}rounded-md bg-brand-navy-deep p-[clamp(14px,2vw,22px)] text-white shadow-[0_18px_36px_-22px_rgba(6,4,72,.45)]`}>
       <div className="flex items-baseline justify-between gap-3 font-mono text-[12px] tracking-[.06em] text-white/75 max-sm:text-[10.5px] max-sm:tracking-normal">
         <span>Illustrative load profile</span>
         <span>One billing peak</span>
       </div>
-      <svg viewBox="0 0 520 248" role="img" aria-label={label} className="mt-2 block h-auto w-full" style={{ fontFamily: 'var(--font-mono, ui-monospace, monospace)' }}>
+      <svg viewBox="0 0 520 248" role="img" aria-label={label} className={`mt-2 block h-auto w-full${fill ? ' lg:min-h-0 lg:flex-1' : ''}`} style={{ fontFamily: 'var(--font-mono, ui-monospace, monospace)' }}>
         <text x={X0 - 2} y={TOP - 14} fontSize="10.5" fill="rgba(255,255,255,.6)">Power draw</text>
         <line x1={X0} y1={TOP - 6} x2={X0} y2={BASE} stroke="rgba(255,255,255,.18)" />
         <line x1={X0} y1={BASE} x2={X1} y2={BASE} stroke="rgba(255,255,255,.18)" />

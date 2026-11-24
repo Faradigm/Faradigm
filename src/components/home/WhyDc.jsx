@@ -30,15 +30,15 @@ export default function WhyDc() {
         </Reveal>
 
         <div className="mt-[clamp(28px,3.5vw,44px)] grid grid-cols-2 gap-[clamp(28px,4vw,64px)] max-md:grid-cols-1">
-          <Reveal className="even-lines border-l-[3px] border-brand-cyan pl-[clamp(16px,2vw,24px)]">
+                    <Reveal className="even-lines flex flex-col border-l-[3px] border-brand-red pl-[clamp(16px,2vw,24px)] md:pr-[clamp(32px,8vw,120px)]">
             {HISTORY.map((t) => <p key={t.slice(0, 24)} className={para}>{t}</p>)}
-            <p className={strong}>AC won because of one device, not because DC was wrong.</p>
+            <p className={`${strong} md:mt-auto md:pt-4`}>AC won because of one device, not because DC was wrong.</p>
           </Reveal>
-          <Reveal className="even-lines border-l-[3px] border-brand-red pl-[clamp(16px,2vw,24px)]">
+          <Reveal className="even-lines flex flex-col border-l-[3px] border-brand-cyan pl-[clamp(16px,2vw,24px)]">
             <h3 className={subhead}>Why we chose DC</h3>
             <p className="m-0 mt-1.5 font-mono text-[12px] tracking-[.14em] text-brand-cyan uppercase">The old reason for AC is gone.</p>
             {CHOSE.map((t) => <p key={t.slice(0, 24)} className={`${para} mt-3`}>{t}</p>)}
-            <p className={strong}>So Faradigm went all in on one domain, DC, and became its specialist.</p>
+            <p className={`${strong} md:mt-auto md:pt-4`}>So Faradigm went all in on one domain, DC, and became its specialist.</p>
           </Reveal>
         </div>
 

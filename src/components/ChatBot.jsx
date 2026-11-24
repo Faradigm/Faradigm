@@ -30,6 +30,16 @@ export default function ChatBot() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // The walking CEO (components/Mascot.jsx) opens the chat with a 'faradigm:open-chat' event, and hides while it is open
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener('faradigm:open-chat', onOpen);
+    return () => window.removeEventListener('faradigm:open-chat', onOpen);
+  }, []);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('faradigm:chat-state', { detail: { open } }));
+  }, [open]);
+
   const close = () => {
     setOpen(false);
     button.current?.focus();

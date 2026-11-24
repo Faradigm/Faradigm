@@ -32,17 +32,17 @@ const whatsappLink = (v) =>
 
 // Plain bordered fields; focus turns the border cyan with a soft ring
 const inputClass =
-  'w-full rounded-md border bg-surface-raised px-4 py-3.5 text-base text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-muted/70 focus:border-brand-cyan focus:shadow-[0_0_0_4px_rgba(0,152,222,.12)] focus:outline-none';
+  'w-full rounded-md border bg-surface-raised px-4 py-3 text-base text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-muted/70 focus:border-brand-cyan focus:shadow-[0_0_0_4px_rgba(0,152,222,.12)] focus:outline-none';
 
-function Field({ name, label, type = 'text', placeholder, autoComplete, textarea, optional = false, value, invalid, error, onChange, counter, animated }) {
+function Field({ name, label, type = 'text', placeholder, autoComplete, textarea, optional = false, value, invalid, error, onChange, counter, animated, grow = false }) {
   const Control = textarea ? 'textarea' : 'input';
   return (
-    <div data-m="field" className="mb-5">
-      <label htmlFor={name} className="mb-2 flex items-baseline justify-between text-sm font-semibold text-heading">
+    <div data-m="field" className={cn('mb-4', grow && 'flex flex-1 flex-col')}>
+      <label htmlFor={name} className="mb-1.5 flex items-baseline justify-between text-sm font-semibold text-heading">
         {label ?? rules[name].label}
         {counter}
       </label>
-      <div className="relative">
+      <div className={cn('relative', grow && 'flex-1')}>
       <Control
         id={name}
         name={name}
@@ -55,7 +55,7 @@ function Field({ name, label, type = 'text', placeholder, autoComplete, textarea
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? `${name}-err` : undefined}
         onChange={onChange}
-        className={cn('peer', inputClass, invalid ? 'border-brand-red' : 'border-line', textarea && 'block min-h-[140px] resize-y')}
+        className={cn('peer', inputClass, invalid ? 'border-brand-red' : 'border-line', textarea && 'block min-h-[120px] resize-y', grow && 'h-full')}
       />
       {/* Contact page: a line of current runs along the bottom of the field while it has focus */}
       {animated && <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 bottom-0 h-0.5 origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,var(--color-brand-cyan),#5CC4F4)] transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] peer-focus:scale-x-100" />}
@@ -90,12 +90,12 @@ function DirectLines({ headless, animated }) {
     { id: 'address', key: 'registered', icon: 'address', label: 'Registered Address', text: aartech.office, href: site.registeredMapsHref, external: true },
   ];
   return (
-    <aside data-theme="dark" className="flex flex-col bg-brand-navy p-[clamp(28px,4vw,48px)] text-white">
+    <aside data-theme="dark" className="flex flex-col bg-brand-navy p-[clamp(22px,2.6vw,32px)] text-white">
       <span data-m="scr" className="text-[13px] font-semibold tracking-[.14em] text-[#5CC4F4] uppercase">{headless ? 'Contact details' : 'Contact us'}</span>
       {!headless && (
-        <h2 className="mt-3 mb-3.5 font-barlow text-[clamp(2rem,3.4vw,2.8rem)] leading-[1.08] font-bold text-white">Let’s talk about your requirement.</h2>
+        <h2 className="mt-2 mb-2.5 font-barlow text-[clamp(2rem,3.4vw,2.8rem)] leading-[1.08] font-bold text-white">Let’s talk about your requirement.</h2>
       )}
-      <p data-m="lede" className={cn('mb-8 leading-[1.6] text-white/70', headless && 'mt-3')}>Storage devices, applications and power converters, engineered in Narmadapuram.</p>
+      <p data-m="lede" className={cn('mb-5 leading-[1.6] text-white/70', headless && 'mt-3')}>Storage devices, applications and power converters, engineered in Narmadapuram.</p>
       <ul className="m-0 list-none p-0">
         {lines.map((l) => (
           <li key={l.key} data-m="line" className="border-t border-white/12">
@@ -103,7 +103,7 @@ function DirectLines({ headless, animated }) {
               id={l.id}
               href={l.href}
               {...(l.external && { target: '_blank', rel: 'noopener' })}
-              className="group relative flex items-start gap-3.5 py-4 text-white no-underline"
+              className="group relative flex items-start gap-3.5 py-3 text-white no-underline"
             >
               {/* Contact page: a cyan line sweeps along the top of the row on hover */}
               {animated && <i aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-[#5CC4F4] transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-x-100" />}
@@ -254,7 +254,7 @@ export default function Contact({ headless = false, animated = false }) {
       <Wrap>
         {/* One card: the navy details panel on the left, the form on the right (the Contact page animates it itself) */}
         <div ref={root} className="contents">
-        <Card data-m="card" className={cn('mx-auto grid grid-cols-[.8fr_1.2fr]', wide ? 'max-w-[1440px]' : 'max-w-[1120px]', 'overflow-hidden rounded-[10px] bg-surface-raised shadow-[0_24px_60px_-30px_rgba(6,4,72,.3)] max-md:grid-cols-1 *:min-w-0')}>
+        <Card data-m="card" className={cn('mx-auto grid grid-cols-[.8fr_1.2fr]', 'max-w-[1040px]', 'overflow-hidden rounded-[10px] bg-surface-raised shadow-[0_24px_60px_-30px_rgba(6,4,72,.3)] max-md:grid-cols-1 *:min-w-0')}>
           <DirectLines headless={headless} animated={animated} />
 
           {/* toolname/tooldescription: declarative WebMCP, so a browser AI agent can fill this in for the visitor (who sends it) */}
@@ -265,7 +265,7 @@ export default function Contact({ headless = false, animated = false }) {
             tooldescription="Send an enquiry to the Faradigm team: full name, organisation, email (for the reply) and the requirement. Only with the visitor's own details and their go-ahead."
             className="p-[clamp(28px,4vw,48px)]"
           >
-            <h2 className="mt-0 mb-6 font-barlow text-[1.4rem] font-semibold text-heading not-italic">Send us your enquiry</h2>
+            <h2 className="mt-0 mb-4 font-barlow text-[1.4rem] font-semibold text-heading not-italic">Send us your enquiry</h2>
 
             <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
               <Field animated={animated} name="name" placeholder="Your full name" autoComplete="name" value={values.name} invalid={!!errors.name} error={errors.name} onChange={onChange} />
@@ -276,6 +276,7 @@ export default function Contact({ headless = false, animated = false }) {
 
             <Field
               animated={animated}
+              grow
               name="message"
               label="Your requirement"
               textarea
@@ -309,7 +310,7 @@ export default function Contact({ headless = false, animated = false }) {
               role="status"
               aria-live="polite"
               className={cn(
-                'mt-[18px] rounded-md border-l-4 px-4 py-3.5 text-[14.5px]',
+                'mt-3 rounded-md border-l-4 px-4 py-3.5 text-[14.5px]',
                 status ? (status.kind === 'ok' ? 'block border-[#1FB978] bg-[#E3F7EE] text-[#14143a]' : 'block border-brand-red bg-red-100 text-[#14143a]') : 'hidden',
               )}
             >

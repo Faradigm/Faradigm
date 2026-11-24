@@ -108,10 +108,10 @@ function BuiltRow({ built }) {
   return (
     // tabIndex: with reduced motion this row scrolls sideways, so keyboard users can reach it (and focus pauses the glide)
     <div tabIndex={0} role="region" aria-label="Industries it is built for" className="group/row relative mt-9 overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)] motion-reduce:overflow-x-auto max-sm:[mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
-      <ul aria-label="Industries" className="m-0 flex w-max list-none p-0 motion-safe:animate-[ind-marquee_34s_linear_infinite] group-hover/row:[animation-play-state:paused] group-focus-within/row:[animation-play-state:paused]">
-        {built.map(([id, name]) => <Industry key={id} id={id} name={name} />)}
-        {/* The second copy is only there for the loop: hidden from screen readers, and absent when motion is reduced */}
-        {built.map(([id, name]) => <Industry key={`${id}-2`} id={id} name={name} hidden />)}
+      <ul aria-label="Industries" className="m-0 flex w-max list-none p-0 motion-safe:animate-[ind-marquee_100s_linear_infinite] group-hover/row:[animation-play-state:paused] group-focus-within/row:[animation-play-state:paused]">
+        {/* 23 Nov 2026: each half holds the list three times, so a half is always wider than the screen and the line never
+            runs out (the glide moves one half). Only the first set is read out; the rest are there for the loop */}
+        {[0, 1, 2, 3, 4, 5].flatMap((k) => built.map(([id, name]) => <Industry key={`${id}-${k}`} id={id} name={name} hidden={k > 0} />))}
       </ul>
     </div>
   );

@@ -12,21 +12,26 @@ export const h3item = 'm-0 text-[1.0625rem] leading-snug font-semibold text-head
 export const small = 'even-box mt-1.5 mb-0 text-[15px] leading-relaxed text-muted';
 export const note = 'even-lines m-0 text-[15px] leading-relaxed text-muted';
 /** The space between two parts of a range. */
-export const part = 'mt-[clamp(48px,6vw,80px)]';
+export const part = 'mt-[clamp(32px,4vw,52px)]'; // 23 Nov 2026: tighter (was 48–80 px)
 /** A grey band that runs to both edges of the screen while its content stays in the page column. */
-export const bleed = 'bg-surface-alt py-[clamp(36px,4.5vw,56px)] shadow-[0_0_0_100vmax_var(--color-surface-alt)] [clip-path:inset(0_-100vmax)]';
+export const bleed = 'bg-surface-alt py-[clamp(28px,3vw,40px)] shadow-[0_0_0_100vmax_var(--color-surface-alt)] [clip-path:inset(0_-100vmax)]';
 
-/** The opening: small line, headline, text and two buttons on the left; the photo or chart on the right. */
+/**
+ * The opening: small line, headline, text and two buttons on the left; the photo or chart on the right.
+ * 23 Nov 2026: on wide screens the picture takes the text's height exactly (it is laid over its cell, so the text sets
+ * the row), so picture and text start and end on the same lines. On tablets and phones it sits below at its own shape.
+ */
 export function Opening({ open, Heading = 'h2' }) {
   const p = open.photo;
+  const fill = 'lg:absolute lg:inset-0';
   let media;
   if (open.chart) {
-    media = <figure className="m-0"><LoadProfileChart label={open.chart} /></figure>;
+    media = <figure className={cn('m-0', fill)}><LoadProfileChart label={open.chart} fill /></figure>;
   } else if (p.product) {
-    // A product photo: whole, on a light panel
+    // A product photo: whole, on a light panel trimmed close to the product
     media = (
-      <div className="grid aspect-[4/3] place-items-center rounded-md border bg-white p-[clamp(20px,4vw,48px)]">
-        <img src={p.src} alt={p.alt} width={p.w} height={p.h} fetchPriority="high" decoding="async" className="block h-auto w-full object-contain" />
+      <div className={cn('grid aspect-[16/9] place-items-center rounded-md border bg-white p-3 lg:aspect-auto', fill)}>
+        <img src={p.src} alt={p.alt} width={p.w} height={p.h} fetchPriority="high" decoding="async" className="block size-full scale-[1.12] object-contain" />
       </div>
     );
   } else {
@@ -40,13 +45,14 @@ export function Opening({ open, Heading = 'h2' }) {
         height={p.h}
         fetchPriority="high"
         decoding="async"
-        // A small photo (400 px) is never shown wider than it is, so it stays sharp
-        className={cn('block w-full rounded-md object-cover shadow-[0_18px_36px_-22px_rgba(6,4,72,.45)]', p.small ? 'aspect-square max-w-[400px] justify-self-center' : 'aspect-[4/3]')}
+        // A small photo (400 px) is never shown wider than it is, so it stays sharp: on wide screens a square as tall
+        // as the text, at the right edge
+        className={cn('block rounded-md object-cover shadow-[0_18px_36px_-22px_rgba(6,4,72,.45)]', p.small ? 'aspect-square w-full max-w-[400px] justify-self-center lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-auto' : cn('aspect-[4/3] w-full lg:aspect-auto lg:h-full', fill))}
       />
     );
   }
   return (
-    <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-[clamp(28px,4vw,56px)] max-lg:grid-cols-1">
+    <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(28px,4vw,56px)] max-lg:grid-cols-1">
       <div>
         <p className={eyebrow}>{open.eyebrow}</p>
         <Heading className="mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic">{open.headline}</Heading>
@@ -56,26 +62,17 @@ export function Opening({ open, Heading = 'h2' }) {
           <Button to={open.secondary.to} variant="secondary" className="max-sm:w-full">{open.secondary.label}</Button>
         </div>
       </div>
-      {/* A short line under the picture, in the same block, when the range has one (C&I) */}
-      {open.caption ? (
-        <figure className="m-0 min-w-0">
-          {media}
-          <figcaption className="mt-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-relaxed text-muted">{open.caption}</figcaption>
-        </figure>
-      ) : media}
+      <div className="relative grid min-w-0">{media}</div>
     </div>
   );
 }
 
-/** A headline with a short note on the right, then the value boxes: four across (two on tablets, one on phones). */
+/** A headline, its short note under it (23 Nov 2026; was on the right), then the value boxes: four across (two on tablets, one on phones). */
 export function Features({ f, id }) {
   return (
     <section aria-labelledby={id} className={part}>
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-        <h2 id={id} className={cn(h2, 'max-w-[860px]')}>{f.title}</h2>
-        {/* One line on wide screens (21 Nov 2026; it wrapped in a 380 px column); it moves under the headline when they don't fit side by side */}
-        {f.text && <p className={cn(note, 'xl:whitespace-nowrap')}>{f.text}</p>}
-      </div>
+      <h2 id={id} className={cn(h2, 'max-w-[860px]')}>{f.title}</h2>
+      {f.text && <p className={cn(note, 'mt-2.5')}>{f.text}</p>}
       <ul className="mt-7 mb-0 grid list-none grid-cols-4 gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
         {f.items.map((pt) => <ValueBox key={pt.title} pt={pt} />)}
       </ul>

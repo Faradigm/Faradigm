@@ -9,6 +9,8 @@ import SmoothScroll from './components/SmoothScroll.jsx';
 import Intro from './components/Intro.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
 import ChatBot from './components/ChatBot.jsx';
+// The walking CEO character is switched off for now (21 Nov 2026); uncomment this and <Mascot /> below to bring him back
+// import Mascot from './components/Mascot.jsx';
 import Home from './pages/Home.jsx';
 import { ADMIN_BASE } from './lib/admin.js';
 import { AdminFrameSkel, PageSkeleton } from './components/ui/Skeleton.jsx';
@@ -100,6 +102,7 @@ function Layout() {
       <ScrollMeter />
       <ToTop />
       <ChatBot />
+      {/* <Mascot /> */}
       <Intro />
     </>
   );
