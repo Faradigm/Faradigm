@@ -8,7 +8,7 @@ import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes } from '../lib/moti
 import { introOut, onIntroOut } from '../lib/intro.js';
 import Reveal from './ui/Reveal.jsx';
 // OfficeMap (./Footer.jsx): import it again with the map below
-import { Section, Wrap, useWide } from './ui/Layout.jsx';
+import { Section, Wrap } from './ui/Layout.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const rules = {
@@ -246,8 +246,6 @@ export default function Contact({ headless = false, animated = false }) {
 
   const used = values.message.length;
   const Card = animated ? 'div' : Reveal;
-  // On a full-screen page the card grows with the column, still short enough to read across
-  const wide = useWide();
 
   return (
     <Section id="contact" className={cn('bg-surface-alt font-barlow text-ink', headless && 'pt-[clamp(24px,3vw,40px)]!')}>
@@ -263,7 +261,7 @@ export default function Contact({ headless = false, animated = false }) {
             onSubmit={onSubmit}
             toolname="send_enquiry"
             tooldescription="Send an enquiry to the Faradigm team: full name, organisation, email (for the reply) and the requirement. Only with the visitor's own details and their go-ahead."
-            className="p-[clamp(28px,4vw,48px)]"
+            className="flex flex-col p-[clamp(22px,2.6vw,32px)]"
           >
             <h2 className="mt-0 mb-4 font-barlow text-[1.4rem] font-semibold text-heading not-italic">Send us your enquiry</h2>
 

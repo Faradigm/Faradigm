@@ -3,8 +3,9 @@ import { optimize } from '../lib/catalog.js';
 import { cn, prefersReducedMotion } from '../lib/env.js';
 
 // Our DC Specialists (About, 20 Nov 2026, after the team's reference): tall rounded portrait cards, the photo filling
-// the card, a navy fade at its foot with the name and role over it. The bio is kept for screen readers and search
-// engines only.
+// the card, a navy fade at its foot with the name and role over it. The bio (25 Nov 2026, it was for screen readers
+// only): on a computer it opens under the role when the pointer is on the card (the row pauses then) or the card has
+// keyboard focus, the fade rising behind it; on touch screens, which have no hover, it is always shown.
 //
 // While every card fits the width they stand still, centred. Once they do not (more members, or a phone) the row
 // becomes an endless loop: it glides from right to left, pauses under the pointer, and can be dragged either way
@@ -15,7 +16,11 @@ const GAP = 24;
 
 function Card({ p, copy }) {
   return (
-    <li aria-hidden={copy || undefined} className="group/card relative aspect-[9/16] w-[clamp(230px,21vw,290px)] shrink-0 overflow-hidden rounded-[18px] bg-brand-navy-deep shadow-[0_24px_48px_-30px_rgba(3,2,47,.6)]">
+    <li
+      aria-hidden={copy || undefined}
+      // Focusable, so keyboard users can open the bio too (the loop's copies are not)
+      tabIndex={copy || !p.bio ? undefined : 0}
+      className="group/card relative outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 aspect-[9/16] w-[clamp(230px,21vw,290px)] shrink-0 overflow-hidden rounded-[18px] bg-brand-navy-deep shadow-[0_24px_48px_-30px_rgba(3,2,47,.6)]">
       <img
         src={optimize(p.image, 600)}
         alt={copy ? '' : p.name}
@@ -26,14 +31,28 @@ function Card({ p, copy }) {
         height="516"
         className="absolute inset-0 size-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:scale-[1.04]"
       />
-      {/* The navy fade the words sit on */}
-      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[52%] bg-[linear-gradient(0deg,rgba(3,2,47,.97)_10%,rgba(3,2,47,.72)_45%,rgba(3,2,47,0))]" />
+      {/* The navy fade the words sit on; it rises behind an open bio */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute inset-x-0 bottom-0 h-[52%] bg-[linear-gradient(0deg,rgba(3,2,47,.97)_10%,rgba(3,2,47,.72)_45%,rgba(3,2,47,0))] transition-[height] duration-500 ease-[cubic-bezier(.16,1,.3,1)]',
+          p.bio && 'group-hover/card:h-[84%] group-focus-visible/card:h-[84%] [@media(hover:none)]:h-[84%]',
+        )}
+      />
       <div className="absolute inset-x-0 bottom-0 px-6 pb-6">
         <span aria-hidden="true" className="mb-4 block h-0.5 w-9 bg-brand-cyan transition-[width] duration-500 group-hover/card:w-16" />
         <h3 className="m-0 font-display text-[1.2rem] leading-tight font-bold text-white not-italic">{p.name}</h3>
         {/* text-left!: the About page justifies its paragraphs, which spread a two-line role across the card */}
         <p className="mt-1.5 mb-0 font-mono text-[10.5px] leading-[1.5] tracking-[.14em] text-[#5CC4F4] uppercase text-left!">{p.role}</p>
-        {!copy && p.bio && <p className="sr-only">{p.bio}</p>}
+        {p.bio && (
+          // Closed (no height) until hover or focus on a computer; always open on touch screens. Still in the page
+          // when closed, so screen readers and search engines read it
+          <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100 group-focus-visible/card:grid-rows-[1fr] group-focus-visible/card:opacity-100 [@media(hover:none)]:grid-rows-[1fr] [@media(hover:none)]:opacity-100">
+            <div className="min-h-0 overflow-hidden">
+              <p className="mt-3 mb-0 text-[13px] leading-[1.55] text-white/80 text-left!">{p.bio}</p>
+            </div>
+          </div>
+        )}
       </div>
     </li>
   );

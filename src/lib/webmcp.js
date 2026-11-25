@@ -18,6 +18,7 @@ const PAGES = {
   ev: '/industries/ev',
   'data-centers': '/industries/data-centers',
   mobility: '/industries/mobility',
+  defence: '/industries/defence',
   about: '/about',
   contact: '/contact',
 };

@@ -314,8 +314,8 @@ export const aartech = {
     { name: 'Sanjeev Kumar', role: 'CRO', img: '/aartech/team/sanjeev-kumar.webp', bio: 'MBA, Sikkim Manipal University, distinct expertise in military applications, with an understanding of defense requirements.' },
   ],
   partners: [
-    { name: 'J. Schneider Elektrotechnik', logo: '/aartech/partners/j-schneider.webp' },
-    { name: 'Relematika', logo: '/aartech/partners/relematika.svg' },
+    { name: 'J. Schneider Elektrotechnik', logo: '/aartech/partners/j-schneider.webp', w: 180, h: 168 }, // w, h: the file's size, so the box holds its shape while it loads
+    { name: 'Relematika', logo: '/aartech/partners/relematika.svg', w: 146, h: 27 },
   ],
   film: { href: 'https://www.youtube.com/watch?v=WQwEJQkiu4U', poster: '/aartech/film.webp' },
   office: '"Ashirwad" E2/57, Arera Colony, Bhopal, Madhya Pradesh (M.P.) India 462016',

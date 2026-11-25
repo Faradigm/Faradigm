@@ -155,7 +155,9 @@ export default function FlywheelTeaser() {
             alt="An OXTO Energy flywheel unit, a large blue drum, on the workshop floor"
             width="400"
             height="400"
-            loading="lazy"
+            // On wide screens it is in the first screen when the Flywheel tab is picked, so it loads straight away; on
+            // phones it sits far down the page, so it waits (25 Nov 2026; was lazy everywhere)
+            loading={typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches ? 'eager' : 'lazy'}
             decoding="async"
             className="block aspect-square w-full rounded-md object-cover lg:aspect-auto lg:h-full shadow-[0_18px_36px_-22px_rgba(6,4,72,.45)]"
           />

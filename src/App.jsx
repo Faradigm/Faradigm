@@ -33,6 +33,7 @@ const ProductOEM = lazy(() => import('./pages/ProductOEM.jsx'));
 const work = () => import('./pages/WorkPages.jsx');
 // Industries: C&I (BESS) and EV (Power Converters), from the high-fidelity wireframe
 const IndustriesPage = lazy(() => import('./pages/IndustriesPage.jsx'));
+const DefencePage = lazy(() => import('./pages/DefencePage.jsx')); // Defence: a page of its own, content to come (25 Nov 2026)
 const CaseStudy = named(work, 'CaseStudy');
 const company = () => import('./pages/CompanyPages.jsx');
 const AboutPage = named(company, 'AboutPage');
@@ -148,6 +149,7 @@ export default function App() {
         <Route path="work/:slug" element={<CaseStudy />} />
         <Route path="industries" element={<IndustriesPage />} />
         {/* Each range's own page (17 Nov 2026): /industries/c-and-i, /industries/ev, /industries/data-centers, /industries/mobility */}
+        <Route path="industries/defence" element={<DefencePage />} />
         <Route path="industries/:range" element={<IndustriesPage />} />
         <Route path="about" element={<AboutPage />} />
         {/* Hidden pages; their content is folded into About (#name, #trusted, #testimonials)

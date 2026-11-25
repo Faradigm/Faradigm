@@ -19,7 +19,7 @@ export function CaseStudy() {
       <Section className="bg-surface">
         <Wrap>
           <h2 className="sr-only">Case study</h2>
-          <CaseCard c={c} />
+          <CaseCard c={c} priority />
           {others.length > 0 && (
             <Reveal className="mt-4">
               <h2 className="mb-4 text-[1.4rem]">More case studies</h2>

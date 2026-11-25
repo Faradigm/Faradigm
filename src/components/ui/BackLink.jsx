@@ -6,6 +6,7 @@ const parentOf = (pathname) => {
   if (/^\/products\/.+/.test(path)) return '/products'; // a product, a family or an ultracapacitor page
   if (/^\/work\/.+/.test(path)) return '/products'; // a case study (the Products menu links to them)
   if (/^\/about\/.+/.test(path)) return '/about';
+  if (path === '/industries/defence') return '/industries';
   return '/';
 };
 

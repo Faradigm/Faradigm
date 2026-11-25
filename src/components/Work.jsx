@@ -30,8 +30,11 @@ function TempRange() {
   );
 }
 
-/** One case study: image beside the story. `flip` puts the image on the right on wide screens. */
-export function CaseCard({ c, n, flip = false, link = false }) {
+/**
+ * One case study: image beside the story. `flip` puts the image on the right on wide screens. `priority`: the card is
+ * the top of its page (the case study's own page), so its photo loads straight away instead of lazily.
+ */
+export function CaseCard({ c, n, flip = false, link = false, priority = false }) {
   return (
     <Reveal
       as="article"
@@ -47,7 +50,8 @@ export function CaseCard({ c, n, flip = false, link = false }) {
           alt={c.alt}
           width={c.width}
           height={c.height}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           className={cn(
             'absolute inset-0 size-full transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105',

@@ -54,6 +54,12 @@ export const buildMenu = ({ categories }) => [
         to: '/industries/mobility',
         links: [{ label: 'Flywheel offerings', to: '/industries/mobility' }],
       },
+      // Defence (25 Nov 2026): the fifth range (content to come)
+      {
+        title: 'Defence',
+        to: '/industries/defence',
+        links: [{ label: 'Defence offerings', to: '/industries/defence' }],
+      },
     ],
   },
   // Offering (the /products page): the three product types open the page on their tile. The "In the field" column

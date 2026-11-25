@@ -255,7 +255,7 @@ function FilmAndPartners() {
                   style={stagger(i, 0.2, 0.12)}
                   className={cn('group/logo grid place-items-center border bg-white px-5 py-6 hover:border-brand-navy', rise, 'transition-[opacity,translate,border-color] group-data-[in]/reveal:hover:-translate-y-1')}
                 >
-                  <img src={p.logo} alt={p.name} loading="lazy" decoding="async" className="h-14 w-auto max-w-full object-contain opacity-70 grayscale transition-[opacity,filter] duration-300 group-hover/logo:opacity-100 group-hover/logo:grayscale-0" />
+                  <img src={p.logo} alt={p.name} width={p.w} height={p.h} loading="lazy" decoding="async" className="h-14 w-auto max-w-full object-contain opacity-70 grayscale transition-[opacity,filter] duration-300 group-hover/logo:opacity-100 group-hover/logo:grayscale-0" />
                 </li>
               ))}
             </ul>

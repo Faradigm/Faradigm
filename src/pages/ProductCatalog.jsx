@@ -72,7 +72,7 @@ function Groups({ family, eager = false }) {
         <Rail className="mb-8 mt-4" />
       </Reveal>
       <div className={grid}>
-        {modelsOf(g).map((p, i) => <ProductCard key={p.slug} product={p} delay={i} eager={eager && gi === 0 && i === 0} />)}
+        {modelsOf(g).map((p, i) => <ProductCard key={p.slug} product={p} delay={i} eager={eager && gi === 0 && i < 3} />)}
       </div>
     </div>
   ));

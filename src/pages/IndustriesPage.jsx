@@ -179,7 +179,7 @@ export default function IndustriesPage() {
   useSeo(slug
     ? { title: range.seo.title, description: range.seo.description, crumb: range.name, image: '/og/industries.jpg', schema: { pageType: 'CollectionPage' } }
     : {
-      title: 'Industries: C&I, EV, Data Centers & Mobility', // ≤ 60 characters with the site name
+      title: 'Industries: C&I, EV, Data Centers, Mobility & Defence', // ≤ 60 characters with the site name
       description: 'FaraDigm for C&I, EV and data centers: battery energy storage that shaves peak charges, compact Power Converters for EV charging, ultracapacitors that absorb data center power spikes, and OXTO Flywheels for grid stability.',
       image: '/og/industries.jpg',
       schema: { pageType: 'CollectionPage' },
@@ -270,6 +270,13 @@ export default function IndustriesPage() {
                 </Link>
               );
             })}
+            {/* Defence (25 Nov 2026): not a range on this page; its tab opens a page of its own (pages/DefencePage.jsx) */}
+            <Link
+              to="/industries/defence"
+              className="rounded-sm border bg-surface-raised px-5 py-2.5 font-display text-[15px] leading-none font-extrabold whitespace-nowrap text-heading italic no-underline transition-colors duration-200 hover:border-brand-navy max-sm:px-3.5 max-sm:text-[13.5px]"
+            >
+              Defence
+            </Link>
           </div>
         </Wrap>
       </div>
