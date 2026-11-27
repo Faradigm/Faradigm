@@ -14,7 +14,7 @@ const COLUMNS = [
     title: 'War of the currents',
     tag: 'Distance decided the race.',
     text: 'In the 1880s, Edison’s DC could only serve customers near the power station. Tesla’s AC could travel much farther, because transformers could raise its voltage for the long journey. After the Chicago World’s Fair in 1893 and Niagara Falls in 1895, AC became the backbone of the grid.',
-    close: 'AC won because of one device, not because DC was wrong.',
+    close: 'AC led because of one device, not because DC was wrong.',
     edge: 'border-brand-red',
   },
   {
