@@ -114,7 +114,7 @@ export default function ProductUltracap() {
           <h2 id="uc-features" className={h2}>{p.featuresTitle}</h2>
           <ul className={cn('mt-6 mb-0 grid list-none gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1', p.features.length === 3 ? 'grid-cols-3' : 'grid-cols-4')}>
             {p.features.map((f) => (
-              <li key={f.title} className="flex flex-col gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan bg-[#EEF8FD] p-[clamp(18px,2vw,24px)]">
+              <li key={f.title} className="hl-box flex flex-col gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)]">
                 <IconDot name={f.icon} className="bg-white" />
                 <h3 className="m-0 font-display text-[1.05rem] leading-snug font-extrabold text-heading">{f.title}</h3>
                 <p className="even-box m-0 text-[14.5px] leading-[1.65] text-muted">{f.text}</p>
@@ -151,7 +151,7 @@ export default function ProductUltracap() {
           <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-1">
             {related.map((r) => (
               <li key={r.slug}>
-                <Link to={`${UC_BASE}/${r.slug}`} className="group flex h-full items-center gap-4 border bg-surface-raised p-4 no-underline transition-colors duration-200 hover:border-brand-cyan">
+                <Link to={`${UC_BASE}/${r.slug}`} className="hl-box group flex h-full items-center gap-4 border p-4 no-underline">
                   <span className="grid size-20 shrink-0 place-items-center overflow-hidden bg-white">
                     {r.photo ? <img src={ucPhoto(r, 160)} alt="" width="80" height="80" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <span className="px-1 text-center font-mono text-[9.5px] text-muted uppercase">Photo to come</span>}
                   </span>

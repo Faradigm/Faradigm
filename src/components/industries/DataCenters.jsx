@@ -20,7 +20,7 @@ export default function DataCenters({ dc }) {
         <h2 id="dc-cost" className={h2}>{cost.title}</h2>
         <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-x-[clamp(20px,3vw,40px)] gap-y-6 p-0 max-lg:grid-cols-1">
           {cost.items.map((it) => (
-            <li key={it.title} className="border-t-2 border-brand-cyan pt-4">
+            <li key={it.title} className="hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
               <h3 className={h3item}>{it.title}</h3>
               <p className={small}>{it.text}</p>
             </li>
@@ -39,14 +39,14 @@ export default function DataCenters({ dc }) {
             {levels.path.map((step, i) => (
               <li key={step} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden="true" className="text-heading">→</span>}
-                <span className="border border-brand-navy bg-surface-raised px-3.5 py-2 text-[13.5px] font-semibold text-heading">{step}</span>
+                <span className="cursor-default border border-brand-navy bg-surface-raised px-3.5 py-2 text-[13.5px] font-semibold text-heading transition-colors duration-200 hover:bg-brand-navy hover:text-white">{step}</span>
               </li>
             ))}
           </ol>
         </div>
         <ul className="mt-7 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-1">
           {levels.items.map((l) => (
-            <li key={l.tag} className="grid content-start gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan bg-[#EEF8FD] p-[clamp(18px,2vw,24px)]">
+            <li key={l.tag} className="hl-box grid content-start gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)]">
               <span className={tag}>{l.tag}</span>
               <div>
                 <h3 className={h3item}>{l.title}</h3>
@@ -60,9 +60,9 @@ export default function DataCenters({ dc }) {
       <section aria-labelledby="dc-tech" className={part}>
         <p className={eyebrow}>{tech.eyebrow}</p>
         <h2 id="dc-tech" className={cn(h2, 'mt-2.5')}>{tech.title}</h2>
-        <ul className="mt-5 mb-0 grid list-none grid-cols-3 gap-x-[clamp(20px,3vw,40px)] p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
+        <ul className="mt-5 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
           {tech.points.map((pt) => (
-            <li key={pt.title} className="border-t py-4">
+            <li key={pt.title} className="hl-box rounded-md border p-[clamp(16px,1.8vw,22px)]">
               <h3 className={h3item}>{pt.title}</h3>
               <p className={small}>{pt.text}</p>
             </li>
@@ -75,7 +75,7 @@ export default function DataCenters({ dc }) {
         <p className={cn(note, 'mt-2.5 max-w-[760px]')}>{team.text}</p>
         <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-1">
           {team.caps.map((c) => (
-            <li key={c.title} className="rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan bg-[#EEF8FD] p-[clamp(18px,2vw,24px)]">
+            <li key={c.title} className="hl-box rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)]">
               <h3 className={h3item}>{c.title}</h3>
               <p className={small}>{c.text}</p>
             </li>

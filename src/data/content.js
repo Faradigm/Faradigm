@@ -15,6 +15,9 @@ export const site = {
   addressLine: 'Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India',
   // Google Maps finds the industrial area by name (the plot number alone is not on the map)
   mapsHref: 'https://www.google.com/maps/search/?api=1&query=Mohasa+Babai+Industrial+Area%2C+Narmadapuram%2C+Madhya+Pradesh',
+  // The Mandideep address (27 Nov 2026), listed on the Contact card; the menu's "Visit Us" links to it
+  mandideepAddress: '35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046',
+  mandideepMapsHref: 'https://www.google.com/maps/search/?api=1&query=35-A%2F36%2C+Sector+B%2C+Industrial+Area%2C+Mandideep%2C+Madhya+Pradesh+462046',
   // The chat button's logo (the "DC" icon), from the FaraDigm Cloudinary account; delivered resized by optimize()
   chatbotLogo: 'https://res.cloudinary.com/ds1a0ivx/image/upload/v1792734936/DC-logo-chatbot-512.jpg',
 };
@@ -148,9 +151,9 @@ export const trusted = [
 // `url`: the company's own website, opened in a new tab when its tile is clicked (none found yet for Titan Smart Energy).
 export const partners = [
   { name: 'Titan Smart Energy', logo: 'titan-smart-energy', w: 598, h: 200 },
-  { name: 'Maxwell Power', logo: 'maxwell', w: 645, h: 200, url: 'https://www.maxwellpower.cn/' },
-  // 20 Nov 2026, at the user's request (the logo they sent, 402 × 124)
+  // 20 Nov 2026, at the user's request (the logo they sent, 402 × 124). 27 Nov 2026: the order is Titan, Skeleton, Maxwell
   { name: 'Skeleton Technologies', logo: 'skeleton', w: 402, h: 124, url: 'https://www.skeletontech.com/' },
+  { name: 'Maxwell Power', logo: 'maxwell', w: 645, h: 200, url: 'https://www.maxwellpower.cn/' },
   { logo: 'empty-1' },
   { logo: 'empty-2' },
   { logo: 'empty-3' },

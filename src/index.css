@@ -739,3 +739,17 @@
    Text coloured with it follows the nearest theme instead: a deeper cyan on light surfaces, a brighter one
    on dark. Fills, borders and strokes keep the true brand cyan. (Unlayered, so it wins over the utility.) */
 .text-brand-cyan { color: var(--cyan-text); }
+
+/* Content boxes (.hl-box, 27 Nov 2026): so the light pages don't read as all white, boxes carry the brand's light
+   cyan tint (the same #EEF8FD the Industries cards use) and light up when the pointer is on them (or a keyboard is
+   inside them): the tint deepens to cyan-100, the border turns brand cyan, a soft navy shadow lifts the box a little.
+   .hl-box-red is the same in the logo red's tint (the home page's AC column). Unlayered, so it wins over a box's own
+   bg-* / border-* utilities. Phones (no hover) keep the tint only; with reduced motion nothing moves. */
+.hl-box { background-color: #EEF8FD; transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease, translate .3s cubic-bezier(.16,1,.3,1); }
+.hl-box-red { background-color: #FDF4F4; }
+@media (hover: hover) {
+  .hl-box:hover { background-color: var(--color-cyan-100); border-color: var(--color-brand-cyan); box-shadow: 0 20px 40px -24px rgba(6,4,72,.45); translate: 0 -3px; }
+  .hl-box-red:hover { background-color: var(--color-red-100); border-color: var(--color-brand-red); box-shadow: 0 20px 40px -24px rgba(185,6,11,.35); }
+}
+.hl-box:focus-within { border-color: var(--color-brand-cyan); box-shadow: 0 20px 40px -24px rgba(6,4,72,.45); }
+@media (prefers-reduced-motion: reduce) { .hl-box:hover { translate: none; } }

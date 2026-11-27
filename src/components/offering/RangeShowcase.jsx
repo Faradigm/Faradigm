@@ -33,7 +33,7 @@ function BessShowcase() {
         {/* The two cabinets' key figures, side by side under the stage */}
         <ul className="m-0 mt-5 grid list-none grid-cols-2 gap-4 p-0 max-md:grid-cols-1">
           {bess.offerSpecs.map((s) => (
-            <li key={s.model} className="border border-l-[3px] border-l-brand-cyan bg-surface-raised px-[clamp(18px,2.2vw,26px)] py-5">
+            <li key={s.model} className="hl-box border border-l-[3px] border-l-brand-cyan px-[clamp(18px,2.2vw,26px)] py-5">
               <p className="m-0 font-mono text-[11px] tracking-[.14em] text-muted uppercase">{s.label}</p>
               <h3 className="mt-1.5 mb-0 font-display text-[clamp(1.15rem,1.7vw,1.4rem)] leading-tight font-extrabold text-heading italic">{s.model}</h3>
               <dl className="m-0 mt-4 grid grid-cols-3 gap-3 border-t pt-4 max-sm:grid-cols-1">

@@ -50,7 +50,7 @@ export default function ProductFaradigm() {
               <Reveal key={c.slug} delay={i}>
                 <Link
                   to={`/work/${c.slug}`}
-                  className="group block h-full border bg-surface-raised p-8 transition-colors duration-200 hover:border-brand-cyan"
+                  className="hl-box group block h-full border p-8"
                 >
                   <span className="rounded-pill bg-brand-navy px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[.14em] text-white uppercase">{c.tag}</span>
                   <h3 className="mt-5 mb-2 text-[1.35rem]">{c.title}</h3>

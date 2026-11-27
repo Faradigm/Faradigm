@@ -3,7 +3,7 @@ import { partners } from '../data/content.js';
 import useSeo from '../lib/seo.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import { SplitText } from 'gsap/SplitText';
-import { gsap, ScrollTrigger, useGSAP, MOTION, FINE, marquee } from '../lib/motion.js';
+import { gsap, ScrollTrigger, useGSAP, MOTION, FINE, marquee, playInView } from '../lib/motion.js';
 import Rail from './ui/Rail.jsx';
 import SectionHead from './ui/SectionHead.jsx';
 import BackLink from './ui/BackLink.jsx';
@@ -78,10 +78,10 @@ export function AboutHero() {
         const x = rail.dataset.dir === 'x';
         gsap.from(rail, { [x ? 'scaleX' : 'scaleY']: 0, transformOrigin: x ? '0 50%' : '50% 0', duration: 1.8, delay: 0.2 + i * 0.2, ease: 'power3.inOut' });
         const pulse = rail.firstElementChild;
-        gsap.timeline({ repeat: -1, repeatDelay: gsap.utils.random(0.6, 2.4), delay: 1.6 + i * 0.6 })
+        playInView(gsap.timeline({ repeat: -1, repeatDelay: gsap.utils.random(0.6, 2.4), delay: 1.6 + i * 0.6 })
           .fromTo(pulse, { [x ? 'left' : 'top']: '0%' }, { [x ? 'left' : 'top']: '100%', duration: gsap.utils.random(3, 5), ease: 'power1.inOut' }, 0)
           .fromTo(pulse, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0)
-          .to(pulse, { opacity: 0, duration: 0.4 }, '>-0.4');
+          .to(pulse, { opacity: 0, duration: 0.4 }, '>-0.4'), root.current);
       });
 
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
@@ -504,7 +504,7 @@ export function TrustedGrid() {
     });
   }, { scope: root });
 
-  const tile = 'group relative flex h-full w-full flex-col items-center justify-center gap-4 overflow-hidden border bg-surface-raised px-6 py-8 text-center no-underline transition-[border-color,box-shadow] duration-300 before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-[20deg] before:bg-[linear-gradient(90deg,transparent,rgba(0,152,222,.16),transparent)] before:transition-[left] before:duration-700 hover:border-brand-cyan hover:shadow-[0_22px_44px_-24px_rgba(3,2,47,.45)] hover:before:left-[120%] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan';
+  const tile = 'hl-box group relative flex h-full w-full flex-col items-center justify-center gap-4 overflow-hidden border px-6 py-8 text-center no-underline before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-[20deg] before:bg-[linear-gradient(90deg,transparent,rgba(0,152,222,.16),transparent)] before:transition-[left] before:duration-700 hover:border-brand-cyan hover:shadow-[0_22px_44px_-24px_rgba(3,2,47,.45)] hover:before:left-[120%] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan';
 
   return (
     <Section id="trusted" aria-labelledby="trusted-title">

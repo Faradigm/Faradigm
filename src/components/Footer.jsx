@@ -42,7 +42,10 @@ export default function Footer() {
     <footer data-theme="dark" className="bg-surface pt-12 pb-6 text-[15px] text-muted max-sm:pt-10">
       {/* The full-screen column, as the header */}
       <WideWrap>
-        <div className="grid grid-cols-[1.05fr_.7fr_.9fr_.75fr_2.5fr] gap-x-8 gap-y-10 lg:pr-14 max-lg:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
+        {/* On wide screens each column is as wide as its text, the spare width shared between them, and the address
+            column keeps one width, so the addresses wrap the same on every monitor. Where all five don't fit in a row,
+            the map and addresses drop to their own row instead of being squeezed. */}
+        <div className="grid grid-cols-3 gap-x-8 gap-y-10 lg:flex lg:flex-wrap lg:justify-between lg:gap-x-6 lg:pr-14 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
           {/* Stacked and centred: the logo, "100 % subsidiary of" under it, then the Aartech logo (opens the Aartech website) */}
           <div className="flex flex-col items-start self-start text-left max-lg:col-span-3 max-sm:col-span-2">
             <Logo plate className="inline-flex" />
@@ -77,7 +80,7 @@ export default function Footer() {
           ])}
 
           {/* Where to find us: map, the two addresses and social links (Contact has its own column, before About Us) */}
-          <div className="grid grid-cols-[230px_1fr] gap-5 max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
+          <div className="grid grid-cols-[230px_1fr] gap-5 lg:grid-cols-[clamp(190px,16vw,230px)_280px] max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
             <OfficeMap />
             <div className="text-sm leading-[1.6]">
               <p className="mt-0 mb-5">
@@ -114,7 +117,8 @@ export default function Footer() {
             <span aria-disabled="true" className="cursor-default">Privacy Policy</span>
             <span aria-disabled="true" className="cursor-default">Cookie Policy</span>
           </p>
-          <span>FUPL. 100% Subsidiary of Aartech Solonics Ltd.</span>
+          {/* "FUPL. 100% Subsidiary of Aartech Solonics Ltd." was taken off this row (27 Nov 2026): the parent line already
+              sits under the logo above. The legal links stay left and the © line right, so the row has no gap in it. */}
           <span>© {new Date().getFullYear()} FUPL. All Rights Reserved.</span>
         </div>
       </WideWrap>

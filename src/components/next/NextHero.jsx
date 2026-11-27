@@ -215,7 +215,7 @@ export default function NextHero() {
             <span className="h-1 flex-1 bg-brand-cyan" />
           </div>
           <p data-m="rise" className="mb-8 max-w-[560px] will-change-transform text-[clamp(1rem,1.3vw,1.18rem)] leading-[1.55] text-[#E4E1F0]">
-            One domain. End-to-end expertise. Limitless possibilities.
+            One domain. End-to-End expertise. Limitless possibilities.
           </p>
           <div data-m="rise" className="flex flex-wrap gap-4 will-change-transform">
             <Button to="/products" arrow lean className="max-sm:flex-auto">Offerings</Button>

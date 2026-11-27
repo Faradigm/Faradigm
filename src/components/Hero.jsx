@@ -140,7 +140,7 @@ export default function Hero() {
           {/* One rail under the headline, drawn like the logo's: + in the middle, then − */}
           <Rail short className="mb-6" />
           <Reveal as="p" delay={2} className="mb-9 max-w-[600px] text-xl leading-[30px] text-[#E4E1F0] max-sm:text-[1.05rem] max-sm:leading-[1.6]">
-            One domain. End-to-end expertise. Limitless possibilities.
+            One domain. End-to-End expertise. Limitless possibilities.
           </Reveal>
           <Reveal delay={3} className="flex flex-wrap gap-4">
             <Button to="/products" arrow lean className="max-sm:flex-auto">Explore Products</Button>

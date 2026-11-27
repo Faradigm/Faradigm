@@ -13,7 +13,7 @@ export default function RangeCard({ item: p, delay = 0, headingLevel: H = 'h4' }
     <Reveal delay={delay % 3} className="h-full">
       <Link
         to={p.to}
-        className="charge-card group relative flex h-full flex-col overflow-hidden border bg-surface-raised transition-colors duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full"
+        className="charge-card group relative flex h-full flex-col overflow-hidden border hl-box before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full"
       >
         <div className={cn('wipe relative aspect-[4/3] overflow-hidden', contain ? 'bg-white' : 'bg-surface-alt')}>
           <img

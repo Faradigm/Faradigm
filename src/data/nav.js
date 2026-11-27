@@ -33,32 +33,32 @@ export const buildMenu = ({ categories }) => [
         title: 'C&I',
         to: '/industries/c-and-i',
         links: [
-          { label: 'BESS offerings', to: '/industries/c-and-i' },
+          { label: 'BESS', to: '/industries/c-and-i' }, // 27 Nov 2026: "offerings" taken off every Industries link
           // "Built for C&I" was taken off this menu on 5 Nov 2026 (the band stays on the Industries page)
         ],
       },
       {
         title: 'EV',
         to: '/industries/ev',
-        links: [{ label: 'Power Converter offerings', to: '/industries/ev' }],
+        links: [{ label: 'Power Converters', to: '/industries/ev' }],
       },
       // Data Centers (17 Nov 2026): the third range on the Industries page
       {
         title: 'Data Centers',
         to: '/industries/data-centers',
-        links: [{ label: 'Data Center offerings', to: '/industries/data-centers' }],
+        links: [{ label: 'Data Center', to: '/industries/data-centers' }],
       },
       // Mobility (20 Nov 2026): the fourth range, OXTO Flywheels
       {
         title: 'Mobility',
         to: '/industries/mobility',
-        links: [{ label: 'Flywheel offerings', to: '/industries/mobility' }],
+        links: [{ label: 'Flywheel', to: '/industries/mobility' }],
       },
       // Defence (25 Nov 2026): the fifth range (content to come)
       {
         title: 'Defence',
         to: '/industries/defence',
-        links: [{ label: 'Defence offerings', to: '/industries/defence' }],
+        links: [{ label: 'Defence', to: '/industries/defence' }],
       },
     ],
   },
@@ -67,17 +67,16 @@ export const buildMenu = ({ categories }) => [
   {
     label: 'Offerings', // was "Offering" (16 Nov 2026)
     to: '/products',
-    // One column per type, the type's name over one line, laid out like the Industries menu (21 Nov 2026; was one
-    // "By type" list)
+    // One column per type, laid out like the Industries menu (21 Nov 2026; was one "By type" list). Each thing a type
+    // covers has its own line (27 Nov 2026; was one comma-separated line). The "Product Catalogue (PDF)" link under the
+    // columns opens the PDF in a new tab (`newTab`).
+    footer: [{ label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true, newTab: true }],
     columns: [
       { title: 'BESS', to: '/products?type=bess', links: [{ label: 'Battery energy storage', to: '/products?type=bess' }] },
-      { title: 'Power Converters', to: '/products?type=pcs', links: [{ label: 'AC-DC, DC-DC and bidirectional', to: '/products?type=pcs' }] },
-      { title: 'Ultracapacitors', to: '/products?type=uc', links: [{ label: 'Boxes, bank assemblies, modules and units', to: '/products?type=uc' }] },
-      { title: 'Flywheel', to: '/products?type=fw', links: [{ label: 'Coming soon', to: '/products?type=fw' }] },
+      { title: 'Power Converters', to: '/products?type=pcs', links: ['AC-DC', 'DC-DC', 'Bidirectional'].map((label) => ({ label, to: '/products?type=pcs' })) },
+      { title: 'Ultracapacitors', to: '/products?type=uc', links: ['Boxes', 'Bank assemblies', 'Modules', 'Units'].map((label) => ({ label, to: '/products?type=uc' })) },
+      { title: 'Flywheel', to: '/products?type=fw', links: [{ label: 'Flywheel energy storage', to: '/products?type=fw' }] }, // was "Coming soon" (27 Nov 2026)
       { title: 'EV Trolley', to: '/products?type=evt', links: [{ label: 'Electric utility trolleys', to: '/products?type=evt' }] },
-    ],
-    footer: [
-      { label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true },
     ],
   },
   /* Hidden: Solutions
@@ -114,11 +113,12 @@ export const buildMenu = ({ categories }) => [
       },
       // The Our Name and Testimonials pages are hidden; the same sections now sit on the About page
       // { title: 'Our Name', to: '/about/name', links: [{ label: 'How Faradigm® was coined', to: '/about/name' }] },
-      { title: 'Our Name', to: '/about#name', links: [{ label: 'How Faradigm® was coined', to: '/about#name' }] },
+      // 27 Nov 2026: "Our Name" renamed Brand Story, and "Partners" renamed Trusted Brands, listing the brands we carry
+      { title: 'Brand Story', to: '/about#name', links: [{ label: 'How Faradigm® was coined', to: '/about#name' }] },
       {
-        title: 'Partners',
+        title: 'Trusted Brands',
         to: '/about#trusted',
-        links: [{ label: 'Trusted Brands We Carry', to: '/about#trusted' }],
+        links: ['Titan Smart Energy', 'Skeleton Technologies', 'Maxwell Power'].map((label) => ({ label, to: '/about#trusted' })),
       },
     ],
   },
@@ -173,8 +173,16 @@ export const buildMenu = ({ categories }) => [
           { label: site.phoneDisplay, href: site.phoneHref },
         ],
       },
-      // The Contact page lists the registered office (the works address was taken off it, 5 Nov 2026)
-      { title: 'Visit Us', to: '/contact#address', links: [{ label: 'Arera Colony, Bhopal (M.P.)', to: '/contact#address' }] },
+      // The Contact page lists the registered office and, since 27 Nov 2026, the Mandideep address (the Mohasa works
+      // address was taken off it, 5 Nov 2026)
+      {
+        title: 'Visit Us',
+        to: '/contact#address',
+        links: [
+          { label: 'Arera Colony, Bhopal (M.P.)', to: '/contact#address' },
+          { label: 'Mandideep, Raisen (M.P.)', to: '/contact#mandideep' },
+        ],
+      },
       { title: 'Partnerships', to: '/contact#partner', links: [{ label: 'Start a conversation', to: '/contact#partner' }] },
     ],
   },

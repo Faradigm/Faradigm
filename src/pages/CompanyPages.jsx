@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import PageHero from '../components/PageHero.jsx';
 // import About from '../components/About.jsx'; // the About page before the redesign
 import { Team } from '../components/AartechParent.jsx';
-import { AboutHero, LeadershipMotion, TrustedGrid } from '../components/AboutSections.jsx';
+import { AboutHero, TrustedGrid } from '../components/AboutSections.jsx'; // LeadershipMotion: off, see below
 // Values and Journey (components/AboutSections.jsx) and the FAQ are kept in the codebase but left off About (About wireframe)
 import Equation from '../components/Equation.jsx';
 import Trust from '../components/Trust.jsx';
@@ -52,7 +52,8 @@ export function AboutPage() {
       <Equation />
       {/* Our DC Specialists (was Our Specialists, 16 Nov 2026; before that Our Leadership); #leadership stays the anchor */}
       <Team index={null} eyebrow="The people behind it" title="Our" bold="DC Specialists" center />
-      <LeadershipMotion />
+      {/* The specialists' cards' tilt under the pointer (LeadershipMotion) is off since 27 Nov 2026: no hover effects
+          on the cards. To bring it back: <LeadershipMotion /> */}
       <TrustedGrid />
       {/* The "Work with us" closing band is off the About page (4 Nov 2026) */}
       {/* Before the redesign; kept for reference:

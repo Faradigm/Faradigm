@@ -1,58 +1,51 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { optimize } from '../lib/catalog.js';
-import { cn, prefersReducedMotion } from '../lib/env.js';
+import { cn, hasIntersectionObserver, prefersReducedMotion } from '../lib/env.js';
 
-// Our DC Specialists (About, 20 Nov 2026, after the team's reference): tall rounded portrait cards, the photo filling
-// the card, a navy fade at its foot with the name and role over it. The bio (25 Nov 2026, it was for screen readers
-// only): on a computer it opens under the role when the pointer is on the card (the row pauses then) or the card has
-// keyboard focus, the fade rising behind it; on touch screens, which have no hover, it is always shown.
+// Our DC Specialists (About, 20 Nov 2026, after the team's reference). 27 Nov 2026: each person is their photo, whole
+// and clean in the shape the team's photos are taken in (landscape 3:2, see cardPhoto below), with the name, role and
+// bio set straight on the page under it (no card or panel behind them), always on show. No hover effects (the cards
+// used to lift, tilt, zoom the photo and open the bio on hover).
 //
 // While every card fits the width they stand still, centred. Once they do not (more members, or a phone) the row
 // becomes an endless loop: it glides from right to left, pauses under the pointer, and can be dragged either way
 // (mouse or touch); ‹ › move it one card. With reduced motion it does not glide, but can still be dragged.
 
 const SPEED = 36; // px a second
-const GAP = 24;
+const GAP = 36;
+
+// 27 Nov 2026: the cards take the shape the team's photos are taken in (landscape 3:2), so each photo shows whole.
+// Cloudinary sends it at 840 px wide (twice the card, for sharp screens); a photo of another shape is cut to 3:2
+// around the face. Bundled photos (the portraits of Amit Raje and Arati Nath) are fitted by object-cover, kept to
+// the face.
+const cardPhoto = (url) =>
+  url && url.startsWith('https://res.cloudinary.com/') ? url.replace('/image/upload/', '/image/upload/f_auto,q_auto,c_fill,g_face,ar_3:2,w_840/') : optimize(url, 840);
 
 function Card({ p, copy }) {
   return (
-    <li
-      aria-hidden={copy || undefined}
-      // Focusable, so keyboard users can open the bio too (the loop's copies are not)
-      tabIndex={copy || !p.bio ? undefined : 0}
-      className="group/card relative outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 aspect-[9/16] w-[clamp(230px,21vw,290px)] shrink-0 overflow-hidden rounded-[18px] bg-brand-navy-deep shadow-[0_24px_48px_-30px_rgba(3,2,47,.6)]">
-      <img
-        src={optimize(p.image, 600)}
-        alt={copy ? '' : p.name}
-        loading="lazy"
-        decoding="async"
-        draggable="false"
-        width="290"
-        height="516"
-        className="absolute inset-0 size-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:scale-[1.04]"
-      />
-      {/* The navy fade the words sit on; it rises behind an open bio */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute inset-x-0 bottom-0 h-[52%] bg-[linear-gradient(0deg,rgba(3,2,47,.97)_10%,rgba(3,2,47,.72)_45%,rgba(3,2,47,0))] transition-[height] duration-500 ease-[cubic-bezier(.16,1,.3,1)]',
-          p.bio && 'group-hover/card:h-[84%] group-focus-visible/card:h-[84%] [@media(hover:none)]:h-[84%]',
-        )}
-      />
-      <div className="absolute inset-x-0 bottom-0 px-6 pb-6">
-        <span aria-hidden="true" className="mb-4 block h-0.5 w-9 bg-brand-cyan transition-[width] duration-500 group-hover/card:w-16" />
-        <h3 className="m-0 font-display text-[1.2rem] leading-tight font-bold text-white not-italic">{p.name}</h3>
-        {/* text-left!: the About page justifies its paragraphs, which spread a two-line role across the card */}
-        <p className="mt-1.5 mb-0 font-mono text-[10.5px] leading-[1.5] tracking-[.14em] text-[#5CC4F4] uppercase text-left!">{p.role}</p>
-        {p.bio && (
-          // Closed (no height) until hover or focus on a computer; always open on touch screens. Still in the page
-          // when closed, so screen readers and search engines read it
-          <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100 group-focus-visible/card:grid-rows-[1fr] group-focus-visible/card:opacity-100 [@media(hover:none)]:grid-rows-[1fr] [@media(hover:none)]:opacity-100">
-            <div className="min-h-0 overflow-hidden">
-              <p className="mt-3 mb-0 text-[13px] leading-[1.55] text-white/80 text-left!">{p.bio}</p>
-            </div>
-          </div>
-        )}
+    <li aria-hidden={copy || undefined} className="w-[clamp(280px,28vw,380px)] shrink-0">
+      {/* The photo, whole and clean */}
+      <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-[#E9EBF1] ring-1 ring-line">
+        <img
+          src={cardPhoto(p.image)}
+          alt={copy ? '' : p.name}
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          width="380"
+          height="253"
+          className="absolute inset-0 size-full object-cover object-[50%_22%]"
+        />
+      </div>
+      {/* Under it, straight on the page (no box): a short cyan line, the name, the role and the bio, always on show.
+          The bio is in the page's main ink colour, not the grey of side notes, so it reads clearly (27 Nov 2026) */}
+      <div className="pt-5 pr-2">
+        <span aria-hidden="true" className="block h-[3px] w-10 bg-brand-cyan" />
+        <h3 className="mt-3.5 mb-0 font-display text-[1.4rem] leading-tight font-extrabold tracking-[-.01em] text-heading not-italic">{p.name}</h3>
+        {/* text-left!: the About page justifies its paragraphs. The cyan is set directly: .text-brand-cyan in
+            index.css follows the theme instead */}
+        {p.role && <p className="mt-1.5 mb-0 font-mono text-[11.5px] leading-[1.5] font-semibold tracking-[.14em] text-[#0073AE] uppercase text-left!">{p.role}</p>}
+        {p.bio && <p className="mt-3 mb-0 text-[15.5px] leading-[1.65] font-medium text-ink text-left!">{p.bio}</p>}
       </div>
     </li>
   );
@@ -85,16 +78,26 @@ export default function SpecialistCards({ team }) {
     let raf = 0;
     let hover = false;
     let drag = null; // { id, startX, startOffset, moved }
-    const span = () => first.current.scrollWidth + GAP;
-    const wrap = (v) => { const w = span(); return ((v % w) - w) % w; };
+    // One set's width, measured when it changes: reading it on every frame made the browser redo the layout each time
+    let span = 0;
+    const ro = new ResizeObserver(() => { span = first.current.scrollWidth + GAP; });
+    ro.observe(first.current);
+    span = first.current.scrollWidth + GAP;
+    const wrap = (v) => ((v % span) - span) % span;
     const paint = () => { el.style.transform = `translate3d(${x}px,0,0)`; };
     const tick = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (!drag && !hover && !prefersReducedMotion) { x = wrap(x - SPEED * dt); paint(); }
+      if (!drag && !hover) { x = wrap(x - SPEED * dt); paint(); }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    // The glide runs only while the row is on screen
+    const run = (on) => {
+      if (on && !raf && !prefersReducedMotion) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    };
+    const io = hasIntersectionObserver ? new IntersectionObserver(([e]) => run(e.isIntersecting), { rootMargin: '100px 0px' }) : null;
+    if (io) io.observe(vp); else run(true);
 
     const down = (e) => {
       if (e.button !== undefined && e.button !== 0) return;
@@ -134,6 +137,8 @@ export default function SpecialistCards({ team }) {
     vp.addEventListener('specialists-nudge', nudge);
     return () => {
       cancelAnimationFrame(raf);
+      io?.disconnect();
+      ro.disconnect();
       vp.removeEventListener('pointerdown', down);
       vp.removeEventListener('pointermove', move);
       vp.removeEventListener('pointerup', up);

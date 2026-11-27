@@ -26,7 +26,7 @@ function Card({ c }) {
     <li className="min-w-0 snap-start">
       <Link
         to={c.to}
-        className="group relative flex h-full flex-col overflow-hidden border bg-surface-raised no-underline transition-[border-color,box-shadow,translate] duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[3px] hover:border-brand-cyan hover:shadow-[0_18px_36px_-18px_rgba(6,4,72,.35)] hover:before:w-full"
+        className="hl-box group relative flex h-full flex-col overflow-hidden border no-underline before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[3px] hover:border-brand-cyan hover:shadow-[0_18px_36px_-18px_rgba(6,4,72,.35)] hover:before:w-full"
       >
         {/* Cut-out photos stand on white, so only the product shows; other photos keep the light panel */}
         <span className={`grid place-items-center overflow-hidden p-4 ${c.cutout ? 'h-[180px] bg-white' : 'h-[200px] bg-surface-alt'}`}>
@@ -127,7 +127,7 @@ function EvMore({ more }) {
       </div>
       <ul className="m-0 grid list-none grid-cols-4 gap-x-[clamp(16px,2vw,28px)] gap-y-6 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
         {more.items.map((it) => (
-          <li key={it.title} className="border-t-2 border-brand-cyan pt-3.5">
+          <li key={it.title} className="hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
             <h3 className={h3item}>{it.title}</h3>
             <p className={small}>{it.text}</p>
           </li>
@@ -159,7 +159,7 @@ function MakersRow({ items }) {
     <ul className="m-0 mt-9 grid list-none grid-cols-5 gap-x-4 gap-y-7 p-0 max-lg:grid-cols-3 max-sm:grid-cols-2">
       {items.map((m) => (
         <li key={m.name} className="group/mk grid content-start justify-items-center gap-3 text-center">
-          <span className="grid size-24 place-items-center rounded-full border-2 bg-surface-raised text-brand-navy transition-transform duration-300 group-hover/mk:-translate-y-1 max-sm:size-[76px]" style={{ borderColor: m.ring }}>
+          <span className="grid size-24 place-items-center rounded-full border-2 bg-surface-raised text-brand-navy transition-[translate,background-color,box-shadow] duration-300 group-hover/mk:-translate-y-1 group-hover/mk:bg-cyan-100 group-hover/mk:shadow-[0_14px_28px_-14px_rgba(6,4,72,.45)] max-sm:size-[76px]" style={{ borderColor: m.ring }}>
             <LineIcon name={m.icon} size={34} />
           </span>
           <span className="text-[13.5px] leading-snug font-semibold text-heading max-sm:text-[12.5px]">{m.name}</span>

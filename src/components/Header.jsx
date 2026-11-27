@@ -11,10 +11,11 @@ import { WideWrap } from './ui/Layout.jsx';
 const isScrolled = () => window.scrollY > 30;
 const canHover = () => window.matchMedia('(hover: hover)').matches;
 
-// A link inside a dropdown: a router link for pages, a plain anchor for mailto/tel/external
+// A link inside a dropdown: a router link for pages, a plain anchor for mailto/tel/external. External links and
+// links marked `newTab` (the catalogue PDF) open in a new tab.
 function MenuLink({ link, className, children, ...rest }) {
   if (link.href) {
-    const external = link.href.startsWith('http');
+    const external = link.newTab || link.href.startsWith('http');
     return (
       <a href={link.href} className={className} {...(external && { target: '_blank', rel: 'noopener' })} {...rest}>
         {children}
@@ -254,8 +255,9 @@ export default function Header() {
       className={cn(
         // A bar with a hairline underneath. The fill (and its blur) lives on ::before, not the header itself, so
         // the header never becomes the containing block for the fixed-position mobile drawer.
-        'fixed inset-x-0 top-0 z-50 py-4 shadow-[0_1px_0_var(--border)] transition-[padding,box-shadow] duration-300 before:absolute before:inset-0 before:-z-10 before:bg-surface before:transition-[background-color] before:duration-300',
-        scrolled && 'py-2',
+        // 27 Nov 2026: a little shorter (was py-4, and py-2 once scrolled)
+        'fixed inset-x-0 top-0 z-50 py-2.5 shadow-[0_1px_0_var(--border)] transition-[padding,box-shadow] duration-300 before:absolute before:inset-0 before:-z-10 before:bg-surface before:transition-[background-color] before:duration-300',
+        scrolled && 'py-1.5',
         // Scrolled down: the bar turns slightly see-through (no blur). It stays solid while a dropdown is
         // open, so the menu card reads as one piece with the bar.
         scrolled && !open && !drawer && 'before:bg-surface/80',

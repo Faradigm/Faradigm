@@ -84,7 +84,7 @@ export function Features({ f, id }) {
 export function ValueBox({ pt }) {
   return (
     // A light cyan tint with a cyan edge, so the boxes stand out from the white page (21 Nov 2026)
-    <li className="flex flex-col gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan bg-[#EEF8FD] p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)] transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-brand-cyan">
+    <li className="hl-box flex flex-col gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)]">
       <IconDot name={pt.icon} className="bg-white" />
       <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading">{pt.title}</h3>
       <p className="even-box m-0 text-[15px] leading-[1.65] text-muted">{pt.text}</p>

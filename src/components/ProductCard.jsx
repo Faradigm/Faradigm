@@ -16,7 +16,7 @@ export default function ProductCard({ product: p, delay = 0, eager = false }) {
         onPointerEnter={warm}
         onTouchStart={warm}
         onFocus={warm}
-        className="charge-card group relative flex h-full flex-col overflow-hidden border bg-surface-raised transition-colors duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full"
+        className="charge-card group relative flex h-full flex-col overflow-hidden border hl-box before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full"
       >
         <span className="wipe block overflow-hidden">
         <img

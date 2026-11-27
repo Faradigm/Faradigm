@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import useSeo from '../lib/seo.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
-import { gsap, useGSAP, MOTION, FINE } from '../lib/motion.js';
+import { gsap, useGSAP, MOTION, FINE, playInView } from '../lib/motion.js';
 import Rail from './ui/Rail.jsx';
 import BackLink from './ui/BackLink.jsx';
 import { Wrap } from './ui/Layout.jsx';
@@ -51,10 +51,10 @@ export default function ContactHero() {
         const x = rail.dataset.dir === 'x';
         gsap.from(rail, { [x ? 'scaleX' : 'scaleY']: 0, transformOrigin: x ? '0 50%' : '50% 0', duration: 1.8, delay: 0.2 + i * 0.2, ease: 'power3.inOut' });
         const pulse = rail.firstElementChild;
-        gsap.timeline({ repeat: -1, repeatDelay: gsap.utils.random(0.6, 2.4), delay: 1.6 + i * 0.6 })
+        playInView(gsap.timeline({ repeat: -1, repeatDelay: gsap.utils.random(0.6, 2.4), delay: 1.6 + i * 0.6 })
           .fromTo(pulse, { [x ? 'left' : 'top']: '0%' }, { [x ? 'left' : 'top']: '100%', duration: gsap.utils.random(3, 5), ease: 'power1.inOut' }, 0)
           .fromTo(pulse, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0)
-          .to(pulse, { opacity: 0, duration: 0.4 }, '>-0.4');
+          .to(pulse, { opacity: 0, duration: 0.4 }, '>-0.4'), root.current);
       });
 
       const label = q('[data-m=scr]')[0];

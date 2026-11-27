@@ -348,7 +348,7 @@ import { Section, Wrap } from './ui/Layout.jsx';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const rules = {
   name: { label: 'Full name', error: 'Please enter your full name.', ok: (v) => v.length > 1 },
-  organisation: { label: 'Organisation', error: 'Please enter your unit, lab or company.', ok: (v) => v.length > 1 },
+  organisation: { label: 'Organisation', error: 'Please enter your organization.', ok: (v) => v.length > 1 },
   email: { label: 'Email address', error: 'Please enter a valid email address.', ok: (v) => EMAIL_RE.test(v) },
 };
 // The requirement box is optional: only the name, organisation and email must be filled in
@@ -421,8 +421,10 @@ function DirectLines({ headless, animated }) {
     // 5 Nov 2026: only the Registered Address (Arera Colony, Bhopal) is listed, on the home page and the Contact page.
     // The Manufacturing Address row was taken off; to bring it back:
     // { key: 'works', icon: 'address', label: 'Manufacturing Address · Mon–Sat', text: site.addressLine, href: site.mapsHref, external: true },
-    // The Registered Address row carries the #address anchor the menu's "Visit Us" links to
+    // The two address rows carry the #address and #mandideep anchors the menu's "Visit Us" links to
     { id: 'address', key: 'registered', icon: 'address', label: 'Registered Address', text: aartech.office, href: site.registeredMapsHref, external: true },
+    // 27 Nov 2026: the Mandideep address, listed too
+    { id: 'mandideep', key: 'mandideep', icon: 'address', label: 'Mandideep Address', text: site.mandideepAddress, href: site.mandideepMapsHref, external: true },
   ];
   return (
     <aside data-theme="dark" className="flex flex-col bg-brand-navy p-[clamp(22px,2.6vw,32px)] text-white">
@@ -587,7 +589,8 @@ export default function Contact({ headless = false, animated = false }) {
       <Wrap>
         {/* One card: the navy details panel on the left, the form on the right (the Contact page animates it itself) */}
         <div ref={root} className="contents">
-        <Card data-m="card" className={cn('mx-auto grid grid-cols-[.8fr_1.2fr]', 'max-w-[1040px]', 'overflow-hidden rounded-[10px] bg-surface-raised shadow-[0_24px_60px_-30px_rgba(6,4,72,.3)] max-md:grid-cols-1 *:min-w-0')}>
+        {/* The two halves are equal (27 Nov 2026; was .8fr/1.2fr, the form much wider than the navy side) */}
+        <Card data-m="card" className={cn('mx-auto grid grid-cols-2', 'max-w-[1040px]', 'overflow-hidden rounded-[10px] bg-surface-raised shadow-[0_24px_60px_-30px_rgba(6,4,72,.3)] max-md:grid-cols-1 *:min-w-0')}>
           <DirectLines headless={headless} animated={animated} />
 
           {/* toolname/tooldescription: declarative WebMCP, so a browser AI agent can fill this in for the visitor (who sends it) */}
@@ -601,11 +604,11 @@ export default function Contact({ headless = false, animated = false }) {
             <h2 className="mt-0 mb-4 font-barlow text-[1.4rem] font-semibold text-heading not-italic">Send us your enquiry</h2>
 
             <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
-              <Field animated={animated} name="name" placeholder="Your full name" autoComplete="name" value={values.name} invalid={!!errors.name} error={errors.name} onChange={onChange} />
-              <Field animated={animated} name="organisation" placeholder="Unit, lab or company" autoComplete="organization" value={values.organisation} invalid={!!errors.organisation} error={errors.organisation} onChange={onChange} />
+              <Field animated={animated} name="name"  autoComplete="name" value={values.name} invalid={!!errors.name} error={errors.name} onChange={onChange} />
+              <Field animated={animated} name="organisation"  autoComplete="organization" value={values.organisation} invalid={!!errors.organisation} error={errors.organisation} onChange={onChange} />
             </div>
             {/* The email stays so the team can reply */}
-            <Field animated={animated} name="email" type="email" placeholder="you@company.com" autoComplete="email" value={values.email} invalid={!!errors.email} error={errors.email} onChange={onChange} />
+            <Field animated={animated} name="email" type="email"  autoComplete="email" value={values.email} invalid={!!errors.email} error={errors.email} onChange={onChange} />
 
             <Field
               animated={animated}
@@ -625,7 +628,7 @@ export default function Contact({ headless = false, animated = false }) {
             <div data-m="send" className="mt-1.5 flex flex-wrap items-center justify-between gap-4">
               {/* "Privacy Policy" is off the box for now (5 Nov 2026); to bring it back, add after the sentence:
                   <Link to="/privacy-policy" className="underline underline-offset-[3px] hover:text-ink">Privacy Policy</Link> */}
-              <small className="text-[13px] text-muted">Used only to reply to this enquiry.</small>
+              <small className="text-[13px] text-muted"></small>
               <button
                 type="submit"
                 disabled={sending}

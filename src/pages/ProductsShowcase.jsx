@@ -87,7 +87,7 @@ function Card({ c, saved, onSave, list, hl, from }) {
       id={hl ? 'offering-hl' : undefined}
       data-m="card"
       className={cn(
-        'group relative flex min-w-0 overflow-hidden border bg-surface-raised transition-colors duration-200 before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full',
+        'hl-box group relative flex min-w-0 overflow-hidden border before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full',
         list ? 'flex-row max-sm:flex-col' : 'flex-col',
         hl && 'border-brand-cyan outline-3 outline-offset-2 outline-brand-cyan',
       )}
@@ -382,7 +382,7 @@ function Catalogue() {
               {/* Just the title: the "Our products" eyebrow and the "BESS · Power converters" line are off (team review, 4 Nov 2026) */}
               <h1 className={cn(titleClass, 'text-white')}>OFFERINGS</h1>
               <Rail short />
-              <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-end expertise. Limitless possibilities.</p>
+              <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-End expertise. Limitless possibilities.</p>
             </div>
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
@@ -490,7 +490,7 @@ function Catalogue() {
             {/* 06 Pages */}
             <Pagination page={at} pages={pages} onPage={goTo} />
             {tab === 'uc' && (
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border bg-surface-alt px-[clamp(18px,2.4vw,28px)] py-5">
+              <div className="hl-box mt-8 flex flex-wrap items-center justify-between gap-4 border px-[clamp(18px,2.4vw,28px)] py-5">
                 <p className="m-0 font-display text-[clamp(1.1rem,1.7vw,1.35rem)] leading-snug font-extrabold text-heading italic">Not sure which ultracapacitor fits your system?</p>
                 <Button to="/contact" variant="secondary" arrow>Talk to a specialist</Button>
               </div>

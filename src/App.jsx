@@ -9,8 +9,10 @@ import SmoothScroll from './components/SmoothScroll.jsx';
 import Intro from './components/Intro.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
 import ChatBot from './components/ChatBot.jsx';
-// The CEO character (peeks in from the bottom corners and waves; click opens the chat) is switched off for now (25 Nov 2026);
-// uncomment this and <Mascot /> below to bring him back
+// The CEO character (click opens the chat). Switched off since 25 Nov 2026; the 3D look (Mascot3D: lightning
+// entrance, bobblehead photo face, gags, 26 Nov 2026) is switched off too since 27 Nov 2026. To bring him back,
+// uncomment one import here and its tag below (Mascot3D for the 3D one, Mascot for the old flat one).
+// import Mascot3D from './components/Mascot3D.jsx';
 // import Mascot from './components/Mascot.jsx';
 import Home from './pages/Home.jsx';
 import { ADMIN_BASE } from './lib/admin.js';
@@ -104,6 +106,8 @@ function Layout() {
       <ScrollMeter />
       <ToTop />
       <ChatBot />
+      {/* look="model": a real 3D figure (three.js); look="drawn": the drawn 3D-style one */}
+      {/* <Mascot3D look="model" /> */}
       {/* <Mascot /> */}
       <Intro />
     </>

@@ -53,7 +53,7 @@ export default function Mobility({ mob }) {
             </thead>
             <tbody>
               {specs.rows.map(([label, value], i) => (
-                <tr key={label} className={cn(i % 2 && 'bg-surface-alt')}>
+                <tr key={label} className={cn('transition-colors duration-200 hover:bg-cyan-100', i % 2 && 'bg-surface-alt')}>
                   <th scope="row" className="px-[clamp(14px,1.8vw,20px)] py-2.5 text-[14.5px] font-normal text-muted">{label}</th>
                   <td className="px-[clamp(14px,1.8vw,20px)] py-2.5 text-right font-display text-[clamp(1rem,1.3vw,1.1rem)] font-extrabold whitespace-nowrap text-heading italic max-sm:whitespace-normal">{value}</td>
                 </tr>
@@ -70,7 +70,7 @@ export default function Mobility({ mob }) {
         <p className={cn(note, 'mt-2.5')}>{why.text}</p>
         <ol className="m-0 mt-6 grid list-none grid-cols-3 gap-x-[clamp(20px,3vw,40px)] gap-y-5 p-0 max-md:grid-cols-1">
           {why.points.map((pt, i) => (
-            <li key={pt.title} className="grid grid-cols-[48px_minmax(0,1fr)] items-baseline border-t-2 border-brand-cyan pt-4">
+            <li key={pt.title} className="grid grid-cols-[48px_minmax(0,1fr)] items-baseline hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
               <span aria-hidden="true" className="font-display text-[clamp(1.3rem,2vw,1.6rem)] leading-none font-extrabold text-brand-cyan italic">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <h3 className={h3item}>{pt.title}</h3>

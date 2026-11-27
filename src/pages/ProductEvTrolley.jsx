@@ -126,7 +126,7 @@ export default function ProductEvTrolley() {
             <h2 id="evt-points" className={h2}>Key design points.</h2>
             <ol className="mt-6 mb-0 grid list-none grid-cols-5 gap-3.5 p-0 max-xl:grid-cols-3 max-sm:grid-cols-1">
               {EVT.points.map((t, i) => (
-                <li key={t} className="rounded-md border bg-surface-alt px-5 py-4">
+                <li key={t} className="hl-box rounded-md border px-5 py-4">
                   <span className="font-display text-[1.6rem] leading-none font-extrabold text-brand-cyan italic">{String(i + 1).padStart(2, '0')}</span>
                   <p className="mt-2.5 mb-0 text-[15px] leading-snug font-semibold text-heading">{t}</p>
                 </li>

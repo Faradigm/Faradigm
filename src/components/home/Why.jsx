@@ -181,7 +181,7 @@ export default function Why({ rows = true }) {
           {/* One column (5 Nov 2026): the line and the paragraphs share one width, the line broken after "with you,"
               and the paragraphs justified, so both edges run straight */}
           <Reveal className="max-w-[880px]">
-            <Eyebrow type>Why Faradigm?</Eyebrow>
+            <Eyebrow type className="text-[clamp(1.05rem,1.3vw,1.25rem)] leading-snug font-semibold">Why Faradigm?</Eyebrow>
             <h2 className="sr-only">Why Faradigm?</h2>
             <p className="m-0 text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white">
               Because the best solutions are built with you,<br className="max-md:hidden" /> not just for you.

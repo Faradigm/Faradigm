@@ -25,6 +25,16 @@ export function strokes(scope) {
 }
 
 /**
+ * Runs a looping animation only while `trigger` is on screen: off screen it would still change the page on every
+ * frame, which makes scrolling the rest of the page lag. Returns the animation.
+ */
+export function playInView(anim, trigger) {
+  const sync = (self) => anim.paused(!self.isActive);
+  ScrollTrigger.create({ trigger, start: 'top bottom', end: 'bottom top', onToggle: sync, onRefresh: sync });
+  return anim;
+}
+
+/**
  * An endless strip: `track` holds its content twice over, and slides left by half its width on a loop.
  * Scrolling speeds it up for a moment and flips its direction to follow the scroll. It stops while off screen.
  * Returns the loop tween.

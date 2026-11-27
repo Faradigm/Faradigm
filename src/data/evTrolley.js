@@ -56,7 +56,7 @@ export const EVT = {
   specs: [
     ['Load capacity', '250 kg'],
     ['Wheel-to-wheel end width', '700 mm'],
-    ['End-to-end length', '1400 mm'],
+    ['End-to-End length', '1400 mm'],
     ['Height: ground to handle', '1300 mm'],
     ['Stand-on rear platform', 'Yes; folding type'],
     ['Left/right handling', 'Yes; foldable arrangement'],
