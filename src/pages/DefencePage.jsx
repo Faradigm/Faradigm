@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import Logo from '../components/ui/Logo.jsx';
 import { WidePage, Wrap, WideWrap } from '../components/ui/Layout.jsx';
@@ -7,6 +7,7 @@ import logoImg from '../assets/logo-small.webp';
 import { footerColumns } from '../data/content.js';
 import { BASE, confidential, contactTo, defenceFooter, defenceHome, defenceTabs, engineer, solutions, standards } from '../data/defence.js';
 import useSeo from '../lib/seo.js';
+import { gsap, ScrollTrigger, useGSAP, MOTION, FINE, marquee, playInView } from '../lib/motion.js';
 import { cn } from '../lib/env.js';
 
 // Industries · Defence, opened from the "Defence" tab on the Industries page (28 Nov 2026). Its own header, tabs and
@@ -16,7 +17,9 @@ import { cn } from '../lib/env.js';
 //   /industries/defence/solutions/<slug>        one solution (from "FaraDigm – Defense solutions (2).html")
 //   /industries/defence/our-engineer-sahab      SAK Sir's story and photo
 //   /industries/defence/contact                 the site's enquiry card
-// Opening the page plays the Defence opening (.def-open in index.css); the site's own intro is skipped here.
+// Opening the page plays the Defence opening: two olive blast doors with a radar, the logo and DEFENCE, that part to
+// show the page (the site's own intro is skipped here). The motion is GSAP (the end of this file), the looks are the
+// .def-* rules in index.css. Visitors who ask their device for reduced motion get the finished, still page.
 // The words are in data/defence.js. Sign in: the gated part isn't built yet, so its buttons show but don't act.
 // (25–28 Nov 2026 the page was a navy band with "DEFENCE" and a "Content coming soon" block.)
 
@@ -26,6 +29,59 @@ const PALE = '#E6EBD2'; // text on olive
 const ACCENT = '#C5DA8F';
 const BAND = '#F3F6E6';
 const EDGE = '#DCDFCB';
+const DEEP = '#2B3714'; // the darkest olive, behind the photos on the tactical heads
+
+/** A heading split into words that rise out of a mask (GSAP: data-w). The words stay plain text for screen readers. */
+function Words({ text }) {
+  const words = text.split(' ');
+  return words.map((w, i) => (
+    <Fragment key={i}>
+      <span className="-mr-[.14em] -mb-[.12em] inline-block overflow-hidden pr-[.14em] pb-[.12em] align-top"><span data-w className="inline-block">{w}</span></span>
+      {i < words.length - 1 && ' '}
+    </Fragment>
+  ));
+}
+
+// Contour lines like a survey map, for the tactical heads (fixed shapes, so the pre-rendered page and the browser agree)
+const RINGS = Array.from({ length: 9 }, (_, k) => {
+  const r = 46 + k * 29;
+  const pts = Array.from({ length: 56 }, (__, i) => {
+    const a = (i / 56) * Math.PI * 2;
+    const rr = r + Math.sin(a * 3 + k * 0.7) * (8 + k * 2.2) + Math.cos(a * 5 - k) * (4 + k);
+    return `${(300 + Math.cos(a) * rr).toFixed(1)} ${(300 + Math.sin(a) * rr).toFixed(1)}`;
+  });
+  return `M${pts.join('L')}Z`;
+});
+
+/** The ground of a dark olive head: grid, contour lines and one giant outlined word in the corner. */
+function Tactical({ mark }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div className="def-grid absolute inset-0" />
+      <svg data-topo viewBox="0 0 600 600" fill="none" className="absolute top-1/2 right-[-14%] aspect-square h-[150%] max-h-[1100px] w-auto -translate-y-1/2 max-lg:right-[-45%]">
+        {RINGS.map((d, i) => <path key={d} d={d} pathLength="1" stroke={ACCENT} strokeOpacity={0.2 - i * 0.014} strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
+      </svg>
+      {mark && (
+        <span data-par className={cn(display, 'def-watermark absolute right-[-.02em] bottom-[-.1em] uppercase')} style={{ fontSize: `clamp(5.5rem, ${Math.min(20, 110 / mark.length).toFixed(1)}vw, 19rem)` }}>
+          {mark}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** A photo frame with targeting brackets at its corners and a scan line across it; it tilts towards the pointer. */
+function Hud({ children, className, innerClass, innerStyle, onWhite = false }) {
+  return (
+    <div data-hud data-tilt className={cn('relative', onWhite && 'def-on-white', className)}>
+      {['tl', 'tr', 'bl', 'br'].map((c) => <i key={c} aria-hidden="true" data-br className={`def-br is-${c}`} />)}
+      <div data-hud-in className={cn('relative overflow-hidden', innerClass)} style={innerStyle}>
+        {children}
+        <i aria-hidden="true" data-scan className="def-scan" />
+      </div>
+    </div>
+  );
+}
 
 const display = 'font-display font-extrabold italic';
 const eyebrow = 'm-0 font-mono text-[11.5px] font-medium tracking-[.14em] uppercase';
@@ -102,7 +158,7 @@ function DefenceFooter() {
     ['Company', defenceFooter.company],
   ];
   return (
-    <footer data-theme="dark" className="border-t border-white/20 text-white" style={{ background: OLIVE }}>
+    <footer data-theme="dark" className="overflow-hidden border-t border-white/20 text-white" style={{ background: OLIVE }}>
       <WideWrap className="pt-12 pb-6 max-sm:pt-10">
         <div className="grid grid-cols-[1.5fr_1fr_1.2fr_1fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-1 max-sm:gap-8">
           <div className="max-lg:col-span-3 max-sm:col-span-1">
@@ -119,19 +175,26 @@ function DefenceFooter() {
           ))}
         </div>
         <p className="mt-10 mb-0 border-t pt-5 text-[13px]" style={{ borderColor: 'rgba(197,218,143,.45)', color: PALE }}>{defenceFooter.copyright}</p>
+        {/* A giant outlined DEFENCE that rises in as the footer comes up */}
+        <p aria-hidden="true" data-rev className={cn(display, 'def-watermark mt-8 mb-[-.14em] text-[clamp(4.5rem,17vw,17rem)] uppercase')} style={{ WebkitTextStroke: '1.5px rgba(255,255,255,.28)' }}>
+          <Words text="Defence" />
+        </p>
       </WideWrap>
     </footer>
   );
 }
 
-/** The olive screen that opens the Defence page, then lifts away (CSS: .def-open in index.css). */
+/** The opening: two olive blast doors with a radar, the logo and DEFENCE; GSAP parts them (playOpening below). */
 function Opening() {
   return (
-    <div className="def-open" aria-hidden="true">
-      <div className="def-mark">
-        <span className="inline-flex bg-white px-4 py-2.5"><img src={logoImg} alt="" width="480" height="98" className="block h-[34px] w-auto" /></span>
-        <span className="font-mono text-[13px] font-medium tracking-[.34em] text-white uppercase">Defence</span>
-        <i className="def-line" />
+    <div className="def-open" data-open aria-hidden="true">
+      <div className="def-door is-top" />
+      <div className="def-door is-bottom" />
+      <div data-open-mark className="def-open-mark">
+        <div data-open-radar className="def-radar absolute top-1/2 left-1/2 size-[clamp(240px,34vw,380px)] -translate-x-1/2 -translate-y-1/2 opacity-80"><i data-sweep className="def-sweep" /></div>
+        <span data-open-logo className="relative inline-flex bg-white px-4 py-2.5"><img src={logoImg} alt="" width="480" height="98" className="block h-[34px] w-auto" /></span>
+        <span data-open-word className="relative font-mono text-[13px] font-medium tracking-[.42em] text-white uppercase">Defence</span>
+        <i data-open-line className="relative block h-[3px] w-[150px] origin-left" style={{ background: ACCENT }} />
       </div>
     </div>
   );
@@ -140,7 +203,7 @@ function Opening() {
 // Buttons on olive: the white one goes to Contact Us; "Sign in to know more" shows but waits for the gated part
 const onOliveMain = 'inline-flex min-h-12 items-center justify-center bg-white px-6 text-[15px] font-semibold transition-colors hover:bg-[#E6EBD2] max-sm:w-full';
 const onOliveSoon = 'inline-flex min-h-12 cursor-default items-center justify-center border border-white/70 px-6 text-[15px] font-semibold text-white max-sm:w-full';
-const ConnectLink = ({ children = 'Connect with our Engineer Sahab' }) => <Link to={contactTo} className={onOliveMain} style={{ color: INK }}>{children}</Link>;
+const ConnectLink = ({ children = 'Connect with our Engineer Sahab' }) => <Link data-mag to={contactTo} className={onOliveMain} style={{ color: INK }}>{children}</Link>;
 const SignInSoon = () => <span aria-disabled="true" title="Coming soon" className={onOliveSoon}>Sign in to know more</span>;
 
 /* ---------------------------------------------------------------- Home */
@@ -148,21 +211,44 @@ const SignInSoon = () => <span aria-disabled="true" title="Coming soon" classNam
 function Photos() {
   const { photos } = defenceHome;
   const [on, setOn] = useState(0);
+  // The photo shown before this one stays under it while the new one wipes in (.def-slide in index.css)
+  const shown = useRef(0);
+  const prev = useRef(-1);
+  if (on !== shown.current) { prev.current = shown.current; shown.current = on; }
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const id = setInterval(() => setOn((i) => (i + 1) % photos.length), 4000);
+    const id = setInterval(() => setOn((i) => (i + 1) % photos.length), 4500);
     return () => clearInterval(id);
   }, [photos.length]);
+  const ratio = photos[0].w / photos[0].h;
   return (
-    // The frame takes the first photo's own shape, so the wide photos show whole (nothing cropped); a photo of
-    // another shape (the upright unit) sits whole inside it on a pale ground
-    <div className="def-rise relative self-center overflow-hidden rounded-md" style={{ '--d': 2, aspectRatio: `${photos[0].w} / ${photos[0].h}`, background: BAND }}>
+    // The frame takes the first photo's own shape, so the wide photos show whole; the upright one sits whole inside it
+    <Hud className="self-center" innerStyle={{ aspectRatio: `${photos[0].w} / ${photos[0].h}`, background: DEEP }}>
       {photos.map((p, i) => (
-        <Img key={p.src} p={p} priority={!i} className={cn('absolute inset-0 size-full transition-opacity duration-[900ms]', Math.abs(p.w / p.h - photos[0].w / photos[0].h) < 0.1 ? 'object-cover' : 'object-contain', i === on ? 'opacity-100' : 'opacity-0')} />
+        <Img key={p.src} p={p} priority={!i} className={cn('def-slide absolute inset-0 size-full', Math.abs(p.w / p.h - ratio) < 0.1 ? 'object-cover' : 'object-contain', i === on && 'is-on', i === prev.current && i !== on && 'is-prev')} />
       ))}
-      <span aria-hidden="true" className="absolute right-4 bottom-4 flex gap-1.5">
-        {photos.map((p, i) => <i key={p.src} className={cn('block h-2 rounded-full bg-white transition-all', i === on ? 'w-5' : 'w-2 opacity-55')} />)}
+      <span aria-hidden="true" className="absolute right-4 bottom-4 z-[3] flex gap-1.5">
+        {photos.map((p, i) => <i key={p.src} className={cn('block h-1.5 transition-all duration-500', i === on ? 'w-7' : 'w-2.5 opacity-50')} style={{ background: i === on ? ACCENT : '#fff' }} />)}
       </span>
+    </Hud>
+  );
+}
+
+// The strip under the Home head: every solution's four strengths, running past
+const TICKER = [...new Set(solutions.flatMap((s) => s.facts.map(([t]) => t)))];
+function Ticker() {
+  const copy = (k) => (
+    <span key={k} className="flex shrink-0 items-center">
+      {TICKER.map((t) => (
+        <span key={t} className="flex items-center gap-[clamp(18px,2.2vw,34px)] pr-[clamp(18px,2.2vw,34px)] whitespace-nowrap">
+          <i className="block size-2 rotate-45" style={{ background: OLIVE }} />{t}
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <div aria-hidden="true" className="overflow-hidden border-y-2 py-3.5" style={{ background: ACCENT, borderColor: INK }}>
+      <div data-ticker className={cn(display, 'flex w-max text-[clamp(1.05rem,1.7vw,1.45rem)] leading-none')} style={{ color: INK }}>{copy('a')}{copy('b')}</div>
     </div>
   );
 }
@@ -170,33 +256,41 @@ function Photos() {
 function HomeView() {
   return (
     <>
-      <section className="bg-white pt-[clamp(40px,5vw,64px)] pb-[clamp(32px,4vw,48px)]">
-        <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(32px,4vw,56px)] max-lg:grid-cols-1">
+      <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
+        <Tactical mark="Defence" />
+        <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-[clamp(32px,4.5vw,72px)] py-[clamp(56px,7vw,112px)] max-lg:grid-cols-1">
           <div>
-            <h1 className={cn(display, 'def-rise m-0 text-[clamp(2rem,3.6vw,2.9rem)] leading-[1.08] tracking-[-.02em]')} style={{ color: INK, '--d': 0 }}>{defenceHome.title}</h1>
-            <div className="def-rise max-w-[620px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted" style={{ '--d': 1 }}>
-              {defenceHome.paras.map((t) => <p key={t} className="mt-5 mb-0 first:mt-6">{t}</p>)}
-              <p className="mt-5 mb-0">{defenceHome.last[0]}<br />{defenceHome.last[1]}</p>
+            <Eyebrow light>Industries · Defence</Eyebrow>
+            <h1 className={cn(display, 'mt-5 mb-0 text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04] tracking-[-.02em] text-white')}><Words text={defenceHome.title} /></h1>
+            <div data-in className="max-w-[620px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>
+              {defenceHome.paras.map((t) => <p key={t} className="mt-5 mb-0 first:mt-7">{t}</p>)}
             </div>
+            <p data-in className="mt-6 mb-0 max-w-[620px] border-l-[3px] pl-5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] font-medium text-white" style={{ borderColor: ACCENT }}>
+              {defenceHome.last[0]}<br />{defenceHome.last[1]}
+            </p>
           </div>
           <Photos />
         </Wrap>
       </section>
-      {/* Our solutions, on white; each opens its own page */}
-      <section className="bg-white pb-[clamp(48px,6vw,72px)]">
-        <Wrap>
-          <div className="def-rise border-t border-line pt-7" style={{ '--d': 3 }}>
-            <h2 className={eyebrow} style={{ color: OLIVE }}>Our solutions</h2>
-            <ul className="m-0 mt-4 flex list-none flex-wrap gap-2.5 p-0 max-sm:flex-col">
-              {solutions.map((s) => (
-                <li key={s.slug}>
-                  <Link to={`${BASE}/solutions/${s.slug}`} className="inline-flex min-h-11 items-center border bg-white px-[18px] text-[14px] font-semibold transition-colors hover:bg-[#556B2F] hover:text-white max-sm:w-full" style={{ borderColor: OLIVE, color: INK }}>
-                    {s.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <Ticker />
+      {/* Our solutions, on white: four big cards, each opening its own page */}
+      <section className="bg-white py-[clamp(56px,7vw,104px)]">
+        <Wrap data-rev>
+          <h2 data-scr className={eyebrow} style={{ color: OLIVE }}>Our solutions</h2>
+          <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-px border p-0 max-md:grid-cols-1" style={{ background: EDGE, borderColor: EDGE }}>
+            {solutions.map((s, i) => (
+              <li key={s.slug} data-c className="bg-white">
+                <Link to={`${BASE}/solutions/${s.slug}`} className="def-card group flex h-full flex-col p-[clamp(22px,2.8vw,40px)]">
+                  <span className={cn(display, 'def-num text-[clamp(3rem,5.5vw,4.75rem)] leading-none')}>{String(i + 1).padStart(2, '0')}</span>
+                  <h3 className={cn(display, 'mt-5 mb-0 text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.12]')}>{s.name}</h3>
+                  <p className="def-soft mt-3 mb-7 text-[15.5px] leading-[1.6]">{s.title}</p>
+                  <span className="def-go mt-auto inline-flex items-center gap-2 font-mono text-[12px] font-medium tracking-[.14em] uppercase">
+                    Explore <span className="transition-transform duration-300 group-hover:translate-x-2">→</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Wrap>
       </section>
     </>
@@ -209,7 +303,7 @@ function HomeView() {
 function SolutionNav({ current }) {
   const items = [['Overview', `${BASE}/solutions`, !current], ...solutions.map((s) => [s.name, `${BASE}/solutions/${s.slug}`, current === s.slug])];
   return (
-    <nav aria-label="Solutions" className="def-rise border-b border-white/20 py-5" style={{ '--d': 0 }}>
+    <nav aria-label="Solutions" data-in className="border-b border-white/20 py-5">
       <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0 max-md:flex-nowrap max-md:overflow-x-auto max-md:[scrollbar-width:none]">
         {items.map(([label, to, on]) => (
           <li key={label} className="shrink-0">
@@ -226,16 +320,16 @@ function SolutionNav({ current }) {
 const Bullets = ({ items, onOlive = false }) => (
   <ul className="m-0 grid list-none gap-3 p-0">
     {items.map((t) => (
-      <li key={typeof t === 'string' ? t : t[0]} className="flex gap-3.5 text-[15.5px] leading-[1.6]" style={{ color: onOlive ? PALE : INK }}>
-        <span aria-hidden="true" className="mt-[7px] size-[9px] flex-none" style={{ background: onOlive ? '#A3BE5E' : OLIVE }} />
+      <li key={typeof t === 'string' ? t : t[0]} data-li className="flex gap-3.5 text-[15.5px] leading-[1.6]" style={{ color: onOlive ? PALE : INK }}>
+        <span aria-hidden="true" className="mt-[7px] size-[9px] flex-none rotate-45" style={{ background: onOlive ? ACCENT : OLIVE }} />
         <span>{typeof t === 'string' ? t : <><strong className="font-semibold" style={{ color: onOlive ? '#fff' : INK }}>{t[0]}</strong> {t[1]}</>}</span>
       </li>
     ))}
   </ul>
 );
 
-const Card = ({ children, className }) => <div className={cn('border-t-[3px] bg-white p-[clamp(20px,2.4vw,32px)]', className)} style={{ borderColor: OLIVE }}>{children}</div>;
-const Eyebrow = ({ children, light = false }) => <p className={eyebrow} style={{ color: light ? ACCENT : OLIVE }}>{children}</p>;
+const Card = ({ children, className }) => <div data-c className={cn('border-t-[3px] bg-white p-[clamp(20px,2.4vw,32px)]', className)} style={{ borderColor: OLIVE }}>{children}</div>;
+const Eyebrow = ({ children, light = false }) => <p data-scr className={eyebrow} style={{ color: light ? ACCENT : OLIVE }}>{children}</p>;
 const Note = ({ children }) => <p className="mt-6 mb-0 border-l-[3px] bg-white px-5 py-4 text-[15px] leading-[1.6]" style={{ borderColor: OLIVE, color: INK, boxShadow: `inset 0 0 0 1px ${EDGE}` }}>{children}</p>;
 
 // Three or four small cards with a line over each ("What you can count on", the K9 Vajra steps, the standards)
@@ -243,7 +337,7 @@ function SmallCards({ items, cols = 3 }) {
   return (
     <ul className={cn('m-0 mt-7 grid list-none gap-4 p-0 max-md:grid-cols-1', cols === 4 ? 'grid-cols-4 max-lg:grid-cols-2' : 'grid-cols-3')}>
       {items.map(([small, title, text]) => (
-        <li key={title} className="border border-t-[3px] bg-white p-5" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
+        <li key={title} data-c className="def-tile border border-t-[3px] bg-white p-5" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
           <Eyebrow>{small}</Eyebrow>
           <h3 className="mt-2 mb-0 text-[17px] leading-[1.35] font-semibold" style={{ color: INK }}>{title}</h3>
           <p className="mt-2 mb-0 text-[14.5px] leading-[1.6] text-muted">{text}</p>
@@ -255,7 +349,7 @@ function SmallCards({ items, cols = 3 }) {
 
 const Band = ({ children, tint = false }) => (
   <section className="py-[clamp(48px,6vw,80px)]" style={tint ? { background: BAND, borderTop: `1px solid ${EDGE}`, borderBottom: `1px solid ${EDGE}` } : { background: '#fff' }}>
-    <Wrap>{children}</Wrap>
+    <Wrap data-rev>{children}</Wrap>
   </section>
 );
 
@@ -266,24 +360,28 @@ function SolutionView({ s }) {
   return (
     <>
       {/* Olive opening: the solutions row, the words beside the picture, four facts */}
-      <section data-theme="dark" className="text-white" style={{ background: OLIVE }}>
+      <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
+        <Tactical mark={String(solutions.indexOf(s) + 1).padStart(2, '0')} />
         <Wrap>
           <SolutionNav current={s.slug} />
           <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(32px,4vw,56px)] py-[clamp(40px,5vw,64px)] max-lg:grid-cols-1">
-            <div className="def-rise" style={{ '--d': 1 }}>
+            <div>
               <Eyebrow light>{s.tag}</Eyebrow>
-              <h1 className={cn(display, 'mt-4 mb-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white')}>{s.title}</h1>
-              <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{s.intro}</p>
-              <div className="mt-8 flex flex-wrap gap-3"><ConnectLink /><SignInSoon /></div>
+              <h1 className={cn(display, 'mt-4 mb-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white')}><Words text={s.title} /></h1>
+              <p data-in className="mt-5 mb-0 max-w-[620px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{s.intro}</p>
+              <div data-in className="mt-8 flex flex-wrap gap-3"><ConnectLink /><SignInSoon /></div>
             </div>
             {/* The whole photo at its own shape (nothing cropped), no taller than 520px */}
-            <div className="def-rise flex items-center justify-center self-center" style={{ '--d': 2 }}>
-              <Img p={s.photo} priority className={cn('block h-auto max-h-[520px] w-auto max-w-full rounded-md', s.photo.contain && 'bg-white p-[6%]')} />
+            <div className="flex items-center justify-center self-center">
+              <Hud className="max-w-full">
+                <Img p={s.photo} priority className={cn('block h-auto max-h-[520px] w-auto max-w-full', s.photo.contain && 'bg-white p-[6%]')} />
+              </Hud>
             </div>
           </div>
-          <ul className="def-rise m-0 grid list-none grid-cols-4 border-t border-white/25 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1" style={{ '--d': 3 }}>
+          <ul className="m-0 grid list-none grid-cols-4 border-t border-white/25 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
             {s.facts.map(([title, text], i) => (
-              <li key={title} className={cn('px-[clamp(16px,2vw,28px)] py-6', i && 'border-l border-white/25 max-lg:[&:nth-child(3)]:border-l-0 max-sm:border-l-0 max-sm:border-t')}>
+              <li key={title} data-in className={cn('px-[clamp(16px,2vw,28px)] py-6', i && 'border-l border-white/25 max-lg:[&:nth-child(3)]:border-l-0 max-sm:border-l-0 max-sm:border-t')}>
+                <span className="mb-2 block font-mono text-[11px] tracking-[.16em]" style={{ color: ACCENT }}>{String(i + 1).padStart(2, '0')}</span>
                 <b className={cn(display, 'block text-[clamp(1.25rem,1.8vw,1.6rem)] leading-[1.1] text-white')}>{title}</b>
                 <span className="mt-2 block text-[14px] leading-[1.5]" style={{ color: PALE }}>{text}</span>
               </li>
@@ -297,12 +395,12 @@ function SolutionView({ s }) {
         <div className="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
           <Card>
             <Eyebrow>The problem</Eyebrow>
-            <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}>{s.problem.title}</h2>
+            <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={s.problem.title} /></h2>
             {s.problem.paras.map((t) => <p key={t} className="mt-4 mb-0 text-[15.5px] leading-[1.7] text-muted">{t}</p>)}
           </Card>
           <Card>
             <Eyebrow>What’s at stake</Eyebrow>
-            <h2 className={cn(h2, 'mt-3 mb-5')} style={{ color: INK }}>Why it matters</h2>
+            <h2 className={cn(h2, 'mt-3 mb-5')} style={{ color: INK }}><Words text="Why it matters" /></h2>
             <Bullets items={s.stakes.items} />
             {s.stakes.note && <Note>{s.stakes.note}</Note>}
           </Card>
@@ -312,8 +410,8 @@ function SolutionView({ s }) {
       {s.choose && (
         <Band tint={tint()}>
           <Eyebrow>{s.choose.eyebrow}</Eyebrow>
-          <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}>{s.choose.title}</h2>
-          <div className="mt-7 overflow-x-auto border" style={{ borderColor: EDGE }}>
+          <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={s.choose.title} /></h2>
+          <div data-c className="mt-7 overflow-x-auto border" style={{ borderColor: EDGE }}>
             <table className="w-full min-w-[560px] border-collapse text-left text-[15px]">
               <thead>
                 <tr className="text-white" style={{ background: OLIVE }}>
@@ -322,7 +420,7 @@ function SolutionView({ s }) {
               </thead>
               <tbody>
                 {s.choose.rows.map(([need, start, to], i) => (
-                  <tr key={need} style={{ background: i % 2 ? BAND : '#fff', borderTop: `1px solid ${EDGE}` }}>
+                  <tr key={need} data-row style={{ background: i % 2 ? BAND : '#fff', borderTop: `1px solid ${EDGE}` }}>
                     <th scope="row" className="w-1/2 px-5 py-3.5 font-semibold" style={{ color: INK }}>{need}</th>
                     <td className="px-5 py-3.5" style={{ color: OLIVE }}>{to ? <Link to={to} className="font-semibold underline underline-offset-4 hover:no-underline">{start}</Link> : start}</td>
                   </tr>
@@ -336,7 +434,7 @@ function SolutionView({ s }) {
       {s.count && (
         <Band tint={tint()}>
           <Eyebrow>{s.count.eyebrow}</Eyebrow>
-          <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}>{s.count.title}</h2>
+          <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={s.count.title} /></h2>
           <SmallCards items={s.count.items} />
         </Band>
       )}
@@ -344,8 +442,8 @@ function SolutionView({ s }) {
       {s.proven && (
         <Band tint={tint()}>
           <Eyebrow>{s.proven.eyebrow}</Eyebrow>
-          <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}>{s.proven.title}</h2>
-          <p className="mt-4 mb-0 max-w-[760px] text-[15.5px] leading-[1.7] text-muted">{s.proven.text}</p>
+          <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={s.proven.title} /></h2>
+          <p data-c className="mt-4 mb-0 max-w-[760px] text-[15.5px] leading-[1.7] text-muted">{s.proven.text}</p>
           <SmallCards items={s.proven.steps} />
         </Band>
       )}
@@ -353,7 +451,7 @@ function SolutionView({ s }) {
       {/* Who we solve it for (DC Power Supply has none) */}
       {s.serves && <Band tint={tint()}>
         <Eyebrow>Where it serves</Eyebrow>
-        <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}>Who we solve it for</h2>
+        <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text="Who we solve it for" /></h2>
         <div className="mt-7 grid grid-cols-2 gap-6 max-lg:grid-cols-1">
           <Card className="border border-t-[3px]"><Bullets items={s.serves.items} /></Card>
           <Card className="border border-t-[3px]">
@@ -362,7 +460,7 @@ function SolutionView({ s }) {
             {s.serves.cards && (
               <ul className="m-0 grid list-none gap-4 p-0">
                 {s.serves.cards.map(([small, title, text]) => (
-                  <li key={title} className="border border-t-[3px] p-5" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
+                  <li key={title} className="def-tile border border-t-[3px] p-5" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
                     <Eyebrow>{small}</Eyebrow>
                     <h3 className="mt-2 mb-0 text-[17px] font-semibold" style={{ color: INK }}>{title}</h3>
                     <p className="mt-2 mb-0 text-[14.5px] leading-[1.6] text-muted">{text}</p>
@@ -384,17 +482,19 @@ function StandardsAndConfidential() {
     <>
       <Band tint>
         <Eyebrow>{standards.eyebrow}</Eyebrow>
-        <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}>{standards.title}</h2>
+        <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={standards.title} /></h2>
         <SmallCards items={standards.items} cols={4} />
       </Band>
-      <section data-theme="dark" className="py-[clamp(48px,6vw,80px)] text-white" style={{ background: '#3E4F22' }}>
-        <Wrap>
+      <section data-theme="dark" className="relative isolate overflow-hidden py-[clamp(48px,6vw,80px)] text-white" style={{ background: '#3E4F22' }}>
+        {/* A radar sweeping behind the words */}
+        <div aria-hidden="true" className="def-radar pointer-events-none absolute top-1/2 right-[-160px] -z-10 size-[600px] -translate-y-1/2 opacity-60 max-md:right-[-300px]"><i data-sweep className="def-sweep" /></div>
+        <Wrap data-rev>
           <Eyebrow light>{confidential.eyebrow}</Eyebrow>
-          <h2 className={cn(h2, 'mt-3 max-w-[760px] text-white')}>{confidential.title}</h2>
-          <p className="mt-4 mb-0 max-w-[820px] text-[15.5px] leading-[1.7]" style={{ color: PALE }}>{confidential.text}</p>
+          <h2 className={cn(h2, 'mt-3 max-w-[760px] text-white')}><Words text={confidential.title} /></h2>
+          <p data-c className="mt-4 mb-0 max-w-[820px] text-[15.5px] leading-[1.7]" style={{ color: PALE }}>{confidential.text}</p>
           <div className="mt-8 grid grid-cols-2 gap-5 max-lg:grid-cols-1">
             {[confidential.connect, confidential.signin].map(([small, title, text], i) => (
-              <div key={title} className="flex flex-col items-start border border-white/20 p-[clamp(20px,2.4vw,32px)]" style={{ background: OLIVE }}>
+              <div key={title} data-c className="flex flex-col items-start border border-white/20 p-[clamp(20px,2.4vw,32px)]" style={{ background: OLIVE }}>
                 <Eyebrow light>{small}</Eyebrow>
                 <h3 className={cn(display, 'mt-3 mb-0 text-[clamp(1.3rem,1.9vw,1.6rem)] leading-[1.2]')}>{title}</h3>
                 <p className="mt-3 mb-6 text-[15px] leading-[1.65]" style={{ color: PALE }}>{text}</p>
@@ -412,15 +512,16 @@ function StandardsAndConfidential() {
 function OverviewView() {
   return (
     <>
-      <section data-theme="dark" className="text-white" style={{ background: OLIVE }}>
+      <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
+        <Tactical mark="Solutions" />
         <Wrap>
           <SolutionNav />
-          <div className="def-rise py-[clamp(40px,5vw,64px)]" style={{ '--d': 1 }}>
+          <div className="py-[clamp(40px,5vw,64px)]">
             <Eyebrow light>Our solutions</Eyebrow>
             <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-5 p-0 max-md:grid-cols-1">
               {solutions.map((s) => (
-                <li key={s.slug}>
-                  <Link to={`${BASE}/solutions/${s.slug}`} className="group flex h-full flex-col border border-white/25 p-[clamp(20px,2.4vw,32px)] transition-colors hover:bg-white/10">
+                <li key={s.slug} data-in>
+                  <Link to={`${BASE}/solutions/${s.slug}`} className="group flex h-full flex-col border border-white/25 p-[clamp(20px,2.4vw,32px)] transition-colors hover:border-[#C5DA8F] hover:bg-white/10">
                     <Eyebrow light>{s.tag}</Eyebrow>
                     <h2 className={cn(display, 'mt-3 mb-0 text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.15] text-white')}>{s.title}</h2>
                     <p className="mt-3 mb-5 text-[15px] leading-[1.65]" style={{ color: PALE }}>{s.intro}</p>
@@ -443,25 +544,26 @@ function EngineerView() {
   const h3 = cn(display, 'mt-10 mb-0 text-[clamp(1.4rem,2vw,1.75rem)] leading-[1.2] text-white');
   const p = 'mt-4 mb-0 text-[clamp(1rem,1.2vw,1.0625rem)] leading-[1.7]';
   return (
-    <section data-theme="dark" className="text-white" style={{ background: OLIVE }}>
+    <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
+      <Tactical mark="Sahab" />
       <Wrap className="grid grid-cols-[minmax(0,1fr)_minmax(0,460px)] items-start gap-[clamp(32px,4.5vw,64px)] py-[clamp(48px,6vw,80px)] max-lg:grid-cols-1">
-        <div className="def-rise max-w-[780px]" style={{ '--d': 0 }}>
-          <h1 className={cn(display, 'm-0 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1.06] tracking-[-.02em]')}>{engineer.title}</h1>
-          <h2 className={cn(display, 'mt-5 mb-0 text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.15]')}>{engineer.subtitle}</h2>
-          <p className="mt-5 mb-0 text-[clamp(1.1rem,1.5vw,1.25rem)] leading-[1.6] font-medium">{engineer.lead}</p>
-          {engineer.intro.map((t) => <p key={t} className={p} style={{ color: PALE }}>{t}</p>)}
+        <div className="max-w-[780px]">
+          <h1 className={cn(display, 'm-0 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1.06] tracking-[-.02em]')}><Words text={engineer.title} /></h1>
+          <h2 className={cn(display, 'mt-5 mb-0 text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.15]')} style={{ color: ACCENT }}><Words text={engineer.subtitle} /></h2>
+          <p data-in className="mt-5 mb-0 text-[clamp(1.1rem,1.5vw,1.25rem)] leading-[1.6] font-medium">{engineer.lead}</p>
+          {engineer.intro.map((t) => <p key={t} data-in className={p} style={{ color: PALE }}>{t}</p>)}
           {engineer.sections.map((sec) => (
-            <div key={sec.title}>
-              <h3 className={h3}>{sec.title}</h3>
-              {sec.paras.map((t) => <p key={t} className={p} style={{ color: PALE }}>{t}</p>)}
+            <div key={sec.title} data-rev>
+              <h3 className={h3}><Words text={sec.title} /></h3>
+              {sec.paras.map((t) => <p key={t} data-c className={p} style={{ color: PALE }}>{t}</p>)}
               {sec.list && <div className="mt-5"><Bullets items={sec.list} onOlive /></div>}
-              {sec.after?.map((t) => <p key={t} className={p} style={{ color: PALE }}>{t}</p>)}
+              {sec.after?.map((t) => <p key={t} data-c className={p} style={{ color: PALE }}>{t}</p>)}
             </div>
           ))}
         </div>
         {/* The photo stays in view beside the story on wide screens */}
-        <figure className="def-rise sticky top-[96px] m-0 max-lg:static max-lg:mx-auto max-lg:w-full max-lg:max-w-[460px] max-lg:-order-1" style={{ '--d': 1 }}>
-          <Img p={engineer.photo} priority className="block h-auto w-full rounded-md" />
+        <figure className="sticky top-[110px] m-0 max-lg:static max-lg:mx-auto max-lg:w-full max-lg:max-w-[460px] max-lg:-order-1">
+          <Hud><Img p={engineer.photo} priority className="block h-auto w-full" /></Hud>
         </figure>
       </Wrap>
     </section>
@@ -479,27 +581,40 @@ const SEO = {
 
 export default function DefencePage() {
   const view = viewFor(useParams()['*'] || '');
-  // The opening plays once, when the Defence page opens; moving between its tabs only fades the new view in
+  // The opening plays once, when the Defence page opens (GSAP ends it; the timer is the safety net)
   const [first, setFirst] = useState(true);
   useEffect(() => {
-    const t = setTimeout(() => setFirst(false), 2600);
+    const t = setTimeout(() => setFirst(false), 3200);
     return () => clearTimeout(t);
   }, []);
   const [title, description] = view?.solution ? [`${view.solution.name}: Defence`, view.solution.intro] : SEO[view?.tab || 'home'];
   useSeo({ title, description, crumb: 'Defence', image: '/og/industries.jpg', schema: { pageType: 'CollectionPage' } });
 
   const key = view ? view.solution?.slug || view.tab : '';
-  // Only a view opened after the first one fades in (the first one rises in with the opening)
-  const firstKey = useRef(key);
-  const moved = useRef(false);
-  if (key !== firstKey.current) moved.current = true;
+  const root = useRef(null);
+  // Every view runs its own motion; changing view clears the last one's (revertOnUpdate)
+  useGSAP(() => {
+    if (!root.current) return undefined;
+    const mm = gsap.matchMedia();
+    mm.add(MOTION, () => {
+      const open = root.current.querySelector('[data-open]');
+      if (open) playOpening(open, () => setFirst(false));
+      heroIn(root.current, open ? 1.5 : 0.05);
+      reveals(root.current);
+      loops(root.current);
+    });
+    mm.add(`${MOTION} and ${FINE}`, () => pointerFx(root.current));
+    mm.add('(prefers-reduced-motion: reduce)', () => setFirst(false));
+    return () => mm.revert();
+  }, { scope: root, dependencies: [key], revertOnUpdate: true });
+
   if (!view) return <Navigate to={BASE} replace />;
   return (
     <WidePage>
-      {first && <Opening />}
-      <div className={cn(first && 'def-first')}>
+      <div ref={root}>
+        {first && <Opening />}
         <DefenceHeader tab={view.tab} />
-        <div key={key} className={cn(moved.current && 'def-view')}>
+        <div key={key} data-view>
           {view.tab === 'home' && <HomeView />}
           {view.tab === 'solutions' && (view.solution ? <SolutionView s={view.solution} /> : <OverviewView />)}
           {view.tab === 'engineer' && <EngineerView />}
@@ -509,4 +624,117 @@ export default function DefencePage() {
       </div>
     </WidePage>
   );
+}
+
+/* ---------------------------------------------------------------- motion (GSAP) */
+// Hooks in the markup: data-open (the opening), data-hero (a view's head: data-w words, data-in blocks, data-scr
+// labels, data-hud photos, data-topo lines), data-rev (a block that plays as it scrolls into view: the same, plus
+// data-c cards, data-li list items, data-row table rows), data-scan / data-sweep / data-ticker / data-par (loops and
+// parallax, each paused while off screen), data-mag / data-tilt (follow a mouse pointer).
+
+const SCRAMBLE = '01<>/+-#';
+const some = (els) => els.length > 0;
+
+/** The opening: radar and logo come up, DEFENCE decodes, then the blast doors part on the page. */
+function playOpening(open, done) {
+  const q = gsap.utils.selector(open);
+  const word = q('[data-open-word]')[0];
+  gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: done })
+    .from(q('[data-open-radar]'), { scale: 0.5, opacity: 0, duration: 0.9 }, 0)
+    .to(q('[data-sweep]'), { rotation: 540, duration: 1.7, ease: 'none' }, 0)
+    .from(q('[data-open-logo]'), { y: 18, opacity: 0, duration: 0.7 }, 0.1)
+    .fromTo(q('[data-open-line]'), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'power3.inOut' }, 0.2)
+    .to(word, { scrambleText: { text: word.textContent, chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', speed: 0.6 }, duration: 0.9 }, 0.2)
+    .to(q('[data-open-mark]'), { scale: 1.1, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.2)
+    .to(q('.is-top'), { yPercent: -101, duration: 0.9, ease: 'expo.inOut' }, 1.3)
+    .to(q('.is-bottom'), { yPercent: 101, duration: 0.9, ease: 'expo.inOut' }, 1.3)
+    .set(open, { pointerEvents: 'none' }, 1.45);
+}
+
+function scramble(tl, el, at) {
+  tl.from(el, { opacity: 0, duration: 0.2 }, at)
+    .to(el, { scrambleText: { text: el.textContent, chars: SCRAMBLE, speed: 0.5, revealDelay: 0.15 }, duration: 1 }, at);
+}
+
+/** A photo frame: the photo wipes up into view, then the brackets fly in to its corners. */
+function hudIn(tl, hud, at) {
+  const inner = hud.querySelector('[data-hud-in]');
+  const img = inner.querySelector('img:not(.def-slide)'); // the Home slides move with CSS
+  tl.fromTo(inner, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', clearProps: 'clipPath' }, at);
+  if (img) tl.from(img, { scale: 1.3, duration: 1.8, clearProps: 'transform' }, at);
+  tl.from(hud.querySelectorAll('[data-br]'), { opacity: 0, x: (i) => (i % 2 ? 28 : -28), y: (i) => (i < 2 ? -28 : 28), duration: 0.9, stagger: 0.06 }, at + 0.75);
+}
+
+/** A view's head plays straight away (after the opening, the first time). */
+function heroIn(root, delay) {
+  const hero = root.querySelector('[data-hero]');
+  if (!hero) {
+    gsap.from(root.querySelector('[data-view]'), { opacity: 0, y: 16, duration: 0.7, delay, ease: 'power3.out', clearProps: 'all' });
+    return;
+  }
+  // Blocks that play on scroll (the Engineer's story) are left to reveals()
+  const q = (sel) => gsap.utils.toArray(hero.querySelectorAll(sel)).filter((el) => !el.closest('[data-rev]'));
+  const tl = gsap.timeline({ delay, defaults: { ease: 'expo.out' } });
+  if (some(q('[data-w]'))) tl.from(q('[data-w]'), { yPercent: 118, rotate: 7, duration: 1.15, stagger: 0.04 }, 0);
+  if (some(q('[data-in]'))) tl.from(q('[data-in]'), { y: 44, opacity: 0, duration: 1, stagger: 0.08 }, 0.2);
+  q('[data-scr]').forEach((el) => scramble(tl, el, 0.05));
+  q('[data-hud]').forEach((el) => hudIn(tl, el, 0.15));
+  const lines = hero.querySelectorAll('[data-topo] path');
+  if (lines.length) tl.fromTo(lines, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, stagger: 0.07, ease: 'power2.inOut' }, 0);
+  const mark = hero.querySelector('[data-par]');
+  if (mark) tl.from(mark, { xPercent: 14, opacity: 0, duration: 1.8 }, 0.1);
+}
+
+/** Each data-rev block plays once, as it comes into view. */
+function reveals(root) {
+  root.querySelectorAll('[data-rev]').forEach((block) => {
+    const q = (sel) => gsap.utils.toArray(block.querySelectorAll(sel));
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+    if (some(q('[data-w]'))) tl.from(q('[data-w]'), { yPercent: 118, rotate: 6, duration: 1.1, stagger: 0.035 }, 0);
+    q('[data-scr]').forEach((el) => scramble(tl, el, 0));
+    if (some(q('[data-c]'))) tl.from(q('[data-c]'), { y: 56, opacity: 0, duration: 1.1, stagger: 0.1 }, 0.1);
+    if (some(q('[data-li]'))) tl.from(q('[data-li]'), { x: -24, opacity: 0, duration: 0.8, stagger: 0.05 }, 0.35);
+    if (some(q('[data-row]'))) tl.from(q('[data-row]'), { x: -40, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.25);
+    q('[data-hud]').forEach((el) => hudIn(tl, el, 0.1));
+    ScrollTrigger.create({ trigger: block, start: 'top 90%', once: true, onEnter: () => tl.play() });
+  });
+}
+
+/** The loops and the parallax, each paused while off screen. */
+function loops(root) {
+  root.querySelectorAll('[data-scan]').forEach((el) => {
+    playInView(gsap.fromTo(el, { top: '-4%' }, { top: '104%', duration: 2.6, ease: 'none', repeat: -1, repeatDelay: 1.4 }), el.parentElement);
+  });
+  root.querySelectorAll('[data-sweep]').forEach((el) => {
+    if (!el.closest('[data-open]')) playInView(gsap.to(el, { rotation: 360, duration: 5, ease: 'none', repeat: -1 }), el.parentElement);
+  });
+  root.querySelectorAll('[data-topo]').forEach((el) => {
+    playInView(gsap.to(el, { rotation: 360, duration: 180, ease: 'none', repeat: -1, transformOrigin: '50% 50%' }), el.parentElement);
+  });
+  root.querySelectorAll('[data-ticker]').forEach((el) => marquee(el, { duration: 42 }));
+  root.querySelectorAll('[data-par]').forEach((el) => {
+    gsap.to(el, { yPercent: -40, ease: 'none', scrollTrigger: { trigger: el.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
+  });
+}
+
+/** Mouse only: buttons lean towards the pointer, photo frames tilt with it. */
+function pointerFx(root) {
+  const off = [];
+  const on = (el, move, leave) => {
+    el.addEventListener('mousemove', move);
+    el.addEventListener('mouseleave', leave);
+    off.push(() => { el.removeEventListener('mousemove', move); el.removeEventListener('mouseleave', leave); });
+  };
+  root.querySelectorAll('[data-mag]').forEach((el) => {
+    const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' });
+    const y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
+    on(el, (e) => { const r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.22); y((e.clientY - r.top - r.height / 2) * 0.35); }, () => { x(0); y(0); });
+  });
+  root.querySelectorAll('[data-tilt]').forEach((el) => {
+    gsap.set(el, { transformPerspective: 1000 });
+    const rx = gsap.quickTo(el, 'rotationX', { duration: 0.7, ease: 'power3' });
+    const ry = gsap.quickTo(el, 'rotationY', { duration: 0.7, ease: 'power3' });
+    on(el, (e) => { const r = el.getBoundingClientRect(); rx(-((e.clientY - r.top) / r.height - 0.5) * 7); ry(((e.clientX - r.left) / r.width - 0.5) * 9); }, () => { rx(0); ry(0); });
+  });
+  return () => off.forEach((f) => f());
 }

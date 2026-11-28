@@ -754,23 +754,71 @@
 .hl-box:focus-within { border-color: var(--color-brand-cyan); box-shadow: 0 20px 40px -24px rgba(6,4,72,.45); }
 @media (prefers-reduced-motion: reduce) { .hl-box:hover { translate: none; } }
 
-/* Industries · Defence opening (28 Nov 2026), plain CSS so it also runs from the pre-rendered page: an olive
-   screen with the logo and DEFENCE, a line drawn under them, then the screen lifts away (1.4 s) and the page's
-   first blocks rise in turn (.def-rise, --d = order). Moving between the Defence tabs only fades the new view in. */
-.def-open {
-  position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; background: #556b2f; pointer-events: none;
-  animation: def-lift 1.4s cubic-bezier(.76, 0, .24, 1) both;
+/* Industries · Defence (28 Nov 2026). The motion is GSAP (pages/DefencePage.jsx); these are the looks.
+   The opening: two olive blast doors with a radar, the logo and DEFENCE; GSAP parts the doors. If the script never
+   runs (or runs late), the screen still goes away on its own after 3.2 s. */
+.def-open { position: fixed; inset: 0; z-index: 1200; animation: def-gone 0s linear 3.2s forwards; }
+.def-door {
+  position: absolute; left: 0; right: 0; height: 50.5%; background-color: #2b3714;
+  background-image: linear-gradient(rgba(197,218,143,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(197,218,143,.08) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
-.def-open .def-mark { display: grid; justify-items: center; gap: 14px; animation: def-mark 1.4s ease both; }
-.def-open .def-line { display: block; width: 132px; height: 3px; background: #c5da8f; transform-origin: left; animation: def-line .55s .15s cubic-bezier(.2, .7, .2, 1) both; }
-.def-first .def-rise { animation: def-rise .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(1.05s + var(--d, 0) * 90ms); }
-.def-view { animation: def-view .45s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes def-lift { 0%, 55% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 100% 0); visibility: hidden; } }
-@keyframes def-mark { 0% { opacity: 0; transform: translateY(10px); } 18%, 55% { opacity: 1; transform: none; } 80%, 100% { opacity: 0; transform: translateY(-14px); } }
-@keyframes def-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes def-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-@keyframes def-view { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.def-door.is-top { top: 0; border-bottom: 2px solid #c5da8f; }
+.def-door.is-bottom { bottom: 0; background-position: 0 100%; }
+.def-open-mark { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 16px; }
+@keyframes def-gone { to { visibility: hidden; pointer-events: none; } }
+
+/* Tactical ground behind the dark olive heads: a fine grid that fades out towards the left */
+.def-tac { background: linear-gradient(155deg, #2b3714 0%, #3e4f22 55%, #556b2f 100%); }
+.def-grid {
+  background-image: linear-gradient(rgba(197,218,143,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(197,218,143,.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 55%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+}
+/* A giant outlined word in the corner of a head (DEFENCE, the solution's number, SAHAB) */
+.def-watermark { color: transparent; -webkit-text-stroke: 1.5px rgba(197,218,143,.17); white-space: nowrap; line-height: .8; user-select: none; }
+
+/* Radar: rings, a cross and a sweeping wedge (the sweep turns with GSAP) */
+.def-radar { border-radius: 50%; overflow: hidden; border: 1px solid rgba(197,218,143,.35);
+  background: repeating-radial-gradient(circle, transparent 0 15.5%, rgba(197,218,143,.22) 15.5% calc(15.5% + 1px)); }
+.def-radar::before, .def-radar::after { content: ""; position: absolute; background: rgba(197,218,143,.22); }
+.def-radar::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.def-radar::after { top: 50%; left: 0; right: 0; height: 1px; }
+.def-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(197,218,143,.5), rgba(197,218,143,0) 22%); }
+
+/* Photo frame: targeting brackets at the corners and a scan line (GSAP moves it) */
+.def-br { position: absolute; width: 22px; height: 22px; border: 0 solid #c5da8f; pointer-events: none; z-index: 3; }
+.def-br.is-tl { top: -9px; left: -9px; border-top-width: 2px; border-left-width: 2px; }
+.def-br.is-tr { top: -9px; right: -9px; border-top-width: 2px; border-right-width: 2px; }
+.def-br.is-bl { bottom: -9px; left: -9px; border-bottom-width: 2px; border-left-width: 2px; }
+.def-br.is-br { bottom: -9px; right: -9px; border-bottom-width: 2px; border-right-width: 2px; }
+.def-on-white .def-br { border-color: #556b2f; }
+.def-scan { position: absolute; left: 0; right: 0; top: -10%; height: 2px; z-index: 2; pointer-events: none; background: rgba(197,218,143,.75); }
+
+/* Home photos: each new one wipes in from the right over the last */
+.def-slide { clip-path: inset(0 0 0 100%); transform: scale(1.08); z-index: 0; }
+.def-slide.is-prev { clip-path: inset(0); transform: none; z-index: 1; }
+.def-slide.is-on { clip-path: inset(0); transform: none; z-index: 2; transition: clip-path 1.1s cubic-bezier(.76, 0, .24, 1), transform 1.8s cubic-bezier(.2, .7, .2, 1); }
+
+/* The four solution cards on white: olive fills up from the bottom on hover */
+.def-card { position: relative; isolation: isolate; color: #2b3310; transition: color .35s; }
+.def-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #556b2f; transform: scaleY(0); transform-origin: bottom; transition: transform .5s cubic-bezier(.76, 0, .24, 1); }
+.def-card .def-num { color: transparent; -webkit-text-stroke: 1.5px #556b2f; transition: -webkit-text-stroke-color .35s; }
+.def-card .def-soft { color: #5d6450; transition: color .35s; }
+.def-card .def-go { color: #556b2f; transition: color .35s; }
+.def-card:hover, .def-card:focus-visible { color: #fff; }
+.def-card:hover::before, .def-card:focus-visible::before { transform: scaleY(1); }
+.def-card:hover .def-num, .def-card:focus-visible .def-num { -webkit-text-stroke-color: #c5da8f; }
+.def-card:hover .def-soft, .def-card:focus-visible .def-soft { color: #e6ebd2; }
+.def-card:hover .def-go, .def-card:focus-visible .def-go { color: #c5da8f; }
+
+/* Small cards: the olive bar on top grows across on hover */
+.def-tile { position: relative; transition: translate .3s cubic-bezier(.2, .7, .2, 1); }
+.def-tile::after { content: ""; position: absolute; left: -1px; right: -1px; top: -3px; height: 3px; background: #c5da8f; transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.76, 0, .24, 1); }
+@media (hover: hover) { .def-tile:hover { translate: 0 -4px; } .def-tile:hover::after { transform: scaleX(1); } }
+
 @media (prefers-reduced-motion: reduce) {
   .def-open { display: none; }
-  .def-first .def-rise, .def-view { animation: none; }
+  .def-slide, .def-slide.is-on { transition: none; transform: none; }
+  .def-card::before, .def-tile, .def-tile::after { transition: none; }
 }
