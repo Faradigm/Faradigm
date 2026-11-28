@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
-import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
 import DataCenters from '../components/industries/DataCenters.jsx';
 import Mobility from '../components/industries/Mobility.jsx';
@@ -232,7 +231,6 @@ export default function IndustriesPage() {
       <section data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(40px,5vw,56px)] text-white max-sm:pt-[108px]">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
         <Wrap>
-          <BackLink className="mb-5 max-sm:mb-4" />
           {/* Just the title (the "C&I energy storage · EV power converters" line is off, team review 4 Nov 2026) */}
           {/* On a range's own page the range's name is the H1 (below), so this title is plain text there */}
           {slug ? <p className={cn(titleClass, 'm-0 font-display text-white')}>INDUSTRIES</p> : <h1 className={cn(titleClass, 'text-white')}>INDUSTRIES</h1>}

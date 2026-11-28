@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
-import BackLink from '../components/ui/BackLink.jsx';
 import Rail from '../components/ui/Rail.jsx';
 import { Section, WideWrap, titleClass } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
@@ -376,7 +375,6 @@ function Catalogue() {
       <section id="catalogue" data-theme="dark" className="relative isolate scroll-mt-20 overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(40px,5vw,64px)] text-white max-sm:pt-[108px]">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
         <WideWrap>
-          <BackLink className="mb-5 max-sm:mb-4" />
           <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
             <div>
               {/* Just the title: the "Our products" eyebrow and the "BESS · Power converters" line are off (team review, 4 Nov 2026) */}

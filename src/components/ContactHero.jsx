@@ -3,7 +3,6 @@ import useSeo from '../lib/seo.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE, playInView } from '../lib/motion.js';
 import Rail from './ui/Rail.jsx';
-import BackLink from './ui/BackLink.jsx';
 import { Wrap } from './ui/Layout.jsx';
 
 // The Contact page's title band, in the About hero's style (components/AboutSections.jsx, AboutHero): the same
@@ -59,8 +58,7 @@ export default function ContactHero() {
 
       const label = q('[data-m=scr]')[0];
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
-      tl.from(q('[data-m=back]'), { x: -30, opacity: 0, duration: 0.7 })
-        .to(label, { scrambleText: { text: label.textContent, chars: '01+−DCAV', speed: 0.5, revealDelay: 0.25 }, duration: 1.1 }, 0.1)
+      tl.to(label, { scrambleText: { text: label.textContent, chars: '01+−DCAV', speed: 0.5, revealDelay: 0.25 }, duration: 1.1 }, 0.1)
         .from(q('[data-m=ch]'), {
           yPercent: 140, rotateX: -110, rotateZ: () => gsap.utils.random(-25, 25), opacity: 0, filter: 'blur(12px)',
           transformOrigin: '50% 100%', transformPerspective: 600, stagger: 0.03, duration: 1.3, clearProps: 'filter',
@@ -119,7 +117,6 @@ export default function ContactHero() {
 
       <Wrap>
         <div className="max-w-[900px]">
-          <div data-m="back"><BackLink className="mb-5 max-sm:mb-4" /></div>
           <span data-m="scr" className="mb-3 block font-mono text-xs font-medium tracking-[.18em] text-[#5CC4F4] uppercase">Contact Us</span>
           {/* Letters are split for the entrance, so the heading carries its own label for screen readers */}
           <h1 aria-label={`${TITLE} ${BOLD}`} className="text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.06] font-extrabold tracking-[-.025em] text-white italic">

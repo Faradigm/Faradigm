@@ -123,7 +123,7 @@ export const solutions = [
     title: 'On board, power is the one thing that must never fail',
     intro: 'Modern platforms carry sensitive electronics, pulsed loads and demanding DC supplies. We engineer the power that goes on board, so every system gets exactly what it needs.',
     // "Photo: onboard DC power systems"
-    photo: { src: '/range/aapm.webp', w: 545, h: 570, alt: 'FaraDigm onboard DC power module', pos: 'center 60%' },
+    photo: { src: '/range/aapm.webp', w: 545, h: 570, alt: 'FaraDigm onboard DC power module' },
     facts: [['Clean power', 'Stable, precisely controlled DC'], ['Pulse-ready', 'Smooths sudden heavy loads'], ['Rugged', 'Built for field conditions'], ['Proven', 'Fielded on K9 Vajra']],
     problem: {
       title: 'Here is what happens on board',

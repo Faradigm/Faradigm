@@ -6,7 +6,6 @@ import { SplitText } from 'gsap/SplitText';
 import { gsap, ScrollTrigger, useGSAP, MOTION, FINE, marquee, playInView } from '../lib/motion.js';
 import Rail from './ui/Rail.jsx';
 import SectionHead from './ui/SectionHead.jsx';
-import BackLink from './ui/BackLink.jsx';
 import { Section, Wrap } from './ui/Layout.jsx';
 
 // SplitText is only used here, so it loads with the About page rather than on every page
@@ -85,8 +84,7 @@ export function AboutHero() {
       });
 
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
-      tl.from(q('[data-m=back]'), { x: -30, opacity: 0, duration: 0.7 })
-        .from(q('[data-m=ch]'), {
+      tl.from(q('[data-m=ch]'), {
           yPercent: 140, rotateX: -110, rotateZ: () => gsap.utils.random(-25, 25), opacity: 0, filter: 'blur(12px)',
           transformOrigin: '50% 100%', transformPerspective: 600, stagger: 0.045, duration: 1.3, clearProps: 'filter',
         }, 0.05)
@@ -165,8 +163,6 @@ export function AboutHero() {
 
       <Wrap className="flex flex-col items-center text-center">
         <div className="flex w-full flex-col items-center">
-          {/* The Back link stays on the left, as on every page; the rest is centred */}
-          <div data-m="back" className="self-start"><BackLink className="mb-5 max-sm:mb-4" /></div>
           {/* CONTENT 01: "About Us" (the logo above it was taken off on 5 Nov 2026; the header already carries it).
               Letters are split for the entrance, so the heading carries its own label. */}
           <h1 aria-label="About Us" className="m-0 text-[clamp(2.75rem,6vw,4.6rem)] leading-[1.02] font-extrabold tracking-[-.025em] text-white italic">

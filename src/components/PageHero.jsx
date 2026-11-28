@@ -5,7 +5,6 @@ import Eyebrow from './ui/Eyebrow.jsx';
 import Rail from './ui/Rail.jsx';
 import SplitWords from './ui/SplitWords.jsx';
 import { Wrap } from './ui/Layout.jsx';
-import BackLink from './ui/BackLink.jsx';
 
 // Two circuit traces for the page hero: the + line (cyan) and the − line (navy), with right-angle bends
 const TRACE_P = 'M0 118H170l26-26H360l26 26H600';
@@ -46,7 +45,6 @@ export default function PageHero({ eyebrow, title, bold, description, seoTitle, 
       <Traces />
       <Wrap className="relative">
         <Reveal className="max-w-[900px]">
-          <BackLink className="mb-5 max-sm:mb-4" />
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <h1 className="text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.06] font-extrabold tracking-[-.025em] italic [overflow-wrap:anywhere]">
             <SplitWords text={title} /> {bold && <b className="font-extrabold text-accent"><SplitWords text={bold} start={String(title).split(' ').length} /></b>}

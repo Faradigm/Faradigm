@@ -154,9 +154,11 @@ function Photos() {
     return () => clearInterval(id);
   }, [photos.length]);
   return (
-    <div className="def-rise relative min-h-[320px] overflow-hidden rounded-md max-lg:aspect-[16/10] max-lg:min-h-0" style={{ '--d': 2 }}>
+    // The frame takes the first photo's own shape, so the wide photos show whole (nothing cropped); a photo of
+    // another shape (the upright unit) sits whole inside it on a pale ground
+    <div className="def-rise relative self-center overflow-hidden rounded-md" style={{ '--d': 2, aspectRatio: `${photos[0].w} / ${photos[0].h}`, background: BAND }}>
       {photos.map((p, i) => (
-        <Img key={p.src} p={p} priority={!i} className={cn('absolute inset-0 size-full object-cover transition-opacity duration-[900ms]', i === on ? 'opacity-100' : 'opacity-0')} />
+        <Img key={p.src} p={p} priority={!i} className={cn('absolute inset-0 size-full transition-opacity duration-[900ms]', Math.abs(p.w / p.h - photos[0].w / photos[0].h) < 0.1 ? 'object-cover' : 'object-contain', i === on ? 'opacity-100' : 'opacity-0')} />
       ))}
       <span aria-hidden="true" className="absolute right-4 bottom-4 flex gap-1.5">
         {photos.map((p, i) => <i key={p.src} className={cn('block h-2 rounded-full bg-white transition-all', i === on ? 'w-5' : 'w-2 opacity-55')} />)}
@@ -274,8 +276,9 @@ function SolutionView({ s }) {
               <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{s.intro}</p>
               <div className="mt-8 flex flex-wrap gap-3"><ConnectLink /><SignInSoon /></div>
             </div>
-            <div className={cn('def-rise relative min-h-[300px] overflow-hidden rounded-md max-lg:aspect-[16/10] max-lg:min-h-0', s.photo.contain && 'bg-white')} style={{ '--d': 2 }}>
-              <Img p={s.photo} priority className={cn('absolute inset-0 size-full', s.photo.contain ? 'object-contain p-[6%]' : 'object-cover')} style={s.photo.pos ? { objectPosition: s.photo.pos } : undefined} />
+            {/* The whole photo at its own shape (nothing cropped), no taller than 520px */}
+            <div className="def-rise flex items-center justify-center self-center" style={{ '--d': 2 }}>
+              <Img p={s.photo} priority className={cn('block h-auto max-h-[520px] w-auto max-w-full rounded-md', s.photo.contain && 'bg-white p-[6%]')} />
             </div>
           </div>
           <ul className="def-rise m-0 grid list-none grid-cols-4 border-t border-white/25 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1" style={{ '--d': 3 }}>
