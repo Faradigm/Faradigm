@@ -82,6 +82,8 @@ function AgentTools() {
 }
 
 function Layout() {
+  // The Defence page (28 Nov 2026) has its own header and green footer, so the site's are left off there
+  const ownShell = useLocation().pathname.startsWith('/industries/defence');
   return (
     <>
       <PageTracker />
@@ -96,13 +98,13 @@ function Layout() {
       >
         Skip to content
       </a>
-      <Header />
+      {!ownShell && <Header />}
       <main id="main" tabIndex={-1} className="outline-none">
         <Suspense fallback={<PageSkeleton />}>
           <Outlet />
         </Suspense>
       </main>
-      <Footer />
+      {!ownShell && <Footer />}
       <ScrollMeter />
       <ToTop />
       <ChatBot />
@@ -154,7 +156,8 @@ export default function App() {
         <Route path="work/:slug" element={<CaseStudy />} />
         <Route path="industries" element={<IndustriesPage />} />
         {/* Each range's own page (17 Nov 2026): /industries/c-and-i, /industries/ev, /industries/data-centers, /industries/mobility */}
-        <Route path="industries/defence" element={<DefencePage />} />
+        {/* Defence and its own views: solutions, each solution, Our Engineer Sahab, contact (28 Nov 2026) */}
+        <Route path="industries/defence/*" element={<DefencePage />} />
         <Route path="industries/:range" element={<IndustriesPage />} />
         <Route path="about" element={<AboutPage />} />
         {/* Hidden pages; their content is folded into About (#name, #trusted, #testimonials)

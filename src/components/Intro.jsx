@@ -11,7 +11,9 @@ const OUT_MS = 800; // the dissolve that uncovers the page
 // Keep PHONE in step with the intro logo preloads' media in index.html.
 // Never part of the pre-rendered HTML (no window at build time): it only plays once the app is running.
 const PHONE = '(max-width: 767px)';
-const shouldPlay = () => typeof window !== 'undefined' && !prefersReducedMotion && !window.matchMedia(PHONE).matches;
+// Not on the Defence page (28 Nov 2026): it has its own opening (pages/DefencePage.jsx)
+const shouldPlay = () => typeof window !== 'undefined' && !prefersReducedMotion && !window.matchMedia(PHONE).matches
+  && !window.location.pathname.startsWith('/industries/defence');
 
 /**
  * Opening intro, "Colour shutter": three solid blocks cut at the logo's italic angle (Navy, Cyan, Red,
