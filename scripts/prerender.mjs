@@ -42,7 +42,6 @@ const PAGES = [
   '/industries/mobility',
   '/industries/defence',
   // Defence's own views (28 Nov 2026)
-  '/industries/defence/solutions',
   '/industries/defence/solutions/cold-starting',
   '/industries/defence/solutions/dc-power-supply',
   '/industries/defence/solutions/onboarding',

@@ -13,7 +13,7 @@ import { cn } from '../lib/env.js';
 // Industries · Defence, opened from the "Defence" tab on the Industries page (28 Nov 2026). Its own header, tabs and
 // green footer (the site's header and footer are left off it, App.jsx Layout), with these views:
 //   /industries/defence                         Home (the "Defense-Home" brief)
-//   /industries/defence/solutions               the four solutions ("Overview")
+//   /industries/defence/solutions               opens the first solution (30 Nov 2026: the "Overview" was taken off)
 //   /industries/defence/solutions/<slug>        one solution (from "FaraDigm – Defense solutions (2).html")
 //   /industries/defence/our-engineer-sahab      SAK Sir's story and photo
 //   /industries/defence/contact                 the site's enquiry card
@@ -110,7 +110,8 @@ function Img({ p, priority = false, sizes = '(max-width: 1023px) 100vw, 50vw', c
 function viewFor(rest) {
   const parts = rest.split('/').filter(Boolean);
   if (!parts.length) return { tab: 'home' };
-  if (parts[0] === 'solutions' && parts.length === 1) return { tab: 'solutions' };
+  // 30 Nov 2026: the Overview was taken off, so the bare Solutions address opens the first solution
+  if (parts[0] === 'solutions' && parts.length === 1) return { redirect: `${BASE}/solutions/${solutions[0].slug}` };
   if (parts[0] === 'solutions' && parts.length === 2) {
     const solution = solutions.find((s) => s.slug === parts[1]);
     return solution ? { tab: 'solutions', solution } : null;
@@ -160,10 +161,10 @@ function DefenceFooter() {
   return (
     <footer data-theme="dark" className="overflow-hidden border-t border-white/20 text-white" style={{ background: OLIVE }}>
       <WideWrap className="pt-12 pb-6 max-sm:pt-10">
-        <div className="grid grid-cols-[1.5fr_1fr_1.2fr_1fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-1 max-sm:gap-8">
+        <div className="grid grid-cols-[1.9fr_1fr_1.2fr_1fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-1 max-sm:gap-8">
           <div className="max-lg:col-span-3 max-sm:col-span-1">
             <Logo plate className="inline-flex" />
-            <p className="mt-5 mb-0 max-w-[380px] text-[14.5px] leading-[1.65]" style={{ color: PALE }}>{defenceFooter.text}</p>
+            <p className="mt-5 mb-0 max-w-[420px] text-[14.5px] leading-[1.65]" style={{ color: PALE }}>{defenceFooter.text}</p>
           </div>
           {lists.map(([title, items]) => (
             <nav key={title} aria-label={`Defence footer: ${title}`}>
@@ -262,10 +263,10 @@ function HomeView() {
           <div>
             <Eyebrow light>Industries · Defence</Eyebrow>
             <h1 className={cn(display, 'mt-5 mb-0 text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04] tracking-[-.02em] text-white')}><Words text={defenceHome.title} /></h1>
-            <div data-in className="max-w-[620px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>
+            <div data-in className="text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>
               {defenceHome.paras.map((t) => <p key={t} className="mt-5 mb-0 first:mt-7">{t}</p>)}
             </div>
-            <p data-in className="mt-6 mb-0 max-w-[620px] border-l-[3px] pl-5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] font-medium text-white" style={{ borderColor: ACCENT }}>
+            <p data-in className="mt-6 mb-0 border-l-[3px] pl-5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] font-medium text-white" style={{ borderColor: ACCENT }}>
               {defenceHome.last[0]}<br />{defenceHome.last[1]}
             </p>
           </div>
@@ -299,9 +300,9 @@ function HomeView() {
 
 /* ---------------------------------------------------------------- Solutions */
 
-// The row of solutions at the top of every Solutions view: Overview, then the four
+// The row of solutions at the top of every Solutions view: the four (30 Nov 2026: "Overview" taken off, on request)
 function SolutionNav({ current }) {
-  const items = [['Overview', `${BASE}/solutions`, !current], ...solutions.map((s) => [s.name, `${BASE}/solutions/${s.slug}`, current === s.slug])];
+  const items = solutions.map((s) => [s.name, `${BASE}/solutions/${s.slug}`, current === s.slug]);
   return (
     <nav aria-label="Solutions" data-in className="border-b border-white/20 py-5">
       <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0 max-md:flex-nowrap max-md:overflow-x-auto max-md:[scrollbar-width:none]">
@@ -368,7 +369,7 @@ function SolutionView({ s }) {
             <div>
               <Eyebrow light>{s.tag}</Eyebrow>
               <h1 className={cn(display, 'mt-4 mb-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white')}><Words text={s.title} /></h1>
-              <p data-in className="mt-5 mb-0 max-w-[620px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{s.intro}</p>
+              <p data-in className="mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{s.intro}</p>
               <div data-in className="mt-8 flex flex-wrap gap-3"><ConnectLink /><SignInSoon /></div>
             </div>
             {/* The whole photo at its own shape (nothing cropped), no taller than 520px */}
@@ -443,7 +444,7 @@ function SolutionView({ s }) {
         <Band tint={tint()}>
           <Eyebrow>{s.proven.eyebrow}</Eyebrow>
           <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={s.proven.title} /></h2>
-          <p data-c className="mt-4 mb-0 max-w-[760px] text-[15.5px] leading-[1.7] text-muted">{s.proven.text}</p>
+          <p data-c className="mt-4 mb-0 text-[15.5px] leading-[1.7] text-muted">{s.proven.text}</p>
           <SmallCards items={s.proven.steps} />
         </Band>
       )}
@@ -490,7 +491,7 @@ function StandardsAndConfidential() {
         <div aria-hidden="true" className="def-radar pointer-events-none absolute top-1/2 right-[-160px] -z-10 size-[600px] -translate-y-1/2 opacity-60 max-md:right-[-300px]"><i data-sweep className="def-sweep" /></div>
         <Wrap data-rev>
           <Eyebrow light>{confidential.eyebrow}</Eyebrow>
-          <h2 className={cn(h2, 'mt-3 max-w-[760px] text-white')}><Words text={confidential.title} /></h2>
+          <h2 className={cn(h2, 'mt-3 max-w-[820px] text-white')}><Words text={confidential.title} /></h2>
           <p data-c className="mt-4 mb-0 max-w-[820px] text-[15.5px] leading-[1.7]" style={{ color: PALE }}>{confidential.text}</p>
           <div className="mt-8 grid grid-cols-2 gap-5 max-lg:grid-cols-1">
             {[confidential.connect, confidential.signin].map(([small, title, text], i) => (
@@ -504,36 +505,6 @@ function StandardsAndConfidential() {
           </div>
         </Wrap>
       </section>
-    </>
-  );
-}
-
-// "Overview": the four solutions, each opening its page
-function OverviewView() {
-  return (
-    <>
-      <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
-        <Tactical mark="Solutions" />
-        <Wrap>
-          <SolutionNav />
-          <div className="py-[clamp(40px,5vw,64px)]">
-            <Eyebrow light>Our solutions</Eyebrow>
-            <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-5 p-0 max-md:grid-cols-1">
-              {solutions.map((s) => (
-                <li key={s.slug} data-in>
-                  <Link to={`${BASE}/solutions/${s.slug}`} className="group flex h-full flex-col border border-white/25 p-[clamp(20px,2.4vw,32px)] transition-colors hover:border-[#C5DA8F] hover:bg-white/10">
-                    <Eyebrow light>{s.tag}</Eyebrow>
-                    <h2 className={cn(display, 'mt-3 mb-0 text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.15] text-white')}>{s.title}</h2>
-                    <p className="mt-3 mb-5 text-[15px] leading-[1.65]" style={{ color: PALE }}>{s.intro}</p>
-                    <span className="mt-auto font-mono text-[12px] tracking-[.12em] uppercase" style={{ color: ACCENT }}>{s.name} <span className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Wrap>
-      </section>
-      <StandardsAndConfidential />
     </>
   );
 }
@@ -608,17 +579,32 @@ export default function DefencePage() {
     return () => mm.revert();
   }, { scope: root, dependencies: [key], revertOnUpdate: true });
 
+  // Justified headlines fill their lines evenly (30 Nov 2026): each view, once the fonts are in, and on every resize
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return undefined;
+    let t;
+    const run = () => fitHeadings(el);
+    const onResize = () => { clearTimeout(t); t = setTimeout(run, 150); };
+    (document.fonts?.ready || Promise.resolve()).then(() => requestAnimationFrame(run));
+    window.addEventListener('resize', onResize);
+    return () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
+  }, [key]);
+
   if (!view) return <Navigate to={BASE} replace />;
+  if (view.redirect) return <Navigate to={view.redirect} replace />;
   return (
     <WidePage>
-      <div ref={root}>
+      {/* def-even (30 Nov 2026): every heading and paragraph ends evenly on both sides (index.css) */}
+      <div ref={root} className="def-even">
         {first && <Opening />}
         <DefenceHeader tab={view.tab} />
         <div key={key} data-view>
           {view.tab === 'home' && <HomeView />}
-          {view.tab === 'solutions' && (view.solution ? <SolutionView s={view.solution} /> : <OverviewView />)}
+          {view.tab === 'solutions' && <SolutionView s={view.solution} />}
           {view.tab === 'engineer' && <EngineerView />}
-          {view.tab === 'contact' && <Contact />}
+          {/* The site's enquiry card in Defence green (30 Nov 2026, on request; .def-contact in index.css) */}
+          {view.tab === 'contact' && <div className="def-contact"><Contact /></div>}
         </div>
         <DefenceFooter />
       </div>
@@ -737,4 +723,62 @@ function pointerFx(root) {
     on(el, (e) => { const r = el.getBoundingClientRect(); rx(-((e.clientY - r.top) / r.height - 0.5) * 7); ry(((e.clientX - r.left) / r.width - 0.5) * 9); }, () => { rx(0); ry(0); });
   });
   return () => off.forEach((f) => f());
+}
+
+/* ---------------------------------------------------------------- even headlines (30 Nov 2026)
+   The user asked for every block of text on Defence to end evenly on both sides. Paragraphs are justified by CSS
+   (.def-even in index.css). A headline is justified too, but with three or four big words to a line, a word that just
+   misses the line leaves wide gaps ("Keeping   those   who"). So each justified multi-line headline tries sizes from
+   78 % to 108 % of its own and keeps the one closest to 100 % whose widest gap stays under half its letter height
+   (else the one with the smallest gap). Word positions come from layout boxes (the word masks of <Words>, or text
+   ranges), so the GSAP word rise does not disturb the measure. */
+
+/** The widest gap between two words on any line but the last, in ems; 0 for a one-line heading. */
+function widestGap(h) {
+  const fs = parseFloat(getComputedStyle(h).fontSize);
+  let boxes;
+  const masks = h.querySelectorAll('[data-w]');
+  if (masks.length) {
+    boxes = Array.from(masks, (w) => { const m = w.parentElement; return { l: m.offsetLeft, r: m.offsetLeft + m.offsetWidth, t: m.offsetTop }; });
+  } else {
+    boxes = [];
+    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      for (const m of n.data.matchAll(/\S+/g)) {
+        const r = document.createRange();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        const b = r.getBoundingClientRect();
+        if (b.width) boxes.push({ l: b.left, r: b.right, t: b.top });
+      }
+    }
+  }
+  const lines = [];
+  boxes.forEach((b) => {
+    let line = lines.find((x) => Math.abs(x.t - b.t) < fs * 0.5);
+    if (!line) { line = { t: b.t, w: [] }; lines.push(line); }
+    line.w.push(b);
+  });
+  let worst = 0;
+  lines.slice(0, -1).forEach((line) => {
+    line.w.sort((a, b) => a.l - b.l);
+    for (let i = 1; i < line.w.length; i++) worst = Math.max(worst, (line.w[i].l - line.w[i - 1].r) / fs);
+  });
+  return worst;
+}
+
+function fitHeadings(root) {
+  root.querySelectorAll('h1, h2').forEach((h) => {
+    h.style.fontSize = '';
+    if (getComputedStyle(h).textAlign !== 'justify' || h.closest('[aria-hidden="true"]')) return;
+    const base = parseFloat(getComputedStyle(h).fontSize);
+    const tries = [];
+    for (let k = 0.78; k <= 1.081; k += 0.01) {
+      h.style.fontSize = `${(base * k).toFixed(2)}px`;
+      tries.push({ k, gap: widestGap(h) });
+    }
+    const fine = tries.filter((x) => x.gap < 0.5).sort((a, b) => Math.abs(a.k - 1) - Math.abs(b.k - 1))[0];
+    const pick = fine || tries.reduce((a, b) => (b.gap < a.gap ? b : a));
+    h.style.fontSize = Math.abs(pick.k - 1) < 0.005 ? '' : `${(base * pick.k).toFixed(2)}px`;
+  });
 }

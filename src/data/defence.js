@@ -10,14 +10,16 @@ export const BASE = '/industries/defence';
 
 export const defenceTabs = [
   { id: 'home', label: 'Home', to: BASE },
-  { id: 'solutions', label: 'Solutions', to: `${BASE}/solutions` },
+  // 30 Nov 2026: the Solutions Overview was taken off, so the tab opens the first solution
+  { id: 'solutions', label: 'Solutions', to: `${BASE}/solutions/cold-starting` },
   { id: 'engineer', label: 'Our Engineer Sahab', to: `${BASE}/our-engineer-sahab` },
   { id: 'contact', label: 'Contact Us', to: `${BASE}/contact` },
 ];
 
 export const contactTo = `${BASE}/contact`;
 
-// Home · CONTENT 01–02. CONTENT 03 (the large picture) is still to come: these three photos take turns for now.
+// Home · CONTENT 01–02. CONTENT 03 (the large picture) is still to come: these photos take turns for now.
+// 30 Nov 2026: the upright photo of the unit beside a tank (public/defence/home-3-unit.webp) was taken off on request.
 export const defenceHome = {
   title: 'Keeping those who defend the nation, always one step ahead of ready.',
   paras: [
@@ -28,7 +30,6 @@ export const defenceHome = {
   photos: [
     { src: '/defence/home-1-tank-crew.webp', small: '/defence/home-1-tank-crew-640.webp', w: 992, h: 511, alt: 'Soldiers starting a tank with a FaraDigm unit in the mountains' },
     { src: '/defence/home-2-tank.webp', small: '/defence/home-2-tank-640.webp', w: 986, h: 512, alt: 'A tank connected to a FaraDigm starting unit in a desert valley' },
-    { src: '/defence/home-3-unit.webp', w: 395, h: 535, alt: 'A FaraDigm unit with its cable connected, beside a tank' },
   ],
 };
 

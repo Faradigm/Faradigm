@@ -822,3 +822,41 @@
   .def-slide, .def-slide.is-on { transition: none; transform: none; }
   .def-card::before, .def-tile, .def-tile::after { transition: none; }
 }
+
+/* Defence (30 Nov 2026): the user asked for the same even edges on the whole Defence section, headings included.
+   Every multi-line heading, paragraph and list line (not centred ones, not the giant outlined marks) is justified, so
+   both its edges run straight; text blocks that sit together share one width (DefencePage.jsx). Plain wrapping, so
+   no line is shortened on purpose and the gaps stay small. A headline has only a few words per line, so stretching it
+   could open wide gaps: DefencePage.jsx (fitHeadings) nudges each one's size by a few percent until its lines fill
+   the width with even gaps. Phones stay left-aligned. */
+@layer components {
+  @media (min-width: 640px) {
+    .def-even :is(h1, h2, p, li, blockquote):not(.text-center, .text-right, [class*="text-center"], [class*="text-right"], .text-center *, [class*="text-center"] *, [aria-hidden="true"], .def-watermark) {
+      text-align: justify; text-wrap: wrap;
+    }
+    .def-even :is(p, li, blockquote):not(.text-center, [class*="text-center"], .text-center *, [class*="text-center"] *) { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3; }
+  }
+}
+
+/* Defence · Contact Us (30 Nov 2026, on request: "change its colour to green"). The site's enquiry card
+   (components/Contact.jsx) in the Defence look: the details side in Defence olive (the footer's #556B2F), its label and
+   icons in the light olive accent, the form's headings and labels in the dark olive ink, olive focus and an olive send
+   button, all with square corners like the rest of Defence. Scoped to .def-contact (pages/DefencePage.jsx), so the
+   main site's navy card is unchanged. Unlayered, so it wins over the card's own Tailwind classes. Errors stay red. */
+.def-contact #contact { background: #F3F6E6; }
+.def-contact #contact [data-m="card"] { border-radius: 0; box-shadow: 0 24px 60px -30px rgba(43, 55, 20, .35), inset 0 0 0 1px #DCDFCB; }
+.def-contact aside { background: #556B2F; }
+.def-contact aside > span:first-child,
+.def-contact aside svg { color: #C5DA8F; }
+.def-contact aside p { color: rgba(255, 255, 255, .82); }
+.def-contact aside small { color: rgba(255, 255, 255, .7); }
+.def-contact aside li { border-color: rgba(255, 255, 255, .2); }
+.def-contact form h2,
+.def-contact form label { color: #2B3310; }
+.def-contact form :is(input, textarea) { border-radius: 0; }
+.def-contact form :is(input, textarea):not([aria-invalid="true"]) { border-color: #CDD3B4; }
+.def-contact form :is(input, textarea):focus:not([aria-invalid="true"]) { border-color: #556B2F; box-shadow: 0 0 0 4px rgba(85, 107, 47, .16); }
+.def-contact form button[type="submit"] { border-radius: 0; background: #556B2F; }
+.def-contact form button[type="submit"]:hover { background: #3F5022; }
+.def-contact form button[type="submit"]:focus-visible { outline-color: #556B2F; }
+.def-contact form [role="status"] { border-radius: 0; }
