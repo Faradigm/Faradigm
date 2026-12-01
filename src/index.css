@@ -37,13 +37,13 @@
 
 @theme {
   /* Breakpoints are desktop-first (max-* variants) at the widths the design was built for:
-     max-xl = ≤1320px, max-lg = ≤1080px, max-md = ≤920px, max-sm = ≤600px, max-xs = ≤400px */
+     max-xl = ≤1240px, max-lg = ≤1080px, max-md = ≤920px, max-sm = ≤600px, max-xs = ≤400px */
   --breakpoint-*: initial;
   --breakpoint-xs: 401px;
   --breakpoint-sm: 601px;
   --breakpoint-md: 921px;
   --breakpoint-lg: 1081px;
-  --breakpoint-xl: 1321px;
+  --breakpoint-xl: 1241px; /* desktop starts here: from this width the whole layout scales with the screen */
 
   --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
@@ -169,6 +169,10 @@
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: hidden; font-size: 93.75%; }
+  /* Desktop screens (1 Dec 2026): the root follows the screen, 15px on the 1536px laptop, so the 1280px monitor and
+     larger screens show the same layout in proportion (scripts/postcss-fluid-px.js turns px into rem). The height term
+     keeps very wide screens from growing past what fits top to bottom. Up to 1240px nothing changes. */
+  @media (min-width: 1241px) { html { font-size: min(calc(100vw / 102.4), max(calc(100vh / 44), 15px)); } }
   /* Smooth scrolling (components/SmoothScroll.jsx, Lenis): it moves the page itself, so the browser's own smoothing
      must be off while it runs; panels that scroll on their own keep their wheel (data-lenis-prevent) */
   html.lenis, html.lenis body { height: auto; }
@@ -821,6 +825,25 @@
   .def-open { display: none; }
   .def-slide, .def-slide.is-on { transition: none; transform: none; }
   .def-card::before, .def-tile, .def-tile::after { transition: none; }
+}
+
+/* ===== Text alignment, site-wide (30 Nov 2026). The user wants every block of text to end evenly on both its left
+   and its right side (screenshot: the EV opening, whose paragraph was narrower than its headline and ragged). On
+   screens 640 px and wider, every multi-line paragraph, list line and quote in the page body is justified: all lines
+   but the last run edge to edge, with long words hyphenated so the gaps between words stay even (plain wrapping:
+   "pretty" wrapping pushed words down and left wide gaps, e.g. "Specialists are just a call away"). Text that is centred
+   or right-aligned, by its own class or a parent's, is left as it is.
+   Headings are not stretched (a short line such as "Keeping those who" opened huge gaps); they only avoid ending on
+   one lone word ("... ready when you / are."). The Industries opening headline is justified on its own
+   (components/industries/parts.jsx), so it ends on the same edge as its paragraph.
+   Phones keep text left-aligned: their lines are too short for even gaps (as the About page and .even-lines do). */
+@layer components {
+  main :is(h1, h2) { text-wrap: pretty; }
+  @media (min-width: 640px) {
+    main :is(p, li, blockquote, dd):not(.text-center, .text-right, .text-end, .even-center, [class*="text-center"], [class*="text-right"], .text-center *, .text-right *, [class*="text-center"] *, [class*="text-right"] *, .even-center *) {
+      text-align: justify; text-wrap: wrap; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 4 3;
+    }
+  }
 }
 
 /* Defence (30 Nov 2026): the user asked for the same even edges on the whole Defence section, headings included.

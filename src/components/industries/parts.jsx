@@ -55,8 +55,9 @@ export function Opening({ open, Heading = 'h2' }) {
     <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(28px,4vw,56px)] max-lg:grid-cols-1">
       <div>
         <p className={eyebrow}>{open.eyebrow}</p>
-        <Heading className="mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic">{open.headline}</Heading>
-        <p className="even-lines mt-5 mb-0 max-w-[600px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{open.text}</p>
+        {/* Justified (30 Nov 2026), so its lines end on the same edge as the paragraph under it; left on phones */}
+        <Heading className="text-justify max-sm:text-left mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic">{open.headline}</Heading>
+        <p className="even-lines mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{open.text}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button to={open.primary.to} variant="primary" arrow className="max-sm:w-full">{open.primary.label}</Button>
           <Button to={open.secondary.to} variant="secondary" className="max-sm:w-full">{open.secondary.label}</Button>

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import fluidPx from './scripts/postcss-fluid-px.js';
 
 // Text files in public/ that carry absolute links; %SITE_URL% (and %SITE_HOST%, the bare domain) in them is filled in
 // at build time. The value is the type the dev server sends (vercel.json sets the same on the live site).
@@ -95,6 +96,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), siteUrl(SITE_URL)],
     define: { 'import.meta.env.VITE_SITE_URL': JSON.stringify(SITE_URL) },
+    css: { postcss: { plugins: [fluidPx()] } },
     server: {
       port: 5173,
       proxy: {

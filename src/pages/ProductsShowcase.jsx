@@ -14,6 +14,7 @@ import FlywheelTeaser from '../components/offering/FlywheelTeaser.jsx';
 import RangeShowcase from '../components/offering/RangeShowcase.jsx';
 import { EVT_CARD } from '../data/evTrolley.js';
 import { UC_CARDS, UC_CUSTOM } from '../data/ultracaps.js';
+import { uiScale } from '../lib/uiScale.js';
 
 // /products, the Offering page, built from the high-fidelity wireframe (docs/page-wireframes/products.html) with the
 // team's product replies of 24 Oct 2026 (docs/products-content-preview):
@@ -148,10 +149,9 @@ const SPAN = {
   2: ['', '', 'sm:col-span-2'],
   3: ['', '', 'md:col-span-2', 'md:col-span-3'],
   4: ['', '', 'xl:col-span-2', 'xl:col-span-3', 'xl:col-span-4'],
-  6: ['', '', 'min-[1700px]:col-span-2', 'min-[1700px]:col-span-3', 'min-[1700px]:col-span-4', 'min-[1700px]:col-span-5', 'min-[1700px]:col-span-6'],
 };
-const RESET = { 3: 'md:col-span-1', 4: 'xl:col-span-1', 6: 'min-[1700px]:col-span-1' };
-const fillRow = (n) => [2, 3, 4, 6].map((c) => SPAN[c][c - (n % c)] || RESET[c] || '').join(' ');
+const RESET = { 3: 'md:col-span-1', 4: 'xl:col-span-1' };
+const fillRow = (n) => [2, 3, 4].map((c) => SPAN[c][c - (n % c)] || RESET[c] || '').join(' ');
 
 /** The last cell of every page: a custom configuration, so each page ends on "Request a Custom Quote". */
 function CustomCard({ list, tab, n = 0 }) {
@@ -345,7 +345,7 @@ function Catalogue() {
     setPage(n);
     setSeek(false);
     const top = listTop.current?.getBoundingClientRect().top ?? 0;
-    if (top < 80) window.scrollTo({ top: window.scrollY + top - 96 });
+    if (top < 80 * uiScale()) window.scrollTo({ top: window.scrollY + top - 96 * uiScale() });
   };
 
   // Arriving on one product: bring its card into view once
@@ -385,9 +385,9 @@ function Catalogue() {
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
 
-          {/* The tiles (five since 21 Nov 2026): two a row, three from 1024 px, all five in a row from 1536 px, stacked
+          {/* The tiles (five since 21 Nov 2026): two a row, three from 1024 px, all five in a row from 1280 px, stacked
               on phones. At every size the name is sized by its tile (cqw), so "Ultracapacitors" never breaks mid-word */}
-          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-3 max-sm:grid-cols-1 lg:grid-cols-3 min-[1536px]:grid-cols-5 min-[1536px]:gap-4">
+          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-3 max-sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
             {TABS.map((t, i) => {
               const on = t.id === tab;
               const img = tilePhoto(t);
@@ -406,7 +406,7 @@ function Catalogue() {
                     <span lang="en" className="mt-1 font-display text-[clamp(.95rem,5.6cqw,2.2rem)] leading-[1.02] max-sm:text-[clamp(1.25rem,7.5cqw,2.2rem)] font-extrabold [overflow-wrap:normal] hyphens-none italic">{t.name}</span>
                     <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{t.soon ? 'Coming soon' : ((n) => `${n} ${n === 1 ? 'product' : 'products'}`)(cards.filter((c) => c.tab === t.id).length)} →</span>
                   </span>
-                  <span className={cn('grid w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden max-sm:w-[clamp(90px,26vw,130px)] min-[1536px]:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
+                  <span className={cn('grid w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden max-sm:w-[clamp(90px,26vw,130px)] xl:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
                     {/* The Flywheel photo is a scene, so it fills its box; the product photos sit whole on white */}
                     {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className={cn('h-[110px] w-full object-contain', !t.soon && t.id !== 'evt' && 'p-2')} /> : null}
                   </span>
@@ -478,7 +478,7 @@ function Catalogue() {
 
             {/* 05 Cards: 11 a page, then the custom configuration card */}
             {shown.length ? (
-              <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-6')}>
+              <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4')}>
                 {visible.map((c) => <Card key={c.key} c={c} list={view === 'list'} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />)}
                 <CustomCard list={view === 'list'} tab={tab} n={visible.length} />
               </ul>

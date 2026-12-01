@@ -6,6 +6,7 @@ import usePauseOffscreen from '../../hooks/usePauseOffscreen.js';
 import Eyebrow from '../ui/Eyebrow.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
+import { uiScale } from '../../lib/uiScale.js';
 
 /** One picture card in the moving rows. A shimmering skeleton holds its place until the photo has loaded. */
 function AppCard({ app: a }) {
@@ -67,7 +68,7 @@ function Row({ apps, reverse = false, nudge }) {
   const round = apps.length;
   const place = (animate) => {
     shell.current.style.transition = animate ? NUDGE : 'none';
-    shell.current.style.transform = `translateX(${-(round + shift.current) * CARD}px)`;
+    shell.current.style.transform = `translateX(${-(round + shift.current) * CARD * uiScale()}px)`;
   };
   useLayoutEffect(() => place(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

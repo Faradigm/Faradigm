@@ -26,7 +26,7 @@ const bays = (modules) => {
   let y = BAY_TOP;
   return modules.map((m) => {
     const h = BAY_H[m.u] || BAY_H[2];
-    const at = { '--y': `${y}px`, '--h': `${h}px` };
+    const at = { '--y': `${y / 15}rem`, '--h': `${h / 15}rem` };
     y += h + BAY_GAP;
     return at;
   });

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { optimize } from '../lib/catalog.js';
 import { cn, hasIntersectionObserver, prefersReducedMotion } from '../lib/env.js';
+import { uiScale } from '../lib/uiScale.js';
 
 // Our DC Specialists (About, 20 Nov 2026, after the team's reference). 27 Nov 2026: each person is their photo, whole
 // and clean in the shape the team's photos are taken in (landscape 3:2, see cardPhoto below), with the name, role and
@@ -80,9 +81,9 @@ export default function SpecialistCards({ team }) {
     let drag = null; // { id, startX, startOffset, moved }
     // One set's width, measured when it changes: reading it on every frame made the browser redo the layout each time
     let span = 0;
-    const ro = new ResizeObserver(() => { span = first.current.scrollWidth + GAP; });
+    const ro = new ResizeObserver(() => { span = first.current.scrollWidth + GAP * uiScale(); });
     ro.observe(first.current);
-    span = first.current.scrollWidth + GAP;
+    span = first.current.scrollWidth + GAP * uiScale();
     const wrap = (v) => ((v % span) - span) % span;
     const paint = () => { el.style.transform = `translate3d(${x}px,0,0)`; };
     const tick = (now) => {
@@ -122,7 +123,7 @@ export default function SpecialistCards({ team }) {
     const leave = () => { hover = false; };
     const nudge = (e) => {
       const dir = Number(e.detail);
-      const step = first.current.firstElementChild.getBoundingClientRect().width + GAP;
+      const step = first.current.firstElementChild.getBoundingClientRect().width + GAP * uiScale();
       el.style.transition = 'transform .5s cubic-bezier(.2,.7,.2,1)';
       x = wrap(x - dir * step);
       paint();
@@ -164,13 +165,13 @@ export default function SpecialistCards({ team }) {
           loop && 'cursor-grab touch-pan-y select-none data-[dragging]:cursor-grabbing [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]',
         )}
       >
-        <div ref={track} className={cn('flex w-max will-change-transform', !loop && 'mx-auto')} style={{ gap: GAP }}>
-          <ul ref={first} className="m-0 flex list-none p-0" style={{ gap: GAP }}>
+        <div ref={track} className={cn('flex w-max will-change-transform', !loop && 'mx-auto')} style={{ gap: `${GAP / 15}rem` }}>
+          <ul ref={first} className="m-0 flex list-none p-0" style={{ gap: `${GAP / 15}rem` }}>
             {team.map((p) => <Card key={p.id || p.name} p={p} />)}
           </ul>
           {/* The second copy is only there for the loop */}
           {loop && (
-            <ul aria-hidden="true" className="m-0 flex list-none p-0" style={{ gap: GAP }}>
+            <ul aria-hidden="true" className="m-0 flex list-none p-0" style={{ gap: `${GAP / 15}rem` }}>
               {team.map((p) => <Card key={`${p.id || p.name}-2`} p={p} copy />)}
             </ul>
           )}

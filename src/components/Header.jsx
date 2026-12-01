@@ -7,6 +7,7 @@ import { cn, prefersReducedMotion as reduce } from '../lib/env.js';
 import Logo from './ui/Logo.jsx';
 import Search from './Search.jsx';
 import { WideWrap } from './ui/Layout.jsx';
+import { uiScale } from '../lib/uiScale.js';
 
 const isScrolled = () => window.scrollY > 30;
 const canHover = () => window.matchMedia('(hover: hover)').matches;
@@ -54,11 +55,13 @@ const CLIP_SHUT = 'inset(0px -48px 100% -48px)';
 /** Where each menu's dropdown sits (viewport px): 3+ columns span the page, shorter ones centre under their item. */
 function measureGeo(menu, anchors) {
   const vw = document.documentElement.clientWidth;
-  const pageL = Math.max(GUTTER, (vw - PAGE_W) / 2);
-  const pageR = Math.min(vw - GUTTER, (vw + PAGE_W) / 2);
+  const k = uiScale();
+  const [pageW, gutter, colW] = [PAGE_W * k, GUTTER * k, COL_W * k];
+  const pageL = Math.max(gutter, (vw - pageW) / 2);
+  const pageR = Math.min(vw - gutter, (vw + pageW) / 2);
   return menu.map((item, i) => {
     if (item.columns.length >= 3) return { left: Math.round(pageL), width: Math.round(pageR - pageL) };
-    const width = Math.min(item.columns.length * COL_W, pageR - pageL);
+    const width = Math.min(item.columns.length * colW, pageR - pageL);
     const a = anchors[i]?.getBoundingClientRect();
     const centre = a ? a.left + a.width / 2 : vw / 2;
     return { left: Math.round(Math.min(Math.max(centre - width / 2, pageL), pageR - width)), width: Math.round(width) };

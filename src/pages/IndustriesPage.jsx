@@ -11,6 +11,7 @@ import { INDUSTRY_RANGES, rangePath } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
 import { cn } from '../lib/env.js';
 import { CARD_W, photoUrl, useCatalog } from '../lib/catalog.js';
+import { uiScale } from '../lib/uiScale.js';
 
 // /industries, built from the high-fidelity wireframe (docs/page-wireframes/industries.html): the two ranges on the
 // left, the picked one on the right. C&I: its text, the Offerings button, "Built for C&I" and its BESS cabinets.
@@ -190,7 +191,7 @@ export default function IndustriesPage() {
   // Picking a range from the tabs further down the page: start the new range at its top
   const toPanel = () => requestAnimationFrame(() => {
     const top = document.getElementById('range-panel')?.getBoundingClientRect().top;
-    if (top !== undefined && top < 0) window.scrollTo({ top: window.scrollY + top - 150 });
+    if (top !== undefined && top < 0) window.scrollTo({ top: window.scrollY + top - 150 * uiScale() });
   });
   // The sticky tabs sit under the fixed header, whose height changes as it shrinks on scroll
   useEffect(() => {
