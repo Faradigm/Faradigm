@@ -421,10 +421,9 @@ function DirectLines({ headless, animated }) {
     // 5 Nov 2026: only the Registered Address (Arera Colony, Bhopal) is listed, on the home page and the Contact page.
     // The Manufacturing Address row was taken off; to bring it back:
     // { key: 'works', icon: 'address', label: 'Manufacturing Address · Mon–Sat', text: site.addressLine, href: site.mapsHref, external: true },
-    // The two address rows carry the #address and #mandideep anchors the menu's "Visit Us" links to
+    // The address row carries the #address anchor the menu's "Visit Us" link goes to
     { id: 'address', key: 'registered', icon: 'address', label: 'Registered Address', text: aartech.office, href: site.registeredMapsHref, external: true },
-    // 27 Nov 2026: the Mandideep address, listed too
-    { id: 'mandideep', key: 'mandideep', icon: 'address', label: 'Mandideep Address', text: site.mandideepAddress, href: site.mandideepMapsHref, external: true },
+    // 2 Dec 2026: the Mandideep address (added 27 Nov) was taken off; the Arera Colony office is the one address listed
   ];
   return (
     <aside data-theme="dark" className="flex flex-col bg-brand-navy p-[clamp(22px,2.6vw,32px)] text-white">

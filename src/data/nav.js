@@ -173,14 +173,13 @@ export const buildMenu = ({ categories }) => [
           { label: site.phoneDisplay, href: site.phoneHref },
         ],
       },
-      // The Contact page lists the registered office and, since 27 Nov 2026, the Mandideep address (the Mohasa works
-      // address was taken off it, 5 Nov 2026)
+      // The Contact page lists the registered office only (the Mohasa works address was taken off it 5 Nov 2026, the
+      // Mandideep one 2 Dec 2026)
       {
         title: 'Visit Us',
         to: '/contact#address',
         links: [
           { label: 'Arera Colony, Bhopal (M.P.)', to: '/contact#address' },
-          { label: 'Mandideep, Raisen (M.P.)', to: '/contact#mandideep' },
         ],
       },
       { title: 'Partnerships', to: '/contact#partner', links: [{ label: 'Start a conversation', to: '/contact#partner' }] },

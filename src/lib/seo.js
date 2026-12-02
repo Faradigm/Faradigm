@@ -42,11 +42,13 @@ export const ORG = { '@id': `${ORIGIN}/#organization` };
 const absolute = (src) => (src && src.startsWith('/') ? `${ORIGIN}${src}` : src);
 
 // The breadcrumb parent of a page: product, category and case study pages sit under the Offerings page, and each
-// industry range (/industries/ev) under Industries
-const parentOf = (pathname) => {
-  if (/^\/(products|work)\/./.test(pathname)) return { name: 'Offerings', path: '/products' };
-  if (/^\/industries\/./.test(pathname)) return { name: 'Industries', path: '/industries' };
-  return null;
+// industry range (/industries/ev) under Industries, and Defence's own views (/industries/defence/offerings) under
+// Industries, then Defence. Returns the trail between Home and the page.
+const parentsOf = (pathname) => {
+  if (/^\/(products|work)\/./.test(pathname)) return [{ name: 'Offerings', path: '/products' }];
+  if (/^\/industries\/defence\/./.test(pathname)) return [{ name: 'Industries', path: '/industries' }, { name: 'Defence', path: '/industries/defence' }];
+  if (/^\/industries\/./.test(pathname)) return [{ name: 'Industries', path: '/industries' }];
+  return [];
 };
 
 /**
@@ -56,8 +58,7 @@ const parentOf = (pathname) => {
 function graphFor({ name, description, url, image, schema }, pathname) {
   const graph = [];
   if (pathname !== '/') {
-    const parent = parentOf(pathname);
-    const trail = [{ name: 'Home', path: '/' }, ...(parent ? [parent] : []), { name, path: null }];
+    const trail = [{ name: 'Home', path: '/' }, ...parentsOf(pathname), { name, path: null }];
     graph.push({
       '@type': 'BreadcrumbList',
       '@id': `${url}#breadcrumb`,

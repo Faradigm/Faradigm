@@ -46,6 +46,7 @@ const PAGES = [
   '/industries/defence/solutions/dc-power-supply',
   '/industries/defence/solutions/onboarding',
   '/industries/defence/solutions/dc-short-battery-backup',
+  '/industries/defence/offerings',
   '/industries/defence/our-engineer-sahab',
   '/industries/defence/contact',
   '/work/mil-grade-ultracapacitors',

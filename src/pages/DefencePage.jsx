@@ -5,17 +5,20 @@ import { WidePage, Wrap, WideWrap } from '../components/ui/Layout.jsx';
 import Contact from '../components/Contact.jsx';
 import logoImg from '../assets/logo-small.webp';
 import { footerColumns } from '../data/content.js';
-import { BASE, confidential, contactTo, defenceFooter, defenceHome, defenceTabs, engineer, solutions, standards } from '../data/defence.js';
+import { BASE, confidential, contactTo, defenceFooter, defenceHome, defenceTabs, engineer, offerings, offeringsTo, solutions, standards } from '../data/defence.js';
 import useSeo from '../lib/seo.js';
 import { gsap, ScrollTrigger, useGSAP, MOTION, FINE, marquee, playInView } from '../lib/motion.js';
 import { cn } from '../lib/env.js';
+
+const ORIGIN = import.meta.env.VITE_SITE_URL || ''; // for the offerings list's links in the page's structured data
 
 // Industries · Defence, opened from the "Defence" tab on the Industries page (28 Nov 2026). Its own header, tabs and
 // green footer (the site's header and footer are left off it, App.jsx Layout), with these views:
 //   /industries/defence                         Home (the "Defense-Home" brief)
 //   /industries/defence/solutions               opens the first solution (30 Nov 2026: the "Overview" was taken off)
 //   /industries/defence/solutions/<slug>        one solution (from "FaraDigm – Defense solutions (2).html")
-//   /industries/defence/our-engineer-sahab      SAK Sir's story and photo
+//   /industries/defence/offerings               the equipment behind the four solutions (2 Dec 2026)
+//   /industries/defence/our-engineer-sahab      SAK Sir's story, photo and four field photos
 //   /industries/defence/contact                 the site's enquiry card
 // Opening the page plays the Defence opening: two olive blast doors with a radar, the logo and DEFENCE, that part to
 // show the page (the site's own intro is skipped here). The motion is GSAP (the end of this file), the looks are the
@@ -28,6 +31,7 @@ const INK = '#2B3310'; // text on white and the light olive bands
 const PALE = '#E6EBD2'; // text on olive
 const ACCENT = '#C5DA8F';
 const BAND = '#F3F6E6';
+const BAND_DEEP = '#E8EDD6'; // the tinted bands: deep enough to tell them from the white ones (2 Dec 2026)
 const EDGE = '#DCDFCB';
 const DEEP = '#2B3714'; // the darkest olive, behind the photos on the tactical heads
 
@@ -116,6 +120,7 @@ function viewFor(rest) {
     const solution = solutions.find((s) => s.slug === parts[1]);
     return solution ? { tab: 'solutions', solution } : null;
   }
+  if (parts.length === 1 && parts[0] === 'offerings') return { tab: 'offerings' };
   if (parts.length === 1 && parts[0] === 'our-engineer-sahab') return { tab: 'engineer' };
   if (parts.length === 1 && parts[0] === 'contact') return { tab: 'contact' };
   return null;
@@ -123,7 +128,7 @@ function viewFor(rest) {
 
 /* ---------------------------------------------------------------- the frame */
 
-function DefenceHeader({ tab }) {
+function DefenceHeader({ tab, solution }) {
   return (
     <header className="sticky top-0 z-50 border-b-2 bg-white" style={{ borderColor: OLIVE }}>
       <WideWrap className="flex h-[72px] items-center gap-[clamp(20px,3vw,44px)] max-md:h-auto max-md:flex-wrap max-md:gap-0 max-md:pt-3">
@@ -145,6 +150,12 @@ function DefenceHeader({ tab }) {
           Sign in
         </span>
       </WideWrap>
+      {/* 2 Dec 2026: the row of solutions stays under the header while the page scrolls, so it is always in view */}
+      {solution && (
+        <div data-theme="dark" className="def-tac border-t border-white/15">
+          <WideWrap><SolutionNav current={solution.slug} /></WideWrap>
+        </div>
+      )}
     </header>
   );
 }
@@ -160,7 +171,7 @@ function DefenceFooter() {
   ];
   return (
     <footer data-theme="dark" className="overflow-hidden border-t border-white/20 text-white" style={{ background: OLIVE }}>
-      <WideWrap className="pt-12 pb-6 max-sm:pt-10">
+      <WideWrap className="pt-12 pb-6 [container-type:inline-size] max-sm:pt-10">
         <div className="grid grid-cols-[1.9fr_1fr_1.2fr_1fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-1 max-sm:gap-8">
           <div className="max-lg:col-span-3 max-sm:col-span-1">
             <Logo plate className="inline-flex" />
@@ -176,8 +187,8 @@ function DefenceFooter() {
           ))}
         </div>
         <p className="mt-10 mb-0 border-t pt-5 text-[13px]" style={{ borderColor: 'rgba(197,218,143,.45)', color: PALE }}>{defenceFooter.copyright}</p>
-        {/* A giant outlined DEFENCE that rises in as the footer comes up */}
-        <p aria-hidden="true" data-rev className={cn(display, 'def-watermark mt-8 mb-[-.14em] text-[clamp(4.5rem,17vw,17rem)] uppercase')} style={{ WebkitTextStroke: '1.5px rgba(255,255,255,.28)' }}>
+        {/* A giant outlined DEFENCE, whole and as wide as the footer's content (cqw), that rises in as the footer comes up */}
+        <p aria-hidden="true" data-rev className={cn(display, 'def-watermark mt-6 mb-2 text-[clamp(3.5rem,19.6cqw,24rem)] uppercase')} style={{ WebkitTextStroke: '1.5px rgba(255,255,255,.28)' }}>
           <Words text="Defence" />
         </p>
       </WideWrap>
@@ -205,28 +216,43 @@ function Opening() {
 const onOliveMain = 'inline-flex min-h-12 items-center justify-center bg-white px-6 text-[15px] font-semibold transition-colors hover:bg-[#E6EBD2] max-sm:w-full';
 const onOliveSoon = 'inline-flex min-h-12 cursor-default items-center justify-center border border-white/70 px-6 text-[15px] font-semibold text-white max-sm:w-full';
 const ConnectLink = ({ children = 'Connect with our Engineer Sahab' }) => <Link data-mag to={contactTo} className={onOliveMain} style={{ color: INK }}>{children}</Link>;
+// 2 Dec 2026: on the solution pages the outlined button now opens Offerings (it used to say "Sign in to know more")
+const OfferingsLink = () => <Link to={offeringsTo} className={onOliveSoon.replace('cursor-default ', '')}>Offerings</Link>;
 const SignInSoon = () => <span aria-disabled="true" title="Coming soon" className={onOliveSoon}>Sign in to know more</span>;
 
 /* ---------------------------------------------------------------- Home */
 
-function Photos() {
-  const { photos } = defenceHome;
+/** A slideshow in a photo frame (Home, and DC Power Supply). Every picture fills the same 16:10 frame, cropped towards
+ *  its own `pos`; an upright or product shot (`fit: 'contain'`) shows whole over a blurred copy of itself. Pictures are
+ *  lazy-loaded (the first one asks to load first), and the slideshow pauses for visitors who ask for reduced motion. */
+function Slides({ photos, sizes = '(max-width: 1023px) 100vw, 50vw' }) {
   const [on, setOn] = useState(0);
   // The photo shown before this one stays under it while the new one wipes in (.def-slide in index.css)
   const shown = useRef(0);
   const prev = useRef(-1);
   if (on !== shown.current) { prev.current = shown.current; shown.current = on; }
+  // A picture is only fetched once it is the one on show or the next in line, so the slideshow opens with two
+  // downloads instead of all of them (the others follow as it turns)
+  const seen = useRef(new Set());
+  seen.current.add(on).add((on + 1) % photos.length);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const id = setInterval(() => setOn((i) => (i + 1) % photos.length), 4500);
     return () => clearInterval(id);
   }, [photos.length]);
-  const ratio = photos[0].w / photos[0].h;
   return (
-    // The frame takes the first photo's own shape, so the wide photos show whole; the upright one sits whole inside it
-    <Hud className="self-center" innerStyle={{ aspectRatio: `${photos[0].w} / ${photos[0].h}`, background: DEEP }}>
+    <Hud className="w-full self-center" innerStyle={{ aspectRatio: '16 / 10', background: DEEP }}>
       {photos.map((p, i) => (
-        <Img key={p.src} p={p} priority={!i} className={cn('def-slide absolute inset-0 size-full', Math.abs(p.w / p.h - ratio) < 0.1 ? 'object-cover' : 'object-contain', i === on && 'is-on', i === prev.current && i !== on && 'is-prev')} />
+        <div key={p.src} className={cn('def-slide absolute inset-0', i === on && 'is-on', i === prev.current && i !== on && 'is-prev')}>
+          {!seen.current.has(i) ? null : p.fit === 'contain' ? (
+            <>
+              <Img p={{ ...p, alt: '' }} sizes={sizes} className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />
+              <Img p={p} priority={!i} sizes={sizes} className="relative size-full object-contain" />
+            </>
+          ) : (
+            <Img p={p} priority={!i} sizes={sizes} className="size-full object-cover" style={{ objectPosition: p.pos }} />
+          )}
+        </div>
       ))}
       <span aria-hidden="true" className="absolute right-4 bottom-4 z-[3] flex gap-1.5">
         {photos.map((p, i) => <i key={p.src} className={cn('block h-1.5 transition-all duration-500', i === on ? 'w-7' : 'w-2.5 opacity-50')} style={{ background: i === on ? ACCENT : '#fff' }} />)}
@@ -261,8 +287,7 @@ function HomeView() {
         <Tactical mark="Defence" />
         <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-[clamp(32px,4.5vw,72px)] py-[clamp(56px,7vw,112px)] max-lg:grid-cols-1">
           <div>
-            <Eyebrow light>Industries · Defence</Eyebrow>
-            <h1 className={cn(display, 'mt-5 mb-0 text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04] tracking-[-.02em] text-white')}><Words text={defenceHome.title} /></h1>
+            <h1 className={cn(display, 'm-0 text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04] tracking-[-.02em] text-white')}><Words text={defenceHome.title} /></h1>
             <div data-in className="text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>
               {defenceHome.paras.map((t) => <p key={t} className="mt-5 mb-0 first:mt-7">{t}</p>)}
             </div>
@@ -270,7 +295,7 @@ function HomeView() {
               {defenceHome.last[0]}<br />{defenceHome.last[1]}
             </p>
           </div>
-          <Photos />
+          <Slides photos={defenceHome.photos} />
         </Wrap>
       </section>
       <Ticker />
@@ -304,7 +329,7 @@ function HomeView() {
 function SolutionNav({ current }) {
   const items = solutions.map((s) => [s.name, `${BASE}/solutions/${s.slug}`, current === s.slug]);
   return (
-    <nav aria-label="Solutions" data-in className="border-b border-white/20 py-5">
+    <nav aria-label="Solutions" className="py-3">
       <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0 max-md:flex-nowrap max-md:overflow-x-auto max-md:[scrollbar-width:none]">
         {items.map(([label, to, on]) => (
           <li key={label} className="shrink-0">
@@ -349,7 +374,7 @@ function SmallCards({ items, cols = 3 }) {
 }
 
 const Band = ({ children, tint = false }) => (
-  <section className="py-[clamp(48px,6vw,80px)]" style={tint ? { background: BAND, borderTop: `1px solid ${EDGE}`, borderBottom: `1px solid ${EDGE}` } : { background: '#fff' }}>
+  <section className="py-[clamp(48px,6vw,80px)]" style={tint ? { background: BAND_DEEP, borderTop: `1px solid ${EDGE}`, borderBottom: `1px solid ${EDGE}` } : { background: '#fff' }}>
     <Wrap data-rev>{children}</Wrap>
   </section>
 );
@@ -364,19 +389,17 @@ function SolutionView({ s }) {
       <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
         <Tactical mark={String(solutions.indexOf(s) + 1).padStart(2, '0')} />
         <Wrap>
-          <SolutionNav current={s.slug} />
           <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(32px,4vw,56px)] py-[clamp(40px,5vw,64px)] max-lg:grid-cols-1">
             <div>
-              <Eyebrow light>{s.tag}</Eyebrow>
-              <h1 className={cn(display, 'mt-4 mb-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white')}><Words text={s.title} /></h1>
+              <h1 className={cn(display, 'm-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white')}><Words text={s.title} /></h1>
               <p data-in className="mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{s.intro}</p>
-              <div data-in className="mt-8 flex flex-wrap gap-3"><ConnectLink /><SignInSoon /></div>
+              <div data-in className="mt-8 flex flex-wrap gap-3"><ConnectLink /><OfferingsLink /></div>
             </div>
             {/* The whole photo at its own shape (nothing cropped), no taller than 520px */}
             <div className="flex items-center justify-center self-center">
-              <Hud className="max-w-full">
+              {s.photos ? <Slides photos={s.photos} /> : <Hud className="max-w-full">
                 <Img p={s.photo} priority className={cn('block h-auto max-h-[520px] w-auto max-w-full', s.photo.contain && 'bg-white p-[6%]')} />
-              </Hud>
+              </Hud>}
             </div>
           </div>
           <ul className="m-0 grid list-none grid-cols-4 border-t border-white/25 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
@@ -473,15 +496,15 @@ function SolutionView({ s }) {
         </div>
       </Band>}
 
-      <StandardsAndConfidential />
+      <StandardsAndConfidential tint={tint()} />
     </>
   );
 }
 
-function StandardsAndConfidential() {
+function StandardsAndConfidential({ tint = true }) {
   return (
     <>
-      <Band tint>
+      <Band tint={tint}>
         <Eyebrow>{standards.eyebrow}</Eyebrow>
         <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={standards.title} /></h2>
         <SmallCards items={standards.items} cols={4} />
@@ -514,7 +537,10 @@ function StandardsAndConfidential() {
 function EngineerView() {
   const h3 = cn(display, 'mt-10 mb-0 text-[clamp(1.4rem,2vw,1.75rem)] leading-[1.2] text-white');
   const p = 'mt-4 mb-0 text-[clamp(1rem,1.2vw,1.0625rem)] leading-[1.7]';
+  // "simply" is never split across two lines (2 Dec 2026)
+  const whole = (t) => t.split(/(simply)/).map((x, i) => (x === 'simply' ? <span key={i} className="whitespace-nowrap [hyphens:none]">simply</span> : x));
   return (
+    <>
     <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
       <Tactical mark="Sahab" />
       <Wrap className="grid grid-cols-[minmax(0,1fr)_minmax(0,460px)] items-start gap-[clamp(32px,4.5vw,64px)] py-[clamp(48px,6vw,80px)] max-lg:grid-cols-1">
@@ -522,7 +548,7 @@ function EngineerView() {
           <h1 className={cn(display, 'm-0 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1.06] tracking-[-.02em]')}><Words text={engineer.title} /></h1>
           <h2 className={cn(display, 'mt-5 mb-0 text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.15]')} style={{ color: ACCENT }}><Words text={engineer.subtitle} /></h2>
           <p data-in className="mt-5 mb-0 text-[clamp(1.1rem,1.5vw,1.25rem)] leading-[1.6] font-medium">{engineer.lead}</p>
-          {engineer.intro.map((t) => <p key={t} data-in className={p} style={{ color: PALE }}>{t}</p>)}
+          {engineer.intro.map((t) => <p key={t} data-in className={p} style={{ color: PALE }}>{whole(t)}</p>)}
           {engineer.sections.map((sec) => (
             <div key={sec.title} data-rev>
               <h3 className={h3}><Words text={sec.title} /></h3>
@@ -538,6 +564,61 @@ function EngineerView() {
         </figure>
       </Wrap>
     </section>
+    {/* Four field photos under the story (2 Dec 2026): the picture on top, its line in an olive bar under it */}
+    <Band>
+      <Eyebrow>In the field</Eyebrow>
+      <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text="Engineer Sahab, where the work is" /></h2>
+      <ul className="m-0 mt-7 grid list-none grid-cols-2 gap-x-[clamp(16px,2.4vw,32px)] gap-y-[clamp(20px,2.6vw,36px)] p-0 max-sm:grid-cols-1">
+        {engineer.gallery.map((g) => (
+          <li key={g.src} data-c className="flex flex-col">
+            <figure className="m-0 flex h-full flex-col">
+              <Img p={g} sizes="(max-width: 639px) 100vw, 50vw" className="block aspect-[4/3] w-full object-cover object-[30%_50%]" />
+              <figcaption className="flex-1 px-4 py-3 text-[14.5px] leading-[1.5] font-medium text-white" style={{ background: OLIVE }}>{g.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </Band>
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- Offerings (2 Dec 2026) */
+
+function OfferingsView() {
+  return (
+    <>
+      <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
+        <Tactical mark="Offerings" />
+        <Wrap className="py-[clamp(56px,7vw,104px)]">
+          <h1 className={cn(display, 'm-0 max-w-[900px] text-[clamp(2.2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-.02em] text-white')}><Words text={offerings.title} /></h1>
+          <p data-in className="mt-6 mb-0 max-w-[780px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{offerings.lead}</p>
+          <div data-in className="mt-8 flex flex-wrap gap-3"><ConnectLink /></div>
+        </Wrap>
+      </section>
+      <section className="bg-white py-[clamp(48px,6vw,88px)]">
+        <Wrap data-rev>
+          <h2 data-scr className={eyebrow} style={{ color: OLIVE }}>Equipment for every solution</h2>
+          <ul className="m-0 mt-6 grid list-none grid-cols-4 gap-[clamp(14px,1.4vw,22px)] p-0 max-[1240px]:grid-cols-2 max-md:grid-cols-1">
+            {offerings.items.map((o, i) => (
+              <li key={o.slug} data-c className="def-tile flex flex-col border border-t-[3px] bg-white" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
+                <div className="relative" style={{ background: BAND }}>
+                  <Img p={o.photo} sizes="(max-width: 767px) 100vw, 50vw" className={cn('block aspect-[16/10] w-full', o.photo.contain ? 'object-contain p-[4%]' : 'object-cover')} />
+                  <span className="absolute top-3 left-3 bg-white px-2.5 py-1 font-mono text-[11px] tracking-[.14em]" style={{ color: OLIVE }}>{String(i + 1).padStart(2, '0')}</span>
+                </div>
+                <div className="flex flex-1 flex-col p-[clamp(16px,1.6vw,22px)]">
+                  <Eyebrow>{o.tag}</Eyebrow>
+                  <h3 className={cn(display, 'mt-2 mb-0 text-[clamp(1.15rem,1.5vw,1.35rem)] leading-[1.15]')} style={{ color: INK }}>{o.name}</h3>
+                  <p className="mt-3 mb-5 text-[14.5px] leading-[1.6] !text-left text-muted">{o.text}</p>
+                  <Link to={`${BASE}/solutions/${o.slug}`} className="mt-auto inline-flex items-center gap-2 font-mono text-[12px] font-medium tracking-[.14em] uppercase hover:underline" style={{ color: OLIVE }}>See the solution <span aria-hidden="true">→</span></Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Wrap>
+      </section>
+      <StandardsAndConfidential />
+    </>
   );
 }
 
@@ -546,8 +627,9 @@ function EngineerView() {
 const SEO = {
   home: ['Defence: Power for Defence Applications', 'Keeping those who defend the nation, always one step ahead of ready. Rugged FaraDigm power equipment that starts in freezing cold and never loses supply.'],
   solutions: ['Defence Solutions', 'Cold starting, DC power supply, onboard power and DC short battery backup: FaraDigm UltraCap solutions for defence.'],
-  engineer: ['Our Engineer Sahab', 'Mr. Sanjeev Kumar, Engineer Sahab: twenty years beside the Armed Forces’ equipment, from missile systems to the vehicles that move men and material.'],
-  contact: ['Defence: Contact Us', 'Talk to the engineer behind our defence solutions.'],
+  offerings: ['Defence Offerings: UltraCap Starters & DC Power', 'The FaraDigm equipment behind our defence solutions: jump start devices, KranKing UltraCap modules, onboard DC power and UltraCap backup units, type tested to JSS 55555.'],
+  engineer: ['Our Engineer Sahab: Sanjeev Kumar (SAK)', 'Sanjeev Kumar (SAK), Engineer Sahab: twenty years beside the Armed Forces’ equipment, from missile systems to the vehicles that move men and material.'],
+  contact: ['Contact Us: Talk to Our Defence Engineer', 'Contact FaraDigm’s defence team: describe your engine starting, DC power or backup problem and talk to the engineer behind our defence solutions.'],
 };
 
 export default function DefencePage() {
@@ -558,8 +640,14 @@ export default function DefencePage() {
     const t = setTimeout(() => setFirst(false), 3200);
     return () => clearTimeout(t);
   }, []);
-  const [title, description] = view?.solution ? [`${view.solution.name}: Defence`, view.solution.intro] : SEO[view?.tab || 'home'];
-  useSeo({ title, description, crumb: 'Defence', image: '/og/industries.jpg', schema: { pageType: 'CollectionPage' } });
+  const [title, description] = view?.solution ? [`${view.solution.name} for Defence`, view.solution.intro] : SEO[view?.tab || 'home'];
+  // Each view is its own page for search: its own title, description and breadcrumb (Home > Industries > Defence > view),
+  // the Defence share image, and the schema.org type that fits it (the offerings list is named as an ItemList)
+  const crumb = !view || view.tab === 'home' ? 'Defence' : view.solution ? view.solution.name : (defenceTabs.find((t) => t.id === view.tab)?.label || 'Defence');
+  const schema = view?.tab === 'offerings'
+    ? { pageType: 'CollectionPage', items: [{ '@type': 'ItemList', name: offerings.title, itemListElement: offerings.items.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.name, url: `${ORIGIN}${BASE}/solutions/${o.slug}` })) }] }
+    : { pageType: view?.tab === 'engineer' ? 'AboutPage' : view?.tab === 'contact' ? 'ContactPage' : 'CollectionPage' };
+  useSeo({ title, description, crumb, image: '/og/defence.jpg', schema });
 
   const key = view ? view.solution?.slug || view.tab : '';
   const root = useRef(null);
@@ -598,13 +686,14 @@ export default function DefencePage() {
       {/* def-even (30 Nov 2026): every heading and paragraph ends evenly on both sides (index.css) */}
       <div ref={root} className="def-even">
         {first && <Opening />}
-        <DefenceHeader tab={view.tab} />
+        <DefenceHeader tab={view.tab} solution={view.solution} />
         <div key={key} data-view>
           {view.tab === 'home' && <HomeView />}
           {view.tab === 'solutions' && <SolutionView s={view.solution} />}
+          {view.tab === 'offerings' && <OfferingsView />}
           {view.tab === 'engineer' && <EngineerView />}
           {/* The site's enquiry card in Defence green (30 Nov 2026, on request; .def-contact in index.css) */}
-          {view.tab === 'contact' && <div className="def-contact"><Contact /></div>}
+          {view.tab === 'contact' && <div className="def-contact"><h1 className="sr-only">Contact FaraDigm’s defence team</h1><Contact /></div>}
         </div>
         <DefenceFooter />
       </div>
@@ -645,7 +734,7 @@ function scramble(tl, el, at) {
 /** A photo frame: the photo wipes up into view, then the brackets fly in to its corners. */
 function hudIn(tl, hud, at) {
   const inner = hud.querySelector('[data-hud-in]');
-  const img = inner.querySelector('img:not(.def-slide)'); // the Home slides move with CSS
+  const img = inner.querySelector(':scope > img'); // the slideshow's pictures sit inside .def-slide boxes and move with CSS
   tl.fromTo(inner, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', clearProps: 'clipPath' }, at);
   if (img) tl.from(img, { scale: 1.3, duration: 1.8, clearProps: 'transform' }, at);
   tl.from(hud.querySelectorAll('[data-br]'), { opacity: 0, x: (i) => (i % 2 ? 28 : -28), y: (i) => (i < 2 ? -28 : 28), duration: 0.9, stagger: 0.06 }, at + 0.75);

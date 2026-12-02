@@ -1,4 +1,3 @@
-import { ADMIN_BASE } from '../lib/admin.js';
 // All site copy lives here so it can be edited without touching components.
 
 export const site = {
@@ -15,9 +14,6 @@ export const site = {
   addressLine: 'Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India',
   // Google Maps finds the industrial area by name (the plot number alone is not on the map)
   mapsHref: 'https://www.google.com/maps/search/?api=1&query=Mohasa+Babai+Industrial+Area%2C+Narmadapuram%2C+Madhya+Pradesh',
-  // The Mandideep address (27 Nov 2026), listed on the Contact card; the menu's "Visit Us" links to it
-  mandideepAddress: '35-A/36, Sector B, Industrial Area, Mandideep, District Raisen (Bhopal), Madhya Pradesh 462046',
-  mandideepMapsHref: 'https://www.google.com/maps/search/?api=1&query=35-A%2F36%2C+Sector+B%2C+Industrial+Area%2C+Mandideep%2C+Madhya+Pradesh+462046',
   // The chat button's logo (the "DC" icon), from the FaraDigm Cloudinary account; delivered resized by optimize()
   chatbotLogo: 'https://res.cloudinary.com/ds1a0ivx/image/upload/v1792734936/DC-logo-chatbot-512.jpg',
 };
@@ -263,7 +259,6 @@ export const footerColumns = [
     { to: '/', label: 'Home' },
     { to: '/industries', label: 'Industries' },
     { to: '/products', label: 'Offering' },
-    { to: `${ADMIN_BASE}/login`, label: 'Admin Portal' },
   ],
   [
     { to: '/about', label: 'About Us' },

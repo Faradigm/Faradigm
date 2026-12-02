@@ -12,11 +12,14 @@ export const defenceTabs = [
   { id: 'home', label: 'Home', to: BASE },
   // 30 Nov 2026: the Solutions Overview was taken off, so the tab opens the first solution
   { id: 'solutions', label: 'Solutions', to: `${BASE}/solutions/cold-starting` },
+  // 2 Dec 2026: Offerings added (the page lists the equipment behind the four solutions)
+  { id: 'offerings', label: 'Offerings', to: `${BASE}/offerings` },
   { id: 'engineer', label: 'Our Engineer Sahab', to: `${BASE}/our-engineer-sahab` },
   { id: 'contact', label: 'Contact Us', to: `${BASE}/contact` },
 ];
 
 export const contactTo = `${BASE}/contact`;
+export const offeringsTo = `${BASE}/offerings`;
 
 // Home · CONTENT 01–02. CONTENT 03 (the large picture) is still to come: these photos take turns for now.
 // 30 Nov 2026: the upright photo of the unit beside a tank (public/defence/home-3-unit.webp) was taken off on request.
@@ -32,6 +35,15 @@ export const defenceHome = {
     { src: '/defence/home-2-tank.webp', small: '/defence/home-2-tank-640.webp', w: 986, h: 512, alt: 'A tank connected to a FaraDigm starting unit in a desert valley' },
   ],
 };
+// 2 Dec 2026: three more photos join the Home slideshow, in the order they play (pos = which part of a photo stays in
+// view when the frame crops it; fit 'contain' shows the whole photo over a soft copy of itself)
+defenceHome.photos = [
+  defenceHome.photos[0],
+  { src: '/defence/home-3-howitzer.webp', small: '/defence/home-3-howitzer-640.webp', w: 975, h: 732, pos: '50% 72%', alt: 'A FaraDigm power unit with test instruments connected to a self-propelled howitzer' },
+  { src: '/defence/home-5-team-unit.webp', small: '/defence/home-5-team-unit-640.webp', w: 960, h: 540, pos: '50% 60%', alt: 'The FaraDigm team with an Army officer beside a FaraDigm power unit' },
+  { ...defenceHome.photos[1], pos: '50% 60%' },
+  { src: '/defence/home-4-snow-dozer.webp', w: 600, h: 450, pos: '50% 55%', alt: 'A KranKing ultracapacitor starter on a snow-covered engine in sub-zero cold' },
+];
 
 // The same four cards close every solution page
 export const standards = {
@@ -87,6 +99,12 @@ export const solutions = [
     intro: 'Cranking a large engine asks for a huge current for a few seconds. UltraCap modules supply that burst, so the battery doesn’t have to.',
     // "Photo: UltraCap module"
     photo: { src: '/range/kranking-module.webp', w: 640, h: 448, alt: 'KranKing UltraCap module', contain: true },
+    // 2 Dec 2026: the slideshow in the head (the first three are the team's photos, the last is the product)
+    photos: [
+      { src: '/defence/dc-kranking-stand.webp', small: '/defence/dc-kranking-stand-640.webp', w: 960, h: 640, pos: '65% 30%', alt: 'A FaraDigm engineer beside a KranKing UltraCap module at an exhibition stand' },
+      { src: '/defence/dc-unit-test.webp', w: 600, h: 800, fit: 'contain', alt: 'A KranKing UltraCap unit being tested on an armoured vehicle' },
+      { src: '/range/kranking-module.webp', w: 640, h: 448, fit: 'contain', alt: 'KranKing UltraCap module' },
+    ],
     facts: [['Built for bursts', 'A huge current, instantly'], ['Fit and forget', 'Virtually no maintenance'], ['Cold-proof', 'Performs where batteries weaken'], ['Long-lived', 'Outlasts batteries many times over']],
     problem: {
       title: 'Here is what happens in the field',
@@ -124,7 +142,8 @@ export const solutions = [
     title: 'On board, power is the one thing that must never fail',
     intro: 'Modern platforms carry sensitive electronics, pulsed loads and demanding DC supplies. We engineer the power that goes on board, so every system gets exactly what it needs.',
     // "Photo: onboard DC power systems"
-    photo: { src: '/range/aapm.webp', w: 545, h: 570, alt: 'FaraDigm onboard DC power module' },
+    // 2 Dec 2026: the team's photo of a unit working beside a tank replaces the product picture
+    photo: { src: '/defence/onboarding-tank.webp', small: '/defence/onboarding-tank-640.webp', w: 937, h: 637, alt: 'A FaraDigm onboard DC power unit connected to a tank in a high-altitude valley' },
     facts: [['Clean power', 'Stable, precisely controlled DC'], ['Pulse-ready', 'Smooths sudden heavy loads'], ['Rugged', 'Built for field conditions'], ['Proven', 'Fielded on K9 Vajra']],
     problem: {
       title: 'Here is what happens on board',
@@ -192,9 +211,16 @@ export const engineer = {
   intro: [
     'Every unit has one: the man who walks into the workshop, listens to an engine or glances at a circuit board, and says, “Yeh ho jayega.” And it does.',
     'Ask around, and you will hear the same name every time.',
-    'His real name is Mr. Sanjeev Kumar. But to the people who have trusted him for over twenty years, he is simply Engineer Sahab.',
+    'His real name is Sanjeev Kumar (SAK). But to the people who have trusted him for over twenty years, he is simply Engineer Sahab.',
   ],
-  photo: { src: '/defence/engineer-sahab.webp', w: 600, h: 700, alt: 'Mr. Sanjeev Kumar, Engineer Sahab, beside a Gypsy in the snow' },
+  photo: { src: '/defence/engineer-sahab.webp', w: 600, h: 700, alt: 'Sanjeev Kumar (SAK), Engineer Sahab, beside a Gypsy in the snow' },
+  // 2 Dec 2026: four photos under the story, each with its line (the team's captions)
+  gallery: [
+    { src: '/defence/engineer-field-sub-zero.webp', w: 600, h: 450, alt: 'KranKing unit being deployed in the snow by Sanjeev Kumar (SAK) and service personnel', caption: 'Field deployment of KranKing in sub-zero by SAK' },
+    { src: '/defence/engineer-army-demo.webp', w: 600, h: 450, alt: 'Indian Army personnel gathered around a FaraDigm unit during an on-site demonstration at high altitude', caption: 'On-site demonstration at undisclosed location with Indian Army personnel at a high-altitude' },
+    { src: '/defence/engineer-training.webp', w: 600, h: 450, alt: 'Service personnel at a technical training session with a FaraDigm unit, organised by SAK', caption: 'Annual tech. training being organized by SAK for service personnel' },
+    { src: '/defence/engineer-leading.webp', small: '/defence/engineer-leading-640.webp', w: 960, h: 540, alt: 'Engineer Sahab working inside a battle tank with his toolkit', caption: 'Our Engineer Sahab leading from the front, hands-on and delivering results' },
+  ],
   sections: [
     {
       title: 'It began without a manual',
@@ -234,6 +260,19 @@ export const engineer = {
 // the four solutions and the Company links from the solutions file, then its © line
 export const defenceFooter = {
   text: 'Direct Current specialists in defense technology. Keeping those who defend the nation, always one step ahead of ready. FaraDigm is a 100% subsidiary of Aartech Solonics Ltd.',
-  company: [['Home', BASE], ['Our Engineer Sahab', `${BASE}/our-engineer-sahab`], ['Contact us', contactTo]],
+  company: [['Home', BASE], ['Offerings', offeringsTo], ['Our Engineer Sahab', `${BASE}/our-engineer-sahab`], ['Contact us', contactTo]],
   copyright: '© FaraDigm. All rights reserved.',
+};
+
+// Offerings (2 Dec 2026, new page): the equipment behind each of the four solutions. Ratings and platform details are
+// not published (see `confidential` above), so the cards say what each one is for, and open its solution.
+export const offerings = {
+  title: 'Our offerings',
+  lead: 'The equipment behind our four defence solutions: built for cold, altitude, shock and dust, and type tested to JSS 55555. Pick the one that fits your platform, or ask our Engineer Sahab to help you choose.',
+  items: [
+    { slug: 'cold-starting', name: 'Jump Start Device', tag: 'Cold starting', text: 'An UltraCap-based portable starter that gets stubborn engines turning again and again, even when the onboard battery is weak.', photo: solutions[0].photo },
+    { slug: 'dc-power-supply', name: 'KranKing UltraCap Module', tag: 'DC power supply', text: 'The heavy-duty burst source for cranking large engines and switching big loads, so the battery doesn’t have to.', photo: solutions[1].photo },
+    { slug: 'onboarding', name: 'Onboard DC Power', tag: 'Onboarding solution', text: 'AC to DC rectifiers and DC modules engineered for the platform: stable, precisely controlled power for pulsed loads. Proven on K9 Vajra.', photo: { src: '/range/aapm.webp', w: 545, h: 570, alt: 'FaraDigm onboard DC power module', contain: true } },
+    { slug: 'dc-short-battery-backup', name: 'UltraCap Backup Unit', tag: 'DC short battery backup', text: 'Bridges the gap until the generator or main supply takes over, instantly and with no battery to maintain.', photo: { ...solutions[3].photo, contain: true } },
+  ],
 };
