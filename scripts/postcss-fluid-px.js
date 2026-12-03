@@ -7,7 +7,10 @@ const ROOT = 15; // px: the root font size the px values were written against (h
 const HAIRLINE = 2; // px: borders and rules this thin stay as written
 const SMALL = 11; // px: scaling never takes text below this (text written smaller keeps its own size)
 const SKIP_FILES = /mascot/i; // the mascot is placed by its script in px
-const PX = /(url\([^)]*\)|"[^"]*"|'[^']*')|(-?(?:\d*\.)?\d+)px\b/g;
+const HUGE = 1e5; // px: "infinite" stand-ins (rounded-full minifies to 3.40282e38px) stay as written
+// The number must start on its own (not inside 3.40282e38px) and may carry an exponent: reading only the "38px" tail of
+// rounded-full's 3.40282e38px gave every round button two radii and a leaf shape in the build (fixed 3 Dec 2026)
+const PX = /(url\([^)]*\)|"[^"]*"|'[^']*')|(?<![\w.])(-?(?:\d*\.)?\d+(?:e[+-]?\d+)?)px\b/gi;
 
 const rem = (n) => `${+(n / ROOT).toFixed(5)}rem`;
 
@@ -31,7 +34,7 @@ export default function fluidPx() {
         if (prop === 'font-size' && decl.value.startsWith('max(')) return;
         decl.value = decl.value.replace(PX, (match, kept, number) => {
           const n = Number(number);
-          if (kept || Math.abs(n) <= HAIRLINE) return match;
+          if (kept || Math.abs(n) <= HAIRLINE || Math.abs(n) >= HUGE) return match;
           if (prop === 'font-size' && n > 0 && n < 14) return `max(${Math.min(n, SMALL)}px, ${rem(n)})`;
           return rem(n);
         });
