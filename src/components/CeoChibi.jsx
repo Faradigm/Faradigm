@@ -1,0 +1,242 @@
+import { useEffect, useState } from 'react';
+import { cn, prefersReducedMotion } from '../lib/env.js';
+import { introOut, onIntroOut } from '../lib/intro.js';
+import { pastFold } from './ScrollWidgets.jsx';
+import { uiScale } from '../lib/uiScale.js';
+import './ceo-chibi.css';
+
+/**
+ * The CEO as a mini (chibi) character (3 Dec 2026, on request). A big head (his face as a cute 3D animated-film
+ * character, made with Canva's AI image tool from his photo) on a short body shaded like a 3D render in his own
+ * outfit (grey blazer, navy shirt; rounded volumes, glossy shoes, a contact shadow). No known character's look.
+ * He peeks in, never all of him on screen (the user's reference: someone peeking round a wall), and moves like a real
+ * person: feet always on the floor (the bottom of the screen), and he leans out by pivoting on the foot nearest the
+ * screen, so no foot sinks below the floor. At the left he walks in from past the edge with a little waddle, stops
+ * with about two thirds of him showing, leans out, waves and says a line, straightens up and walks back out. At the
+ * right he walks in along the floor behind the chat button and peeks out from behind it, on its left. Left and right
+ * in turn.
+ * Clicking him opens the chat (ChatBot.jsx, 'faradigm:open-chat'); he hides while it is open ('faradigm:chat-state').
+ * With reduced motion he peeks in at the left edge and says hello once. Mascot.jsx / Mascot3D.jsx are kept, off.
+ */
+
+const LINES = ['Hi! 👋', 'Hello there!', 'Need help? Click me!', 'Click me to chat', 'Talk DC with us!'];
+let last = '';
+/** A line, never the same one twice in a row. */
+const pickLine = () => { const rest = LINES.filter((l) => l !== last); last = rest[Math.floor(Math.random() * rest.length)]; return last; };
+const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+
+// x is measured from the edge he is anchored to (left-0 or right-0), so the right edge stays right on any width.
+// Times uiScale(): above 1240px the whole layout (him included) grows with the screen. On phones he is scaled to .68
+// about that corner, which scales these offsets with him.
+const phone = () => window.innerWidth < 640;
+const W = 72; // his width, px
+const SHOW = 48; // how much of him is on screen at the left edge while he peeks (the lean shows more of his head)
+const hideX = (side) => (side === 'left' ? -1 : 1) * (W + 20) * uiScale(); // out of sight past that edge
+// Left: part of him past the edge. Right, once the chat button shows (past the first screen): his right side behind
+// it (56px at 22px from the edge; phones 52px at 16px, and he is scaled .68 there, hence the larger figure), the rest
+// of him out to its left. Right, on the first screen (no chat button yet): part of him past the edge, as at the left.
+const peekX = (side) => {
+  if (side === 'left') return -(W - SHOW) * uiScale();
+  // Behind the Back-to-top button once it shows (48px at 22px from the edge; phones at 16px, he is scaled .68 there)
+  return (pastFold() ? -(phone() ? 66 : 50) : W - SHOW) * uiScale();
+};
+const LEAN = 10; // degrees he leans out while he peeks, pivoting on the foot nearest the screen
+const WALK = 1000; // ms, walking in or out
+
+// Pivots on the body's grid: an arm turns about its shoulder (x, 9), a leg about its hip (x, 43)
+const pivot = (x, y) => ({ transformBox: 'view-box', transformOrigin: `${x}px ${y}px` });
+
+/**
+ * One arm: a tapered sleeve hanging a little away from the body (the inner rotate), the navy shirt cuff, and a round
+ * mitten hand with its thumb toward the body. The outer group is the one that swings and waves (ceo-chibi.css).
+ */
+function Arm({ side }) {
+  const near = side === 'r';
+  const sx = near ? 50 : 14; // the shoulder
+  const flip = near ? -1 : 1;
+  return (
+    <g className={`cc-arm-${side}`} style={pivot(sx, 9)}>
+      <g transform={`rotate(${8 * flip} ${sx} 9)`}>
+        <path d={`M${sx - 4.6} 8.5c0-3 2-4.6 4.6-4.6s4.6 1.6 4.6 4.6l-.8 24.6h-7.6z`} fill="url(#cc-sleeve)" />
+        <rect x={sx - 4} y="31" width="8" height="3.2" rx="1.4" fill="url(#cc-shirt)" />
+        <circle cx={sx} cy="37.6" r="5" fill="url(#cc-skin)" />
+        <ellipse cx={sx + 3.6 * flip} cy="35.6" rx="1.8" ry="2.5" fill="url(#cc-skin)" />
+        <circle cx={sx - 1.6} cy="36" r="1.5" fill="#fff" opacity=".45" />
+      </g>
+    </g>
+  );
+}
+
+/**
+ * The body under the head, in cute-chibi proportions (3 Dec 2026, "more accurate"): the head is a little over half of
+ * him. A hip-length blazer (rounded shoulders, a slight waist, a cutaway front) over the navy shirt, arms whose hands
+ * rest at the hips, short legs and big rounded shoes. A 64 × 72 grid, lit from the top left like a 3D render.
+ */
+function Body() {
+  return (
+    <svg viewBox="0 0 64 72" width="64" height="72" aria-hidden="true" className="relative z-0 -mt-2.5 block h-[72px] w-[64px] overflow-visible">
+      <defs>
+        {/* His own outfit, as in the 3D head render: a charcoal-grey blazer over a navy shirt */}
+        <radialGradient id="cc-suit" cx=".32" cy=".2" r=".95"><stop offset="0" stopColor="#9EA2AC" /><stop offset=".35" stopColor="#6A6E78" /><stop offset=".75" stopColor="#44474F" /><stop offset="1" stopColor="#2A2C32" /></radialGradient>
+        <linearGradient id="cc-sleeve" x1="0" x2="1"><stop offset="0" stopColor="#2C2E35" /><stop offset=".38" stopColor="#868A94" /><stop offset=".62" stopColor="#575A63" /><stop offset="1" stopColor="#2A2C32" /></linearGradient>
+        <radialGradient id="cc-skin" cx=".35" cy=".3" r=".75"><stop offset="0" stopColor="#FFE3CB" /><stop offset=".45" stopColor="#E7B089" /><stop offset="1" stopColor="#A06440" /></radialGradient>
+        <linearGradient id="cc-shirt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#34477A" /><stop offset="1" stopColor="#18213F" /></linearGradient>
+        <linearGradient id="cc-pant" x1="0" x2="1"><stop offset="0" stopColor="#0C0B22" /><stop offset=".42" stopColor="#3A3866" /><stop offset="1" stopColor="#09081C" /></linearGradient>
+        <radialGradient id="cc-shoe" cx=".35" cy=".25" r=".8"><stop offset="0" stopColor="#6A6A76" /><stop offset=".45" stopColor="#202028" /><stop offset="1" stopColor="#050507" /></radialGradient>
+        <radialGradient id="cc-ground"><stop offset="0" stopColor="#03022F" stopOpacity=".5" /><stop offset="1" stopColor="#03022F" stopOpacity="0" /></radialGradient>
+        <radialGradient id="cc-btn" cx=".35" cy=".3" r=".7"><stop offset="0" stopColor="#8A8E98" /><stop offset="1" stopColor="#1E2026" /></radialGradient>
+      </defs>
+
+      {/* Contact shadow on the ground */}
+      <ellipse cx="32" cy="69.6" rx="23" ry="3.2" fill="url(#cc-ground)" />
+
+      {/* Legs and big rounded shoes: each leg steps on its own as he walks */}
+      <g className="cc-leg-l" style={pivot(26.25, 43)}>
+        <rect x="21.5" y="43" width="9.5" height="21" rx="4.2" fill="url(#cc-pant)" />
+        <ellipse cx="25" cy="65.4" rx="8" ry="4.4" fill="url(#cc-shoe)" />
+        <ellipse cx="22.6" cy="63.6" rx="2.8" ry="1" fill="#fff" opacity=".4" />
+      </g>
+      <g className="cc-leg-r" style={pivot(37.75, 43)}>
+        <rect x="33" y="43" width="9.5" height="21" rx="4.2" fill="url(#cc-pant)" />
+        <ellipse cx="39" cy="65.4" rx="8" ry="4.4" fill="url(#cc-shoe)" />
+        <ellipse cx="36.6" cy="63.6" rx="2.8" ry="1" fill="#fff" opacity=".4" />
+      </g>
+
+      {/* Far arm (waves at the right edge) */}
+      <Arm side="l" />
+
+      {/* Neck with the shade under his chin */}
+      <rect x="27.5" y="-3" width="9" height="8" rx="3" fill="url(#cc-skin)" />
+      <ellipse cx="32" cy="3.2" rx="7.5" ry="2.4" fill="#2A1508" opacity=".3" />
+
+      {/* The blazer: rounded shoulders, a slight waist, a flared hem; a cyan rim light on its edge, a sheen on the
+          shoulder */}
+      <path d="M21 3.5C15 3.5 12 6.5 12 11.5l1.6 17.5c-1.1 5-1.3 9-1.3 14 0 3 1.6 4.5 4.4 4.5h30.6c2.8 0 4.4-1.5 4.4-4.5 0-5-.2-9-1.3-14L52 11.5c0-5-3-8-9-8z" fill="url(#cc-suit)" stroke="#5CC4F4" strokeOpacity=".25" strokeWidth=".7" />
+      <ellipse cx="20" cy="8.5" rx="6" ry="2.5" transform="rotate(-15 20 8.5)" fill="#fff" opacity=".22" />
+      {/* Navy shirt in the V, its collar points and buttons, then the lapels */}
+      <path d="M25 3.5 32 27l7-23.5z" fill="url(#cc-shirt)" />
+      <path d="M25.6 3.2 32 7.4l-2.8 3.8zM38.4 3.2 32 7.4l2.8 3.8z" fill="#26345E" stroke="#4A5D94" strokeWidth=".35" strokeLinejoin="round" />
+      <circle cx="32" cy="13" r=".75" fill="#9FB1DA" opacity=".8" />
+      <circle cx="32" cy="18" r=".75" fill="#9FB1DA" opacity=".8" />
+      <path d="M25 3.5 32 27 21.2 14.2zM39 3.5 32 27l10.8-12.8z" fill="#3E4149" stroke="#fff" strokeOpacity=".18" strokeWidth=".5" strokeLinejoin="round" />
+      {/* The front edge, parting into the cutaway at the hem; two buttons; pocket flaps */}
+      <path d="M32 27v12.5M32 39.5q-1.6 4.5-4.6 8M32 39.5q1.6 4.5 4.6 8" stroke="#26282E" strokeWidth=".8" fill="none" />
+      <circle cx="32" cy="30.5" r="1.3" fill="url(#cc-btn)" />
+      <circle cx="32" cy="36.5" r="1.3" fill="url(#cc-btn)" />
+      <rect x="16.5" y="37" width="9" height="2" rx=".8" fill="#4E515A" stroke="#2A2C32" strokeWidth=".3" />
+      <rect x="38.5" y="37" width="9" height="2" rx=".8" fill="#4E515A" stroke="#2A2C32" strokeWidth=".3" />
+      {/* A small lightning pin on his lapel: the DC specialist */}
+      <path d="M44 12.6 41.6 17h2.1l-.7 3.2 2.9-4.6h-2.1z" fill="#FFD23F" stroke="#B88600" strokeWidth=".35" strokeLinejoin="round" />
+
+      {/* Near arm (waves at the left edge) */}
+      <Arm side="r" />
+    </svg>
+  );
+}
+
+export default function CeoChibi() {
+  const [ready, setReady] = useState(false); // the intro has lifted
+  const [chatOpen, setChatOpen] = useState(false);
+  // side: the edge; x: offset from that edge; r: lean; t: the CSS transition; mode: idle | walking | peek | waving;
+  // line: the bubble
+  const [s, setS] = useState({ side: 'left', x: -(W + 20), r: 0, t: 'transform 0s', mode: 'idle', line: '' });
+
+  useEffect(() => {
+    if (introOut()) { setReady(true); return undefined; }
+    return onIntroOut(() => setReady(true));
+  }, []);
+
+  useEffect(() => {
+    const onState = (e) => setChatOpen(Boolean(e.detail?.open));
+    window.addEventListener('faradigm:chat-state', onState);
+    return () => window.removeEventListener('faradigm:chat-state', onState);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return undefined;
+    let alive = true;
+    const set = (v) => { if (alive) setS((p) => ({ ...p, ...v })); };
+
+    if (prefersReducedMotion) {
+      set({ side: 'left', x: peekX('left'), r: LEAN, mode: 'peek', line: 'Hi! Click me to chat' });
+      const t = setTimeout(() => set({ line: '' }), 6000);
+      return () => { alive = false; clearTimeout(t); };
+    }
+
+    (async () => {
+      await sleep(300); // he comes in almost straight away (3 Dec 2026: "too late, make it faster")
+      for (let i = 0; alive; i += 1) {
+        const side = i % 2 === 0 ? 'left' : 'right';
+        const lean = (side === 'left' ? 1 : -1) * LEAN; // out round the edge, toward the middle of the screen
+        // Out of sight past this edge, then he walks in until part of him shows
+        set({ side, x: hideX(side), r: 0, t: 'transform 0s', mode: 'walking', line: '' });
+        await sleep(80);
+        set({ x: peekX(side), t: `transform ${WALK}ms linear` });
+        await sleep(WALK);
+        // Leans out round the edge, waves and says a line
+        set({ mode: 'peek', r: lean, t: 'transform .45s cubic-bezier(.3,.8,.3,1.25)' });
+        await sleep(450);
+        set({ mode: 'waving', line: pickLine() });
+        await sleep(3800);
+        set({ mode: 'peek', line: '' });
+        await sleep(250);
+        // Straightens up and walks back out past the same edge
+        set({ r: 0, t: 'transform .3s ease-in' });
+        await sleep(300);
+        set({ mode: 'walking', x: hideX(side), t: `transform ${WALK}ms linear` });
+        await sleep(WALK);
+        set({ mode: 'idle' });
+        await sleep(2000 + Math.random() * 1500); // out of sight for a moment before the other edge
+      }
+    })();
+    return () => { alive = false; };
+  }, [ready]);
+
+  const right = s.side === 'right';
+  return (
+    <div
+      className={cn(
+        'ceo-chibi fixed bottom-0 z-40 max-sm:scale-[.68]',
+        // At the right he stands behind the chat button (z-50), which covers part of him
+        right ? 'right-0 origin-bottom-right' : 'left-0 origin-bottom-left',
+        `is-side-${s.side}`,
+        `is-${s.mode}`,
+        (!ready || chatOpen) && 'is-away',
+      )}
+      style={{ transform: `translate3d(${s.x}px,0,0)`, transition: `${s.t}, opacity .3s` }}
+    >
+      {s.line && (
+        // Above his head, on the screen side of him
+        <p
+          aria-live="polite"
+          className={cn(
+            'cc-bubble absolute bottom-full m-0 mb-1.5 rounded-xl border bg-surface-raised px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-heading shadow-[0_10px_24px_-12px_rgba(3,2,47,.45)] after:absolute after:top-full after:border-[6px] after:border-transparent after:border-t-surface-raised',
+            right ? 'right-[40%] origin-bottom-right after:right-3' : 'left-[50%] origin-bottom-left after:left-3',
+          )}
+        >
+          {s.line}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event('faradigm:open-chat'))}
+        aria-label="Chat with FaraDigm"
+        tabIndex={ready && !chatOpen ? 0 : -1}
+        className="block cursor-pointer border-0 bg-transparent p-0 pb-1 transition-transform duration-400 ease-[cubic-bezier(.3,.8,.3,1.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan"
+        // The lean: about the foot nearest the screen (the right foot at the left edge, the left one at the right), so
+        // that foot stays planted on the floor and the other lifts a little, as a person leaning round a corner does
+        style={{ transform: `rotate(${s.r}deg)`, transformOrigin: right ? '40% 100%' : '60% 100%' }}
+      >
+        <span className="cc-figure flex w-[72px] origin-bottom flex-col items-center">
+          {/* His face as a 3D animated-film character (3 Dec 2026: made with Canva's AI image tool from his photo,
+              cut out along the jaw, so his beard sits on the drawn collar; public/mascot/ceo-head-3d.webp). Already lit,
+              so no lighting overlays */}
+          <span className="cc-head relative z-10 block h-[81px] w-[70px] origin-bottom">
+            <img src="/mascot/ceo-head-3d.webp" alt="" width="176" height="204" decoding="async" className="block size-full" />
+          </span>
+          <Body />
+        </span>
+      </button>
+    </div>
+  );
+}

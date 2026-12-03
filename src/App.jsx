@@ -9,7 +9,10 @@ import SmoothScroll from './components/SmoothScroll.jsx';
 import Intro from './components/Intro.jsx';
 import { ScrollMeter, ToTop } from './components/ScrollWidgets.jsx';
 import ChatBot from './components/ChatBot.jsx';
-// The CEO character (click opens the chat). Switched off since 25 Nov 2026; the 3D look (Mascot3D: lightning
+// The CEO as a mini (chibi) character who walks in and peeks at the bottom edges; clicking him opens the chat, and
+// he is its only opener (3 Dec 2026)
+import CeoChibi from './components/CeoChibi.jsx';
+// The earlier CEO character (click opens the chat). Switched off since 25 Nov 2026; the 3D look (Mascot3D: lightning
 // entrance, bobblehead photo face, gags, 26 Nov 2026) is switched off too since 27 Nov 2026. To bring him back,
 // uncomment one import here and its tag below (Mascot3D for the 3D one, Mascot for the old flat one).
 // import Mascot3D from './components/Mascot3D.jsx';
@@ -108,6 +111,7 @@ function Layout() {
       <ScrollMeter />
       <ToTop />
       <ChatBot />
+      <CeoChibi />
       {/* look="model": a real 3D figure (three.js); look="drawn": the drawn 3D-style one */}
       {/* <Mascot3D look="model" /> */}
       {/* <Mascot /> */}

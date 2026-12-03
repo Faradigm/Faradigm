@@ -14,7 +14,7 @@ const scrollPercent = () => {
   return max > 0 ? Math.round(Math.min(1, Math.max(0, window.scrollY / max)) * 100) : 0;
 };
 const pastHalfScreen = () => window.scrollY > window.innerHeight * 0.5;
-const pastFold = () => window.scrollY > 700;
+export const pastFold = () => window.scrollY > 700; // also tells CeoChibi.jsx when Back to top is on screen
 
 /** State-of-charge meter: the page itself charges as you scroll. Ten cells, like the hero cell. */
 export function ScrollMeter() {
@@ -44,7 +44,10 @@ export function ScrollMeter() {
   );
 }
 
-/** Back to top: sits just above the chat button (components/ChatBot.jsx), which holds the corner. */
+/**
+ * Back to top: in the bottom right corner (since 3 Dec 2026, when the round chat button that held the corner was
+ * removed). Above the CEO mini character (z-50), who peeks out from behind it at the right (CeoChibi.jsx).
+ */
 export function ToTop() {
   const show = useScrollValue(pastFold);
   return (
@@ -53,11 +56,13 @@ export function ToTop() {
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       className={cn(
-        'fixed right-[30px] bottom-[118px] z-40 grid size-12 max-sm:right-[20px] max-sm:bottom-[104px] place-items-center rounded-control bg-brand-navy font-sans text-lg font-semibold text-white shadow-popover transition-all duration-300',
+        'fixed right-[22px] bottom-[22px] z-50 grid size-12 max-sm:right-4 max-sm:bottom-4 place-items-center rounded-full border border-white/10 bg-brand-navy font-sans text-white shadow-popover transition-all duration-300 hover:bg-[#1B1880] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-cyan',
         show ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-3 opacity-0',
       )}
     >
-      ↑
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-none stroke-current stroke-[2.2] [stroke-linecap:round] [stroke-linejoin:round]">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
     </button>
   );
 }

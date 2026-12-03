@@ -1,0 +1,53 @@
+/* The CEO mini character (CeoChibi.jsx). Where he stands is set inline (the corner routine); this is his look. */
+.ceo-chibi.is-away { opacity: 0; pointer-events: none; }
+
+/* A soft ground shadow and a faint light edge, so the navy suit reads on the navy sections too */
+.ceo-chibi .cc-figure { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .55)) drop-shadow(0 8px 8px rgba(3, 2, 47, .32)); }
+
+/* Peeking: a gentle bob and a slow head tilt */
+.ceo-chibi .cc-figure { animation: cc-bob 1.2s ease-in-out infinite alternate; }
+.ceo-chibi .cc-head { animation: cc-tilt 2.4s ease-in-out infinite alternate; }
+
+/* Walking: a little waddle (sway and bob on every step), the legs stepping in turn, the arms swinging against them.
+   One step every .3 s */
+.ceo-chibi.is-walking .cc-figure { animation: cc-waddle .6s linear infinite; }
+.ceo-chibi.is-walking .cc-head { animation: cc-nod .3s ease-in-out infinite alternate; }
+.ceo-chibi.is-walking .cc-leg-l { animation: cc-step .6s ease-in-out infinite; }
+.ceo-chibi.is-walking .cc-leg-r { animation: cc-step .6s ease-in-out -.3s infinite; }
+.ceo-chibi.is-walking .cc-arm-l { animation: cc-swing .3s ease-in-out infinite alternate; }
+.ceo-chibi.is-walking .cc-arm-r { animation: cc-swing .3s ease-in-out -.3s infinite alternate; }
+
+/* Waving: the arm on the screen side swings from the shoulder (left corner: near arm; right corner: far arm). The
+   shoulder points are set inline in CeoChibi.jsx: they are SVG grid units, which the px-to-rem build step must not touch */
+.ceo-chibi.is-side-left.is-waving .cc-arm-r { animation: cc-wave-r .45s ease-in-out infinite alternate; }
+.ceo-chibi.is-side-right.is-waving .cc-arm-l { animation: cc-wave-l .45s ease-in-out infinite alternate; }
+.ceo-chibi.is-waving .cc-head { animation-duration: 1.2s; }
+.ceo-chibi .cc-bubble { animation: cc-pop .28s cubic-bezier(.2, .9, .3, 1.3) both; }
+
+.ceo-chibi:hover :is(.cc-figure, .cc-head) { animation-play-state: paused; }
+
+@keyframes cc-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes cc-waddle {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  25% { transform: rotate(0) translateY(-4px); }
+  50% { transform: rotate(5deg) translateY(0); }
+  75% { transform: rotate(0) translateY(-4px); }
+}
+@keyframes cc-nod { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes cc-step { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-4px) rotate(-8deg); } }
+@keyframes cc-swing { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+@keyframes cc-tilt { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+/* Up and out to the side, so the hand stays clear of his big head (the arm already hangs 8° out: CeoChibi.jsx Arm) */
+@keyframes cc-wave-r { from { transform: rotate(-135deg); } to { transform: rotate(-105deg); } }
+@keyframes cc-wave-l { from { transform: rotate(135deg); } to { transform: rotate(105deg); } }
+@keyframes cc-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+
+/* He shows on the first screen (the hero) too, unlike the chat button, which waits until it is scrolled past.
+   Phones: he stays away while the Home enquiry bar holds the bottom edge */
+@media (max-width: 639px) {
+  body:has([data-sticky-enquiry][aria-hidden="false"]) .ceo-chibi { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ceo-chibi :is(.cc-figure, .cc-head, .cc-arm-l, .cc-arm-r, .cc-leg-l, .cc-leg-r, .cc-bubble) { animation: none !important; }
+}
