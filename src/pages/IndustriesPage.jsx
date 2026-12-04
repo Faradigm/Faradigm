@@ -229,7 +229,7 @@ export default function IndustriesPage() {
     // Laid out across the full screen, lined up with the header and the footer
     <WidePage>
       {/* A short heading on navy, so the two ranges sit near the top of the screen (clear of the fixed header) */}
-      <section data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(14px,1.8vw,22px)] text-white max-sm:pt-[108px]">
+      <section data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(24px,3vw,36px)] text-white max-sm:pt-[108px]">
         {/* The grid and glow fade out toward the bottom (4 Dec 2026), so they don't stop in a line above the tabs */}
         <div aria-hidden="true" className="absolute inset-0 -z-10 [mask-image:linear-gradient(#000_45%,transparent)] bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
         <Wrap>
@@ -237,6 +237,8 @@ export default function IndustriesPage() {
           {/* On a range's own page the range's name is the H1 (below), so this title is plain text there */}
           {slug ? <p className={cn(titleClass, 'm-0 font-display text-white')}>INDUSTRIES</p> : <h1 className={cn(titleClass, 'text-white')}>INDUSTRIES</h1>}
           <Rail short />
+          {/* The same line as under OFFERINGS (4 Dec 2026, on request), set the same way */}
+          <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-End expertise. Limitless possibilities.</p>
         </Wrap>
       </section>
 

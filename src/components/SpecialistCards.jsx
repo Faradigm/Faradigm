@@ -10,7 +10,7 @@ import { uiScale } from '../lib/uiScale.js';
 //
 // While every card fits the width they stand still, centred. Once they do not (more members, or a phone) the row
 // becomes an endless loop: it glides from right to left, pauses under the pointer, and can be dragged either way
-// (mouse or touch); ‹ › move it one card. With reduced motion it does not glide, but can still be dragged.
+// (mouse or touch); ‹ › (over the cards at the left and right) move it one card. With reduced motion it does not glide, but can still be dragged.
 
 const SPEED = 36; // px a second
 const GAP = 36;
@@ -152,10 +152,13 @@ export default function SpecialistCards({ team }) {
   }, [loop, team.length]);
 
   const nudge = (dir) => viewport.current?.dispatchEvent(new CustomEvent('specialists-nudge', { detail: dir }));
-  const arrow = 'grid size-11 cursor-pointer place-items-center rounded-full border border-line-control bg-surface-raised text-xl leading-none text-heading transition-colors duration-200 hover:border-brand-navy hover:bg-brand-navy hover:text-white';
+  // 4 Dec 2026: the arrows sit over the cards at the left and right edges, level with the middle of the photos (the
+  // viewport's 8px top padding plus half a photo: a card is clamp(280px,28vw,380px) wide and its photo 3:2), white
+  // on the photos; the "Drag or use the arrows" line under the row is gone
+  const arrow = 'absolute top-[calc(8px+clamp(280px,28vw,380px)/3)] z-10 grid size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white bg-white/90 pb-0.5 text-[26px] leading-none text-heading transition-colors duration-200 hover:border-brand-navy hover:bg-brand-navy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan max-sm:size-10';
 
   return (
-    <div>
+    <div className="relative">
       <div
         ref={viewport}
         role="region"
@@ -178,11 +181,10 @@ export default function SpecialistCards({ team }) {
         </div>
       </div>
       {loop && (
-        <div className="mt-6 flex items-center justify-center gap-3">
-          <button type="button" aria-label="Previous specialist" onClick={() => nudge(-1)} className={arrow}>‹</button>
-          <span className="font-mono text-[11px] tracking-[.14em] text-muted uppercase">Drag or use the arrows</span>
-          <button type="button" aria-label="Next specialist" onClick={() => nudge(1)} className={arrow}>›</button>
-        </div>
+        <>
+          <button type="button" aria-label="Previous specialist" onClick={() => nudge(-1)} className={cn(arrow, 'left-3 max-sm:left-2')}>‹</button>
+          <button type="button" aria-label="Next specialist" onClick={() => nudge(1)} className={cn(arrow, 'right-3 max-sm:right-2')}>›</button>
+        </>
       )}
     </div>
   );
