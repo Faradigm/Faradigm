@@ -15,7 +15,8 @@ import './ceo-chibi.css';
  * with about two thirds of him showing, leans out, waves and says a line, straightens up and walks back out. At the
  * right he walks in along the floor behind the chat button and peeks out from behind it, on its left. Left and right
  * in turn.
- * Clicking him opens the chat (ChatBot.jsx, 'faradigm:open-chat'); he hides while it is open ('faradigm:chat-state').
+ * Clicking him opens the chat (ChatBot.jsx, 'faradigm:open-chat'); he hides while it is open ('faradigm:chat-state'),
+ * and ChatChibi (below) stands beside the open panel instead.
  * With reduced motion he peeks in at the left edge and says hello once. Mascot.jsx / Mascot3D.jsx are kept, off.
  */
 
@@ -30,15 +31,16 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 // about that corner, which scales these offsets with him.
 const phone = () => window.innerWidth < 640;
 const W = 72; // his width, px
-const SHOW = 48; // how much of him is on screen at the left edge while he peeks (the lean shows more of his head)
+// How much of him is on screen at an edge while he peeks: nearly all of him, his far shoulder still past the edge
+// (3 Dec 2026: "make him appear more"; it was 48)
+const SHOW = 64;
 const hideX = (side) => (side === 'left' ? -1 : 1) * (W + 20) * uiScale(); // out of sight past that edge
-// Left: part of him past the edge. Right, once the chat button shows (past the first screen): his right side behind
-// it (56px at 22px from the edge; phones 52px at 16px, and he is scaled .68 there, hence the larger figure), the rest
-// of him out to its left. Right, on the first screen (no chat button yet): part of him past the edge, as at the left.
+// Left: a little of him past the edge. Right, once Back to top shows (scrolled past 700px): just his right arm behind
+// that button (48px at 22px from the edge; phones at 16px, and he is scaled .68 there, hence the larger figure), the
+// rest of him out to its left. Right, before that: a little of him past the edge, as at the left.
 const peekX = (side) => {
   if (side === 'left') return -(W - SHOW) * uiScale();
-  // Behind the Back-to-top button once it shows (48px at 22px from the edge; phones at 16px, he is scaled .68 there)
-  return (pastFold() ? -(phone() ? 66 : 50) : W - SHOW) * uiScale();
+  return (pastFold() ? -(phone() ? 80 : 60) : W - SHOW) * uiScale();
 };
 const LEAN = 10; // degrees he leans out while he peeks, pivoting on the foot nearest the screen
 const WALK = 1000; // ms, walking in or out
@@ -134,6 +136,76 @@ function Body() {
   );
 }
 
+/** Him, head on body: the part that bobs, waddles and waves (ceo-chibi.css). */
+function Figure() {
+  return (
+    <span className="cc-figure flex w-[72px] origin-bottom flex-col items-center">
+      {/* His face as a 3D animated-film character (3 Dec 2026: made with Canva's AI image tool from his photo,
+          cut out along the jaw, so his beard sits on the drawn collar; public/mascot/ceo-head-3d.webp). Already lit,
+          so no lighting overlays */}
+      <span className="cc-head relative z-10 block h-[81px] w-[70px] origin-bottom">
+        <img src="/mascot/ceo-head-3d.webp" alt="" width="176" height="204" decoding="async" className="block size-full" />
+      </span>
+      <Body />
+    </span>
+  );
+}
+
+/**
+ * He stands beside the open chat (4 Dec 2026, on request): ChatBot.jsx places this against the panel's left side
+ * (on phones, where the panel fills the width, on its top edge at the left). As the chat opens he steps out from
+ * behind the panel, stands upright beside it and keeps waving with the arm on its side (short pauses between) until the chat
+ * closes. Only a picture (the panel is the dialog), so screen readers and clicks pass him by.
+ */
+export function ChatChibi({ open }) {
+  // x: px to the right of where he stands (positive = still behind the panel); r: lean; t: the CSS transition
+  const [st, setSt] = useState({ x: W + 28, r: 0, t: 'transform 0s', mode: 'idle' });
+
+  useEffect(() => {
+    if (!open) {
+      setSt({ x: W + 28, r: 0, t: 'transform .25s ease-in', mode: 'idle' });
+      return undefined;
+    }
+    if (prefersReducedMotion) {
+      setSt({ x: 0, r: 0, t: 'transform 0s', mode: 'peek' });
+      return undefined;
+    }
+    let alive = true;
+    const set = (v) => { if (alive) setSt((p) => ({ ...p, ...v })); };
+    (async () => {
+      // Out from behind the panel, as the panel fades in
+      set({ x: W + 28, r: 0, t: 'transform 0s', mode: 'walking' });
+      await sleep(120);
+      set({ x: 0, t: 'transform .7s linear' });
+      await sleep(700);
+      // Stands up straight beside it (4 Dec 2026: no lean here, it looked out of line next to the panel) and waves
+      set({ mode: 'peek' });
+      await sleep(250);
+      // Keeps waving while the chat is open (4 Dec 2026: "not just standing"): about 2.4 s of waving, a short
+      // breath, and again
+      while (alive) {
+        set({ mode: 'waving' });
+        await sleep(2400);
+        set({ mode: 'peek' });
+        await sleep(700);
+      }
+    })();
+    return () => { alive = false; };
+  }, [open]);
+
+  return (
+    <div
+      aria-hidden="true"
+      className={cn('ceo-chibi cc-chat pointer-events-none is-side-left', `is-${st.mode}`, !open && 'is-away')}
+      style={{ transform: `translate3d(${st.x}px,0,0)`, transition: `${st.t}, opacity .25s` }}
+    >
+      <span className="block pb-1" style={{ transform: `rotate(${st.r}deg)`, transformOrigin: '60% 100%', transition: 'transform .4s cubic-bezier(.3,.8,.3,1.2)' }}>
+        <Figure />
+      </span>
+    </div>
+  );
+}
+
 export default function CeoChibi() {
   const [ready, setReady] = useState(false); // the intro has lifted
   const [chatOpen, setChatOpen] = useState(false);
@@ -173,20 +245,21 @@ export default function CeoChibi() {
         await sleep(80);
         set({ x: peekX(side), t: `transform ${WALK}ms linear` });
         await sleep(WALK);
-        // Leans out round the edge, waves and says a line
+        // Stays out about 2.7 s in all (3 Dec 2026: "stay for 2-3 seconds"): leans out round the edge, waves and says
+        // a line, straightens up
         set({ mode: 'peek', r: lean, t: 'transform .45s cubic-bezier(.3,.8,.3,1.25)' });
-        await sleep(450);
+        await sleep(350);
         set({ mode: 'waving', line: pickLine() });
-        await sleep(3800);
-        set({ mode: 'peek', line: '' });
-        await sleep(250);
-        // Straightens up and walks back out past the same edge
-        set({ r: 0, t: 'transform .3s ease-in' });
+        await sleep(1900);
+        set({ mode: 'peek' });
+        await sleep(150);
+        set({ r: 0, line: '', t: 'transform .3s ease-in' });
         await sleep(300);
+        // Walks back out past the same edge, then soon comes in at the other one
         set({ mode: 'walking', x: hideX(side), t: `transform ${WALK}ms linear` });
         await sleep(WALK);
         set({ mode: 'idle' });
-        await sleep(2000 + Math.random() * 1500); // out of sight for a moment before the other edge
+        await sleep(800 + Math.random() * 400);
       }
     })();
     return () => { alive = false; };
@@ -227,15 +300,7 @@ export default function CeoChibi() {
         // that foot stays planted on the floor and the other lifts a little, as a person leaning round a corner does
         style={{ transform: `rotate(${s.r}deg)`, transformOrigin: right ? '40% 100%' : '60% 100%' }}
       >
-        <span className="cc-figure flex w-[72px] origin-bottom flex-col items-center">
-          {/* His face as a 3D animated-film character (3 Dec 2026: made with Canva's AI image tool from his photo,
-              cut out along the jaw, so his beard sits on the drawn collar; public/mascot/ceo-head-3d.webp). Already lit,
-              so no lighting overlays */}
-          <span className="cc-head relative z-10 block h-[81px] w-[70px] origin-bottom">
-            <img src="/mascot/ceo-head-3d.webp" alt="" width="176" height="204" decoding="async" className="block size-full" />
-          </span>
-          <Body />
-        </span>
+        <Figure />
       </button>
     </div>
   );

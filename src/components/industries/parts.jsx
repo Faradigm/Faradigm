@@ -14,7 +14,7 @@ export const note = 'even-lines m-0 text-[15px] leading-relaxed text-muted';
 /** The space between two parts of a range. */
 export const part = 'mt-[clamp(32px,4vw,52px)]'; // 23 Nov 2026: tighter (was 48–80 px)
 /** A grey band that runs to both edges of the screen while its content stays in the page column. */
-export const bleed = 'bg-surface-alt py-[clamp(28px,3vw,40px)] shadow-[0_0_0_100vmax_var(--color-surface-alt)] [clip-path:inset(0_-100vmax)]';
+export const bleed = 'keep-shadow bg-surface-alt py-[clamp(28px,3vw,40px)] shadow-[0_0_0_100vmax_var(--color-surface-alt)] [clip-path:inset(0_-100vmax)]';
 
 /**
  * The opening: small line, headline, text and two buttons on the left; the photo or chart on the right.

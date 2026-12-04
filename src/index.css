@@ -883,3 +883,10 @@
 .def-contact form button[type="submit"]:hover { background: #3F5022; }
 .def-contact form button[type="submit"]:focus-visible { outline-color: #556B2F; }
 .def-contact form [role="status"] { border-radius: 0; }
+
+/* No box shadows anywhere on the site (4 Dec 2026): every drop shadow, glow and lift shadow, from Tailwind's shadow-*
+   utilities, the CSS above and inline styles, is switched off here (unlayered and !important, so it wins over all of
+   them). The few box-shadows that draw part of the layout rather than a shadow are kept: .keep-shadow (the grey
+   bands that run to the screen edges on the Industries pages, 1 px edges in the admin, the Defence note's edge),
+   the cyan stripe on a finished FUPL step and the FUPL initials' chips. Text and image drop-shadow filters stay. */
+:where(*):not(.keep-shadow, .fupl-card, .fupl-initial), ::before, ::after { box-shadow: none !important; }

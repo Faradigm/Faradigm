@@ -259,7 +259,7 @@ export function AdminProducts() {
         <div role="group" aria-label="Filter by status" className="flex rounded-control bg-surface-alt p-1">
           {[['all', 'All'], ['published', 'Live'], ['draft', 'Waiting']].map(([k, label]) => (
             <button key={k} type="button" aria-pressed={status === k} onClick={() => setParam('status', k)}
-              className={cn('cursor-pointer rounded-control px-3 py-1.5 text-sm font-medium text-muted', status === k && 'bg-surface text-heading shadow-[0_0_0_1px_var(--border)]')}>
+              className={cn('cursor-pointer rounded-control px-3 py-1.5 text-sm font-medium text-muted', status === k && 'bg-surface text-heading keep-shadow shadow-[0_0_0_1px_var(--border)]')}>
               {label} <span className="font-mono text-xs">{counts[k]}</span>
             </button>
           ))}

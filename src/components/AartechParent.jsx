@@ -193,7 +193,7 @@ function History() {
  * Leadership team: tall portrait cards with the name and role over the photo (SpecialistCards).
  * Also shown on its own on the About page, with its own heading (`index`, `title`, `bold`).
  */
-export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team behind', bold = 'Aartech & Faradigm®.', center = false }) {
+export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team behind', bold = 'Aartech & Faradigm®.', center = false, bg = 'bg-surface-alt' }) {
   // Managed from the admin (Team page). If the API is down or the list is empty, the built-in team is shown.
   const [team, setTeam] = useState(null);
   useEffect(() => {
@@ -205,7 +205,7 @@ export function Team({ index = '03', eyebrow = 'Leadership', title = 'The team b
     return () => { alive = false; };
   }, []);
   return (
-    <Section id="leadership" className="bg-surface-alt">
+    <Section id="leadership" className={bg}>
       <Wrap>
         <SectionHead index={index} eyebrow={eyebrow} title={title} bold={bold} center={center} />
         {/* The portraits as tall cards (20 Nov 2026, components/SpecialistCards.jsx): still and centred while they fit,

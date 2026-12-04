@@ -51,7 +51,9 @@ export function AboutPage() {
       {/* Our name: Farad + Paradigm (the Our Name page is hidden, so it lives here) */}
       <Equation />
       {/* Our DC Specialists (was Our Specialists, 16 Nov 2026; before that Our Leadership); #leadership stays the anchor */}
-      <Team index={null} eyebrow="The people behind it" title="Our" bold="DC Specialists" center />
+      {/* 4 Dec 2026: a clear light-cyan band (it was #F4F4F9, which read as the page's white); Trusted Brands below
+          takes the light navy tint, so the two bands stand apart from each other and from the page */}
+      <Team index={null} eyebrow="The people behind it" title="Our" bold="DC Specialists" center bg="bg-cyan-100" />
       {/* The specialists' cards' tilt under the pointer (LeadershipMotion) is off since 27 Nov 2026: no hover effects
           on the cards. To bring it back: <LeadershipMotion /> */}
       <TrustedGrid />

@@ -254,7 +254,7 @@ export function AdminAnalytics() {
         <div role="group" aria-label="Period" className="flex rounded-control bg-surface-alt p-1">
           {RANGES.map(([d, label]) => (
             <button key={d} type="button" aria-pressed={days === d} onClick={() => { setDays(d); setPage(1); }}
-              className={cn('cursor-pointer rounded-control px-3 py-1.5 text-sm font-medium text-muted', days === d && 'bg-surface text-heading shadow-[0_0_0_1px_var(--border)]')}>
+              className={cn('cursor-pointer rounded-control px-3 py-1.5 text-sm font-medium text-muted', days === d && 'bg-surface text-heading keep-shadow shadow-[0_0_0_1px_var(--border)]')}>
               {label}
             </button>
           ))}

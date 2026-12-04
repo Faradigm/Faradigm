@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { site } from '../data/content.js';
 import { cn } from '../lib/env.js';
+import { ChatChibi } from './CeoChibi.jsx';
 
 const GREETING = 'Hi, welcome to FaraDigm. What are you powering?';
 
@@ -49,13 +50,20 @@ export default function ChatBot() {
   }, [open]);
 
   return (
-    <div
+    // The corner the panel sits in. It holds the panel and, against the panel's left side, the CEO mini character
+    // (4 Dec 2026, on request: he stands beside the open chat, 24 px clear of it; on phones, where the panel fills the width, he stands
+    // on its top edge at the left, scaled down as everywhere on phones). Clicks pass through the corner itself.
+    <div className="pointer-events-none fixed right-[22px] bottom-[22px] z-50 w-[min(360px,calc(100vw-32px))] max-sm:right-4 max-sm:bottom-4">
+      <div className="absolute right-full bottom-0 mr-6 max-sm:right-auto max-sm:bottom-full max-sm:left-2 max-sm:mr-0 max-sm:-mb-1 max-sm:origin-bottom-left max-sm:scale-[.68]">
+        <ChatChibi open={open} />
+      </div>
+      <div
         role="dialog"
         aria-label="Chat with FaraDigm"
         aria-hidden={!open}
         className={cn(
-          'fixed right-[22px] bottom-[22px] z-50 w-[min(360px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-[0_24px_60px_-20px_rgba(3,2,47,.35)] transition-[opacity,transform,visibility] duration-200 max-sm:right-4 max-sm:bottom-4',
-          open ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-2 opacity-0 pointer-events-none',
+          'relative z-10 overflow-hidden rounded-2xl border border-border bg-surface-raised transition-[opacity,transform,visibility] duration-200',
+          open ? 'pointer-events-auto visible translate-y-0 opacity-100' : 'invisible translate-y-2 opacity-0',
         )}
       >
         <div className="flex items-center gap-3 bg-brand-navy px-4 py-3.5 text-white">
@@ -104,6 +112,7 @@ export default function ChatBot() {
             </a>
           </div>
         </div>
+      </div>
     </div>
   );
 }

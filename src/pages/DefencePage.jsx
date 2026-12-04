@@ -356,7 +356,7 @@ const Bullets = ({ items, onOlive = false }) => (
 
 const Card = ({ children, className }) => <div data-c className={cn('border-t-[3px] bg-white p-[clamp(20px,2.4vw,32px)]', className)} style={{ borderColor: OLIVE }}>{children}</div>;
 const Eyebrow = ({ children, light = false }) => <p data-scr className={eyebrow} style={{ color: light ? ACCENT : OLIVE }}>{children}</p>;
-const Note = ({ children }) => <p className="mt-6 mb-0 border-l-[3px] bg-white px-5 py-4 text-[15px] leading-[1.6]" style={{ borderColor: OLIVE, color: INK, boxShadow: `inset 0 0 0 1px ${EDGE}` }}>{children}</p>;
+const Note = ({ children }) => <p className="keep-shadow mt-6 mb-0 border-l-[3px] bg-white px-5 py-4 text-[15px] leading-[1.6]" style={{ borderColor: OLIVE, color: INK, boxShadow: `inset 0 0 0 1px ${EDGE}` }}>{children}</p>;
 
 // Three or four small cards with a line over each ("What you can count on", the K9 Vajra steps, the standards)
 function SmallCards({ items, cols = 3 }) {

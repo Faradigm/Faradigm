@@ -258,7 +258,7 @@ export const footerColumns = [
   [
     { to: '/', label: 'Home' },
     { to: '/industries', label: 'Industries' },
-    { to: '/products', label: 'Offering' },
+    { to: '/products', label: 'Offerings' }, // 4 Dec 2026: was "Offering", now matches the header menu
   ],
   [
     { to: '/about', label: 'About Us' },

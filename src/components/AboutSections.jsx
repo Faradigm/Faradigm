@@ -170,11 +170,12 @@ export function AboutHero() {
             <span aria-hidden="true" className="inline-block whitespace-nowrap">{letters('Us')}</span>
           </h1>
           {/* CONTENT 02: the opening line, in bold, centred (the + − line under the heading is off, as the brief asks) */}
-          <p data-m="copy" className="mx-auto mt-[clamp(20px,2.4vw,28px)] mb-0 max-w-[1040px] text-[clamp(1.25rem,1.9vw,1.6rem)] leading-[1.4] font-bold text-pretty text-white text-center!">
+          <p data-m="copy" className="mx-auto mt-[clamp(20px,2.4vw,28px)] mb-0 max-w-[1280px] text-[clamp(1.25rem,1.9vw,1.6rem)] leading-[1.4] font-bold text-pretty text-white text-center!">
             Every great leap begins with a shift in thinking, and every shift begins with people.
           </p>
-          {/* CONTENT 03: the belief, centred, on the same measure as the promise panel below */}
-          <p data-m="copy" className="mx-auto mt-5 mb-0 max-w-[1000px] text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/78 hyphens-none even-center">
+          {/* CONTENT 03: the belief, centred, on the same measure as the promise panel below (4 Dec 2026: both widened
+              from 1000 to 1280 px, so the text runs fuller across the screen) */}
+          <p data-m="copy" className="mx-auto mt-5 mb-0 max-w-[1280px] text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/78 hyphens-none even-center">
             Faradigm was built on a simple belief: remarkable things happen when curious minds, skilled hands and shared ambition come together. A paradigm doesn’t shift on its own. It takes people willing to rethink what’s possible, and to do the careful work of making it real.
           </p>
         </div>
@@ -182,7 +183,7 @@ export function AboutHero() {
         {/* CONTENT 04: the promise, in a framed panel under the text, every line centred (the cyan hairline and frame of
             the old vision and mission boxes). The last line carries the weight. #trademark: the old "Registered
             trademark" menu anchor. */}
-        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(36px,4.4vw,56px)] w-full max-w-[1000px] border border-white/12 bg-brand-navy-deep/70 px-[clamp(24px,4vw,56px)] py-[clamp(26px,3.2vw,44px)]">
+        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(36px,4.4vw,56px)] w-full max-w-[1280px] border border-white/12 bg-brand-navy-deep/70 px-[clamp(24px,4vw,56px)] py-[clamp(26px,3.2vw,44px)]">
           <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
           <p className="m-0 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
           <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">No two journeys are alike, so no two solutions should be.</p>
@@ -503,7 +504,8 @@ export function TrustedGrid() {
   const tile = 'hl-box group relative flex h-full w-full flex-col items-center justify-center gap-4 overflow-hidden border px-6 py-8 text-center no-underline before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-[20deg] before:bg-[linear-gradient(90deg,transparent,rgba(0,152,222,.16),transparent)] before:transition-[left] before:duration-700 hover:border-brand-cyan hover:shadow-[0_22px_44px_-24px_rgba(3,2,47,.45)] hover:before:left-[120%] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan';
 
   return (
-    <Section id="trusted" aria-labelledby="trusted-title">
+    // 4 Dec 2026: on the light navy tint (it was plain white like the page), so the band and its cyan tiles stand out
+    <Section id="trusted" aria-labelledby="trusted-title" className="bg-navy-100">
       <div ref={root}>
         <Wrap>
           <div className="mb-10 flex flex-col items-center text-center">
