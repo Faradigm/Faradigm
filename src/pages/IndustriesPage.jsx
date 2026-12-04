@@ -229,8 +229,9 @@ export default function IndustriesPage() {
     // Laid out across the full screen, lined up with the header and the footer
     <WidePage>
       {/* A short heading on navy, so the two ranges sit near the top of the screen (clear of the fixed header) */}
-      <section data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(40px,5vw,56px)] text-white max-sm:pt-[108px]">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
+      <section data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[128px] pb-[clamp(14px,1.8vw,22px)] text-white max-sm:pt-[108px]">
+        {/* The grid and glow fade out toward the bottom (4 Dec 2026), so they don't stop in a line above the tabs */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 [mask-image:linear-gradient(#000_45%,transparent)] bg-[radial-gradient(45%_70%_at_90%_30%,rgba(0,152,222,.2),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
         <Wrap>
           {/* Just the title (the "C&I energy storage · EV power converters" line is off, team review 4 Nov 2026) */}
           {/* On a range's own page the range's name is the H1 (below), so this title is plain text there */}
@@ -241,10 +242,11 @@ export default function IndustriesPage() {
 
       {/* No bottom padding when the products follow straight on (EV); C&I's Built for band needs it */}
       {/* The ranges as a row of tabs (new wireframe, 21 Nov 2026), kept in view under the header all the way down the
-          page, so the range can be changed from anywhere (21 Nov 2026) */}
-      <div className="sticky top-[var(--hdr,64px)] z-40 border-b border-dashed border-brand-cyan bg-surface shadow-[0_8px_16px_-14px_rgba(3,2,47,.35)]">
+          page, so the range can be changed from anywhere (21 Nov 2026). 4 Dec 2026: in the navy band, under the title
+          (it was a white strip below the band); the strip carries on in navy while it sticks under the header */}
+      <div data-theme="dark" className="sticky top-[var(--hdr,64px)] z-40 bg-brand-navy-deep">
         <Wrap>
-          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="horizontal" onKeyDown={onKey} className="flex flex-wrap gap-2 py-3">
+          <div ref={tabs} role="tablist" aria-label="Ranges" aria-orientation="horizontal" onKeyDown={onKey} className="flex flex-wrap gap-2 pt-1 pb-[clamp(20px,2.4vw,28px)]">
             {INDUSTRY_RANGES.map((r) => {
               const on = r.id === range.id;
               return (
@@ -262,7 +264,8 @@ export default function IndustriesPage() {
                   tabIndex={on ? 0 : -1}
                   className={cn(
                     'rounded-sm border px-5 py-2.5 font-display text-[15px] leading-none font-extrabold whitespace-nowrap italic no-underline transition-colors duration-200 max-sm:px-3.5 max-sm:text-[13.5px]',
-                    on ? 'border-brand-navy bg-brand-navy text-white' : 'bg-surface-raised text-heading hover:border-brand-navy',
+                    // On the navy: the open range in white, the others outlined in white, lit cyan under the pointer
+                    on ? 'border-white bg-white text-brand-navy' : 'border-white/30 bg-white/5 text-white hover:border-[#5CC4F4] hover:text-[#5CC4F4]',
                   )}
                 >
                   {r.name}
@@ -272,7 +275,7 @@ export default function IndustriesPage() {
             {/* Defence (25 Nov 2026): not a range on this page; its tab opens a page of its own (pages/DefencePage.jsx) */}
             <Link
               to="/industries/defence"
-              className="rounded-sm border bg-surface-raised px-5 py-2.5 font-display text-[15px] leading-none font-extrabold whitespace-nowrap text-heading italic no-underline transition-colors duration-200 hover:border-brand-navy max-sm:px-3.5 max-sm:text-[13.5px]"
+              className="rounded-sm border border-white/30 bg-white/5 px-5 py-2.5 font-display text-[15px] leading-none font-extrabold whitespace-nowrap text-white italic no-underline transition-colors duration-200 hover:border-[#5CC4F4] hover:text-[#5CC4F4] max-sm:px-3.5 max-sm:text-[13.5px]"
             >
               Defence
             </Link>
