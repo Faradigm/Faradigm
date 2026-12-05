@@ -385,12 +385,20 @@ function Catalogue() {
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
 
+          {/* 5 Dec 2026, on request (it wasn't clear the other tiles can be clicked): a short prompt above the tiles; the
+              open tile says "Viewing", its arrow points down and, with all five in a row, a notch under it points into
+              the list; every other tile has a round arrow button and lights up under the pointer */}
+          <div className="mt-9 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="font-mono text-[11px] font-medium tracking-[.16em] text-[#5CC4F4] uppercase">Browse by offering</span>
+            <span className="text-[14.5px] text-white/70">Select a tile to see its products below.</span>
+          </div>
           {/* The tiles (five since 21 Nov 2026): two a row, three from 1024 px, all five in a row from 1280 px, stacked
               on phones. At every size the name is sized by its tile (cqw), so "Ultracapacitors" never breaks mid-word */}
-          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-3 max-sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
+          <div role="tablist" aria-label="Product types" className="mt-4 grid grid-cols-2 gap-3 max-sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
             {TABS.map((t, i) => {
               const on = t.id === tab;
               const img = tilePhoto(t);
+              const n = cards.filter((c) => c.tab === t.id).length;
               return (
                 <button
                   key={t.id}
@@ -399,14 +407,41 @@ function Catalogue() {
                   aria-selected={on}
                   aria-controls="offering-list"
                   onClick={() => pickTab(t.id)}
-                  className={cn('group @container flex min-w-0 cursor-pointer items-stretch gap-4 border p-4 text-left transition-colors duration-200', on ?'border-white bg-white text-brand-navy' : 'border-white/25 bg-[rgba(3,2,47,.45)] text-white hover:border-[#5CC4F4]')}
+                  className={cn(
+                    'group @container relative flex min-w-0 cursor-pointer items-stretch gap-4 border p-4 text-left transition-[background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4]',
+                    on
+                      ? 'cursor-default border-white bg-white text-brand-navy xl:after:absolute xl:after:top-full xl:after:left-7 xl:after:h-[11px] xl:after:w-[22px] xl:after:bg-white xl:after:content-[""] xl:after:[clip-path:polygon(0_0,100%_0,50%_100%)]'
+                      : 'border-white/25 bg-[rgba(3,2,47,.45)] text-white hover:border-[#5CC4F4] hover:bg-[rgba(0,152,222,.14)]',
+                  )}
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className={cn('font-mono text-[11px] tracking-[.14em]', on ? 'text-[#0077B0]' : 'text-[#5CC4F4]')}>0{i + 1}</span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className={cn('font-mono text-[11px] tracking-[.14em]', on ? 'text-[#0077B0]' : 'text-[#5CC4F4]')}>0{i + 1}</span>
+                      {on && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy px-2 py-[3px] font-mono text-[9.5px] leading-none font-medium tracking-[.14em] text-white uppercase">
+                          <i aria-hidden="true" className="size-1.5 rounded-full bg-[#5CC4F4]" />Viewing
+                        </span>
+                      )}
+                    </span>
                     <span lang="en" className="mt-1 font-display text-[clamp(.95rem,5.6cqw,2.2rem)] leading-[1.02] max-sm:text-[clamp(1.25rem,7.5cqw,2.2rem)] font-extrabold [overflow-wrap:normal] hyphens-none italic">{t.name}</span>
-                    <span className={cn('mt-auto pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/80')}>{t.soon ? 'Coming soon' : ((n) => `${n} ${n === 1 ? 'product' : 'products'}`)(cards.filter((c) => c.tab === t.id).length)} →</span>
+                    <span className={cn('mt-auto flex items-center gap-2 pt-3 font-mono text-[11px] tracking-[.12em] uppercase', on ? 'text-brand-navy' : 'text-white/85 group-hover:text-white')}>
+                      {t.soon ? 'Coming soon' : `${n} ${n === 1 ? 'product' : 'products'}`}
+                      {/* Open tile: a navy disc with a down arrow (its products are below); the others: an outlined disc
+                          with a right arrow that fills cyan and nudges forward under the pointer */}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'grid size-[22px] shrink-0 place-items-center rounded-full border transition-colors duration-200',
+                          on ? 'border-brand-navy bg-brand-navy text-white' : 'border-[#5CC4F4] text-[#5CC4F4] group-hover:bg-[#5CC4F4] group-hover:text-brand-navy-deep',
+                        )}
+                      >
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" className={cn('size-3', on ? 'rotate-90' : 'transition-transform duration-200 group-hover:translate-x-px')}>
+                          <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
+                        </svg>
+                      </span>
+                    </span>
                   </span>
-                  <span className={cn('grid w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden max-sm:w-[clamp(90px,26vw,130px)] xl:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5')}>
+                  <span className={cn('grid w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden transition-colors duration-200 max-sm:w-[clamp(90px,26vw,130px)] xl:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5 group-hover:bg-white/10')}>
                     {/* The Flywheel photo is a scene, so it fills its box; the product photos sit whole on white */}
                     {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className={cn('h-[110px] w-full object-contain', !t.soon && t.id !== 'evt' && 'p-2')} /> : null}
                   </span>

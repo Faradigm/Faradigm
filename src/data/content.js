@@ -269,7 +269,8 @@ export const footerColumns = [
 
 // Social links in the footer. An icon only shows once its link is filled in.
 export const social = [
-  { id: 'linkedin', name: 'LinkedIn', href: '' },
+  // `color`: the network's own logo colour, behind its mark (LinkedIn blue)
+  { id: 'linkedin', name: 'LinkedIn', href: 'https://www.linkedin.com/company/faradigm-india/', color: '#0A66C2' }, // 5 Dec 2026
   { id: 'instagram', name: 'Instagram', href: '' },
 ];
 

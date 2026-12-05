@@ -84,7 +84,7 @@ export default function Hero() {
     >
       {/* The pictures. Only the current one is opaque; the one before it fades out underneath. They start below
           the fixed header bar (76px), so no picture loses its top edge behind it. */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-[76px] bottom-0 -z-20">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-0 -z-20">{/* from the very top, under the fixed header (5 Dec 2026; top-[76px], the header's old height, left a navy strip) */}
         {filmScenes.map((s, i) => (
           <div key={s.id} className={cn('absolute inset-0 opacity-0 transition-opacity duration-[1400ms] ease-out', i === scene && 'opacity-100')}>
             {loaded.has(i) && (

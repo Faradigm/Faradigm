@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn, prefersReducedMotion } from '../lib/env.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import { pastFold } from './ScrollWidgets.jsx';
@@ -9,18 +9,17 @@ import './ceo-chibi.css';
  * The CEO as a mini (chibi) character (3 Dec 2026, on request). A big head (his face as a cute 3D animated-film
  * character, made with Canva's AI image tool from his photo) on a short body shaded like a 3D render in his own
  * outfit (grey blazer, navy shirt; rounded volumes, glossy shoes, a contact shadow). No known character's look.
- * He peeks in, never all of him on screen (the user's reference: someone peeking round a wall), and moves like a real
- * person: feet always on the floor (the bottom of the screen), and he leans out by pivoting on the foot nearest the
- * screen, so no foot sinks below the floor. At the left he walks in from past the edge with a little waddle, stops
- * with about two thirds of him showing, leans out, waves and says a line, straightens up and walks back out. At the
- * right he walks in along the floor behind the chat button and peeks out from behind it, on its left. Left and right
- * in turn.
+ * He moves like a real person, feet always on the floor (the bottom of the screen). He walks in from past an edge
+ * with a little waddle, all the way on to a spot a little in from the edge (5 Dec 2026; until then he only peeked
+ * round the edge, leaning out), stands upright, waves and says a line, stays a few seconds, then walks back out and
+ * stays out of sight a few seconds. Left and right in turn; at the right, once Back to top shows, he stands clear to
+ * its left.
  * Clicking him opens the chat (ChatBot.jsx, 'faradigm:open-chat'); he hides while it is open ('faradigm:chat-state'),
  * and ChatChibi (below) stands beside the open panel instead.
- * With reduced motion he peeks in at the left edge and says hello once. Mascot.jsx / Mascot3D.jsx are kept, off.
+ * With reduced motion he stands at the left and says hello once. Mascot.jsx / Mascot3D.jsx are kept, off.
  */
 
-const LINES = ['Hi! 👋', 'Hello there!', 'Need help? Click me!', 'Click me to chat', 'Talk DC with us!'];
+const LINES = ['Hi! 👋', 'Hello there!', 'Need help? Click me!', 'Click me to chat', 'Talk DC with us!', 'Drag me anywhere'];
 let last = '';
 /** A line, never the same one twice in a row. */
 const pickLine = () => { const rest = LINES.filter((l) => l !== last); last = rest[Math.floor(Math.random() * rest.length)]; return last; };
@@ -31,19 +30,34 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 // about that corner, which scales these offsets with him.
 const phone = () => window.innerWidth < 640;
 const W = 72; // his width, px
-// How much of him is on screen at an edge while he peeks: nearly all of him, his far shoulder still past the edge
-// (3 Dec 2026: "make him appear more"; it was 48)
-const SHOW = 64;
 const hideX = (side) => (side === 'left' ? -1 : 1) * (W + 20) * uiScale(); // out of sight past that edge
-// Left: a little of him past the edge. Right, once Back to top shows (scrolled past 700px): just his right arm behind
-// that button (48px at 22px from the edge; phones at 16px, and he is scaled .68 there, hence the larger figure), the
-// rest of him out to its left. Right, before that: a little of him past the edge, as at the left.
-const peekX = (side) => {
-  if (side === 'left') return -(W - SHOW) * uiScale();
-  return (pastFold() ? -(phone() ? 80 : 60) : W - SHOW) * uiScale();
+// Until 5 Dec 2026 he only peeked: 64 of his 72px on screen (his far shoulder past the edge; at the right, his arm
+// behind Back to top), leaning 10° out round the edge. Since then, on request ("come more in front, a little more
+// toward the centre"), he walks all the way on and stands upright IN px in from the edge. At the right, once Back to
+// top shows (scrolled past 700px), he stands clear to its left (the button is 48px at 22px from the edge; on phones
+// at 16px, and he is scaled .68 there, hence the larger figure).
+// 28px: fully on screen but still in the page margin, so he never covers the Home banner's ‹ arrow (at 72px he did)
+const IN = 28;
+const standX = (side) => {
+  if (side === 'left') return IN * uiScale();
+  return -(pastFold() ? (phone() ? 112 : 96) : IN) * uiScale();
 };
-const LEAN = 10; // degrees he leans out while he peeks, pivoting on the foot nearest the screen
-const WALK = 1000; // ms, walking in or out
+const WALK = 1000; // ms: ChatChibi's walk out from behind the panel
+const SPOT_KEY = 'faradigm:ceo-spot'; // where a visitor dragged him (sessionStorage)
+const scaleK = () => (phone() ? 0.68 : 1); // his phone scale: on-screen px = his own px × this
+const hdrBottom = () => document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+// The highest he can be raised (screen px): his top and his bubble stay clear of the header
+const maxLift = (h) => Math.max(0, window.innerHeight - h - hdrBottom() - 44);
+// Where he stands at a side when dragged there: IN from the edge; on the floor at the right, clear of Back to top
+const parkX = (side, lift) => (side === 'right' && lift > 90 ? -IN * uiScale() : standX(side));
+// The roaming walk takes as long as its distance needs, at an easy pace (about 120 px a second, as the old peek walk)
+const walkMs = (from, to) => Math.round(Math.abs(to - from) / uiScale() / 0.12);
+// 5 Dec 2026, on request ("stay for some time on the screen, then walk away"; the visit was 2.7 s and he was back
+// about 1 s later, so he never seemed to settle): he now stays out about 6 s, waving and saying his line, then standing
+// with the line still up, and once he has walked away he stays out of sight about 4 s before the next visit
+const WAVE = 2200; // ms of waving, with his line
+const HOLD = 2800; // ms more standing there (a gentle bob), the line still up
+const AWAY = 4000; // ms out of sight between visits (give or take half a second)
 
 // Pivots on the body's grid: an arm turns about its shoulder (x, 9), a leg about its hip (x, 43)
 const pivot = (x, y) => ({ transformBox: 'view-box', transformOrigin: `${x}px ${y}px` });
@@ -144,7 +158,7 @@ function Figure() {
           cut out along the jaw, so his beard sits on the drawn collar; public/mascot/ceo-head-3d.webp). Already lit,
           so no lighting overlays */}
       <span className="cc-head relative z-10 block h-[81px] w-[70px] origin-bottom">
-        <img src="/mascot/ceo-head-3d.webp" alt="" width="176" height="204" decoding="async" className="block size-full" />
+        <img src="/mascot/ceo-head-3d.webp" alt="" width="176" height="204" decoding="async" draggable="false" className="block size-full" />
       </span>
       <Body />
     </span>
@@ -211,7 +225,20 @@ export default function CeoChibi() {
   const [chatOpen, setChatOpen] = useState(false);
   // side: the edge; x: offset from that edge; r: lean; t: the CSS transition; mode: idle | walking | peek | waving;
   // line: the bubble
-  const [s, setS] = useState({ side: 'left', x: -(W + 20), r: 0, t: 'transform 0s', mode: 'idle', line: '' });
+  // y: px he is raised off the floor (0 = standing on the bottom of the screen; set when he has been dragged up)
+  const [s, setS] = useState({ side: 'left', x: -(W + 20), y: 0, r: 0, t: 'transform 0s', mode: 'idle', line: '' });
+  // The pointer is on him, or he has keyboard focus: he doesn't walk away until it leaves, so a visitor about to click
+  // him never sees him go
+  const held = useRef(false);
+  // Dragging (5 Dec 2026, on request: "if someone doesn't like that place, they can drag him anywhere, from both
+  // sides"). A press that moves 6px or more becomes a drag (a shorter one is still a click, which opens the chat). He
+  // follows the pointer anywhere on screen; let go and he glides to the nearer side, at that height, and stays there:
+  // `spot` (no more walking in and out), saved for the visit (sessionStorage), so he is in the same place on every page.
+  const wrap = useRef(null);
+  const drag = useRef(null);
+  const dragged = useRef(false); // the press was a drag: swallow the click that follows it
+  const [dragging, setDragging] = useState(false);
+  const [spot, setSpot] = useState(null); // { side, b }: the side he was left at, b = height off the floor / screen height
 
   useEffect(() => {
     if (introOut()) { setReady(true); return undefined; }
@@ -224,13 +251,48 @@ export default function CeoChibi() {
     return () => window.removeEventListener('faradigm:chat-state', onState);
   }, []);
 
+  // A spot saved earlier in this visit: he starts there, standing still
   useEffect(() => {
-    if (!ready) return undefined;
+    if (!ready) return;
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(SPOT_KEY) || 'null'); } catch { /* storage blocked */ }
+    if (!saved || !wrap.current) return;
+    const k = scaleK();
+    const box = wrap.current.getBoundingClientRect();
+    const lift = Math.min(Math.max(saved.b * window.innerHeight, 0), maxLift(box.height));
+    // The exact spot he was left at (kept on screen if the window is narrower now); older saves had only the side
+    const left = saved.l == null ? null : Math.min(Math.max(saved.l * window.innerWidth, 0), window.innerWidth - box.width);
+    const x = left == null ? parkX(saved.side, lift) : saved.side === 'left' ? left / k : -(window.innerWidth - left - box.width) / k;
+    setS((p) => ({ ...p, side: saved.side, x, y: lift / k, r: 0, t: 'transform 0s', mode: 'peek', line: '' }));
+    setSpot(saved);
+  }, [ready]);
+
+  // Left at a spot: he stays there, and every so often waves and says a line
+  useEffect(() => {
+    if (!ready || !spot || dragging || prefersReducedMotion) return undefined;
+    let alive = true;
+    const set = (v) => { if (alive) setS((p) => ({ ...p, ...v })); };
+    (async () => {
+      await sleep(900);
+      while (alive) {
+        set({ mode: 'waving', line: pickLine() });
+        await sleep(WAVE);
+        set({ mode: 'peek' });
+        await sleep(HOLD);
+        set({ line: '' });
+        await sleep(7000);
+      }
+    })();
+    return () => { alive = false; };
+  }, [ready, spot, dragging]);
+
+  useEffect(() => {
+    if (!ready || spot || dragging) return undefined; // once dragged he stays where he was left
     let alive = true;
     const set = (v) => { if (alive) setS((p) => ({ ...p, ...v })); };
 
     if (prefersReducedMotion) {
-      set({ side: 'left', x: peekX('left'), r: LEAN, mode: 'peek', line: 'Hi! Click me to chat' });
+      set({ side: 'left', x: standX('left'), r: 0, mode: 'peek', line: 'Hi! Click me to chat' });
       const t = setTimeout(() => set({ line: '' }), 6000);
       return () => { alive = false; clearTimeout(t); };
     }
@@ -239,44 +301,93 @@ export default function CeoChibi() {
       await sleep(300); // he comes in almost straight away (3 Dec 2026: "too late, make it faster")
       for (let i = 0; alive; i += 1) {
         const side = i % 2 === 0 ? 'left' : 'right';
-        const lean = (side === 'left' ? 1 : -1) * LEAN; // out round the edge, toward the middle of the screen
-        // Out of sight past this edge, then he walks in until part of him shows
-        set({ side, x: hideX(side), r: 0, t: 'transform 0s', mode: 'walking', line: '' });
+        // Out of sight past this edge, then he walks all the way on, to his spot a little in from the edge
+        const from = hideX(side);
+        const to = standX(side);
+        const walk = walkMs(from, to);
+        set({ side, x: from, r: 0, t: 'transform 0s', mode: 'walking', line: '' });
         await sleep(80);
-        set({ x: peekX(side), t: `transform ${WALK}ms linear` });
-        await sleep(WALK);
-        // Stays out about 2.7 s in all (3 Dec 2026: "stay for 2-3 seconds"): leans out round the edge, waves and says
-        // a line, straightens up
-        set({ mode: 'peek', r: lean, t: 'transform .45s cubic-bezier(.3,.8,.3,1.25)' });
-        await sleep(350);
-        set({ mode: 'waving', line: pickLine() });
-        await sleep(1900);
+        set({ x: to, t: `transform ${walk}ms linear` });
+        await sleep(walk);
+        // Stays about 6 s (WAVE + HOLD), standing upright: waves and says a line, then stands there with the line
+        // still up (it was about 2.7 s until 5 Dec 2026)
         set({ mode: 'peek' });
-        await sleep(150);
-        set({ r: 0, line: '', t: 'transform .3s ease-in' });
-        await sleep(300);
-        // Walks back out past the same edge, then soon comes in at the other one
-        set({ mode: 'walking', x: hideX(side), t: `transform ${WALK}ms linear` });
-        await sleep(WALK);
+        await sleep(250);
+        set({ mode: 'waving', line: pickLine() });
+        await sleep(WAVE);
+        set({ mode: 'peek' });
+        await sleep(HOLD);
+        while (alive && held.current) await sleep(200); // not while someone is pointing at him
+        set({ line: '' });
+        await sleep(250);
+        // Walks back out past the same edge, stays out of sight a few seconds, then comes in at the other one
+        set({ mode: 'walking', x: from, t: `transform ${walk}ms linear` });
+        await sleep(walk);
         set({ mode: 'idle' });
-        await sleep(800 + Math.random() * 400);
+        await sleep(AWAY - 500 + Math.random() * 1000);
       }
     })();
     return () => { alive = false; };
-  }, [ready]);
+  }, [ready, spot, dragging]);
+
+  const onPointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const r = wrap.current.getBoundingClientRect();
+    drag.current = { id: e.pointerId, px: e.clientX, py: e.clientY, left: r.left, lift: window.innerHeight - r.bottom, w: r.width, h: r.height, moved: false };
+    dragged.current = false;
+    // From the press on, so a quick flick that leaves him at once still drags him
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.px;
+    const dy = e.clientY - d.py;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < 6) return;
+      d.moved = true;
+      dragged.current = true;
+      setDragging(true);
+    }
+    // While dragged he hangs from the left edge (whichever side he was at), and follows the pointer, kept on screen
+    const k = scaleK();
+    const left = Math.min(Math.max(d.left + dx, 0), window.innerWidth - d.w);
+    const lift = Math.min(Math.max(d.lift - dy, 0), maxLift(d.h));
+    setS((p) => ({ ...p, side: 'left', x: left / k, y: lift / k, r: 0, t: 'transform 0s', mode: 'peek', line: '' }));
+  };
+  const onPointerUp = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    drag.current = null;
+    if (!d.moved) return;
+    // Let go: to the nearer side, at that height. Anchored to that side where he is, then he glides to its edge
+    const k = scaleK();
+    const r = wrap.current.getBoundingClientRect();
+    const side = r.left + r.width / 2 < window.innerWidth / 2 ? 'left' : 'right';
+    const lift = window.innerHeight - r.bottom;
+    // He stays exactly where he was let go (on request, the same day: he used to glide on to the side's edge, which
+    // looked like walking away). The side only decides which way he faces his wave and bubble.
+    setS((p) => ({ ...p, side, x: side === 'left' ? r.left / k : -(window.innerWidth - r.right) / k, t: 'transform 0s' }));
+    const saved = { side, b: lift / window.innerHeight, l: r.left / window.innerWidth };
+    try { sessionStorage.setItem(SPOT_KEY, JSON.stringify(saved)); } catch { /* storage blocked */ }
+    setSpot(saved);
+    setDragging(false);
+  };
 
   const right = s.side === 'right';
   return (
     <div
+      ref={wrap}
       className={cn(
-        'ceo-chibi fixed bottom-0 z-40 max-sm:scale-[.68]',
+        'ceo-chibi fixed bottom-0 z-40 select-none max-sm:scale-[.68]',
+        dragging && 'is-dragging',
         // At the right he stands behind the chat button (z-50), which covers part of him
         right ? 'right-0 origin-bottom-right' : 'left-0 origin-bottom-left',
         `is-side-${s.side}`,
         `is-${s.mode}`,
         (!ready || chatOpen) && 'is-away',
       )}
-      style={{ transform: `translate3d(${s.x}px,0,0)`, transition: `${s.t}, opacity .3s` }}
+      style={{ transform: `translate3d(${s.x}px,${-s.y}px,0)`, transition: `${s.t}, opacity .3s` }}
     >
       {s.line && (
         // Above his head, on the screen side of him
@@ -292,11 +403,27 @@ export default function CeoChibi() {
       )}
       <button
         type="button"
-        onClick={() => window.dispatchEvent(new Event('faradigm:open-chat'))}
+        onClick={() => {
+          if (dragged.current) { dragged.current = false; return; } // the end of a drag, not a click
+          window.dispatchEvent(new Event('faradigm:open-chat'));
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onPointerEnter={() => { held.current = true; }}
+        onPointerLeave={() => { held.current = false; }}
+        onFocus={() => { held.current = true; }}
+        onBlur={() => { held.current = false; }}
         aria-label="Chat with FaraDigm"
+        title="Click to chat · drag to move"
         tabIndex={ready && !chatOpen ? 0 : -1}
-        className="block cursor-pointer border-0 bg-transparent p-0 pb-1 transition-transform duration-400 ease-[cubic-bezier(.3,.8,.3,1.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan"
-        // The lean: about the foot nearest the screen (the right foot at the left edge, the left one at the right), so
+        // touch-none: on a touch screen a drag on him moves him instead of scrolling the page
+        className={cn(
+          'block touch-none border-0 bg-transparent p-0 pb-1 transition-transform duration-400 ease-[cubic-bezier(.3,.8,.3,1.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan',
+          dragging ? 'cursor-grabbing' : 'cursor-grab',
+        )}
+        // The lean (none since 5 Dec 2026: r stays 0, he stands upright): about the foot nearest the screen (the right foot at the left edge, the left one at the right), so
         // that foot stays planted on the floor and the other lifts a little, as a person leaning round a corner does
         style={{ transform: `rotate(${s.r}deg)`, transformOrigin: right ? '40% 100%' : '60% 100%' }}
       >

@@ -187,10 +187,7 @@ function DefenceFooter() {
           ))}
         </div>
         <p className="mt-10 mb-0 border-t pt-5 text-[13px]" style={{ borderColor: 'rgba(197,218,143,.45)', color: PALE }}>{defenceFooter.copyright}</p>
-        {/* A giant outlined DEFENCE, whole and as wide as the footer's content (cqw), that rises in as the footer comes up */}
-        <p aria-hidden="true" data-rev className={cn(display, 'def-watermark mt-6 mb-2 text-[clamp(3.5rem,19.6cqw,24rem)] uppercase')} style={{ WebkitTextStroke: '1.5px rgba(255,255,255,.28)' }}>
-          <Words text="Defence" />
-        </p>
+        {/* 5 Dec 2026, on request: the giant outlined DEFENCE under the copyright line is gone; the footer ends here */}
       </WideWrap>
     </footer>
   );
@@ -284,7 +281,8 @@ function HomeView() {
   return (
     <>
       <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
-        <Tactical mark="Defence" />
+        {/* 5 Dec 2026, on request: no giant outlined DEFENCE anywhere on the Defence pages (it was here and in the footer) */}
+        <Tactical />
         <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-[clamp(32px,4.5vw,72px)] py-[clamp(56px,7vw,112px)] max-lg:grid-cols-1">
           <div>
             <h1 className={cn(display, 'm-0 text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04] tracking-[-.02em] text-white')}><Words text={defenceHome.title} /></h1>
@@ -544,7 +542,11 @@ function EngineerView() {
     <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
       <Tactical mark="Sahab" />
       <Wrap className="grid grid-cols-[minmax(0,1fr)_minmax(0,460px)] items-start gap-[clamp(32px,4.5vw,64px)] py-[clamp(48px,6vw,80px)] max-lg:grid-cols-1">
-        <div className="max-w-[780px]">
+        {/* 5 Dec 2026, on request ("proper align, professional"): the story keeps its even edges, but no word is split
+            across two lines any more (the Defence rule hyphenates: "dur-ing", "obliga-tion"), so it reads cleanly */}
+        {/* Later the same day ("still not aligned properly"): justified lines still opened wide gaps between words, so
+            the story is set flush left, as long-form text is on professional sites, with balanced line breaks */}
+        <div className="max-w-[780px] [&_:is(p,li)]:text-left [&_:is(p,li)]:text-pretty [&_:is(p,li)]:hyphens-none">
           <h1 className={cn(display, 'm-0 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1.06] tracking-[-.02em]')}><Words text={engineer.title} /></h1>
           <h2 className={cn(display, 'mt-5 mb-0 text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.15]')} style={{ color: ACCENT }}><Words text={engineer.subtitle} /></h2>
           <p data-in className="mt-5 mb-0 text-[clamp(1.1rem,1.5vw,1.25rem)] leading-[1.6] font-medium">{engineer.lead}</p>

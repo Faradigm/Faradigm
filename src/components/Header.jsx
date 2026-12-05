@@ -129,6 +129,26 @@ function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 
         transition,
       }}
     >
+      {/* "Quiet tiles" (5 Dec 2026, nav.js `tiles`): each column one light grey tile, light cyan under the pointer; a
+          tile is a single link (its heading and its link go to the same page) */}
+      {item.tiles ? (
+        <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${item.columns.length}, minmax(0, 1fr))` }}>
+          {item.columns.map((col) => (
+            <Link key={col.title} to={col.to} onClick={close} className="group/t block min-w-0 bg-surface-alt px-5 pt-5 pb-6 no-underline transition-colors duration-200 hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan">
+              <span className="block font-display text-[1.1rem] leading-[1.27] font-semibold text-heading">{col.title}</span>
+              {col.links.map((l) => (
+                <span key={l.label} className="mt-3 block">
+                  <span className="flex items-center gap-1.5 text-[15px] leading-snug font-medium text-ink">
+                    {l.label}
+                    <span aria-hidden="true" className="text-brand-cyan transition-transform duration-200 group-hover/t:translate-x-1">→</span>
+                  </span>
+                  {l.detail && <span className="mt-1 block text-[12.5px] leading-snug text-muted">{l.detail}</span>}
+                </span>
+              ))}
+            </Link>
+          ))}
+        </div>
+      ) : (
       <div className="grid gap-x-10" style={{ gridTemplateColumns: `repeat(${item.columns.length}, minmax(0, 1fr))` }}>
         {item.columns.map((col) => (
           <div key={col.title} className="min-w-0">
@@ -151,6 +171,7 @@ function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 
           </div>
         ))}
       </div>
+      )}
       {item.footer && (
         <ul className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-1 border-t pt-4">
           {item.footer.map((l) => (

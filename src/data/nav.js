@@ -28,37 +28,40 @@ export const buildMenu = ({ categories }) => [
   {
     label: 'Industries',
     to: '/industries',
+    // 5 Dec 2026, chosen by the user ("Quiet tiles"): each industry in a light grey tile, light cyan under the pointer,
+    // with its link's one-line `detail` (the site's own wording). Header.jsx, TileMenu.
+    tiles: true,
     columns: [
       {
         title: 'C&I',
         to: '/industries/c-and-i',
         links: [
-          { label: 'BESS', to: '/industries/c-and-i' }, // 27 Nov 2026: "offerings" taken off every Industries link
+          { label: 'BESS', detail: 'Battery energy storage', to: '/industries/c-and-i' }, // 27 Nov 2026: "offerings" taken off every Industries link
           // "Built for C&I" was taken off this menu on 5 Nov 2026 (the band stays on the Industries page)
         ],
       },
       {
         title: 'EV',
         to: '/industries/ev',
-        links: [{ label: 'Power Converters', to: '/industries/ev' }],
+        links: [{ label: 'Power Converters', detail: 'AC-DC · DC-DC · Bidirectional', to: '/industries/ev' }],
       },
       // Data Centers (17 Nov 2026): the third range on the Industries page
       {
         title: 'Data Centers',
         to: '/industries/data-centers',
-        links: [{ label: 'Data Center', to: '/industries/data-centers' }],
+        links: [{ label: 'Data Center', detail: 'Ultracapacitor spike buffering', to: '/industries/data-centers' }],
       },
       // Mobility (20 Nov 2026): the fourth range, OXTO Flywheels
       {
         title: 'Mobility',
         to: '/industries/mobility',
-        links: [{ label: 'Flywheel', to: '/industries/mobility' }],
+        links: [{ label: 'Flywheel', detail: 'Energy stored as motion', to: '/industries/mobility' }],
       },
       // Defence (25 Nov 2026): the fifth range (content to come)
       {
         title: 'Defence',
         to: '/industries/defence',
-        links: [{ label: 'Defence', to: '/industries/defence' }],
+        links: [{ label: 'Defence', detail: 'Cold start, DC power and backup', to: '/industries/defence' }],
       },
     ],
   },

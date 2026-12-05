@@ -155,7 +155,9 @@ export default function NextHero() {
   return (
     <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I, EV, Data Centers, Mobility and R&D" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-sm:pt-[100px]">
       {/* One photo per range, stacked; the highlighted range's photo shows and the other fades out */}
-      <div aria-hidden="true" data-m="stage" className="absolute inset-x-0 top-[76px] bottom-0 -z-20 overflow-hidden will-change-transform">
+      {/* From the very top, under the fixed header (5 Dec 2026): it began at 76px, the header's old height, and once
+          the header was made shorter (27 Nov) a navy strip showed between the header and the photo */}
+      <div aria-hidden="true" data-m="stage" className="absolute inset-x-0 top-0 bottom-0 -z-20 overflow-hidden will-change-transform">
         {/* -inset-5: 20 px spare round the photo, just past the 18 px the mouse depth moves it, so it is cropped no more than needed */}
         <div data-m="depth" className="absolute -inset-5 will-change-transform">
           {/* A range may have several photos (EV): each time it comes round, the next one shows (`round`) */}

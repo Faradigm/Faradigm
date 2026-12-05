@@ -126,7 +126,7 @@ export function AboutHero() {
       {/* Backdrop: the same FaraDigm range photo as the home page's Why Faradigm band (UCESS, DC supplies, KranKing,
           AAPM at a defence and grid site), under a navy shade that stays deep behind the centred text and thins
           towards the edges so the equipment shows */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-[76px] bottom-0 -z-20">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-0 -z-20">{/* from the very top, under the fixed header (5 Dec 2026; top-[76px], the header's old height, left a navy strip) */}
         <img
           src="/range/scene-showcase.webp"
           srcSet="/range/scene-showcase-768.webp 768w, /range/scene-showcase-1024.webp 1024w, /range/scene-showcase.webp 1536w"
