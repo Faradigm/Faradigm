@@ -544,9 +544,10 @@ function EngineerView() {
       <Wrap className="grid grid-cols-[minmax(0,1fr)_minmax(0,460px)] items-start gap-[clamp(32px,4.5vw,64px)] py-[clamp(48px,6vw,80px)] max-lg:grid-cols-1">
         {/* 5 Dec 2026, on request ("proper align, professional"): the story keeps its even edges, but no word is split
             across two lines any more (the Defence rule hyphenates: "dur-ing", "obliga-tion"), so it reads cleanly */}
-        {/* Later the same day ("still not aligned properly"): justified lines still opened wide gaps between words, so
-            the story is set flush left, as long-form text is on professional sites, with balanced line breaks */}
-        <div className="max-w-[780px] [&_:is(p,li)]:text-left [&_:is(p,li)]:text-pretty [&_:is(p,li)]:hyphens-none">
+        {/* Later the same day it was set flush left for a while; the user asked again for the left and right edges to
+            end equal, so the story is justified (.def-even, 640 px and up), with words kept whole and plain wrapping
+            (no "pretty" balancing, which shortens lines on purpose and so stretches their gaps) */}
+        <div className="max-w-[780px] [&_:is(p,li)]:hyphens-none">
           <h1 className={cn(display, 'm-0 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1.06] tracking-[-.02em]')}><Words text={engineer.title} /></h1>
           <h2 className={cn(display, 'mt-5 mb-0 text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.15]')} style={{ color: ACCENT }}><Words text={engineer.subtitle} /></h2>
           <p data-in className="mt-5 mb-0 text-[clamp(1.1rem,1.5vw,1.25rem)] leading-[1.6] font-medium">{engineer.lead}</p>

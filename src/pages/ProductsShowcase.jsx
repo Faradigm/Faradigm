@@ -111,7 +111,9 @@ function Card({ c, saved, onSave, list, hl, from }) {
       </span>
       <div className={cn('flex min-w-0 flex-1 flex-col p-4', list && 'sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6')}>
         <div className="min-w-0">
-          <h3 className="m-0 min-w-0 text-[1rem] [overflow-wrap:anywhere]">{c.model}</h3>
+          {/* Left-aligned: the card inherits the site's justified text, which stretched two-line names ("Faradigm
+              24PP-20 Ultra-...") into wide gaps; headings are never stretched (index.css) */}
+          <h3 className="m-0 min-w-0 text-left text-[1rem] [overflow-wrap:anywhere]">{c.model}</h3>
           {c.rating && <b className="mt-1.5 block font-display text-[1.25rem] leading-tight font-extrabold text-heading italic">{c.rating}</b>}
           <p className="mt-1 mb-0 text-[13px] leading-[19px] text-muted">{c.line}</p>
           {c.bar && (
@@ -143,20 +145,106 @@ function Card({ c, saved, onSave, list, hl, from }) {
   );
 }
 
-// 23 Nov 2026: in the grid the custom card widens to fill the rest of its row (n = product cards before it). The class
-// names are written out whole so Tailwind finds them: SPAN[cols][span]
-const SPAN = {
-  2: ['', '', 'sm:col-span-2'],
-  3: ['', '', 'md:col-span-2', 'md:col-span-3'],
-  4: ['', '', 'xl:col-span-2', 'xl:col-span-3', 'xl:col-span-4'],
-};
-const RESET = { 3: 'md:col-span-1', 4: 'xl:col-span-1' };
-const fillRow = (n) => [2, 3, 4].map((c) => SPAN[c][c - (n % c)] || RESET[c] || '').join(' ');
-
-/** The last cell of every page: a custom configuration, so each page ends on "Request a Custom Quote". */
-function CustomCard({ list, tab, n = 0 }) {
+/**
+ * One or two products on show (a filter such as 50 kW, or a short range): each is the main thing on the page (team
+ * review, 5 Dec 2026: "if clicking 50 kW, the product should be the main character"). A big photo, the model and its
+ * rating, its line, its filter values as specs, and Details + Enquire as real buttons. `wide` (one product) sets the
+ * photo beside the details; two products stand side by side, photo on top.
+ */
+function FeatureCard({ c, saved, onSave, hl, from, wide, filtered }) {
+  // Its filter values first, in the filter panel's order (Output Power, System Capacity...), then the rest
+  const order = (FILTERS[c.tab] || []).map((g) => g.title);
+  const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
+  const specs = Object.entries(c.tags || {}).map(([k, v]) => [k, [].concat(v).filter(Boolean).join(', ')]).filter(([, v]) => v).sort((a, b) => rank(a[0]) - rank(b[0]));
+  const tall = 'h-[clamp(240px,24vw,360px)]';
   return (
-    <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', !list && fillRow(n), list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
+    <li
+      id={hl ? 'offering-hl' : undefined}
+      data-m="card"
+      className={cn(
+        'hl-box group relative grid min-w-0 overflow-hidden border bg-surface-raised before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full',
+        wide && 'sm:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]',
+        hl && 'border-brand-cyan outline-3 outline-offset-2 outline-brand-cyan',
+      )}
+    >
+      <span className={cn('relative grid place-items-center overflow-hidden border-b bg-white', wide && 'sm:border-r sm:border-b-0')}>
+        <span className="absolute top-3 left-3 z-[1] bg-brand-navy px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">{c.badge}</span>
+        {hl && <span className="absolute bottom-3 left-3 z-[1] bg-brand-cyan px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">From {from}</span>}
+        {c.img
+          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn('block w-full', tall, c.tab === 'evt' ? 'object-cover' : 'object-contain px-6 py-6', c.tab === 'bess' && 'drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]')} />
+          : <span className={cn('grid w-full place-items-center bg-surface-alt font-mono text-[11px] tracking-[.12em] text-muted uppercase', tall)}>Photo to come</span>}
+      </span>
+      <div className="flex min-w-0 flex-col p-[clamp(20px,2.2vw,32px)]">
+        <div className="pr-10">
+          {filtered && <span className="mb-2 block font-mono text-[11px] tracking-[.14em] text-link uppercase">Matches your filters</span>}
+          <h3 className="m-0 min-w-0 text-left text-[1.2rem] leading-snug [overflow-wrap:anywhere]">{c.model}</h3>
+        </div>
+        {c.rating && <b className="mt-2 block font-display text-[clamp(1.8rem,2.4vw,2.4rem)] leading-[1.05] font-extrabold text-heading italic">{c.rating}</b>}
+        <p className="mt-2.5 mb-0 text-[15px] leading-[1.55] text-muted">{c.line}</p>
+        {specs.length > 0 && (
+          <dl className="m-0 mt-5 grid grid-cols-2 gap-x-6 border-t">
+            {specs.map(([k, v]) => (
+              <div key={k} className="min-w-0 border-b py-2.5">
+                <dt className="font-mono text-[10.5px] tracking-[.12em] text-muted uppercase">{k}</dt>
+                <dd className="m-0 mt-1 text-[14.5px] font-semibold text-heading">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {c.bar && (
+          <span className="mt-4 flex items-center gap-3 font-mono text-xs tracking-[.04em] text-muted">
+            {c.bar.label}
+            <span className="relative h-1 flex-1 overflow-hidden bg-surface-highlight">
+              <i data-m="bar" className="absolute inset-y-0 left-0 bg-brand-cyan" style={{ width: `${c.bar.value}%` }} />
+            </span>
+            <b className="font-medium text-heading">{c.bar.text}</b>
+          </span>
+        )}
+        <div className="mt-auto flex flex-wrap gap-3 pt-6">
+          {c.to && <Button to={c.to} variant="primary" arrow className="max-sm:w-full">View details</Button>}
+          <Button to={enquire(c.model)} variant="secondary" className="max-sm:w-full">Enquire</Button>
+        </div>
+      </div>
+      {/* Shortlist: kept in this browser only */}
+      <button
+        type="button"
+        aria-pressed={saved}
+        aria-label={saved ? `Remove ${c.model} from your shortlist` : `Add ${c.model} to your shortlist`}
+        onClick={() => onSave(c.key)}
+        className={cn('absolute top-3 right-3 z-[3] grid size-8 cursor-pointer place-items-center rounded-control border text-[15px] leading-none transition-[background-color,color,border-color] duration-200', saved ? 'border-brand-red bg-brand-red text-white' : 'bg-surface-raised text-muted hover:border-brand-red hover:text-brand-red')}
+      >
+        {saved ? '♥' : '♡'}
+      </button>
+    </li>
+  );
+}
+
+/**
+ * The custom-quote offer when the products don't fill a page (5 Dec 2026, same review): a quiet strip across the list
+ * under them, light with a cyan edge and an outlined button, so it is there to find but never outweighs a product.
+ * (It used to be the navy card, widened to fill the rest of the last row: beside one 50 kW product it took three
+ * columns and drew the eye away from the product.)
+ */
+function CustomStrip({ tab }) {
+  return (
+    <li data-m="card" className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-8 gap-y-4 border border-l-4 border-l-brand-cyan bg-surface-alt px-[clamp(18px,2.2vw,28px)] py-5">
+      <div className="min-w-0">
+        <span className="font-mono text-[11px] tracking-[.14em] text-link uppercase">Built to your requirement</span>
+        <h3 className="mt-1.5 mb-0 text-[1.05rem] leading-snug italic">Have a unique requirement? Let’s customize it for you.</h3>
+        <p className="mt-1 mb-0 text-[13.5px] leading-normal text-muted">{tab === 'uc' ? 'Tell us your voltage, energy and discharge profile.' : 'Tell us about your operations.'} We’ll recommend the perfect configuration.</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:w-full">
+        <Button to={tab === 'uc' ? UC_CUSTOM : enquire('Custom configuration')} variant="secondary" arrow className="max-sm:w-full">Request a Custom Quote</Button>
+        <span className="font-mono text-[11px] tracking-[.08em] text-muted">No obligation</span>
+      </div>
+    </li>
+  );
+}
+
+/** The last cell of a full page of 11 products: a custom configuration, so the page ends on "Request a Custom Quote". */
+function CustomCard({ list, tab }) {
+  return (
+    <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
       <div>
         <span className="font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</span>
         <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Have a unique requirement? Let’s customize it for you.</h3>
@@ -334,6 +422,10 @@ function Catalogue() {
   const chips = active.flatMap(({ on }) => on);
   const savedCards = cards.filter((c) => saved.includes(c.key));
   const current = TABS.find((t) => t.id === tab);
+  // 5 Dec 2026: one or two products in the grid are shown large (FeatureCard); the navy custom card keeps its cell
+  // only at the end of a full page, otherwise the offer is a quiet strip under the products (CustomStrip)
+  const few = view === 'grid' && visible.length <= 2;
+  const fullPage = visible.length === PER_PAGE;
 
   const reset = () => { setPage(1); setSeek(false); };
   const pickTab = (id) => { setParams({ type: id }, { replace: true, preventScrollReset: true }); setPicked({}); setSort('default'); reset(); };
@@ -511,11 +603,13 @@ function Catalogue() {
               )}
             </div>
 
-            {/* 05 Cards: 11 a page, then the custom configuration card */}
+            {/* 05 Cards: 11 a page, then the custom configuration card (a quiet strip when the page isn't full) */}
             {shown.length ? (
-              <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4')}>
-                {visible.map((c) => <Card key={c.key} c={c} list={view === 'list'} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />)}
-                <CustomCard list={view === 'list'} tab={tab} n={visible.length} />
+              <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : few ? (visible.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1') : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4')}>
+                {visible.map((c) => (few
+                  ? <FeatureCard key={c.key} c={c} wide={visible.length === 1} filtered={active.length > 0} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />
+                  : <Card key={c.key} c={c} list={view === 'list'} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />))}
+                {fullPage ? <CustomCard list={view === 'list'} tab={tab} /> : <CustomStrip tab={tab} />}
               </ul>
             ) : loading ? null : (
               <p className="mt-6 border border-dashed p-8 text-center! text-muted">No products match these filters. <button type="button" onClick={clear} className="cursor-pointer font-semibold text-link underline">Clear filters</button></p>

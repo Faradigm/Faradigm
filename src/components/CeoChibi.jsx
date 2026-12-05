@@ -19,7 +19,8 @@ import './ceo-chibi.css';
  * With reduced motion he stands at the left and says hello once. Mascot.jsx / Mascot3D.jsx are kept, off.
  */
 
-const LINES = ['Hi! 👋', 'Hello there!', 'Need help? Click me!', 'Click me to chat', 'Talk DC with us!', 'Drag me anywhere'];
+// "Drag me anywhere" is off (5 Dec 2026, team review: "remove this statement, not required"); he can still be dragged
+const LINES = ['Hi! 👋', 'Hello there!', 'Need help? Click me!', 'Click me to chat', 'Talk DC with us!'];
 let last = '';
 /** A line, never the same one twice in a row. */
 const pickLine = () => { const rest = LINES.filter((l) => l !== last); last = rest[Math.floor(Math.random() * rest.length)]; return last; };
@@ -416,7 +417,7 @@ export default function CeoChibi() {
         onFocus={() => { held.current = true; }}
         onBlur={() => { held.current = false; }}
         aria-label="Chat with FaraDigm"
-        title="Click to chat · drag to move"
+        title="Click to chat"
         tabIndex={ready && !chatOpen ? 0 : -1}
         // touch-none: on a touch screen a drag on him moves him instead of scrolling the page
         className={cn(

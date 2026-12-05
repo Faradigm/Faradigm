@@ -54,28 +54,6 @@ export default function Footer() {
             <a href={site.aartech} target="_blank" rel="noopener" className="inline-flex transition-opacity hover:opacity-85">
               <img src="/brand/aartech-logo-reversed.webp" alt="Aartech Solonics Ltd." width="105" height="61" loading="lazy" decoding="async" className="block h-[52px] w-auto" />
             </a>
-            {/* Social links (5 Dec 2026, LinkedIn): small square icons under the logos, as industry sites do. The mark
-                is white on a thin outline; under the pointer the square fills with the network's own colour
-                (LinkedIn blue). It sat as a wide button under the addresses before, which made that column tall. */}
-            {socials.length > 0 && (
-              <ul className="m-0 mt-6 flex list-none gap-2.5 p-0">
-                {socials.map((s) => (
-                  <li key={s.id}>
-                    <a
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`FaraDigm on ${s.name} (opens in a new tab)`}
-                      title={`FaraDigm on ${s.name}`}
-                      className="grid size-9 place-items-center rounded-[3px] border border-white/30 text-white transition-colors duration-200 hover:border-[var(--sc)] hover:bg-[var(--sc)]"
-                      style={{ '--sc': s.color || 'var(--color-brand-cyan)' }}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">{socialIcons[s.id]}</svg>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
 
           {/* Explore, Contact (before About Us, 5 Nov 2026) and Company: each a label, then its items, spaced alike */}
@@ -86,6 +64,20 @@ export default function Footer() {
                 <ul className="m-0 list-none p-0">
                   <li className={item}><a href={site.phoneHref} className={link}>{site.phonePlain}</a></li>
                   <li className={item}><a href={`mailto:${site.email}`} className={`${link} [overflow-wrap:anywhere]`}>{site.email}</a></li>
+                  {/* Social links (5 Dec 2026, team review of the outlined icon under the logos: "not good, try something
+                      else"): with the contact details, as B2B sites list them, each a text link like the two above it
+                      with the network's own logo before its name (LinkedIn's blue "in" square). Opens in a new tab. */}
+                  {socials.map((s) => (
+                    <li key={s.id} className={item}>
+                      <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`FaraDigm on ${s.name} (opens in a new tab)`} className={`${link} inline-flex items-center gap-2`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] shrink-0">
+                          <rect width="24" height="24" rx="4" fill={s.color || 'transparent'} />
+                          <g transform="translate(3.5 3.5) scale(.7)" className={s.color ? 'text-white' : undefined}>{socialIcons[s.id]}</g>
+                        </svg>
+                        {s.name}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </div>
             ),

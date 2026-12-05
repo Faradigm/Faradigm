@@ -116,15 +116,18 @@ export default function ContactHero() {
       <div aria-hidden="true" data-m="spot" className="pointer-events-none absolute top-0 left-0 -z-10 -mt-[320px] -ml-[320px] size-[640px] rounded-full bg-[radial-gradient(circle,rgba(0,152,222,.22),transparent_65%)] opacity-0" />
 
       <Wrap>
-        <div className="max-w-[900px]">
+        {/* One block, one right edge (5 Dec 2026, on request): the block is as wide as the headline (w-fit), and the rail
+            and the lede fill that width, so all three end on the same line. The lede doesn't widen the block
+            (w-0 min-w-full) and is justified site-wide from 640 px. When the headline wraps, the block is the column. */}
+        <div className="w-fit max-w-[900px]">
           <span data-m="scr" className="mb-3 block font-mono text-xs font-medium tracking-[.18em] text-[#5CC4F4] uppercase">Contact Us</span>
           {/* Letters are split for the entrance, so the heading carries its own label for screen readers */}
           <h1 aria-label={`${TITLE} ${BOLD}`} className="text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.06] font-extrabold tracking-[-.025em] text-white italic">
             <span aria-hidden="true">{letters(TITLE)}</span>{' '}
             <span aria-hidden="true" className="text-accent">{letters(BOLD)}</span>
           </h1>
-          <div data-m="copy"><Rail short /></div>
-          <p data-m="copy" className="mt-5 mb-0 max-w-[720px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">{LEDE}</p>
+          <div data-m="copy"><Rail /></div>
+          <p data-m="copy" className="mt-5 mb-0 w-0 min-w-full text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">{LEDE}</p>
         </div>
       </Wrap>
     </section>
