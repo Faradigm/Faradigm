@@ -79,6 +79,8 @@ export default function Equation() {
         ScrollTrigger.create({
           trigger: section, start: 'top 65%',
           onEnter: () => tl.timeScale(1).play(),
+          // Opened below the section and scrolled back up into it: play it then too
+          onEnterBack: () => tl.timeScale(1).play(),
           onLeaveBack: () => tl.timeScale(1.6).reverse(),
         });
       });
@@ -90,16 +92,21 @@ export default function Equation() {
   }, []);
 
   return (
+    // 7 Dec 2026 ("too much white space"): the space under the rail cut from up to 96 px to 44 px
     <section
       ref={root}
       id="name"
       aria-label="Name origin"
       data-theme="dark"
-      className="relative isolate overflow-hidden bg-brand-navy-deep py-[clamp(56px,7vw,96px)] text-center text-white"
+      className="relative isolate overflow-hidden bg-brand-navy pt-[clamp(56px,7vw,96px)] pb-[clamp(28px,2.9vw,44px)] text-center text-white"
     >
-      {/* Dark band: fine cyan grid, cyan and violet glows, a cyan hairline on top */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_85%_40%,rgba(0,152,222,.28),transparent_70%),radial-gradient(40%_65%_at_10%_80%,rgba(59,56,201,.25),transparent_70%),linear-gradient(rgba(92,196,244,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.06)_1px,transparent_1px)] bg-[length:auto,auto,32px_32px,32px_32px]" />
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
+      {/* 7 Dec 2026, to the design system: a flat brand-navy band (#060448, the guidelines' colour for brand fields),
+          one step brighter than the hero's deep navy above it, and set apart from it by a solid cyan line along the
+          top (the system separates bands by ground shifts and borders, and cyan is for lines). It was deep navy with
+          glows, the same as the hero; a white band and a cyan-to-navy gradient were tried the same day. A faint grid
+          of the theme's light cyan over it; the logo lands on a white card */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(92,196,244,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.06)_1px,transparent_1px)] bg-[length:32px_32px]" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-brand-cyan" />
       <Wrap>
         {/* FARA·DS + PARA·DIGM, with the logo plate waiting (clipped to nothing) over the middle */}
         <div
@@ -117,7 +124,7 @@ export default function Equation() {
             <span data-m="drop" className="inline-block overflow-hidden align-bottom text-[#5CC4F4]">{letters('PARA')}</span>
             <span data-m="keep" className="text-white">DIGM</span>
           </span>
-          {/* The result is the real logo, full colour on its white plate (as the brand asks) */}
+          {/* The result is the real logo, full colour on its white card (as the brand asks) */}
           <span data-m="logo" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-[.55em] py-[.3em] [clip-path:inset(0_100%_0_0)]">
             <img src="/brand/faradigm-logo-720.webp" srcSet="/brand/faradigm-logo-720.webp 720w, /brand/faradigm-logo-1360.webp 1360w" sizes="(min-width: 1400px) 660px, 50vw" alt="Faradigm® logo" width="720" height="146" loading="lazy" decoding="async" className="block h-[clamp(48px,9.6vw,132px)] w-auto max-w-none" />
           </span>

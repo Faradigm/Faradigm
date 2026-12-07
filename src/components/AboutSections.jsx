@@ -56,8 +56,8 @@ const scramble = (el, delay = 0) => gsap.to(el, { scrambleText: { text: el.textC
  * Dark title band (About brief, 4 Nov 2026: CONTENT 01-04), everything centred: the logo, "About Us" (no + − line),
  * the opening line, the belief, then the promise in a framed panel.
  * Motion: thin current lines draw across the background and pulses of current keep running along them. Once the
- * opening intro uncovers the page, the title's letters spin up out of a blur and the copy sharpens in. With a mouse,
- * a light follows the pointer.
+ * opening intro uncovers the page, the title's letters spin up out of a blur and the copy sharpens in. (The light
+ * that followed the mouse and the cyan glow are off since 7 Dec 2026: the brand guidelines say no glows.)
  */
 export function AboutHero() {
   useSeo({
@@ -98,34 +98,17 @@ export function AboutHero() {
       gsap.to(q('[data-m=rails]'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } });
       return () => off?.();
     });
-
-    // With a mouse: a light that follows the pointer
-    mm.add(`${MOTION} and ${FINE}`, () => {
-      const el = root.current;
-      const [spot] = q('[data-m=spot]');
-      const sx = gsap.quickTo(spot, 'x', { duration: 0.8, ease: 'power3' });
-      const sy = gsap.quickTo(spot, 'y', { duration: 0.8, ease: 'power3' });
-      const move = (e) => {
-        const r = el.getBoundingClientRect();
-        sx(e.clientX - r.left);
-        sy(e.clientY - r.top);
-        gsap.to(spot, { opacity: 1, duration: 0.4, overwrite: 'auto' });
-      };
-      const leave = () => gsap.to(spot, { opacity: 0, duration: 0.6, overwrite: 'auto' });
-      el.addEventListener('pointermove', move);
-      el.addEventListener('pointerleave', leave);
-      return () => {
-        el.removeEventListener('pointermove', move);
-        el.removeEventListener('pointerleave', leave);
-      };
-    });
+    // The light that followed the mouse is off (7 Dec 2026): the brand guidelines say no glows
   }, { scope: root });
 
   return (
-    <section ref={root} id="about" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[clamp(152px,17.5vw,380px)] pb-[clamp(64px,8vw,112px)] text-white max-sm:pt-[120px]">
+    // 7 Dec 2026 (team review: "too large"): the band above the title was cut from up to 380 px to 170 px and the
+    // promise panel tightened, so the hero fits one laptop screen (940 px tall at 1536 px, now about 750)
+    <section ref={root} id="about" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep pt-[clamp(120px,10vw,170px)] pb-[clamp(56px,6vw,88px)] text-white max-sm:pt-[112px]">
       {/* Backdrop: the same FaraDigm range photo as the home page's Why Faradigm band (UCESS, DC supplies, KranKing,
           AAPM at a defence and grid site), under a navy shade that stays deep behind the centred text and thins
-          towards the edges so the equipment shows */}
+          towards the edges so the equipment shows. Centred (it was top-aligned): the wordmark printed at the top of
+          the photo now sits up behind the header, not under the title; the real logo follows in Our Name below */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-0 -z-20">{/* from the very top, under the fixed header (5 Dec 2026; top-[76px], the header's old height, left a navy strip) */}
         <img
           src="/range/scene-showcase.webp"
@@ -138,12 +121,12 @@ export function AboutHero() {
           height="1024"
           fetchPriority="high"
           decoding="async"
-          className="size-full object-cover object-top opacity-90"
+          className="size-full object-cover object-center opacity-90"
         />
         <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_45%,rgba(3,2,47,.9),rgba(3,2,47,.62)_70%,rgba(3,2,47,.4)),linear-gradient(rgba(3,2,47,.15),rgba(3,2,47,.55)_55%,rgba(3,2,47,.9))] max-md:bg-[rgba(3,2,47,.86)]" />
       </div>
-      {/* A faint blueprint grid and a cyan glow */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_85%_40%,rgba(0,152,222,.22),transparent_70%),linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:auto,32px_32px,32px_32px]" />
+      {/* A faint blueprint grid (7 Dec 2026: the cyan glow that was with it is off; the brand guidelines say no glows) */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(92,196,244,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(92,196,244,.05)_1px,transparent_1px)] bg-[length:32px_32px]" />
       {/* Thin current lines across the band, each with a pulse of current (drawn and set running by GSAP) */}
       <div data-m="rails" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         {rails.map((r) => (
@@ -154,12 +137,10 @@ export function AboutHero() {
             className={r.dir === 'x' ? 'absolute inset-x-0 h-px bg-[linear-gradient(90deg,transparent,rgba(92,196,244,.22)_15%,rgba(92,196,244,.22)_85%,transparent)]' : 'absolute inset-y-0 w-px bg-[linear-gradient(180deg,transparent,rgba(92,196,244,.18)_15%,rgba(92,196,244,.18)_85%,transparent)]'}
             style={r.dir === 'x' ? { top: `${r.at}%` } : { left: `${r.at}%` }}
           >
-            <i className={`absolute rounded-full bg-[radial-gradient(closest-side,#E6F6FF,#0098DE_45%,transparent)] opacity-0 ${r.dir === 'x' ? 'top-1/2 h-1.5 w-28 -translate-x-1/2 -translate-y-1/2' : 'left-1/2 h-28 w-1.5 -translate-x-1/2 -translate-y-1/2'}`} />
+            <i className={`absolute bg-brand-cyan opacity-0 ${r.dir === 'x' ? 'top-1/2 h-0.5 w-16 -translate-x-1/2 -translate-y-1/2' : 'left-1/2 h-16 w-0.5 -translate-x-1/2 -translate-y-1/2'}`} />
           </span>
         ))}
       </div>
-      {/* The pointer light (mouse only), centred on the pointer */}
-      <div aria-hidden="true" data-m="spot" className="pointer-events-none absolute top-0 left-0 -z-10 -mt-[320px] -ml-[320px] size-[640px] rounded-full bg-[radial-gradient(circle,rgba(0,152,222,.22),transparent_65%)] opacity-0" />
 
       <Wrap className="flex flex-col items-center text-center">
         <div className="flex w-full flex-col items-center">
@@ -183,11 +164,11 @@ export function AboutHero() {
         {/* CONTENT 04: the promise, in a framed panel under the text, every line centred (the cyan hairline and frame of
             the old vision and mission boxes). The last line carries the weight. #trademark: the old "Registered
             trademark" menu anchor. */}
-        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(36px,4.4vw,56px)] w-full max-w-[1280px] border border-white/12 bg-brand-navy-deep/70 px-[clamp(24px,4vw,56px)] py-[clamp(26px,3.2vw,44px)]">
-          <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,transparent,var(--color-brand-cyan),transparent)]" />
+        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(28px,3vw,44px)] w-full max-w-[1280px] border border-white/12 bg-brand-navy-deep/70 px-[clamp(24px,4vw,56px)] py-[clamp(20px,2.4vw,32px)]">
+          <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-brand-cyan" />
           <p className="m-0 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
-          <p className="mt-5 mb-0 border-t border-white/12 pt-5 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">No two journeys are alike, so no two solutions should be.</p>
-          <p className="mt-5 mb-0 border-t border-white/12 pt-5 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-center!">At Faradigm, great engineering is only half the story.<br className="max-sm:hidden" /> How it makes you feel is the other half.</p>
+          <p className="mt-4 mb-0 border-t border-white/12 pt-4 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">No two journeys are alike, so no two solutions should be.</p>
+          <p className="mt-4 mb-0 border-t border-white/12 pt-4 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-center!">At Faradigm, great engineering is only half the story.<br className="max-sm:hidden" /> How it makes you feel is the other half.</p>
         </aside>
       </Wrap>
     </section>
@@ -495,20 +476,30 @@ export function TrustedGrid() {
     const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
     mm.add(MOTION, () => {
-      const head = new SplitText(q('h2'), { type: 'chars' });
+      // Split into words, then letters: letters alone let a phone wrap mid-word ("Car / ry", 7 Dec 2026)
+      const head = new SplitText(q('h2'), { type: 'words,chars' });
       gsap.from(head.chars, { yPercent: 110, rotateX: -90, opacity: 0, stagger: 0.035, duration: 0.9, ease: 'expo.out', transformPerspective: 600, scrollTrigger: { trigger: q('h2'), start: 'top 85%' } });
       gsap.from(q('[data-m=tile]'), { opacity: 0, y: 30, stagger: 0.12, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: q('[data-m=tiles]'), start: 'top 90%' } });
     });
   }, { scope: root });
 
-  const tile = 'hl-box group relative flex h-full w-full flex-col items-center justify-center gap-4 overflow-hidden border px-6 py-8 text-center no-underline before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-[20deg] before:bg-[linear-gradient(90deg,transparent,rgba(0,152,222,.16),transparent)] before:transition-[left] before:duration-700 hover:border-brand-cyan hover:shadow-[0_22px_44px_-24px_rgba(3,2,47,.45)] hover:before:left-[120%] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan';
+  // 7 Dec 2026 (second pass, to the design system's light card): a white panel with a hairline border and 0 px
+  // corners, the logo on white (the logo files have white grounds, which showed as white patches on the light-blue
+  // tile before), and a light-cyan strip with the name under a hairline. The cursor turns the border and the
+  // name cyan; no lift, shine or zoom (the brand is flat). The red top edge is off: the + in Our Name is the page's
+  // one red accent now.
+  const tile = 'group flex h-full w-full flex-col border border-line bg-white no-underline transition-colors duration-300 hover:border-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan';
 
   return (
-    // 4 Dec 2026: on the light navy tint (it was plain white like the page), so the band and its cyan tiles stand out
-    <Section id="trusted" aria-labelledby="trusted-title" className="bg-navy-100">
+    // 7 Dec 2026: white (4 Dec it took the light navy tint, which read as the same colour as the light-cyan
+    // Specialists band above it). The About page alternates: navy hero, brand-navy Our Name, light-cyan Specialists,
+    // white Trusted Brands, navy footer
+    // 7 Dec 2026 ("too much white space"): the space above the heading cut from up to 80 px to 44 px
+    <Section id="trusted" aria-labelledby="trusted-title" className="bg-surface pt-[clamp(28px,2.9vw,44px)] pb-[clamp(48px,6vw,80px)]">
+
       <div ref={root}>
         <Wrap>
-          <div className="mb-10 flex flex-col items-center text-center">
+          <div className="mb-12 flex flex-col items-center text-center">
             <h2 id="trusted-title" className="text-[clamp(2rem,4vw,3rem)] leading-[1.06] font-extrabold tracking-[-.025em] italic">
               Trusted Brands We Carry
             </h2>
@@ -518,15 +509,17 @@ export function TrustedGrid() {
             {partners.filter((t) => t.name).map((t) => {
               const body = (
                 <>
-                  <img src={`/partners/${t.logo}.webp`} alt={`${t.name} logo`} width={t.w} height={t.h} loading="lazy" decoding="async" className="h-16 w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-110 max-sm:h-12" />
-                  <span className="text-[14.5px] leading-tight font-semibold text-heading">
-                    {t.name}
-                    {t.url && <span aria-hidden="true" className="ml-1 inline-block text-brand-cyan opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">↗</span>}
+                  <span className="flex h-[clamp(128px,10vw,156px)] items-center justify-center px-8">
+                    <img src={`/partners/${t.logo}.webp`} alt={`${t.name} logo`} width={t.w} height={t.h} loading="lazy" decoding="async" className="h-[clamp(52px,4.4vw,68px)] w-auto max-w-full object-contain max-sm:h-12" />
+                  </span>
+                  <span className="mt-auto flex min-h-[52px] items-center justify-between gap-3 border-t border-line bg-cyan-100 px-5 py-3 text-left">
+                    <span className="text-[15px] leading-tight font-semibold text-heading transition-colors duration-300 group-hover:text-brand-cyan">{t.name}</span>
+                    {t.url && <span aria-hidden="true" className="shrink-0 font-mono text-[11px] tracking-[.14em] text-brand-cyan uppercase">Website ↗</span>}
                   </span>
                 </>
               );
               return (
-                <li key={t.logo} data-m="tile" className="flex w-[clamp(240px,26vw,320px)] max-sm:w-full">
+                <li key={t.logo} data-m="tile" className="flex w-[clamp(260px,27vw,340px)] max-sm:w-full">
                   {t.url
                     ? <a href={t.url} target="_blank" rel="noopener" aria-label={`${t.name} website (opens in a new tab)`} className={tile}>{body}</a>
                     : <div className={tile}>{body}</div>}

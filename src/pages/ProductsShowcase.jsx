@@ -147,62 +147,71 @@ function Card({ c, saved, onSave, list, hl, from }) {
 
 /**
  * One or two products on show (a filter such as 50 kW, or a short range): each is the main thing on the page (team
- * review, 5 Dec 2026: "if clicking 50 kW, the product should be the main character"). A big photo, the model and its
- * rating, its line, its filter values as specs, and Details + Enquire as real buttons. `wide` (one product) sets the
- * photo beside the details; two products stand side by side, photo on top.
+ * review, 5 Dec 2026: "if clicking 50 kW, the product should be the main character").
+ * Redrawn the same day ("too big, not professional"): a compact horizontal card, about a third of the first one's
+ * height. The photo sits in a framed panel on the left; on the right, the model, its headline figure, a small spec
+ * table and one clear button. Nothing is said twice: the one-line summary and the spec equal to the headline figure
+ * are left out, because the spec table already carries them. `wide` (a single product) lays the details out in two
+ * zones, specs on the left and the actions on the right, centred in the card's height, so the full-width card stays low.
  */
 function FeatureCard({ c, saved, onSave, hl, from, wide, filtered }) {
   // Its filter values first, in the filter panel's order (Output Power, System Capacity...), then the rest
   const order = (FILTERS[c.tab] || []).map((g) => g.title);
   const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
-  const specs = Object.entries(c.tags || {}).map(([k, v]) => [k, [].concat(v).filter(Boolean).join(', ')]).filter(([, v]) => v).sort((a, b) => rank(a[0]) - rank(b[0]));
-  const tall = 'h-[clamp(240px,24vw,360px)]';
+  const specs = Object.entries(c.tags || {})
+    .map(([k, v]) => [k, [].concat(v).filter(Boolean).join(', ')])
+    .filter(([, v]) => v && v !== c.rating)
+    .sort((a, b) => rank(a[0]) - rank(b[0]));
+  const photoH = 'h-[clamp(190px,15vw,230px)]';
   return (
     <li
       id={hl ? 'offering-hl' : undefined}
       data-m="card"
       className={cn(
-        'hl-box group relative grid min-w-0 overflow-hidden border bg-surface-raised before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full',
-        wide && 'sm:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]',
+        'hl-box group relative grid min-w-0 overflow-hidden border before:absolute before:top-0 before:left-0 before:z-[1] before:h-1 before:w-0 before:bg-brand-cyan before:transition-[width] before:duration-[450ms] before:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-brand-cyan hover:before:w-full',
+        'sm:grid-cols-[clamp(160px,14vw,210px)_minmax(0,1fr)]',
         hl && 'border-brand-cyan outline-3 outline-offset-2 outline-brand-cyan',
       )}
     >
-      <span className={cn('relative grid place-items-center overflow-hidden border-b bg-white', wide && 'sm:border-r sm:border-b-0')}>
-        <span className="absolute top-3 left-3 z-[1] bg-brand-navy px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">{c.badge}</span>
-        {hl && <span className="absolute bottom-3 left-3 z-[1] bg-brand-cyan px-2 py-1 font-mono text-[10.5px] tracking-[.12em] text-white uppercase">From {from}</span>}
+      <span className="relative grid place-items-center overflow-hidden border-b bg-white sm:border-r sm:border-b-0">
+        <span className="absolute top-2.5 left-2.5 z-[1] bg-brand-navy px-1.5 py-0.5 font-mono text-[10px] tracking-[.12em] text-white uppercase">{c.badge}</span>
+        {hl && <span className="absolute bottom-2.5 left-2.5 z-[1] bg-brand-cyan px-1.5 py-0.5 font-mono text-[10px] tracking-[.12em] text-white uppercase">From {from}</span>}
         {c.img
-          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn('block w-full', tall, c.tab === 'evt' ? 'object-cover' : 'object-contain px-6 py-6', c.tab === 'bess' && 'drop-shadow-[0_8px_12px_rgba(3,2,47,.18)]')} />
-          : <span className={cn('grid w-full place-items-center bg-surface-alt font-mono text-[11px] tracking-[.12em] text-muted uppercase', tall)}>Photo to come</span>}
+          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn('block w-full', c.tab === 'evt' ? 'h-full min-h-[190px] object-cover' : cn(photoH, 'object-contain px-4 pt-9 pb-4'), c.tab === 'bess' && 'drop-shadow-[0_6px_10px_rgba(3,2,47,.16)]')} />
+          : <span className={cn('grid w-full place-items-center bg-surface-alt font-mono text-[11px] tracking-[.12em] text-muted uppercase', photoH)}>Photo to come</span>}
       </span>
-      <div className="flex min-w-0 flex-col p-[clamp(20px,2.2vw,32px)]">
-        <div className="pr-10">
-          {filtered && <span className="mb-2 block font-mono text-[11px] tracking-[.14em] text-link uppercase">Matches your filters</span>}
-          <h3 className="m-0 min-w-0 text-left text-[1.2rem] leading-snug [overflow-wrap:anywhere]">{c.model}</h3>
-        </div>
-        {c.rating && <b className="mt-2 block font-display text-[clamp(1.8rem,2.4vw,2.4rem)] leading-[1.05] font-extrabold text-heading italic">{c.rating}</b>}
-        <p className="mt-2.5 mb-0 text-[15px] leading-[1.55] text-muted">{c.line}</p>
-        {specs.length > 0 && (
-          <dl className="m-0 mt-5 grid grid-cols-2 gap-x-6 border-t">
-            {specs.map(([k, v]) => (
-              <div key={k} className="min-w-0 border-b py-2.5">
-                <dt className="font-mono text-[10.5px] tracking-[.12em] text-muted uppercase">{k}</dt>
-                <dd className="m-0 mt-1 text-[14.5px] font-semibold text-heading">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {c.bar && (
-          <span className="mt-4 flex items-center gap-3 font-mono text-xs tracking-[.04em] text-muted">
-            {c.bar.label}
-            <span className="relative h-1 flex-1 overflow-hidden bg-surface-highlight">
-              <i data-m="bar" className="absolute inset-y-0 left-0 bg-brand-cyan" style={{ width: `${c.bar.value}%` }} />
+      <div className={cn('flex min-w-0 flex-col p-[clamp(16px,1.7vw,24px)]', wide && 'lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:content-center lg:items-center lg:gap-x-10')}>
+        <div className="min-w-0">
+          <div className="pr-10">
+            {filtered && <span className="mb-1 block font-mono text-[10.5px] tracking-[.14em] text-link uppercase">Matches your filters</span>}
+            <h3 className="m-0 min-w-0 text-left text-[1.05rem] leading-snug [overflow-wrap:anywhere]">{c.model}</h3>
+          </div>
+          {c.rating && <b className="mt-1 block font-display text-[clamp(1.4rem,1.8vw,1.75rem)] leading-tight font-extrabold text-heading italic">{c.rating}</b>}
+          {specs.length > 0
+            ? (
+              <dl className="m-0 mt-3 grid max-w-[620px] grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-x-5 gap-y-2.5 border-t pt-3">
+                {specs.map(([k, v]) => (
+                  <div key={k} className="min-w-0">
+                    <dt className="font-mono text-[10px] tracking-[.1em] text-muted uppercase">{k}</dt>
+                    <dd className="m-0 mt-0.5 text-left text-[13.5px] leading-snug font-semibold text-heading">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )
+            : <p className="mt-1.5 mb-0 text-[13.5px] leading-[1.5] text-muted">{c.line}</p>}
+          {c.bar && (
+            <span className="mt-3 flex max-w-[620px] items-center gap-3 font-mono text-xs tracking-[.04em] text-muted">
+              {c.bar.label}
+              <span className="relative h-1 flex-1 overflow-hidden bg-surface-highlight">
+                <i data-m="bar" className="absolute inset-y-0 left-0 bg-brand-cyan" style={{ width: `${c.bar.value}%` }} />
+              </span>
+              <b className="font-medium text-heading">{c.bar.text}</b>
             </span>
-            <b className="font-medium text-heading">{c.bar.text}</b>
-          </span>
-        )}
-        <div className="mt-auto flex flex-wrap gap-3 pt-6">
-          {c.to && <Button to={c.to} variant="primary" arrow className="max-sm:w-full">View details</Button>}
-          <Button to={enquire(c.model)} variant="secondary" className="max-sm:w-full">Enquire</Button>
+          )}
+        </div>
+        <div className={cn('mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-4', wide && 'lg:mt-0 lg:pt-0')}>
+          {c.to && <Button to={c.to} variant="primary" arrow className="min-h-10 px-4 text-[14px] max-sm:w-full">View details</Button>}
+          <Link to={enquire(c.model)} className="relative z-[2] font-mono text-[11px] tracking-[.08em] text-muted uppercase underline underline-offset-[3px] hover:text-accent">Enquire</Link>
         </div>
       </div>
       {/* Shortlist: kept in this browser only */}
@@ -605,7 +614,7 @@ function Catalogue() {
 
             {/* 05 Cards: 11 a page, then the custom configuration card (a quiet strip when the page isn't full) */}
             {shown.length ? (
-              <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : few ? (visible.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1') : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4')}>
+              <ul className={cn('m-0 mt-5 grid list-none gap-5 p-0', view === 'list' ? 'grid-cols-1 gap-4' : few ? (visible.length === 2 ? 'grid-cols-1 xl:grid-cols-2' : 'grid-cols-1') : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4')}>
                 {visible.map((c) => (few
                   ? <FeatureCard key={c.key} c={c} wide={visible.length === 1} filtered={active.length > 0} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />
                   : <Card key={c.key} c={c} list={view === 'list'} saved={saved.includes(c.key)} onSave={toggleSave} hl={hlCard?.key === c.key} from={from} />))}
