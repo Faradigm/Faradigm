@@ -25,8 +25,9 @@ const cardPhoto = (url) =>
 function Card({ p, copy }) {
   return (
     <li aria-hidden={copy || undefined} className="w-[clamp(280px,28vw,380px)] shrink-0">
-      {/* The photo, whole and clean */}
-      <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-[#E9EBF1] ring-1 ring-line">
+      {/* The photo, whole and clean. 8 Dec 2026: a hairline border (the ring it had is a box-shadow, which the site turns
+          off), so the white-ground photos keep their edge on the white band */}
+      <div className="relative aspect-[3/2] overflow-hidden rounded-md border border-line bg-[#E9EBF1]">
         <img
           src={cardPhoto(p.image)}
           alt={copy ? '' : p.name}
@@ -155,7 +156,7 @@ export default function SpecialistCards({ team }) {
   // 4 Dec 2026: the arrows sit over the cards at the left and right edges, level with the middle of the photos (the
   // viewport's 8px top padding plus half a photo: a card is clamp(280px,28vw,380px) wide and its photo 3:2), white
   // on the photos; the "Drag or use the arrows" line under the row is gone
-  const arrow = 'absolute top-[calc(8px+clamp(280px,28vw,380px)/3)] z-10 grid size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white bg-white/90 pb-0.5 text-[26px] leading-none text-heading transition-colors duration-200 hover:border-brand-navy hover:bg-brand-navy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan max-sm:size-10';
+  const arrow = 'absolute top-[calc(8px+clamp(280px,28vw,380px)/3)] z-10 grid size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-line bg-white pb-0.5 text-[26px] leading-none text-heading transition-colors duration-200 hover:border-brand-navy hover:bg-brand-navy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan max-sm:size-10';
 
   return (
     <div className="relative">
