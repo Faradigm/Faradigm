@@ -7,6 +7,7 @@ import Eyebrow from '../ui/Eyebrow.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
 import { uiScale } from '../../lib/uiScale.js';
+import { fillAll } from '../../lib/evenLines.js';
 
 /** One picture card in the moving rows. A shimmering skeleton holds its place until the photo has loaded. */
 function AppCard({ app: a }) {
@@ -135,6 +136,9 @@ export default function Why({ rows = true }) {
   const [inBrowser, setInBrowser] = useState(false);
   useEffect(() => setInBrowser(true), []);
   const [nudge, setNudge] = useState(null); // the last ‹ › press (a new object each time, so repeats count)
+  // Every line of the lead and the paragraphs runs edge to edge, the last ones too (9 Dec 2026, lib/evenLines.js)
+  const words = useRef(null);
+  useEffect(() => (words.current ? fillAll(words.current) : undefined), []);
   return (
     <div ref={live}>
       <Section id="why" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep text-white">
@@ -181,14 +185,18 @@ export default function Why({ rows = true }) {
               screen readers. */}
           {/* One column (5 Nov 2026): the line and the paragraphs share one width, the line broken after "with you,"
               and the paragraphs justified, so both edges run straight */}
+          {/* 9 Dec 2026: the lead's hand-made break after "with you," is gone; the lead and every paragraph fill their
+              lines edge to edge, the last line included (data-fill, lib/evenLines.js). Phones stay left-aligned */}
           <Reveal className="max-w-[880px]">
-            <Eyebrow type className="text-[clamp(1.05rem,1.3vw,1.25rem)] leading-snug font-semibold">Why Faradigm?</Eyebrow>
-            <h2 className="sr-only">Why Faradigm?</h2>
-            <p className="m-0 text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white">
-              Because the best solutions are built with you,<br className="max-md:hidden" /> not just for you.
-            </p>
-            <div className="mt-8 grid gap-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/78 max-md:mt-6">
-              {WHY_TEXT.map((t) => <p key={t.slice(0, 24)} className="m-0 text-justify hyphens-none max-sm:text-left">{t}</p>)}
+            <div ref={words}>
+              <Eyebrow type className="text-[clamp(1.05rem,1.3vw,1.25rem)] leading-snug font-semibold">Why Faradigm?</Eyebrow>
+              <h2 className="sr-only">Why Faradigm?</h2>
+              <p data-fill="size" className="m-0 text-justify hyphens-none text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white max-sm:text-left">
+                Because the best solutions are built with you, not just for you.
+              </p>
+              <div className="mt-8 grid gap-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/78 max-md:mt-6">
+                {WHY_TEXT.map((t) => <p key={t.slice(0, 24)} data-fill="tracking" className="m-0 text-justify hyphens-none max-sm:text-left">{t}</p>)}
+              </div>
             </div>
           </Reveal>
         </Wrap>

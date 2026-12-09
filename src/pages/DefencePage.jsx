@@ -387,16 +387,29 @@ function SolutionView({ s }) {
       <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
         <Tactical mark={String(solutions.indexOf(s) + 1).padStart(2, '0')} />
         <Wrap>
-          <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(32px,4vw,56px)] py-[clamp(40px,5vw,64px)] max-lg:grid-cols-1">
+          {/* 9 Dec 2026: with a set-lines headline (`lines`) the words take a 430 px column, the headline filling it edge
+              to edge above the paragraph and buttons, and the photo gets the rest (half and half left a wide empty gap
+              beside the three short lines) */}
+          <div className={cn('grid items-stretch gap-[clamp(32px,4vw,56px)] py-[clamp(40px,5vw,64px)] max-lg:grid-cols-1', s.lines ? 'grid-cols-[minmax(0,430px)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]')}>
             <div>
-              <h1 className={cn(display, 'm-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white')}><Words text={s.title} /></h1>
+              {/* A headline with set lines gets one block per line, sized by fitLines so all fill its width exactly
+                  (at most 430 px, the column above; on phones the full width, the same as the buttons) */}
+              <h1 data-lines={s.lines ? '' : undefined} className={cn(display, 'm-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white', s.lines && 'max-w-[430px]')}>
+                {s.lines ? s.lines.map((l, i) => (
+                  <Fragment key={l}>
+                    {i > 0 && ' '}
+                    <span data-line className="block w-fit tracking-[-.02em] whitespace-nowrap [text-align-last:justify]"><Words text={l} /></span>
+                  </Fragment>
+                )) : <Words text={s.title} />}
+              </h1>
               <p data-in className="mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{s.intro}</p>
               <div data-in className="mt-8 flex flex-wrap gap-3"><ConnectLink /><OfferingsLink /></div>
             </div>
             {/* The whole photo at its own shape (nothing cropped), no taller than 520px */}
             <div className="flex items-center justify-center self-center">
-              {s.photos ? <Slides photos={s.photos} /> : <Hud className="max-w-full">
-                <Img p={s.photo} priority className={cn('block h-auto max-h-[520px] w-auto max-w-full', s.photo.contain && 'bg-white p-[6%]')} />
+              {/* Beside a set-lines headline the photo fills its wider column (it stays under 520 px tall there) */}
+              {s.photos ? <Slides photos={s.photos} /> : <Hud className={cn('max-w-full', s.lines && 'w-full')}>
+                <Img p={s.photo} priority sizes={s.lines ? '(max-width: 1023px) 100vw, 64vw' : undefined} className={cn('block h-auto max-h-[520px] max-w-full', s.lines ? 'w-full object-contain' : 'w-auto', s.photo.contain && 'bg-white p-[6%]')} />
               </Hud>}
             </div>
           </div>
@@ -675,7 +688,7 @@ export default function DefencePage() {
     const el = root.current;
     if (!el) return undefined;
     let t;
-    const run = () => fitHeadings(el);
+    const run = () => { fitHeadings(el); fitLines(el); };
     const onResize = () => { clearTimeout(t); t = setTimeout(run, 150); };
     (document.fonts?.ready || Promise.resolve()).then(() => requestAnimationFrame(run));
     window.addEventListener('resize', onResize);
@@ -862,7 +875,7 @@ function widestGap(h) {
 function fitHeadings(root) {
   root.querySelectorAll('h1, h2').forEach((h) => {
     h.style.fontSize = '';
-    if (getComputedStyle(h).textAlign !== 'justify' || h.closest('[aria-hidden="true"]')) return;
+    if (h.hasAttribute('data-lines') || getComputedStyle(h).textAlign !== 'justify' || h.closest('[aria-hidden="true"]')) return;
     const base = parseFloat(getComputedStyle(h).fontSize);
     const tries = [];
     for (let k = 0.78; k <= 1.081; k += 0.01) {
@@ -872,5 +885,29 @@ function fitHeadings(root) {
     const fine = tries.filter((x) => x.gap < 0.5).sort((a, b) => Math.abs(a.k - 1) - Math.abs(b.k - 1))[0];
     const pick = fine || tries.reduce((a, b) => (b.gap < a.gap ? b : a));
     h.style.fontSize = Math.abs(pick.k - 1) < 0.005 ? '' : `${(base * pick.k).toFixed(2)}px`;
+  });
+}
+
+/* A headline set in fixed lines (data-lines, 9 Dec 2026: "When the / cold wins, the / mission waits", asked for in three
+   lines with both edges equal). No split of its words gives three lines of one width at one size, and stretching the
+   gaps opened holes, so each line is sized instead, until it runs exactly as wide as the heading (whose width the page
+   sets: it fills its column, so it ends on the same edge as the paragraph under it; 9 Dec 2026, the narrower lockup
+   left a wide empty gap beside it). Measured twice, as glyphs don't scale quite linearly; text-align-last: justify
+   takes up the last fraction of a pixel. */
+function fitLines(root) {
+  root.querySelectorAll('[data-lines]').forEach((h) => {
+    const lines = Array.from(h.querySelectorAll(':scope > [data-line]'));
+    if (!lines.length) return;
+    lines.forEach((l) => { l.style.fontSize = ''; l.style.width = ''; });
+    const base = parseFloat(getComputedStyle(h).fontSize);
+    const widths = lines.map((l) => l.getBoundingClientRect().width);
+    const target = h.clientWidth;
+    lines.forEach((l, i) => {
+      let size = (base * target) / widths[i];
+      l.style.fontSize = `${size.toFixed(2)}px`;
+      size *= target / l.getBoundingClientRect().width;
+      l.style.fontSize = `${size.toFixed(2)}px`;
+      l.style.width = `${target.toFixed(2)}px`;
+    });
   });
 }

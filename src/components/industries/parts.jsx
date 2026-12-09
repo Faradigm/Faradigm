@@ -2,6 +2,7 @@ import Button from '../ui/Button.jsx';
 import { cn } from '../../lib/env.js';
 import { IconDot } from './LineIcon.jsx';
 import LoadProfileChart from './LoadProfileChart.jsx';
+import OpeningVideo from './OpeningVideo.jsx';
 
 // The pieces every Industries range is built from (new wireframes, 21 Nov 2026): the same type sizes, the opening,
 // the row of value boxes and the full-width grey band. Data: data/industries.js (open, features, band).
@@ -27,6 +28,9 @@ export function Opening({ open, Heading = 'h2' }) {
   let media;
   if (open.chart) {
     media = <figure className={cn('m-0', fill)}><LoadProfileChart label={open.chart} fill /></figure>;
+  } else if (open.video) {
+    // A video (C&I, 9 Dec 2026): whole at its own 16:9 shape, level with the middle of the text, loaded only on play
+    media = <OpeningVideo v={open.video} />;
   } else if (p.product) {
     // A product photo: whole, on a light panel trimmed close to the product
     media = (

@@ -71,6 +71,8 @@ export const solutions = [
     name: 'Cold Starting Solution',
     tag: 'Solution 01 · Cold Starting',
     title: 'When the cold wins, the mission waits',
+    // 9 Dec 2026, on request: the opening headline in three lines with both edges equal (DefencePage.jsx, fitLines)
+    lines: ['When the', 'cold wins, the', 'mission waits'],
     intro: 'In freezing cold and at altitude, a battery gives up just when the engine needs it most. Our UltraCap-based Jump Start Device gets stubborn engines turning, again and again.',
     // "Photo: Jump Start Device in the field"
     photo: { src: '/defence/home-2-tank.webp', small: '/defence/home-2-tank-640.webp', w: 986, h: 512, alt: 'A FaraDigm Jump Start Device connected to a tank in the field' },

@@ -60,7 +60,8 @@ const TABS = [
   // The tile is at most 150 px wide, so it gets the 300 px copy (11 KB); the teaser shows the 400 px one
   { id: 'fw', name: 'Flywheel', desc: 'Flywheel energy storage, coming soon.', img: '/range/flywheel-300.webp', soon: true },
   // 21 Nov 2026: the fifth type, the Electric Utility Trolley (data/evTrolley.js; its card is not from the admin)
-  { id: 'evt', name: 'EV Trolley', desc: 'Battery-operated utility trolleys for moving materials on the shop floor.', img: '/products/ev-trolley/trolley-render-600.webp' },
+  // Its render has a pale blue studio backdrop, not white, so on the tile its edges fade into the photo panel (`fade`)
+  { id: 'evt', name: 'EV Trolley', desc: 'Battery-operated utility trolleys for moving materials on the shop floor.', img: '/products/ev-trolley/trolley-render-600.webp', fade: true },
 ];
 const SORTS = [['default', 'Default'], ['power', 'Power'], ['eff', 'Eff.'], ['az', 'A–Z']];
 // The EV Trolley tab sorts by range instead of power and efficiency (no Load sort: the load figure is off its card)
@@ -486,16 +487,12 @@ function Catalogue() {
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>
 
-          {/* 5 Dec 2026, on request (it wasn't clear the other tiles can be clicked): a short prompt above the tiles; the
-              open tile says "Viewing", its arrow points down and, with all five in a row, a notch under it points into
-              the list; every other tile has a round arrow button and lights up under the pointer */}
-          <div className="mt-9 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="font-mono text-[11px] font-medium tracking-[.16em] text-[#5CC4F4] uppercase">Browse by offering</span>
-            <span className="text-[14.5px] text-white/70">Select a tile to see its products below.</span>
-          </div>
+          {/* The open tile says "Viewing", its arrow points down and, with all five in a row, a notch under it points into
+              the list; every other tile has a round arrow button and lights up under the pointer. The "Browse by
+              offering · Select a tile to see its products below." line above the tiles (5 Dec 2026) is off (9 Dec 2026) */}
           {/* The tiles (five since 21 Nov 2026): two a row, three from 1024 px, all five in a row from 1280 px, stacked
               on phones. At every size the name is sized by its tile (cqw), so "Ultracapacitors" never breaks mid-word */}
-          <div role="tablist" aria-label="Product types" className="mt-4 grid grid-cols-2 gap-3 max-sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
+          <div role="tablist" aria-label="Product types" className="mt-9 grid grid-cols-2 gap-3 max-sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
             {TABS.map((t, i) => {
               const on = t.id === tab;
               const img = tilePhoto(t);
@@ -542,9 +539,26 @@ function Catalogue() {
                       </span>
                     </span>
                   </span>
-                  <span className={cn('grid w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden transition-colors duration-200 max-sm:w-[clamp(90px,26vw,130px)] xl:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white/5 group-hover:bg-white/10')}>
-                    {/* The Flywheel photo is a scene, so it fills its box; the product photos sit whole on white */}
-                    {img ? <img src={img} alt={`${t.name}: ${t.desc}`} width="300" height="300" loading="lazy" decoding="async" className={cn('h-[110px] w-full object-contain', !t.soon && t.id !== 'evt' && 'p-2')} /> : null}
+                  {/* 9 Dec 2026: every tile has the same light photo panel, the tile's full height (the dark panels made
+                      the white-backed product photos float as odd-sized white boxes). The product photos sit whole on it,
+                      their white backgrounds multiplied into the panel; the Flywheel photo is a scene, so it fills it;
+                      the EV Trolley render (`fade`) keeps its own box so its backdrop's edges can be faded out */}
+                  <span className={cn('relative grid min-h-[110px] w-[clamp(90px,14vw,150px)] shrink-0 place-items-center overflow-hidden max-sm:w-[clamp(90px,26vw,130px)] xl:w-[clamp(90px,6vw,120px)]', on ? 'bg-[#F4F4F9]' : 'bg-white')}>
+                    {img ? (
+                      <img
+                        src={img}
+                        alt={`${t.name}: ${t.desc}`}
+                        width="300"
+                        height="300"
+                        loading="lazy"
+                        decoding="async"
+                        className={
+                          t.soon ? 'absolute inset-0 size-full object-cover'
+                          : t.fade ? 'aspect-[4/3] w-[calc(100%-12px)] object-cover [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent),linear-gradient(transparent,#000_12%,#000_88%,transparent)]'
+                          : 'absolute inset-0 size-full object-contain p-2 mix-blend-multiply'
+                        }
+                      />
+                    ) : null}
                   </span>
                 </button>
               );

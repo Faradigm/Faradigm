@@ -30,7 +30,10 @@ export const INDUSTRY_RANGES = [
       text: 'One integrated storage system for factories, warehouses, hospitals, campuses and commercial buildings. Surprise power bills. Sudden outages. Both end here.',
       primary: { label: 'Get a savings estimate', to: `/contact?product=${encodeURIComponent('C&I savings estimate')}` },
       secondary: { label: 'Talk to a DC Specialist', to: '/contact' },
-      photo: { src: '/home/ci-hero-1.webp', srcSet: '/home/ci-hero-1-960.webp 960w, /home/ci-hero-1.webp 1536w', w: 1536, h: 1024, alt: 'A factory office and warehouse with delivery trucks at dusk' },
+      // 9 Dec 2026, on request: the team's 47-second BESS video in place of the photo (the factory at dusk, which stays
+      // in the Home hero). On Cloudinary; components/industries/OpeningVideo.jsx loads it only on play. `at`: the
+      // poster frame, a moment between two captions
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1796811433/FaraDigm-CI-BESS-video.mp4', at: 12.5, w: 1920, h: 1080, title: 'FaraDigm BESS for C&I sites' },
     },
     // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points; icon: components/industries/LineIcon.jsx
     features: {
