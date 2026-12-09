@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { fillAll } from '../lib/evenLines.js';
 import { partners } from '../data/content.js';
 import useSeo from '../lib/seo.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
@@ -60,6 +61,14 @@ const scramble = (el, delay = 0) => gsap.to(el, { scrambleText: { text: el.textC
  * that followed the mouse and the cyan glow are off since 7 Dec 2026: the brand guidelines say no glows.)
  */
 export function AboutHero() {
+  // 9 Dec 2026: the opening line and the belief share one pair of edges, the belief's last line full too; in the
+  // promise panel its first line fills the panel (lib/evenLines.js). Lines too short to fill stay centred.
+  const opening = useRef(null);
+  const promise = useRef(null);
+  useEffect(() => {
+    const stops = [opening.current, promise.current].filter(Boolean).map((el) => fillAll(el));
+    return () => stops.forEach((f) => f());
+  }, []);
   useSeo({
     title: 'About Us: The DC Specialist Since 2017',
     schema: { pageType: 'AboutPage' },
@@ -151,22 +160,26 @@ export function AboutHero() {
             <span aria-hidden="true" className="inline-block whitespace-nowrap">{letters('Us')}</span>
           </h1>
           {/* CONTENT 02: the opening line, in bold, centred (the + − line under the heading is off, as the brief asks) */}
-          <p data-m="copy" className="mx-auto mt-[clamp(20px,2.4vw,28px)] mb-0 max-w-[1280px] text-[clamp(1.25rem,1.9vw,1.6rem)] leading-[1.4] font-bold text-pretty text-white text-center!">
+          {/* 9 Dec 2026: the line and the belief in one box that lib/evenLines.js narrows (centred) until the belief's
+              last line is full; the line is then sized to run exactly as wide (data-fill) */}
+          <div ref={opening} className="mx-auto w-full max-w-[1280px]">
+          <p data-m="copy" data-fill="size" className="mx-auto mt-[clamp(20px,2.4vw,28px)] mb-0 max-w-[1280px] text-[clamp(1.25rem,1.9vw,1.6rem)] leading-[1.4] font-bold text-white hyphens-none even-center">
             Every great leap begins with a shift in thinking, and every shift begins with people.
           </p>
-          {/* CONTENT 03: the belief, centred, on the same measure as the promise panel below (4 Dec 2026: both widened
+          {/* CONTENT 03: the belief, on the same measure as the promise panel below (4 Dec 2026: both widened
               from 1000 to 1280 px, so the text runs fuller across the screen) */}
-          <p data-m="copy" className="mx-auto mt-5 mb-0 max-w-[1280px] text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/78 hyphens-none even-center">
+          <p data-m="copy" data-fill="tracking" className="mx-auto mt-5 mb-0 max-w-[1280px] text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-white/78 hyphens-none even-center">
             Faradigm was built on a simple belief: remarkable things happen when curious minds, skilled hands and shared ambition come together. A paradigm doesn’t shift on its own. It takes people willing to rethink what’s possible, and to do the careful work of making it real.
           </p>
+          </div>
         </div>
 
         {/* CONTENT 04: the promise, in a framed panel under the text, every line centred (the cyan hairline and frame of
             the old vision and mission boxes). The last line carries the weight. #trademark: the old "Registered
             trademark" menu anchor. */}
-        <aside data-m="copy" id="trademark" aria-label="Our promise" className="relative mt-[clamp(28px,3vw,44px)] w-full max-w-[1280px] border border-white/12 bg-brand-navy-deep/70 px-[clamp(24px,4vw,56px)] py-[clamp(20px,2.4vw,32px)]">
+        <aside data-m="copy" id="trademark" aria-label="Our promise" ref={promise} className="relative mt-[clamp(28px,3vw,44px)] w-full max-w-[1280px] border border-white/12 bg-brand-navy-deep/70 px-[clamp(24px,4vw,56px)] py-[clamp(20px,2.4vw,32px)]">
           <i aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-brand-cyan" />
-          <p className="m-0 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
+          <p data-fill="size" className="m-0 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-white/80 hyphens-none even-center">Our promise is simple. We want you to feel confident in the choices you make, proud of what you build and curious about what comes next.</p>
           <p className="mt-4 mb-0 border-t border-white/12 pt-4 text-[clamp(1.02rem,1.3vw,1.15rem)] leading-[1.75] text-pretty text-white/80 hyphens-none even-center">No two journeys are alike, so no two solutions should be.</p>
           <p className="mt-4 mb-0 border-t border-white/12 pt-4 font-display text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.35] font-extrabold text-white italic text-center!">At Faradigm, great engineering is only half the story.<br className="max-sm:hidden" /> How it makes you feel is the other half.</p>
         </aside>

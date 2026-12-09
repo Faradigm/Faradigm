@@ -134,7 +134,7 @@ function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 
       {item.tiles ? (
         <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${item.columns.length}, minmax(0, 1fr))` }}>
           {item.columns.map((col) => (
-            <Link key={col.title} to={col.to} onClick={close} className="group/t block min-w-0 bg-surface-alt px-5 pt-5 pb-6 no-underline transition-colors duration-200 hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan">
+            <Link key={col.title} to={col.to} onClick={close} className="group/t block min-w-0 bg-surface-alt px-5 py-4 no-underline transition-colors duration-200 hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan">
               <span className="block font-display text-[1.1rem] leading-[1.27] font-semibold text-heading">{col.title}</span>
               {col.links.map((l) => (
                 <span key={l.label} className="mt-3 block">
@@ -142,7 +142,8 @@ function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 
                     {l.label}
                     <span aria-hidden="true" className="text-brand-cyan transition-transform duration-200 group-hover/t:translate-x-1">→</span>
                   </span>
-                  {l.detail && <span className="mt-1 block text-[12.5px] leading-snug text-muted">{l.detail}</span>}
+                  {/* The one-line descriptions under each link ("Battery energy storage", "AC-DC · DC-DC ·
+                      Bidirectional"…) are off (9 Dec 2026, on request: the panel was too tall); still in data/nav.js */}
                 </span>
               ))}
             </Link>

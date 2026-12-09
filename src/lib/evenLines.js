@@ -29,7 +29,8 @@ function lastLine(el) {
 const near = (from, step, n) => [from, ...Array.from({ length: n }, (_, i) => [from - (i + 1) * step, from + (i + 1) * step]).flat()];
 const TRACK = near(0, 0.003, 10); // letter spacing, em
 const SIZE = near(1, 0.01, 50).filter((k) => k >= 0.6 && k <= 1.5); // font size, x its own
-const MIN = 0.9; // a last line at least this full is justified
+const MIN = 0.9; // a paragraph's last line at least this full is justified
+const LEAD_MIN = 0.985; // a lead line is sized until it is this full, so its word gaps barely stretch
 
 function reset(el) {
   el.style.letterSpacing = '';
@@ -38,11 +39,11 @@ function reset(el) {
 }
 
 /** The first setting that gives el a full last line (and at least `lines` lines), applied; false if none does. */
-function settle(el, values, set, lines) {
+function settle(el, values, set, lines, min = MIN) {
   for (const v of values) {
     set(v);
     const m = lastLine(el);
-    if (m.lines >= lines && m.fill >= MIN && m.fill <= 1.001) { el.style.textAlignLast = 'justify'; return true; }
+    if (m.lines >= lines && m.fill >= min && m.fill <= 1.001) { el.style.textAlignLast = 'justify'; return true; }
   }
   reset(el);
   return false;
@@ -53,14 +54,20 @@ export function fillGroup(box) {
   const leads = Array.from(box.querySelectorAll('[data-fill="size"]'));
   box.style.width = '';
   [...paras, ...leads].forEach(reset);
-  if (!paras.length || getComputedStyle(paras[0]).textAlign !== 'justify') return;
+  const first = paras[0] || leads[0];
+  if (!first || getComputedStyle(first).textAlign !== 'justify') return;
+  // Lines only (no paragraph to set the width, e.g. the About promise panel): each fills the box as it is
+  if (!paras.length) {
+    leads.forEach((l) => { const base = parseFloat(getComputedStyle(l).fontSize); settle(l, SIZE, (k) => { l.style.fontSize = `${(base * k).toFixed(2)}px`; }, 1, LEAD_MIN); });
+    return;
+  }
   const w0 = box.getBoundingClientRect().width;
   for (let w = w0; w >= w0 * 0.65; w -= 2) {
     box.style.width = `${w}px`;
     if (paras.every((p) => settle(p, TRACK, (v) => { p.style.letterSpacing = `${v.toFixed(3)}em`; }, 2))) {
       leads.forEach((l) => {
         const base = parseFloat(getComputedStyle(l).fontSize);
-        settle(l, SIZE, (k) => { l.style.fontSize = `${(base * k).toFixed(2)}px`; }, 1);
+        settle(l, SIZE, (k) => { l.style.fontSize = `${(base * k).toFixed(2)}px`; }, 1, LEAD_MIN);
       });
       return;
     }
