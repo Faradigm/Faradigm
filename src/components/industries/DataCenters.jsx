@@ -1,5 +1,5 @@
 import { cn } from '../../lib/env.js';
-import { bleed, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
+import { Even, bleed, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
 
 // Industries · Data Centers, from the new wireframe (21 Nov 2026; data/industries.js → dc). The opening with the
 // load-profile chart and the closing band are drawn by the page (pages/IndustriesPage.jsx); in between:
@@ -21,8 +21,10 @@ export default function DataCenters({ dc }) {
         <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-x-[clamp(20px,3vw,40px)] gap-y-6 p-0 max-lg:grid-cols-1">
           {cost.items.map((it) => (
             <li key={it.title} className="hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
-              <h3 className={h3item}>{it.title}</h3>
-              <p className={small}>{it.text}</p>
+              <Even k={it.text}>
+                <h3 className={h3item}>{it.title}</h3>
+                <p data-fill="lines" className={small}>{it.text}</p>
+              </Even>
             </li>
           ))}
         </ul>
@@ -49,8 +51,10 @@ export default function DataCenters({ dc }) {
             <li key={l.tag} className="hl-box grid content-start gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)]">
               <span className={tag}>{l.tag}</span>
               <div>
-                <h3 className={h3item}>{l.title}</h3>
-                <p className={small}>{l.text}</p>
+                <Even k={l.text}>
+                  <h3 className={h3item}>{l.title}</h3>
+                  <p data-fill="lines" className={small}>{l.text}</p>
+                </Even>
               </div>
             </li>
           ))}
@@ -63,8 +67,10 @@ export default function DataCenters({ dc }) {
         <ul className="mt-5 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
           {tech.points.map((pt) => (
             <li key={pt.title} className="hl-box rounded-md border p-[clamp(16px,1.8vw,22px)]">
-              <h3 className={h3item}>{pt.title}</h3>
-              <p className={small}>{pt.text}</p>
+              <Even k={pt.text}>
+                <h3 className={h3item}>{pt.title}</h3>
+                <p data-fill="lines" className={small}>{pt.text}</p>
+              </Even>
             </li>
           ))}
         </ul>
@@ -76,8 +82,10 @@ export default function DataCenters({ dc }) {
         <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-1">
           {team.caps.map((c) => (
             <li key={c.title} className="hl-box rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)]">
-              <h3 className={h3item}>{c.title}</h3>
-              <p className={small}>{c.text}</p>
+              <Even k={c.text}>
+                <h3 className={h3item}>{c.title}</h3>
+                <p data-fill="lines" className={small}>{c.text}</p>
+              </Even>
             </li>
           ))}
         </ul>

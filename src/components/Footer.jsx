@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { aartech, footerColumns, site, social } from '../data/content.js';
+import { fillAll } from '../lib/evenLines.js';
 import Logo from './ui/Logo.jsx';
 import { WideWrap } from './ui/Layout.jsx';
 
@@ -38,6 +40,8 @@ const socialIcons = {
 
 export default function Footer() {
   const socials = social.filter((s) => s.href);
+  const addresses = useRef(null);
+  useEffect(() => (addresses.current ? fillAll(addresses.current, { min: 0.86 }) : undefined), []);
   return (
     <footer data-theme="dark" className="bg-surface pt-12 pb-6 text-[15px] text-muted max-sm:pt-10">
       {/* The full-screen column, as the header */}
@@ -96,14 +100,21 @@ export default function Footer() {
           {/* Where to find us: map, the two addresses and social links (Contact has its own column, before About Us) */}
           <div className="grid grid-cols-[230px_1fr] gap-5 lg:grid-cols-[clamp(190px,16vw,230px)_280px] max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
             <OfficeMap />
-            <div className="text-sm leading-[1.6]">
-              <p className="mt-0 mb-5">
-                <span className={label}>Manufacturing office</span>
+            {/* 10 Dec 2026, on request ("left and right equal"): both addresses run edge to edge, their last lines too,
+                as Home "Why Faradigm?" (lib/evenLines.js: the column may narrow a little and the letter spacing shifts
+                very slightly; words stay whole). These are short, with long words, so no width fills a last line 90 %:
+                86 % counts here, and the spare room is spread between the letters (text-justify: inter-character), not
+                left as holes between the few words of a last line. Each label sits outside its paragraph so it isn't
+                stretched. On phones the text stays left-aligned. At most 320px wide: on tablets the addresses get a wide row
+                of their own, where they ran to one or two short lines and could never come out even. */}
+            <div ref={addresses} className="even-lines text-sm leading-[1.6] sm:max-w-[320px]">
+              <span className={label}>Manufacturing office</span>
+              <p data-fill="tracking" className="mt-0 mb-5 hyphens-none [text-justify:inter-character]">
                 <a href={site.mapsHref} target="_blank" rel="noopener" className={link}>{site.addressLine}</a>
               </p>
               {/* The parent company's registered office in Bhopal (5 Nov 2026) */}
-              <p className="m-0">
-                <span className={label}>Registered office</span>
+              <span className={label}>Registered office</span>
+              <p data-fill="tracking" className="m-0 hyphens-none [text-justify:inter-character]">
                 <a href={site.registeredMapsHref} target="_blank" rel="noopener" className={link}>{aartech.office}</a>
               </p>
             </div>

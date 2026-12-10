@@ -32,8 +32,9 @@ export const INDUSTRY_RANGES = [
       secondary: { label: 'Talk to a DC Specialist', to: '/contact' },
       // 9 Dec 2026, on request: the team's 47-second BESS video in place of the photo (the factory at dusk, which stays
       // in the Home hero). On Cloudinary; components/industries/OpeningVideo.jsx loads it only on play. `at`: the
-      // poster frame, a moment between two captions
-      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1796811433/FaraDigm-CI-BESS-video.mp4', at: 12.5, w: 1920, h: 1080, title: 'FaraDigm BESS for C&I sites' },
+      // poster frame, a moment between two captions. `start` (10 Dec 2026, on request): playback begins 1 s in, so it
+      // skips most of the silent opening (she stands still until "We all know" at 1.3 s); Cloudinary trims it (so_)
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1796811433/FaraDigm-CI-BESS-video.mp4', at: 12.5, start: 1, w: 1920, h: 1080, title: 'FaraDigm BESS for C&I sites' },
     },
     // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points; icon: components/industries/LineIcon.jsx
     features: {

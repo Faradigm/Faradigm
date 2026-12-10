@@ -178,7 +178,11 @@ function FeatureCard({ c, saved, onSave, hl, from, wide, filtered }) {
         <span className="absolute top-2.5 left-2.5 z-[1] bg-brand-navy px-1.5 py-0.5 font-mono text-[10px] tracking-[.12em] text-white uppercase">{c.badge}</span>
         {hl && <span className="absolute bottom-2.5 left-2.5 z-[1] bg-brand-cyan px-1.5 py-0.5 font-mono text-[10px] tracking-[.12em] text-white uppercase">From {from}</span>}
         {c.img
-          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn('block w-full', c.tab === 'evt' ? 'h-full min-h-[190px] object-cover' : cn(photoH, 'object-contain px-4 pt-9 pb-4'), c.tab === 'bess' && 'drop-shadow-[0_6px_10px_rgba(3,2,47,.16)]')} />
+          ? <img src={c.img} alt={c.model} width="640" height="360" loading="lazy" decoding="async" className={cn('block w-full', c.tab === 'evt' ? 'h-full min-h-[190px] object-cover' : c.tab === 'bess'
+              // 10 Dec 2026, on request ("the product is important, size should be increased"): the BESS cabinets get
+              // a taller frame and less padding, so the cabinet fills the card's left side
+              ? 'h-[clamp(260px,21vw,330px)] object-contain px-2 pt-8 pb-2'
+              : cn(photoH, 'object-contain px-4 pt-9 pb-4'), c.tab === 'bess' && 'drop-shadow-[0_6px_10px_rgba(3,2,47,.16)]')} />
           : <span className={cn('grid w-full place-items-center bg-surface-alt font-mono text-[11px] tracking-[.12em] text-muted uppercase', photoH)}>Photo to come</span>}
       </span>
       <div className={cn('flex min-w-0 flex-col p-[clamp(16px,1.7vw,24px)]', wide && 'lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:content-center lg:items-center lg:gap-x-10')}>

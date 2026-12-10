@@ -14,7 +14,10 @@ const VIDEO_T = { wide: 'c_limit,w_1280,q_auto:eco,vc_h264,ac_aac', narrow: 'c_l
 const POSTER_W = [640, 800, 960, 1280];
 const poster = (v, w) => cld(v.src, `so_${v.at},c_limit,w_${w},q_45`, '.jpg');
 
-/** v: { src (the Cloudinary upload URL), at (poster frame, seconds), w, h, title } */
+// `start` (seconds, optional): the streamed copy begins that far in (Cloudinary's so_), so the uploaded file stays whole
+const videoUrl = (v, t) => cld(v.src, v.start ? `so_${v.start},${t}` : t, '.mp4');
+
+/** v: { src (the Cloudinary upload URL), at (poster frame, seconds), start (where playback begins), w, h, title } */
 export default function OpeningVideo({ v }) {
   const ref = useRef(null);
   const [on, setOn] = useState(false);
@@ -23,7 +26,7 @@ export default function OpeningVideo({ v }) {
   const play = () => {
     const el = ref.current;
     if (!el) return;
-    el.src = cld(v.src, window.matchMedia('(max-width: 767px)').matches ? VIDEO_T.narrow : VIDEO_T.wide, '.mp4');
+    el.src = videoUrl(v, window.matchMedia('(max-width: 767px)').matches ? VIDEO_T.narrow : VIDEO_T.wide);
     setOn(true);
     el.play().catch(() => {});
   };

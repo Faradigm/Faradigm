@@ -9,7 +9,8 @@ import './ceo-chibi.css';
  * The CEO as a mini (chibi) character (3 Dec 2026, on request). A big head (his face as a cute 3D animated-film
  * character, made with Canva's AI image tool from his photo) on a short body shaded like a 3D render in his own
  * outfit (grey blazer, navy shirt; rounded volumes, glossy shoes, a contact shadow). No known character's look.
- * He moves like a real person, feet always on the floor (the bottom of the screen). He walks in from past an edge
+ * He moves like a real person, feet always on the floor (the bottom of the screen, or since 10 Dec 2026 the height a
+ * visitor last dragged him to; he walks on from wherever he was let go). He walks in from past an edge
  * with a little waddle, all the way on to a spot a little in from the edge (5 Dec 2026; until then he only peeked
  * round the edge, leaning out), stands upright, waves and says a line, stays a few seconds, then walks back out and
  * stays out of sight a few seconds. Left and right in turn; at the right, once Back to top shows, he stands clear to
@@ -44,7 +45,6 @@ const standX = (side) => {
   return -(pastFold() ? (phone() ? 112 : 96) : IN) * uiScale();
 };
 const WALK = 1000; // ms: ChatChibi's walk out from behind the panel
-const SPOT_KEY = 'faradigm:ceo-spot'; // where a visitor dragged him (sessionStorage)
 const scaleK = () => (phone() ? 0.68 : 1); // his phone scale: on-screen px = his own px × this
 const hdrBottom = () => document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
 // The highest he can be raised (screen px): his top and his bubble stay clear of the header
@@ -233,13 +233,23 @@ export default function CeoChibi() {
   const held = useRef(false);
   // Dragging (5 Dec 2026, on request: "if someone doesn't like that place, they can drag him anywhere, from both
   // sides"). A press that moves 6px or more becomes a drag (a shorter one is still a click, which opens the chat). He
-  // follows the pointer anywhere on screen; let go and he glides to the nearer side, at that height, and stays there:
-  // `spot` (no more walking in and out), saved for the visit (sessionStorage), so he is in the same place on every page.
+  // follows the pointer anywhere on screen (kept below the header). What happens when he is let go: see resume below
+  // (until 10 Dec 2026 he stayed put there for the visit, saved in sessionStorage; that code is gone).
   const wrap = useRef(null);
   const drag = useRef(null);
   const dragged = useRef(false); // the press was a drag: swallow the click that follows it
   const [dragging, setDragging] = useState(false);
-  const [spot, setSpot] = useState(null); // { side, b }: the side he was left at, b = height off the floor / screen height
+  // 10 Dec 2026, on request ("draggable at any place in this area, and wherever it is left it starts walking from
+  // there"): let go anywhere on screen (below the header), he stays at that spot, waves and says his line, then walks
+  // out past the nearer edge at that height and carries on his routine at that height (his new floor) until dragged
+  // again. resume: where he was let go ({ side, x }), for the routine to start from; lift: that height, his own px
+  const resume = useRef(null);
+  const lift = useRef(0);
+  // His height for a walk in: the one he was left at, kept clear of the header if the window got shorter since
+  const liftNow = () => {
+    const h = wrap.current?.getBoundingClientRect().height ?? 0;
+    return Math.min(lift.current, maxLift(h) / scaleK());
+  };
 
   useEffect(() => {
     if (introOut()) { setReady(true); return undefined; }
@@ -252,47 +262,14 @@ export default function CeoChibi() {
     return () => window.removeEventListener('faradigm:chat-state', onState);
   }, []);
 
-  // A spot saved earlier in this visit: he starts there, standing still
   useEffect(() => {
-    if (!ready) return;
-    let saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem(SPOT_KEY) || 'null'); } catch { /* storage blocked */ }
-    if (!saved || !wrap.current) return;
-    const k = scaleK();
-    const box = wrap.current.getBoundingClientRect();
-    const lift = Math.min(Math.max(saved.b * window.innerHeight, 0), maxLift(box.height));
-    // The exact spot he was left at (kept on screen if the window is narrower now); older saves had only the side
-    const left = saved.l == null ? null : Math.min(Math.max(saved.l * window.innerWidth, 0), window.innerWidth - box.width);
-    const x = left == null ? parkX(saved.side, lift) : saved.side === 'left' ? left / k : -(window.innerWidth - left - box.width) / k;
-    setS((p) => ({ ...p, side: saved.side, x, y: lift / k, r: 0, t: 'transform 0s', mode: 'peek', line: '' }));
-    setSpot(saved);
-  }, [ready]);
-
-  // Left at a spot: he stays there, and every so often waves and says a line
-  useEffect(() => {
-    if (!ready || !spot || dragging || prefersReducedMotion) return undefined;
-    let alive = true;
-    const set = (v) => { if (alive) setS((p) => ({ ...p, ...v })); };
-    (async () => {
-      await sleep(900);
-      while (alive) {
-        set({ mode: 'waving', line: pickLine() });
-        await sleep(WAVE);
-        set({ mode: 'peek' });
-        await sleep(HOLD);
-        set({ line: '' });
-        await sleep(7000);
-      }
-    })();
-    return () => { alive = false; };
-  }, [ready, spot, dragging]);
-
-  useEffect(() => {
-    if (!ready || spot || dragging) return undefined; // once dragged he stays where he was left
+    if (!ready || dragging) return undefined; // not while he is being dragged
     let alive = true;
     const set = (v) => { if (alive) setS((p) => ({ ...p, ...v })); };
 
     if (prefersReducedMotion) {
+      // Left somewhere after a drag: he stays there (no walking with reduced motion)
+      if (resume.current) { resume.current = null; return () => { alive = false; }; }
       set({ side: 'left', x: standX('left'), r: 0, mode: 'peek', line: 'Hi! Click me to chat' });
       const t = setTimeout(() => set({ line: '' }), 6000);
       return () => { alive = false; clearTimeout(t); };
@@ -300,16 +277,23 @@ export default function CeoChibi() {
 
     (async () => {
       await sleep(300); // he comes in almost straight away (3 Dec 2026: "too late, make it faster")
+      const back = resume.current; // just let go after a drag: already standing where he was left
+      resume.current = null;
       for (let i = 0; alive; i += 1) {
-        const side = i % 2 === 0 ? 'left' : 'right';
-        // Out of sight past this edge, then he walks all the way on, to his spot a little in from the edge
+        const side = (i % 2 === 0) !== (back?.side === 'right') ? 'left' : 'right';
+        const dropped = i === 0 && back;
+        // Out of sight past this edge, then he walks all the way on, to his spot a little in from the edge, at the
+        // height he was last left at (the floor until he is dragged)
         const from = hideX(side);
-        const to = standX(side);
+        const y = dropped ? null : liftNow();
+        const to = dropped ? back.x : y > 0 ? parkX(side, y * scaleK()) : standX(side);
         const walk = walkMs(from, to);
-        set({ side, x: from, r: 0, t: 'transform 0s', mode: 'walking', line: '' });
-        await sleep(80);
-        set({ x: to, t: `transform ${walk}ms linear` });
-        await sleep(walk);
+        if (!dropped) {
+          set({ side, x: from, y, r: 0, t: 'transform 0s', mode: 'walking', line: '' });
+          await sleep(80);
+          set({ x: to, t: `transform ${walk}ms linear` });
+          await sleep(walk);
+        }
         // Stays about 6 s (WAVE + HOLD), standing upright: waves and says a line, then stands there with the line
         // still up (it was about 2.7 s until 5 Dec 2026)
         set({ mode: 'peek' });
@@ -329,7 +313,7 @@ export default function CeoChibi() {
       }
     })();
     return () => { alive = false; };
-  }, [ready, spot, dragging]);
+  }, [ready, dragging]);
 
   const onPointerDown = (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -361,17 +345,17 @@ export default function CeoChibi() {
     if (!d || e.pointerId !== d.id) return;
     drag.current = null;
     if (!d.moved) return;
-    // Let go: to the nearer side, at that height. Anchored to that side where he is, then he glides to its edge
+    // Let go: he stays exactly there, anchored to the nearer side (which way he waves, shows his bubble and walks out).
+    // 10 Dec 2026, on request: his routine carries on from this spot and at this height (resume, lift), no more
+    // gliding back down to a bottom corner
     const k = scaleK();
     const r = wrap.current.getBoundingClientRect();
     const side = r.left + r.width / 2 < window.innerWidth / 2 ? 'left' : 'right';
-    const lift = window.innerHeight - r.bottom;
-    // He stays exactly where he was let go (on request, the same day: he used to glide on to the side's edge, which
-    // looked like walking away). The side only decides which way he faces his wave and bubble.
-    setS((p) => ({ ...p, side, x: side === 'left' ? r.left / k : -(window.innerWidth - r.right) / k, t: 'transform 0s' }));
-    const saved = { side, b: lift / window.innerHeight, l: r.left / window.innerWidth };
-    try { sessionStorage.setItem(SPOT_KEY, JSON.stringify(saved)); } catch { /* storage blocked */ }
-    setSpot(saved);
+    const x = side === 'left' ? r.left / k : -(window.innerWidth - r.right) / k;
+    const y = Math.max(window.innerHeight - r.bottom, 0) / k;
+    setS((p) => ({ ...p, side, x, y, t: 'transform 0s', mode: 'peek' }));
+    lift.current = y;
+    resume.current = { side, x };
     setDragging(false);
   };
 

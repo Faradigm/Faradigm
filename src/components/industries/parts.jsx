@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react';
 import Button from '../ui/Button.jsx';
 import { cn } from '../../lib/env.js';
+import { clearFill, fillAll } from '../../lib/evenLines.js';
 import { IconDot } from './LineIcon.jsx';
 import LoadProfileChart from './LoadProfileChart.jsx';
 import OpeningVideo from './OpeningVideo.jsx';
@@ -10,8 +12,25 @@ import OpeningVideo from './OpeningVideo.jsx';
 export const eyebrow = 'm-0 font-mono text-[11.5px] tracking-[.14em] text-brand-cyan uppercase';
 export const h2 = 'm-0 font-display text-[clamp(1.4rem,2.2vw,1.75rem)] leading-tight font-extrabold text-heading italic';
 export const h3item = 'm-0 text-[1.0625rem] leading-snug font-semibold text-heading';
-export const small = 'even-box mt-1.5 mb-0 text-[15px] leading-relaxed text-muted';
+// 10 Dec 2026: justified without hyphens; inside <Even> its lines run edge to edge (data-fill="lines")
+export const small = 'even-lines mt-1.5 mb-0 text-[15px] leading-relaxed text-muted hyphens-none [text-justify:inter-character]';
 export const note = 'even-lines m-0 text-[15px] leading-relaxed text-muted';
+/**
+ * A box's title and line(s) in one box that may narrow a little, centred, so their left edges stay together, while the
+ * line(s) (data-fill="lines") run edge to edge, the last one too (10 Dec 2026, on request; as ValueBox). k: the words,
+ * so it runs again when they change.
+ */
+export function Even({ k, className, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return undefined;
+    clearFill(box);
+    return fillAll(box, { min: 0.86, linesMin: 0.8 });
+  }, [k]);
+  return <div ref={ref} className={cn('mx-auto w-full', className)}>{children}</div>;
+}
+
 /** The space between two parts of a range. */
 export const part = 'mt-[clamp(32px,4vw,52px)]'; // 23 Nov 2026: tighter (was 48–80 px)
 /** A grey band that runs to both edges of the screen while its content stays in the page column. */
@@ -23,6 +42,17 @@ export const bleed = 'keep-shadow bg-surface-alt py-[clamp(28px,3vw,40px)] shado
  * the row), so picture and text start and end on the same lines. On tablets and phones it sits below at its own shape.
  */
 export function Opening({ open, Heading = 'h2' }) {
+  // 10 Dec 2026, on request ("align all this properly, for all the devices"): the headline and the paragraph share one
+  // pair of edges, every line of both edge to edge, the last ones too (lib/evenLines.js). The headline needs every
+  // line nearly full (data-fill="lines"), the rest spread between its letters, not into holes between its few words;
+  // the column may narrow for it. Run again for another range's words (the tabs swap them in place).
+  const words = useRef(null);
+  useEffect(() => {
+    const box = words.current;
+    if (!box) return undefined;
+    clearFill(box);
+    return fillAll(box);
+  }, [open.headline, open.text]);
   const p = open.photo;
   const fill = 'lg:absolute lg:inset-0';
   let media;
@@ -57,11 +87,13 @@ export function Opening({ open, Heading = 'h2' }) {
   }
   return (
     <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(28px,4vw,56px)] max-lg:grid-cols-1">
-      <div>
+      {/* At most 640px wide on tablets (one column there): at full width the headline ran to two long lines that
+          could never come out even */}
+      <div ref={words} className="max-lg:max-w-[640px]">
         <p className={eyebrow}>{open.eyebrow}</p>
         {/* Justified (30 Nov 2026), so its lines end on the same edge as the paragraph under it; left on phones */}
-        <Heading className="text-justify max-sm:text-left mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic">{open.headline}</Heading>
-        <p className="even-lines mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted">{open.text}</p>
+        <Heading data-fill="lines" className="text-justify max-sm:text-left mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic hyphens-none [text-justify:inter-character]">{open.headline}</Heading>
+        <p data-fill="tracking" className="even-lines mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted hyphens-none">{open.text}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button to={open.primary.to} variant="primary" arrow className="max-sm:w-full">{open.primary.label}</Button>
           <Button to={open.secondary.to} variant="secondary" className="max-sm:w-full">{open.secondary.label}</Button>
@@ -85,14 +117,29 @@ export function Features({ f, id }) {
   );
 }
 
-/** One value box: the drawing in its circle, the title and its line. */
+/**
+ * One value box: the drawing in its circle, the title and its line.
+ * 10 Dec 2026, on request: the line runs edge to edge, the last line too, whole words (no more hyphens). Narrow boxes
+ * have few words a line, so every line must come out at least 80 % full (data-fill="lines"), and the little that is
+ * left is spread between the letters rather than into holes between the words.
+ * The drawing, title and line sit in one box that may narrow a little, centred, so their left edges stay together.
+ */
 export function ValueBox({ pt }) {
+  const words = useRef(null);
+  useEffect(() => {
+    const box = words.current;
+    if (!box) return undefined;
+    clearFill(box);
+    return fillAll(box, { min: 0.86, linesMin: 0.8 });
+  }, [pt.text]);
   return (
     // A light cyan tint with a cyan edge, so the boxes stand out from the white page (21 Nov 2026)
-    <li className="hl-box flex flex-col gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)]">
-      <IconDot name={pt.icon} className="bg-white" />
-      <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading">{pt.title}</h3>
-      <p className="even-box m-0 text-[15px] leading-[1.65] text-muted">{pt.text}</p>
+    <li className="hl-box flex flex-col rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)]">
+      <div ref={words} className="mx-auto flex w-full flex-col gap-3">
+        <IconDot name={pt.icon} className="bg-white" />
+        <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading">{pt.title}</h3>
+        <p data-fill="lines" className="even-lines m-0 text-[15px] leading-[1.65] text-muted hyphens-none [text-justify:inter-character]">{pt.text}</p>
+      </div>
     </li>
   );
 }

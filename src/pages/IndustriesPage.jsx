@@ -5,7 +5,7 @@ import Rail from '../components/ui/Rail.jsx';
 import DataCenters from '../components/industries/DataCenters.jsx';
 import Mobility from '../components/industries/Mobility.jsx';
 import LineIcon from '../components/industries/LineIcon.jsx';
-import { Features, Opening, bleed, h2, h3item, note, part, small } from '../components/industries/parts.jsx';
+import { Even, Features, Opening, bleed, h2, h3item, note, part, small } from '../components/industries/parts.jsx';
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES, rangePath } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
@@ -123,13 +123,16 @@ function EvMore({ more }) {
     <section aria-labelledby="ev-more" className={cn(part, bleed, 'grid grid-cols-[minmax(0,.9fr)_minmax(0,2fr)] items-start gap-[clamp(24px,4vw,56px)] max-lg:grid-cols-1')}>
       <div>
         <h2 id="ev-more" className={h2}>{more.title}</h2>
-        <p className={cn(note, 'mt-2.5')}>{more.text}</p>
+        {/* Its line edge to edge, the last one too (10 Dec 2026); kept at the headline's left edge, not centred */}
+        <Even k={more.text} className="mx-0"><p data-fill="tracking" className={cn(note, 'mt-2.5 hyphens-none')}>{more.text}</p></Even>
       </div>
       <ul className="m-0 grid list-none grid-cols-4 gap-x-[clamp(16px,2vw,28px)] gap-y-6 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
         {more.items.map((it) => (
           <li key={it.title} className="hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
-            <h3 className={h3item}>{it.title}</h3>
-            <p className={small}>{it.text}</p>
+            <Even k={it.text}>
+              <h3 className={h3item}>{it.title}</h3>
+              <p data-fill="lines" className={small}>{it.text}</p>
+            </Even>
           </li>
         ))}
       </ul>

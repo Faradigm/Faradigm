@@ -1,5 +1,5 @@
 import { cn } from '../../lib/env.js';
-import { ValueBox, bleed, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
+import { Even, ValueBox, bleed, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
 
 // Industries · Mobility, from the new wireframe (21 Nov 2026; data/industries.js → mob). The opening with the outdoor
 // photo and the closing band are drawn by the page (pages/IndustriesPage.jsx); in between:
@@ -73,8 +73,10 @@ export default function Mobility({ mob }) {
             <li key={pt.title} className="grid grid-cols-[48px_minmax(0,1fr)] items-baseline hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
               <span aria-hidden="true" className="font-display text-[clamp(1.3rem,2vw,1.6rem)] leading-none font-extrabold text-brand-cyan italic">{String(i + 1).padStart(2, '0')}</span>
               <div>
-                <h3 className={h3item}>{pt.title}</h3>
-                <p className={small}>{pt.text}</p>
+                <Even k={pt.text}>
+                  <h3 className={h3item}>{pt.title}</h3>
+                  <p data-fill="lines" className={small}>{pt.text}</p>
+                </Even>
               </div>
             </li>
           ))}

@@ -1,3 +1,7 @@
+import { useEffect, useRef } from 'react';
+import { cn } from '../../lib/env.js';
+import { fillAll } from '../../lib/evenLines.js';
+import DcMascot from './DcMascot.jsx';
 import Eyebrow from '../ui/Eyebrow.jsx';
 import Rail from '../ui/Rail.jsx';
 import Reveal from '../ui/Reveal.jsx';
@@ -23,7 +27,15 @@ const COLUMNS = [
     text: 'Today, power electronics change DC voltage efficiently, without bulky conventional transformers. Solar panels generate DC, batteries store it, and EVs and data centres run on it. Every extra AC–DC conversion costs energy, space and money. Cut the conversions and you save all three.',
     close: 'So Faradigm went all in on DC and became its specialist.',
     edge: 'border-l-brand-cyan',
+    mascot: true,
   },
+];
+
+// The war of the currents' two sides (10 Dec 2026): the portraits are cut from the team's "War of Currents" artwork
+// (public/home/war-*.webp). Edison is DC, so he gets the site's DC cyan; Tesla is AC, the AC red.
+const SIDES = [
+  { name: 'Edison', current: 'DC', src: '/home/war-edison.webp', w: 430, h: 405, alt: 'Thomas Edison holding a lit bulb', chip: 'bg-brand-cyan', pos: '35% 30%' },
+  { name: 'Tesla', current: 'AC', src: '/home/war-tesla.webp', w: 406, h: 405, alt: 'Nikola Tesla, chin on his hand, with a coil throwing sparks behind him', chip: 'bg-brand-red', pos: '45% 30%' },
 ];
 
 const para = 'm-0 mt-3 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-muted';
@@ -36,14 +48,109 @@ const tagline = 'm-0 mt-1.5 font-mono text-[12px] tracking-[.14em] text-brand-cy
  * 27 Nov 2026: each column is a tinted box that lights up on hover (index.css, .hl-box): AC in the logo red's tint,
  * DC in the brand cyan's. The box sits inside the Reveal, so its hover doesn't upset the reveal's own motion. */
 function Column({ c }) {
+  // Every line of the paragraph edge to edge, the last one too, centred so both margins match (lib/evenLines.js)
+  const words = useRef(null);
+  useEffect(() => (words.current ? fillAll(words.current) : undefined), []);
   return (
     <Reveal className="h-full">
       <div className={`hl-box even-lines flex h-full flex-col rounded-md border border-l-[3px] ${c.edge} p-[clamp(20px,2.4vw,32px)]`}>
-        <h3 className={subhead}>{c.title}</h3>
-        <p className={`${tagline} text-left!`}>{c.tag}</p>
-        <p className={para}>{c.text}</p>
-        <p className={`${strong} text-left!`}>{c.close}</p>
+        {/* 10 Dec 2026: the DC mascot (the chatbot character, waist up, arms folded) stands just left of the title, small,
+            the title and its line beside him; the paragraph keeps the box's full width */}
+        <div className="flex items-center gap-[clamp(12px,1.2vw,18px)]">
+          {c.mascot && <DcMascot className="-mt-[clamp(8px,1vw,14px)] w-[clamp(54px,4.6vw,68px)] shrink-0" />}
+          <div className="min-w-0">
+            <h3 className={subhead}>{c.title}</h3>
+            <p className={`${tagline} text-left!`}>{c.tag}</p>
+          </div>
+        </div>
+        {/* 10 Dec 2026, on request: the closing line sits in the paragraph's (narrowed, centred) box, so it starts at
+            the paragraph's left edge; still at the box's foot (md:mt-auto), level with the other column's */}
+        <div ref={words} className="mx-auto flex w-full flex-1 flex-col">
+          <p data-fill="tracking" className={`${para} hyphens-none`}>{c.text}</p>
+          <p className={`${strong} text-left!`}>{c.close}</p>
+        </div>
       </div>
+    </Reveal>
+  );
+}
+
+// The entrance, once, as the card comes into view (Reveal's data-in): each portrait slides in from its own side, the
+// two halves of the top line run in from the corners and meet over the "vs". Nothing moves for reduced motion.
+const enter = 'transition-[translate,opacity,scale] duration-[1000ms] ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none';
+
+/** One side of the duel: the portrait in its top corner, fading toward the middle and the foot, the name and its
+ * current under the face. */
+function Side({ s, right }) {
+  // 10 Dec 2026, on request: the fade toward the middle starts later (was #000 45%), so the faces stay clear and only
+  // the inner edge melts into the navy
+  const fade = `linear-gradient(${right ? '270deg' : '90deg'}, #000 72%, transparent 100%), linear-gradient(0deg, transparent, #000 32%)`;
+  return (
+    <figure
+      className={cn(
+        'relative m-0 h-[clamp(220px,52vw,300px)] overflow-hidden md:absolute md:top-0 md:h-full md:w-[31%]',
+        right ? 'md:right-0' : 'md:left-0',
+        enter,
+        'opacity-0 group-data-[in]/reveal:translate-x-0 group-data-[in]/reveal:opacity-100 motion-reduce:translate-x-0 motion-reduce:opacity-100',
+        right ? 'translate-x-10' : '-translate-x-10',
+      )}
+    >
+      <img
+        src={s.src}
+        alt={s.alt}
+        width={s.w}
+        height={s.h}
+        loading="lazy"
+        decoding="async"
+        className="block size-full object-cover"
+        style={{ objectPosition: s.pos, maskImage: fade, maskComposite: 'intersect', WebkitMaskImage: fade, WebkitMaskComposite: 'source-in' }}
+      />
+      <figcaption className={`absolute bottom-[clamp(12px,1.4vw,20px)] flex items-center gap-2.5 ${right ? 'right-[clamp(16px,2vw,28px)] flex-row-reverse' : 'left-[clamp(16px,2vw,28px)]'}`}>
+        <span className="font-display text-[clamp(1.2rem,1.7vw,1.5rem)] leading-none font-extrabold text-white italic">{s.name}</span>
+        <span className={`rounded-full ${s.chip} px-2.5 py-1 font-mono text-[12px] leading-none font-semibold tracking-[.12em] text-white`}>{s.current}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * War of the currents as a duel (10 Dec 2026, on request: the two men in the left and right corners, compared), in its
+ * own column beside Why we chose DC: a deep-navy card, Edison (DC) in the top-left corner and Tesla (AC) in the
+ * top-right, facing each other, the "vs", title and line between them; the column's own words under them, the closing
+ * line at the foot (level with the DC column's). The top line is cyan on the DC side and red on the AC side. On phones
+ * the two portraits sit side by side above the words.
+ */
+function Duel({ c }) {
+  // Every line of the paragraph edge to edge, the last one too, centred so both margins match (lib/evenLines.js)
+  const words = useRef(null);
+  useEffect(() => (words.current ? fillAll(words.current) : undefined), []);
+  return (
+    <Reveal className="h-full">
+      <article className="relative isolate flex h-full flex-col overflow-hidden rounded-md bg-brand-navy-deep text-white">
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 z-20 flex h-[3px]">
+          <span className={`flex-1 origin-left scale-x-0 bg-brand-cyan ${enter} group-data-[in]/reveal:scale-x-100 motion-reduce:scale-x-100`} />
+          <span className={`flex-1 origin-right scale-x-0 bg-brand-red ${enter} group-data-[in]/reveal:scale-x-100 motion-reduce:scale-x-100`} />
+        </div>
+        {/* The two corners, and between them the "vs", the title and its line */}
+        <div className="relative grid grid-cols-2 md:block md:h-[clamp(180px,14vw,210px)]">
+          {SIDES.map((s, i) => <Side key={s.name} s={s} right={i === 1} />)}
+          <div className="relative z-10 col-span-2 flex flex-col items-center px-[clamp(20px,2.4vw,32px)] pt-6 text-center md:absolute md:inset-x-[22%] md:top-0 md:px-0 md:pt-[clamp(16px,1.8vw,24px)]">
+            <div aria-hidden="true" className={`flex w-full max-w-[200px] items-center gap-3 ${enter} scale-75 opacity-0 delay-300 group-data-[in]/reveal:scale-100 group-data-[in]/reveal:opacity-100 motion-reduce:scale-100 motion-reduce:opacity-100`}>
+              <span className="h-0.5 flex-1 bg-brand-cyan" />
+              <span className="grid size-11 place-items-center rounded-full border-2 border-white/80 font-display text-[1.05rem] leading-none font-extrabold text-white italic">vs</span>
+              <span className="h-0.5 flex-1 bg-brand-red" />
+            </div>
+            <h3 className={cn(subhead, 'mt-[clamp(14px,1.6vw,20px)] text-white')}>{c.title}</h3>
+            <p className={cn(tagline, 'text-[#5CC4F4]')}>{c.tag}</p>
+          </div>
+        </div>
+        <div className="relative z-10 flex flex-1 flex-col px-[clamp(20px,2.4vw,32px)] pb-[clamp(20px,2.4vw,32px)]">
+          {/* The closing line in the paragraph's box too, so it starts at the paragraph's left edge (10 Dec 2026) */}
+          <div ref={words} className="mx-auto flex w-full flex-1 flex-col">
+            <p data-fill="tracking" className="even-lines m-0 mt-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/80 hyphens-none md:mt-1">{c.text}</p>
+            <p className="m-0 pt-4 text-left! text-[clamp(1.05rem,1.4vw,1.2rem)] leading-snug font-semibold text-white md:mt-auto">{c.close}</p>
+          </div>
+        </div>
+      </article>
     </Reveal>
   );
 }
@@ -59,8 +166,10 @@ export default function WhyDc() {
           </h2>
         </Reveal>
 
+        {/* 10 Dec 2026: the war of the currents is a duel card (Duel), still beside why we chose DC */}
         <div className="mt-[clamp(28px,3.5vw,44px)] grid grid-cols-2 items-stretch gap-[clamp(20px,2.6vw,40px)] max-md:grid-cols-1">
-          {COLUMNS.map((c) => <Column key={c.title} c={c} />)}
+          <Duel c={COLUMNS[0]} />
+          <Column c={COLUMNS[1]} />
         </div>
 
         <Reveal className="mt-[clamp(32px,4vw,52px)] flex flex-col items-center text-center">

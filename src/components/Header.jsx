@@ -209,8 +209,12 @@ export default function Header() {
   const [last, setLast] = useState(null); // the menu the card shows (kept while it fades out)
   const [geo, setGeo] = useState([]);
   const [cardH, setCardH] = useState(0);
-  const current = hover ?? last;
   const open = hover !== null && Boolean(menu[hover]?.columns.length);
+  // The menu the card and its contents belong to. While a menu closes it stays the last one shown, also when the
+  // pointer has moved on to an item with no menu (Home, About Us, Contact Us): following that item (10 Dec 2026) sent
+  // the white card off to a zero-width box under it, so the Industries tiles rolled up on bare navy and the card's
+  // side borders showed as a thin vertical line under "Home"
+  const current = open ? hover : last;
 
   const setHover = (i) => {
     clearTimeout(timer.current);
