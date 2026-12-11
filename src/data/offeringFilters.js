@@ -31,5 +31,27 @@ export const FILTERS = {
   ],
 };
 
+// The Offerings menu's lines under Power Converters and Ultracapacitors (11 Dec 2026, on request: "Boxes" opened the
+// whole Ultracapacitors list instead of its two boxes). Each line opens its tab with these filters ticked
+// (/products?type=uc&pick=boxes); the keys are "filter group|option", as in FILTERS above. AC-DC and DC-DC take both
+// directions; Bidirectional takes both conversion kinds.
+export const MENU_PICKS = {
+  pcs: [
+    { id: 'ac-dc', label: 'AC-DC', picks: ['Conversion Type|AC-DC (Unidirectional)', 'Conversion Type|AC-DC (Bidirectional)'] },
+    { id: 'dc-dc', label: 'DC-DC', picks: ['Conversion Type|DC-DC (Unidirectional)', 'Conversion Type|DC-DC (Bidirectional)'] },
+    { id: 'bidirectional', label: 'Bidirectional', picks: ['Conversion Type|DC-DC (Bidirectional)', 'Conversion Type|AC-DC (Bidirectional)'] },
+  ],
+  uc: [
+    { id: 'boxes', label: 'Boxes', picks: ['Type|Box'] },
+    { id: 'bank-assemblies', label: 'Bank assemblies', picks: ['Type|Bank assembly'] },
+    { id: 'modules', label: 'Modules', picks: ['Type|Module'] },
+    { id: 'units', label: 'Units', picks: ['Type|Unit'] },
+  ],
+};
+
+/** The filters a menu line ticks (`pick` = its id), as the Offering page's `picked` state: { "group|option": true } */
+export const menuPicks = (tab, pick) =>
+  Object.fromEntries((MENU_PICKS[tab]?.find((m) => m.id === pick)?.picks ?? []).map((k) => [k, true]));
+
 // Named as the Offering page's tabs (4 Nov 2026)
 export const RANGES = [['bess', 'BESS (C&I)'], ['pcs', 'Power Converters (EV)'], ['uc', 'Ultracapacitors']];

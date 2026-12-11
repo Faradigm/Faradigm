@@ -18,7 +18,7 @@ const ORIGIN = import.meta.env.VITE_SITE_URL || ''; // for the offerings list's 
 //   /industries/defence/solutions               opens the first solution (30 Nov 2026: the "Overview" was taken off)
 //   /industries/defence/solutions/<slug>        one solution (from "FaraDigm – Defense solutions (2).html")
 //   /industries/defence/offerings               the equipment behind the four solutions (2 Dec 2026)
-//   /industries/defence/our-engineer-sahab      SAK Sir's story, photo and four field photos
+//   /industries/defence/our-engineer-sahab      Sanjeev Kumar's story, photo and four field photos
 //   /industries/defence/contact                 the site's enquiry card
 // Opening the page plays the Defence opening: two olive blast doors with a radar, the logo and DEFENCE, that part to
 // show the page (the site's own intro is skipped here). The motion is GSAP (the end of this file), the looks are the
@@ -644,7 +644,7 @@ const SEO = {
   home: ['Defence: Power for Defence Applications', 'Keeping those who defend the nation, always one step ahead of ready. Rugged FaraDigm power equipment that starts in freezing cold and never loses supply.'],
   solutions: ['Defence Solutions', 'Cold starting, DC power supply, onboard power and DC short battery backup: FaraDigm UltraCap solutions for defence.'],
   offerings: ['Defence Offerings: UltraCap Starters & DC Power', 'The FaraDigm equipment behind our defence solutions: jump start devices, KranKing UltraCap modules, onboard DC power and UltraCap backup units, type tested to JSS 55555.'],
-  engineer: ['Our Engineer Sahab: Sanjeev Kumar (SAK)', 'Sanjeev Kumar (SAK), Engineer Sahab: twenty years beside the Armed Forces’ equipment, from missile systems to the vehicles that move men and material.'],
+  engineer: ['Our Engineer Sahab: Sanjeev Kumar', 'Sanjeev Kumar, Engineer Sahab: twenty years beside the Armed Forces’ equipment, from missile systems to the vehicles that move men and material.'],
   contact: ['Contact Us: Talk to Our Defence Engineer', 'Contact FaraDigm’s defence team: describe your engine starting, DC power or backup problem and talk to the engineer behind our defence solutions.'],
 };
 

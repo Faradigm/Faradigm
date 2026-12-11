@@ -130,7 +130,9 @@ function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 
       }}
     >
       {/* "Quiet tiles" (5 Dec 2026, nav.js `tiles`): each column one light grey tile, light cyan under the pointer; a
-          tile is a single link (its heading and its link go to the same page) */}
+          tile is a single link (its heading and its link go to the same page). 11 Dec 2026, on request: the link's line
+          is in the Offerings menu's grey and weight (text-muted, regular), darkening under the pointer as there.
+          (The same day a two-layer tile, grey heading band over a white lower part, was tried and undone.) */}
       {item.tiles ? (
         <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${item.columns.length}, minmax(0, 1fr))` }}>
           {item.columns.map((col) => (
@@ -138,7 +140,7 @@ function MenuLayer({ item, index, active, open, swap, geo = { left: 0, width: 0 
               <span className="block font-display text-[1.1rem] leading-[1.27] font-semibold text-heading">{col.title}</span>
               {col.links.map((l) => (
                 <span key={l.label} className="mt-3 block">
-                  <span className="flex items-center gap-1.5 text-[15px] leading-snug font-medium text-ink">
+                  <span className="flex items-center gap-1.5 text-[15px] leading-snug text-muted transition-colors duration-150 group-hover/t:text-ink">
                     {l.label}
                     <span aria-hidden="true" className="text-brand-cyan transition-transform duration-200 group-hover/t:translate-x-1">→</span>
                   </span>

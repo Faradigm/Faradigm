@@ -22,7 +22,7 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [Mobility](%SITE_URL%/industries/mobility): OXTO Flywheels that store energy as rotational momentum for renewable-heavy grids: 4 ms response, >90% round-trip efficiency, unlimited cycles, 65 kW to multi-MW clusters, -45°C to +65°C
 - [Defence](%SITE_URL%/industries/defence): rugged power for defence applications: cold starting, DC power supply, onboard DC power and DC short battery backup, type tested to JSS 55555
 - [Defence Offerings](%SITE_URL%/industries/defence/offerings): the equipment behind the four defence solutions: Jump Start Device, KranKing UltraCap Module, onboard DC power and UltraCap Backup Unit
-- [Our Engineer Sahab](%SITE_URL%/industries/defence/our-engineer-sahab): Sanjeev Kumar (SAK), twenty years beside the Armed Forces' equipment
+- [Our Engineer Sahab](%SITE_URL%/industries/defence/our-engineer-sahab): Sanjeev Kumar, twenty years beside the Armed Forces' equipment
 - [MIL Grade Ultracapacitors (KranKing)](%SITE_URL%/work/mil-grade-ultracapacitors): qualified by the Indian Army as a jump-start device for Class A vehicles
 - [Project UPLIFT](%SITE_URL%/work/project-uplift): energy savings in high-rise elevators
 

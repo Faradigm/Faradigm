@@ -1,4 +1,5 @@
 import { site } from './content.js';
+import { MENU_PICKS } from './offeringFilters.js';
 // Used only by the hidden menus below:
 // import { applicationTabs, processSteps } from './content.js';
 // import { cases } from './cases.js'; // used only by the hidden Solutions menu
@@ -76,8 +77,10 @@ export const buildMenu = ({ categories }) => [
     footer: [{ label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true, newTab: true }],
     columns: [
       { title: 'BESS', to: '/products?type=bess', links: [{ label: 'Battery energy storage', to: '/products?type=bess' }] },
-      { title: 'Power Converters', to: '/products?type=pcs', links: ['AC-DC', 'DC-DC', 'Bidirectional'].map((label) => ({ label, to: '/products?type=pcs' })) },
-      { title: 'Ultracapacitors', to: '/products?type=uc', links: ['Boxes', 'Bank assemblies', 'Modules', 'Units'].map((label) => ({ label, to: '/products?type=uc' })) },
+      // 11 Dec 2026: each line opens its tab filtered to just those products (offeringFilters.js MENU_PICKS); the
+      // column heading still opens the whole tab
+      { title: 'Power Converters', to: '/products?type=pcs', links: MENU_PICKS.pcs.map(({ id, label }) => ({ label, to: `/products?type=pcs&pick=${id}` })) },
+      { title: 'Ultracapacitors', to: '/products?type=uc', links: MENU_PICKS.uc.map(({ id, label }) => ({ label, to: `/products?type=uc&pick=${id}` })) },
       { title: 'Flywheel', to: '/products?type=fw', links: [{ label: 'Flywheel energy storage', to: '/products?type=fw' }] }, // was "Coming soon" (27 Nov 2026)
       { title: 'EV Trolley', to: '/products?type=evt', links: [{ label: 'Electric utility trolleys', to: '/products?type=evt' }] },
     ],

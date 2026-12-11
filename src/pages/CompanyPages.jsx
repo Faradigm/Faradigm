@@ -56,7 +56,8 @@ export function AboutPage() {
           as the theme's cyan-100 (#E2F4FC, about 11 %). Only the background changed. */}
       {/* 7 Dec 2026 ("too much white space"): its space above the heading and below the cards cut from up to 80 px to 44 px */}
       {/* 8 Dec 2026 (on request): white (bg-surface), now that it sits between the navy hero and the navy Our name */}
-      <Team index={null} eyebrow="The people behind it" title="Our" bold="DC Specialists" center bg="bg-surface py-[clamp(28px,2.9vw,44px)]" />
+      {/* 11 Dec 2026, on request: "DC" in the brand red */}
+      <Team index={null} eyebrow="The people behind it" title="Our" bold="DC Specialists" accent="DC" center bg="bg-surface py-[clamp(28px,2.9vw,44px)]" />
       {/* The specialists' cards' tilt under the pointer (LeadershipMotion) is off since 27 Nov 2026: no hover effects
           on the cards. To bring it back: <LeadershipMotion /> */}
       {/* Our name: Farad + Paradigm (the Our Name page is hidden, so it lives here) */}

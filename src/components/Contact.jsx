@@ -339,6 +339,7 @@ import { aartech, site } from '../data/content.js';
 import { ApiError, submitEnquiry } from '../lib/api.js';
 import { track, visitorId } from '../lib/track.js';
 import { cn } from '../lib/env.js';
+import { fillAll } from '../lib/evenLines.js';
 import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes } from '../lib/motion.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import Reveal from './ui/Reveal.jsx';
@@ -413,6 +414,10 @@ const icons = {
  * contact details, each with an icon.
  */
 function DirectLines({ headless, animated }) {
+  // 11 Dec 2026, on request: the Registered Address runs edge to edge, its last line too, as the footer's addresses
+  // (lib/evenLines.js; same 86 % fill, spare room spread between the letters). Phones keep it left-aligned.
+  const address = useRef(null);
+  useEffect(() => (address.current ? fillAll(address.current, { min: 0.86 }) : undefined), []);
   const lines = [
     { key: 'phone', label: 'Phone', text: site.phonePlain, href: site.phoneHref },
     { key: 'email', label: 'Email', text: site.email, href: `mailto:${site.email}` },
@@ -444,10 +449,16 @@ function DirectLines({ headless, animated }) {
               {/* Contact page: a cyan line sweeps along the top of the row on hover */}
               {animated && <i aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-[#5CC4F4] transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-x-100" />}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#5CC4F4] transition-transform duration-300 group-hover:scale-110">{icons[l.icon || l.key]}</svg>
-              <span className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <small className="mb-0.5 block text-[12.5px] text-white/55">{l.label}</small>
-                <span className="block leading-[1.5] [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-[3px]">{l.text}</span>
-              </span>
+                {l.key === 'registered' ? (
+                  <div ref={address} className="even-lines">
+                    <p data-fill="tracking" className="m-0 leading-[1.5] hyphens-none [text-justify:inter-character] group-hover:underline group-hover:underline-offset-[3px]">{l.text}</p>
+                  </div>
+                ) : (
+                  <span className="block leading-[1.5] [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-[3px]">{l.text}</span>
+                )}
+              </div>
             </a>
           </li>
         ))}

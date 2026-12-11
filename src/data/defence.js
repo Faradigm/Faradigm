@@ -213,14 +213,14 @@ export const engineer = {
   intro: [
     'Every unit has one: the man who walks into the workshop, listens to an engine or glances at a circuit board, and says, “Yeh ho jayega.” And it does.',
     'Ask around, and you will hear the same name every time.',
-    'His real name is Sanjeev Kumar (SAK). But to the people who have trusted him for over twenty years, he is simply Engineer Sahab.',
+    'His real name is Sanjeev Kumar. But to the people who have trusted him for over twenty years, he is simply Engineer Sahab.',
   ],
-  photo: { src: '/defence/engineer-sahab.webp', w: 600, h: 700, alt: 'Sanjeev Kumar (SAK), Engineer Sahab, beside a Gypsy in the snow' },
+  photo: { src: '/defence/engineer-sahab.webp', w: 600, h: 700, alt: 'Sanjeev Kumar, Engineer Sahab, beside a Gypsy in the snow' },
   // 2 Dec 2026: four photos under the story, each with its line (the team's captions)
   gallery: [
-    { src: '/defence/engineer-field-sub-zero.webp', w: 600, h: 450, alt: 'KranKing unit being deployed in the snow by Sanjeev Kumar (SAK) and service personnel', caption: 'Field deployment of KranKing in sub-zero by SAK' },
+    { src: '/defence/engineer-field-sub-zero.webp', w: 600, h: 450, alt: 'KranKing unit being deployed in the snow by Sanjeev Kumar and service personnel', caption: 'Field deployment of KranKing in sub-zero by Sanjeev Kumar' },
     { src: '/defence/engineer-army-demo.webp', w: 600, h: 450, alt: 'Indian Army personnel gathered around a FaraDigm unit during an on-site demonstration at high altitude', caption: 'On-site demonstration at undisclosed location with Indian Army personnel at a high-altitude' },
-    { src: '/defence/engineer-training.webp', w: 600, h: 450, alt: 'Service personnel at a technical training session with a FaraDigm unit, organised by SAK', caption: 'Annual tech. training being organized by SAK for service personnel' },
+    { src: '/defence/engineer-training.webp', w: 600, h: 450, alt: 'Service personnel at a technical training session with a FaraDigm unit, organised by Sanjeev Kumar', caption: 'Annual tech. training being organized by Sanjeev Kumar for service personnel' },
     { src: '/defence/engineer-leading.webp', small: '/defence/engineer-leading-640.webp', w: 960, h: 540, alt: 'Engineer Sahab working inside a battle tank with his toolkit', caption: 'Our Engineer Sahab leading from the front, hands-on and delivering results' },
   ],
   sections: [
@@ -233,7 +233,7 @@ export const engineer = {
     },
     {
       title: 'Twenty years, and a long list',
-      paras: ['For more than two decades, SAK has stood beside the Armed Forces’ equipment. His work runs from missile systems to the vehicles that move men and material:'],
+      paras: ['For more than two decades, Sanjeev Kumar has stood beside the Armed Forces’ equipment. His work runs from missile systems to the vehicles that move men and material:'],
       list: [['Missile systems:', 'Aakash and Agni I/II/III'], ['Air:', 'Sukhoi MkI'], ['Armour and artillery:', 'T-90/72, K-9 Vajra, BMP, ARV'], ['Vehicles:', 'Tatra, 2.5 Ton, and other light and heavy vehicles of the Armed Forces']],
       after: ['The list matters less than what sits behind it. In all those years, he has been in the places where the machines work and where the people who depend on them work.'],
     },
@@ -241,13 +241,13 @@ export const engineer = {
       title: 'The knowledge stays, even when the soldier moves',
       paras: [
         'A posting order arrives, and a trained soldier moves to his next unit. What he knows about the equipment goes with him, and the unit he leaves can be left with less than before.',
-        'SAK saw this gap and decided to close it. Every year, he trains our soldiers so that knowledge is not lost during knowledge transfer (KT) when they are posted out. He charges nothing for it. It is not a contractual obligation. It is his way of making sure the next soldier in the seat is as ready as the last one.',
+        'Sanjeev Kumar saw this gap and decided to close it. Every year, he trains our soldiers so that knowledge is not lost during knowledge transfer (KT) when they are posted out. He charges nothing for it. It is not a contractual obligation. It is his way of making sure the next soldier in the seat is as ready as the last one.',
       ],
     },
     {
       title: 'A name that cannot be bought',
       paras: [
-        'Respect in the Armed Forces is earned slowly, through work that holds up when it matters. SAK did not ask for his nickname. Our Brothers in Arms gave it to him, because they trusted him.',
+        'Respect in the Armed Forces is earned slowly, through work that holds up when it matters. Sanjeev Kumar did not ask for his nickname. Our Brothers in Arms gave it to him, because they trusted him.',
         'Engineer Sahab. It is a title no university gave him, and it has a way of staying with a person.',
       ],
     },

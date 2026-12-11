@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import Rail from '../components/ui/Rail.jsx';
 import { Section, WideWrap, titleClass } from '../components/ui/Layout.jsx';
@@ -8,7 +8,7 @@ import useSeo from '../lib/seo.js';
 import { cn } from '../lib/env.js';
 import { CARD_W, photoUrl, useCatalog, useCatalogStatus } from '../lib/catalog.js';
 import { gsap, useGSAP, MOTION } from '../lib/motion.js';
-import { FILTERS } from '../data/offeringFilters.js';
+import { FILTERS, menuPicks } from '../data/offeringFilters.js';
 import { track } from '../lib/track.js';
 import FlywheelTeaser from '../components/offering/FlywheelTeaser.jsx';
 import RangeShowcase from '../components/offering/RangeShowcase.jsx';
@@ -401,7 +401,10 @@ function Catalogue() {
   const from = params.get('from') || 'Industries';
   const tab = hlCard?.tab || (TABS.some((t) => t.id === params.get('type')) ? params.get('type') : 'bess');
 
-  const [picked, setPicked] = useState({}); // "group|option" -> true
+  // "group|option" -> true. A line of the Offerings menu (?type=uc&pick=boxes, 11 Dec 2026) opens the tab with its
+  // filters ticked (offeringFilters.js MENU_PICKS); otherwise none
+  const pick = params.get('pick');
+  const [picked, setPicked] = useState(() => menuPicks(tab, pick));
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState('default');
   const [view, setView] = useState('grid');
@@ -453,6 +456,15 @@ function Catalogue() {
     const top = listTop.current?.getBoundingClientRect().top ?? 0;
     if (top < 80 * uiScale()) window.scrollTo({ top: window.scrollY + top - 96 * uiScale() });
   };
+
+  // Following a menu link while already on this page (another line, the same line again, or a column heading):
+  // the list takes that link's filters, from its first page. Each navigation has its own location key
+  const { key: navKey } = useLocation();
+  useEffect(() => {
+    const next = menuPicks(tab, pick);
+    setPicked((p) => (JSON.stringify(p) === JSON.stringify(next) ? p : next));
+    if (pick) setPage(1);
+  }, [navKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Arriving on one product: bring its card into view once
   useEffect(() => {
@@ -575,9 +587,13 @@ function Catalogue() {
       {current.soon ? <FlywheelTeaser /> : (
       <section ref={root} id="offering-list" className="bg-surface py-[clamp(40px,5vw,64px)]">
         <WideWrap className="grid grid-cols-[270px_minmax(0,1fr)] items-start gap-[clamp(24px,2.4vw,40px)] max-lg:grid-cols-1">
-          {/* 03 Filters: the type's own groups, each option with its count */}
-          <aside className="border bg-surface-raised lg:sticky lg:top-24" aria-label="Filters">
-            <div className="flex items-center justify-between border-b bg-surface-alt px-5 py-4">
+          {/* 03 Filters: the type's own groups, each option with its count.
+              11 Dec 2026, on request: with a filter ticked only one or two products show, and the full filter column
+              (taller than the screen) stretched the section, leaving a large white space under the products. On desktop
+              the column is now at most the screen's height, its list scrolling inside it (the Filters title stays at its
+              top), so the section is as tall as the products, or one screen. */}
+          <aside data-lenis-prevent className="border bg-surface-raised lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]" aria-label="Filters">
+            <div className="flex items-center justify-between border-b bg-surface-alt px-5 py-4 lg:sticky lg:top-0 lg:z-[1]">
               <div>
                 <span className="block text-[13px] text-muted">{current.name} · {shown.length} items</span>
                 <h2 className="m-0 font-mono text-xs font-medium tracking-[.16em] text-heading uppercase not-italic">Filters</h2>
