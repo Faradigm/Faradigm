@@ -286,12 +286,17 @@ function HomeView() {
         <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-[clamp(32px,4.5vw,72px)] py-[clamp(56px,7vw,112px)] max-lg:grid-cols-1">
           <div>
             <h1 className={cn(display, 'm-0 text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04] tracking-[-.02em] text-white')}><Words text={defenceHome.title} /></h1>
-            <div data-in className="text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>
-              {defenceHome.paras.map((t) => <p key={t} className="mt-5 mb-0 first:mt-7">{t}</p>)}
-            </div>
-            <p data-in className="mt-6 mb-0 border-l-[3px] pl-5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] font-medium text-white" style={{ borderColor: ACCENT }}>
-              {defenceHome.last[0]}<br />{defenceHome.last[1]}
-            </p>
+            {/* 11 Dec 2026, on request (even edges): the closing lines' two sentences flow as one justified paragraph; the
+                line break between them left the first line's right edge ragged. (A last-line fill was tried: with this
+                wording no shared width fills all three last lines, so the paragraphs keep normal justification.) */}
+            <>
+              <div data-in className="text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>
+                {defenceHome.paras.map((t) => <p key={t} className="mt-5 mb-0 first:mt-7">{t}</p>)}
+              </div>
+              <p data-in className="mt-6 mb-0 border-l-[3px] pl-5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] font-medium text-white" style={{ borderColor: ACCENT }}>
+                {defenceHome.last[0]} {defenceHome.last[1]}
+              </p>
+            </>
           </div>
           <Slides photos={defenceHome.photos} />
         </Wrap>
@@ -625,7 +630,9 @@ function OfferingsView() {
                 <div className="flex flex-1 flex-col p-[clamp(16px,1.6vw,22px)]">
                   <Eyebrow>{o.tag}</Eyebrow>
                   <h3 className={cn(display, 'mt-2 mb-0 text-[clamp(1.15rem,1.5vw,1.35rem)] leading-[1.15]')} style={{ color: INK }}>{o.name}</h3>
-                  <p className="mt-3 mb-5 text-[14.5px] leading-[1.6] !text-left text-muted">{o.text}</p>
+                  {/* 11 Dec 2026, on request (even edges on the whole Defence page): justified like every other paragraph
+                      here (def-even, with hyphens for the narrow cards); it was forced left until then */}
+                  <p className="mt-3 mb-5 text-[14.5px] leading-[1.6] text-muted">{o.text}</p>
                   <Link to={`${BASE}/solutions/${o.slug}`} className="mt-auto inline-flex items-center gap-2 font-mono text-[12px] font-medium tracking-[.14em] uppercase hover:underline" style={{ color: OLIVE }}>See the solution <span aria-hidden="true">→</span></Link>
                 </div>
               </li>
@@ -911,3 +918,4 @@ function fitLines(root) {
     });
   });
 }
+
