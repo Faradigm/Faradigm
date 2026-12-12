@@ -25,6 +25,11 @@ export const offeringsTo = `${BASE}/offerings`;
 // 30 Nov 2026: the upright photo of the unit beside a tank (public/defence/home-3-unit.webp) was taken off on request.
 export const defenceHome = {
   title: 'Keeping those who defend the nation, always one step ahead of ready.',
+  // 12 Dec 2026, on request (every line ending on the same edge): the headline in three set lines, each sized to run
+  // the full width (DefencePage.jsx, fitLines). No single size gets all of its lines full; this split keeps the sizes
+  // closest (the last two nearly equal) and its phrases whole
+  lines: ['Keeping those who', 'defend the nation, always', 'one step ahead of ready.'],
+  // Shown as one paragraph since 12 Dec 2026 (DefencePage.jsx, HomeView)
   paras: [
     'We specialize in defense tech, solving complex challenges, and delivering innovative solutions that help our soldiers keep India safe.',
     'In Fauj, equipment has to start in freezing cold, generators have to fire on the first attempt, and critical systems cannot lose supply, even for a moment. Our rugged equipments are engineered for exactly these moments.',
@@ -98,14 +103,19 @@ export const solutions = [
     name: 'DC Power Supply',
     tag: 'Solution 02 · DC Power Supply',
     title: 'Heavy engines need a burst, not a bigger battery',
+    // 12 Dec 2026, on request ("do for this also", as Cold Starting): the opening headline in set lines, both edges equal;
+    // the split keeps each phrase whole (DefencePage.jsx, fitLines)
+    lines: ['Heavy engines', 'need a burst,', 'not a bigger battery'],
     intro: 'Cranking a large engine asks for a huge current for a few seconds. UltraCap modules supply that burst, so the battery doesn’t have to.',
     // "Photo: UltraCap module"
     photo: { src: '/range/kranking-module.webp', w: 640, h: 448, alt: 'KranKing UltraCap module', contain: true },
     // 2 Dec 2026: the slideshow in the head (the first three are the team's photos, the last is the product)
+    // 12 Dec 2026 ("fix this image bg": the upright photo and the product small between blurred copies of themselves, in
+    // a frame about 2.5 : 1): two slides, the upright photo whole beside the stand photo (`with`), then the product
+    // whole on white, its own background (DefencePage.jsx, Slides fill)
     photos: [
-      { src: '/defence/dc-kranking-stand.webp', small: '/defence/dc-kranking-stand-640.webp', w: 960, h: 640, pos: '65% 30%', alt: 'A FaraDigm engineer beside a KranKing UltraCap module at an exhibition stand' },
-      { src: '/defence/dc-unit-test.webp', w: 600, h: 800, fit: 'contain', alt: 'A KranKing UltraCap unit being tested on an armoured vehicle' },
-      { src: '/range/kranking-module.webp', w: 640, h: 448, fit: 'contain', alt: 'KranKing UltraCap module' },
+      { src: '/defence/dc-kranking-stand.webp', small: '/defence/dc-kranking-stand-640.webp', w: 960, h: 640, pos: '65% 30%', alt: 'A FaraDigm engineer beside a KranKing UltraCap module at an exhibition stand', with: { src: '/defence/dc-unit-test.webp', w: 600, h: 800, alt: 'A KranKing UltraCap unit being tested on an armoured vehicle' } },
+      { src: '/range/kranking-module.webp', w: 640, h: 448, fit: 'contain', bg: '#fff', alt: 'KranKing UltraCap module' },
     ],
     facts: [['Built for bursts', 'A huge current, instantly'], ['Fit and forget', 'Virtually no maintenance'], ['Cold-proof', 'Performs where batteries weaken'], ['Long-lived', 'Outlasts batteries many times over']],
     problem: {
@@ -142,10 +152,14 @@ export const solutions = [
     name: 'Onboarding Solution',
     tag: 'Solution 03 · Onboarding Solution',
     title: 'On board, power is the one thing that must never fail',
+    // 12 Dec 2026, on request ("do for this also", as Cold Starting): the opening headline in set lines, both edges equal;
+    // the split keeps each phrase whole (DefencePage.jsx, fitLines)
+    lines: ['On board, power', 'is the one thing', 'that must never fail'],
     intro: 'Modern platforms carry sensitive electronics, pulsed loads and demanding DC supplies. We engineer the power that goes on board, so every system gets exactly what it needs.',
     // "Photo: onboard DC power systems"
     // 2 Dec 2026: the team's photo of a unit working beside a tank replaces the product picture
-    photo: { src: '/defence/onboarding-tank.webp', small: '/defence/onboarding-tank-640.webp', w: 937, h: 637, alt: 'A FaraDigm onboard DC power unit connected to a tank in a high-altitude valley' },
+    // fpos (12 Dec 2026, "fix this image bg"): where the opening's wide frame crops it, so the unit by the tank stays in view
+    photo: { src: '/defence/onboarding-tank.webp', small: '/defence/onboarding-tank-640.webp', w: 937, h: 637, fpos: '50% 85%', alt: 'A FaraDigm onboard DC power unit connected to a tank in a high-altitude valley' },
     facts: [['Clean power', 'Stable, precisely controlled DC'], ['Pulse-ready', 'Smooths sudden heavy loads'], ['Rugged', 'Built for field conditions'], ['Proven', 'Fielded on K9 Vajra']],
     problem: {
       title: 'Here is what happens on board',
@@ -178,9 +192,15 @@ export const solutions = [
     name: 'DC Short Battery Backup Unit',
     tag: 'Solution 04 · DC Short Battery Backup',
     title: 'A gap of seconds can cost a system',
+    // 12 Dec 2026, on request ("do for this also", as Cold Starting): the opening headline in set lines, both edges equal;
+    // the split keeps each phrase whole (DefencePage.jsx, fitLines)
+    lines: ['A gap of seconds', 'can cost a system'],
     intro: 'When the supply drops, the generator needs time to start. Our UltraCap backup bridges that gap instantly, with no battery to maintain.',
     // "Photo: UltraCap Backup Unit"
     photo: { src: '/range/ucess.webp', w: 548, h: 462, alt: 'FaraDigm UltraCap backup unit' },
+    // 12 Dec 2026 ("the image looks inappropriate": cropped to a strip and blown up past its 548 px): the opening shows the
+    // photo whole, at its own shape, with the four facts beside it (DefencePage.jsx, SolutionView `beside`)
+    beside: true,
     facts: [['Instant', 'Takes over the moment supply drops'], ['No gap', 'Loads never see the break'], ['Maintenance-free', 'No battery to nurse'], ['Quick recharge', 'Ready again in moments']],
     problem: {
       title: 'Here is what happens in the field',

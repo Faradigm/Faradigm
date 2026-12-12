@@ -7,6 +7,7 @@ import logoImg from '../assets/logo-small.webp';
 import { footerColumns } from '../data/content.js';
 import { BASE, confidential, contactTo, defenceFooter, defenceHome, defenceTabs, engineer, offerings, offeringsTo, solutions, standards } from '../data/defence.js';
 import useSeo from '../lib/seo.js';
+import { fillAll, fillCard } from '../lib/evenLines.js';
 import { gsap, ScrollTrigger, useGSAP, MOTION, FINE, marquee, playInView } from '../lib/motion.js';
 import { cn } from '../lib/env.js';
 
@@ -75,9 +76,9 @@ function Tactical({ mark }) {
 }
 
 /** A photo frame with targeting brackets at its corners and a scan line across it; it tilts towards the pointer. */
-function Hud({ children, className, innerClass, innerStyle, onWhite = false }) {
+function Hud({ children, className, style, innerClass, innerStyle, onWhite = false }) {
   return (
-    <div data-hud data-tilt className={cn('relative', onWhite && 'def-on-white', className)}>
+    <div data-hud data-tilt className={cn('relative', onWhite && 'def-on-white', className)} style={style}>
       {['tl', 'tr', 'bl', 'br'].map((c) => <i key={c} aria-hidden="true" data-br className={`def-br is-${c}`} />)}
       <div data-hud-in className={cn('relative overflow-hidden', innerClass)} style={innerStyle}>
         {children}
@@ -175,7 +176,9 @@ function DefenceFooter() {
         <div className="grid grid-cols-[1.9fr_1fr_1.2fr_1fr] gap-10 max-lg:grid-cols-3 max-sm:grid-cols-1 max-sm:gap-8">
           <div className="max-lg:col-span-3 max-sm:col-span-1">
             <Logo plate className="inline-flex" />
-            <p className="mt-5 mb-0 max-w-[420px] text-[14.5px] leading-[1.65]" style={{ color: PALE }}>{defenceFooter.text}</p>
+            <div data-even="box" className="mt-5 max-w-[420px]">
+              <p data-fill="lines" className="m-0 text-[14.5px] leading-[1.65] hyphens-none [text-justify:inter-character]" style={{ color: PALE }}>{defenceFooter.text}</p>
+            </div>
           </div>
           {lists.map(([title, items]) => (
             <nav key={title} aria-label={`Defence footer: ${title}`}>
@@ -222,7 +225,14 @@ const SignInSoon = () => <span aria-disabled="true" title="Coming soon" classNam
 /** A slideshow in a photo frame (Home, and DC Power Supply). Every picture fills the same 16:10 frame, cropped towards
  *  its own `pos`; an upright or product shot (`fit: 'contain'`) shows whole over a blurred copy of itself. Pictures are
  *  lazy-loaded (the first one asks to load first), and the slideshow pauses for visitors who ask for reduced motion. */
-function Slides({ photos, sizes = '(max-width: 1023px) 100vw, 50vw' }) {
+// fill (12 Dec 2026, the solution openings, on request: "a lot of white space" under the buttons): on laptops and up
+// the frame is as tall as the words beside it (it fills its column, which stretches to the row; the row's height is the
+// words'), not 16 : 10. One photo: no turning, no dots.
+// Later the same day ("fix this image bg", the photo small between blurred copies of itself; the user chose filling the
+// frame): no blurred copies in this frame. Every photo fills it, cropped towards `fpos` (or `pos`), set per photo so
+// what it is about stays in view. An upright photo goes beside a wide one (`with`: it keeps its own shape, the wide one
+// fills the rest), and a product shot (`fit: 'contain'`) is shown whole on its own background colour (`bg`).
+function Slides({ photos, sizes = '(max-width: 1023px) 100vw, 50vw', fill = false }) {
   const [on, setOn] = useState(0);
   // The photo shown before this one stays under it while the new one wipes in (.def-slide in index.css)
   const shown = useRef(0);
@@ -234,14 +244,24 @@ function Slides({ photos, sizes = '(max-width: 1023px) 100vw, 50vw' }) {
   seen.current.add(on).add((on + 1) % photos.length);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (photos.length < 2) return undefined;
     const id = setInterval(() => setOn((i) => (i + 1) % photos.length), 4500);
     return () => clearInterval(id);
   }, [photos.length]);
   return (
-    <Hud className="w-full self-center" innerStyle={{ aspectRatio: '16 / 10', background: DEEP }}>
+    <Hud className={cn('w-full self-center', fill && 'lg:self-stretch')} innerClass={fill ? 'max-lg:aspect-[16/10] lg:h-full' : undefined} innerStyle={fill ? { background: DEEP } : { aspectRatio: '16 / 10', background: DEEP }}>
       {photos.map((p, i) => (
-        <div key={p.src} className={cn('def-slide absolute inset-0', i === on && 'is-on', i === prev.current && i !== on && 'is-prev')}>
-          {!seen.current.has(i) ? null : p.fit === 'contain' ? (
+        <div key={p.src} className={cn('def-slide absolute inset-0', i === on && 'is-on', i === prev.current && i !== on && 'is-prev', fill && p.with && 'flex gap-1')} style={fill && p.with ? { background: DEEP } : undefined}>
+          {!seen.current.has(i) ? null : fill && p.fit === 'contain' ? (
+            <div className="flex size-full items-center justify-center" style={{ background: p.bg || DEEP }}>
+              <Img p={p} priority={!i} sizes={sizes} className="size-full object-contain" />
+            </div>
+          ) : fill ? (
+            <>
+              <Img p={p} priority={!i} sizes={sizes} className={cn('h-full object-cover', p.with ? 'min-w-0 flex-1' : 'w-full')} style={{ objectPosition: p.fpos || p.pos }} />
+              {p.with && <Img p={p.with} sizes="(max-width: 1023px) 50vw, 25vw" className="h-full w-auto flex-none object-cover" style={{ aspectRatio: `${p.with.w} / ${p.with.h}`, objectPosition: p.with.pos }} />}
+            </>
+          ) : p.fit === 'contain' ? (
             <>
               <Img p={{ ...p, alt: '' }} sizes={sizes} className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />
               <Img p={p} priority={!i} sizes={sizes} className="relative size-full object-contain" />
@@ -251,9 +271,9 @@ function Slides({ photos, sizes = '(max-width: 1023px) 100vw, 50vw' }) {
           )}
         </div>
       ))}
-      <span aria-hidden="true" className="absolute right-4 bottom-4 z-[3] flex gap-1.5">
+      {photos.length > 1 && <span aria-hidden="true" className="absolute right-4 bottom-4 z-[3] flex gap-1.5">
         {photos.map((p, i) => <i key={p.src} className={cn('block h-1.5 transition-all duration-500', i === on ? 'w-7' : 'w-2.5 opacity-50')} style={{ background: i === on ? ACCENT : '#fff' }} />)}
-      </span>
+      </span>}
     </Hud>
   );
 }
@@ -278,25 +298,39 @@ function Ticker() {
 }
 
 function HomeView() {
+  // 12 Dec 2026, on request ("each line in same ending", like Home's Why Faradigm): every line of the opening runs edge
+  // to edge, the last ones too, and the headline, paragraph and closing lines share one pair of edges. The column may
+  // narrow for it, so the paragraphs gain a line or two (lib/evenLines.js); the headline's set lines then fill that
+  // width (fitLines, run again when the width changes). Phones stay left-aligned.
+  // The two opening paragraphs flow as one (same words): as two, no shared width filled both last lines without
+  // gaps about three spaces wide or visibly spread letters, as they have to break at the same width.
+  const words = useRef(null);
+  // gaps: the width with the narrowest word gaps, not the first that works (that left a line nearly three spaces apart)
+  useEffect(() => (words.current ? fillAll(words.current, { gaps: true }) : undefined), []);
+  const text ='text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] hyphens-none';
   return (
     <>
       <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
         {/* 5 Dec 2026, on request: no giant outlined DEFENCE anywhere on the Defence pages (it was here and in the footer) */}
         <Tactical />
         <Wrap className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-[clamp(32px,4.5vw,72px)] py-[clamp(56px,7vw,112px)] max-lg:grid-cols-1">
-          <div>
-            <h1 className={cn(display, 'm-0 text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04] tracking-[-.02em] text-white')}><Words text={defenceHome.title} /></h1>
-            {/* 11 Dec 2026, on request (even edges): the closing lines' two sentences flow as one justified paragraph; the
-                line break between them left the first line's right edge ragged. (A last-line fill was tried: with this
-                wording no shared width fills all three last lines, so the paragraphs keep normal justification.) */}
-            <>
-              <div data-in className="text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>
-                {defenceHome.paras.map((t) => <p key={t} className="mt-5 mb-0 first:mt-7">{t}</p>)}
-              </div>
-              <p data-in className="mt-6 mb-0 border-l-[3px] pl-5 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] font-medium text-white" style={{ borderColor: ACCENT }}>
-                {defenceHome.last[0]} {defenceHome.last[1]}
-              </p>
-            </>
+          {/* At most 640px wide on tablets (one column there), as on Industries: at full width the lines were too long
+              for any last line to come out full */}
+          <div ref={words} className="max-lg:max-w-[640px]">
+            <h1 data-lines="" className={cn(display, 'm-0 text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04] tracking-[-.02em] text-white')}>
+              {defenceHome.lines.map((l, i) => (
+                <Fragment key={l}>
+                  {i > 0 && ' '}
+                  <span data-line className="block w-fit tracking-[-.02em] whitespace-nowrap [text-align-last:justify]"><Words text={l} /></span>
+                </Fragment>
+              ))}
+            </h1>
+            <p data-in data-fill="tracking" className={cn(text, 'mt-7 mb-0')} style={{ color: PALE }}>{defenceHome.paras.join(' ')}</p>
+            {/* 11 Dec 2026, on request (even edges): the closing lines' two sentences flow as one paragraph. The rule is
+                on a box round it, so the paragraph's own width is its text's (what the fill measures) */}
+            <div data-in className="mt-6 border-l-[3px] pl-5" style={{ borderColor: ACCENT }}>
+              <p data-fill="tracking" className={cn(text, 'm-0 font-medium text-white')}>{defenceHome.last[0]} {defenceHome.last[1]}</p>
+            </div>
           </div>
           <Slides photos={defenceHome.photos} />
         </Wrap>
@@ -309,10 +343,10 @@ function HomeView() {
           <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-px border p-0 max-md:grid-cols-1" style={{ background: EDGE, borderColor: EDGE }}>
             {solutions.map((s, i) => (
               <li key={s.slug} data-c className="bg-white">
-                <Link to={`${BASE}/solutions/${s.slug}`} className="def-card group flex h-full flex-col p-[clamp(22px,2.8vw,40px)]">
+                <Link data-pair to={`${BASE}/solutions/${s.slug}`} className="def-card group flex h-full flex-col p-[clamp(22px,2.8vw,40px)]">
                   <span className={cn(display, 'def-num text-[clamp(3rem,5.5vw,4.75rem)] leading-none')}>{String(i + 1).padStart(2, '0')}</span>
-                  <h3 className={cn(display, 'mt-5 mb-0 text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.12]')}>{s.name}</h3>
-                  <p className="def-soft mt-3 mb-7 text-[15.5px] leading-[1.6]">{s.title}</p>
+                  <h3 data-pair-a className={cn(display, 'mt-5 mb-0 text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.12]')}>{s.name}</h3>
+                  <p data-pair-b className="def-soft mt-3 mb-7 text-[15.5px] leading-[1.6] hyphens-none">{s.title}</p>
                   <span className="def-go mt-auto inline-flex items-center gap-2 font-mono text-[12px] font-medium tracking-[.14em] uppercase">
                     Explore <span className="transition-transform duration-300 group-hover:translate-x-2">→</span>
                   </span>
@@ -346,8 +380,10 @@ function SolutionNav({ current }) {
   );
 }
 
-const Bullets = ({ items, onOlive = false }) => (
-  <ul className="m-0 grid list-none gap-3 p-0">
+// two (12 Dec 2026, Onboarding "Who we solve it for": "too much white space"): two columns on laptops and up, so the
+// list is half as tall, as short as the two lines beside it, with less room left over beside the short lines
+const Bullets = ({ items, onOlive = false, two = false }) => (
+  <ul className={cn('m-0 grid list-none gap-3 p-0', two && 'lg:grid-cols-2 lg:gap-x-8')}>
     {items.map((t) => (
       <li key={typeof t === 'string' ? t : t[0]} data-li className="flex gap-3.5 text-[15.5px] leading-[1.6]" style={{ color: onOlive ? PALE : INK }}>
         <span aria-hidden="true" className="mt-[7px] size-[9px] flex-none rotate-45" style={{ background: onOlive ? ACCENT : OLIVE }} />
@@ -359,17 +395,50 @@ const Bullets = ({ items, onOlive = false }) => (
 
 const Card = ({ children, className }) => <div data-c className={cn('border-t-[3px] bg-white p-[clamp(20px,2.4vw,32px)]', className)} style={{ borderColor: OLIVE }}>{children}</div>;
 const Eyebrow = ({ children, light = false }) => <p data-scr className={eyebrow} style={{ color: light ? ACCENT : OLIVE }}>{children}</p>;
-const Note = ({ children }) => <p className="keep-shadow mt-6 mb-0 border-l-[3px] bg-white px-5 py-4 text-[15px] leading-[1.6]" style={{ borderColor: OLIVE, color: INK, boxShadow: `inset 0 0 0 1px ${EDGE}` }}>{children}</p>;
+// 12 Dec 2026: its lines run edge to edge, the last one too (data-even, as every text block here). A short note
+// may need a much narrower measure for that, so the box itself narrows round its text ("note")
+// own={false}: inside a box that fills it together with the text above it (Who we solve it for: data-note, its side
+// padding set by fillCard)
+const Note = ({ children, own = true }) => (
+  <div data-even={own ? 'note' : undefined} data-note={own ? undefined : ''} className="keep-shadow mt-6 border-l-[3px] bg-white px-5 py-4" style={{ borderColor: OLIVE, color: INK, boxShadow: `inset 0 0 0 1px ${EDGE}` }}>
+    <p data-fill="tracking" className="m-0 text-[15px] leading-[1.6] hyphens-none">{children}</p>
+  </div>
+);
 
+// The problem's closing quote (12 Dec 2026, on request: "a lot of white space". As a note in Why it matters it was too
+// short to run edge to edge at the text size, so it sat narrow beside empty space, while the problem card had a large
+// empty area under its text). The same words, each sentence a line in the headline font, sized by fitLines to run the
+// box's full width, both edges even, as the opening headlines. Phones (not justified): one plain paragraph.
+const Quote = ({ text }) => (
+  <div className="keep-shadow mt-6 border-l-[3px] bg-white px-5 py-4" style={{ borderColor: OLIVE, boxShadow: `inset 0 0 0 1px ${EDGE}` }}>
+    <p data-lines="quote" className={cn(display, 'm-0 text-[1.25rem] leading-[1.15] tracking-[-.02em]')} style={{ color: INK }}>
+      {text.split(/(?<=\.)\s+/).map((l, i) => (
+        <Fragment key={l}>
+          {i > 0 && ' '}
+          <span data-line className="tracking-[-.02em] sm:block sm:w-fit sm:whitespace-nowrap sm:[text-align-last:justify]">{l}</span>
+        </Fragment>
+      ))}
+    </p>
+  </div>
+);
+
+// 12 Dec 2026 ("make this the proper alignment": letters spread apart in "Engineered for the platform…"): word gaps only,
+// letter spacing within ±0.03 em, even across a line (data-even="cardtext").
+// Later the same day (the text began 30–100 px in, different in every card: the box narrowed for an even last line, and
+// centred): only the paragraph is the box, at the card's own left padding like the small line and title above it, and
+// it is kept near its full width (EVEN.cardtext pull), so it ends at or near the card's right edge. A one-line text
+// ends where its words do, at the page's own letter spacing (spread).
+const smallText = 'mt-2 mb-0 text-[14.5px] leading-[1.6] text-muted hyphens-none';
 // Three or four small cards with a line over each ("What you can count on", the K9 Vajra steps, the standards)
 function SmallCards({ items, cols = 3 }) {
   return (
-    <ul className={cn('m-0 mt-7 grid list-none gap-4 p-0 max-md:grid-cols-1', cols === 4 ? 'grid-cols-4 max-lg:grid-cols-2' : 'grid-cols-3')}>
+    <ul className={cn('m-0 mt-7 grid list-none gap-4 p-0 [contain:inline-size] max-md:grid-cols-1', cols === 4 ? 'grid-cols-4 max-lg:grid-cols-2' : 'grid-cols-3')}>
       {items.map(([small, title, text]) => (
         <li key={title} data-c className="def-tile border border-t-[3px] bg-white p-5" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
+          {/* 12 Dec 2026: as the Industries value boxes, the line(s) run edge to edge, the last one too (see smallText) */}
           <Eyebrow>{small}</Eyebrow>
           <h3 className="mt-2 mb-0 text-[17px] leading-[1.35] font-semibold" style={{ color: INK }}>{title}</h3>
-          <p className="mt-2 mb-0 text-[14.5px] leading-[1.6] text-muted">{text}</p>
+          <div data-even="cardtext"><p data-fill="tracking" className={smallText}>{text}</p></div>
         </li>
       ))}
     </ul>
@@ -381,6 +450,42 @@ const Band = ({ children, tint = false }) => (
     <Wrap data-rev>{children}</Wrap>
   </section>
 );
+
+// A hyphenated word never breaks at its hyphen (12 Dec 2026, Offerings cards: a line ending at "UltraCap-" or
+// "heavy-" kept two or three words, justified with wide gaps)
+const Whole = ({ text }) => text.split(/(\S+-\S+)/).map((t, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{t}</span> : t));
+
+// An opening's four facts: a row of four under the words and photo, or (beside) two rows of two next to the photo.
+// beside (12 Dec 2026, "not look good, make it perfect"): every title at one size and every line at one size (no
+// title-and-line resizing, which set "Maintenance-free" far larger than "Instant"); the grid exactly as tall as the
+// photo, its middle line across and its dividing line down meeting in the centre; the left column flush with the gap
+// after the photo
+function Facts({ s, beside = false }) {
+  if (beside) {
+    return (
+      <ul className="m-0 grid min-w-0 flex-1 list-none grid-cols-2 grid-rows-[1fr_1fr] self-stretch p-0 max-sm:grid-cols-1 max-sm:grid-rows-none">
+        {s.facts.map(([title, text], i) => (
+          <li key={title} data-in className={cn('flex flex-col justify-center py-4', i % 2 ? 'border-l border-white/25 pl-[clamp(20px,2.4vw,36px)] max-sm:border-l-0 max-sm:pl-0' : 'pr-[clamp(12px,1.4vw,20px)]', i > 1 && 'border-t border-white/25', i === 1 && 'max-sm:border-t')}>
+            <span className="mb-2 block font-mono text-[11px] tracking-[.16em]" style={{ color: ACCENT }}>{String(i + 1).padStart(2, '0')}</span>
+            <b className={cn(display, 'block text-[clamp(1.25rem,1.8vw,1.6rem)] leading-[1.1] text-white')}>{title}</b>
+            <span data-fact className="mt-2 block text-[14px] leading-[1.5] xl:whitespace-nowrap" style={{ color: PALE }}>{text}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <ul className="m-0 grid list-none grid-cols-4 border-t border-white/25 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
+      {s.facts.map(([title, text], i) => (
+        <li key={title} data-in data-pair className={cn('px-[clamp(16px,2vw,28px)] py-6', i && 'border-l border-white/25 max-lg:[&:nth-child(3)]:border-l-0 max-sm:border-l-0 max-sm:border-t')}>
+          <span className="mb-2 block font-mono text-[11px] tracking-[.16em]" style={{ color: ACCENT }}>{String(i + 1).padStart(2, '0')}</span>
+          <b data-pair-a className={cn(display, 'block text-[clamp(1.25rem,1.8vw,1.6rem)] leading-[1.1] text-white')}>{title}</b>
+          <span data-pair-b className="mt-2 block text-[14px] leading-[1.5] hyphens-none" style={{ color: PALE }}>{text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function SolutionView({ s }) {
   // The bands after "The problem" (tinted) alternate white, tinted, white… in the order they appear
@@ -395,11 +500,17 @@ function SolutionView({ s }) {
           {/* 9 Dec 2026: with a set-lines headline (`lines`) the words take a 430 px column, the headline filling it edge
               to edge above the paragraph and buttons, and the photo gets the rest (half and half left a wide empty gap
               beside the three short lines) */}
-          <div className={cn('grid items-stretch gap-[clamp(32px,4vw,56px)] py-[clamp(40px,5vw,64px)] max-lg:grid-cols-1', s.lines ? 'grid-cols-[minmax(0,430px)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]')}>
+          {/* 12 Dec 2026: the words' column is as wide as they are (430 px, or what the even-lines fill below settles on) */}
+          <div className={cn('grid items-stretch gap-[clamp(32px,4vw,56px)] py-[clamp(40px,5vw,64px)] max-lg:grid-cols-1', s.lines ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]', s.beside && 'max-xl:grid-cols-1')}>
             <div>
+              {/* 12 Dec 2026, on request (every line ending on the same edge, as on Defence Home): the headline and the
+                  paragraph are one block with one pair of edges, the paragraph's last line full too. The block may narrow
+                  or grow a little for it ("hero": lib/evenLines.js), and the headline's set lines then fill that width
+                  (fitLines) */}
+              <div data-even="hero" className={s.lines ? 'max-w-[430px]' : undefined}>
               {/* A headline with set lines gets one block per line, sized by fitLines so all fill its width exactly
                   (at most 430 px, the column above; on phones the full width, the same as the buttons) */}
-              <h1 data-lines={s.lines ? '' : undefined} className={cn(display, 'm-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white', s.lines && 'max-w-[430px]')}>
+              <h1 data-lines={s.lines ? '' : undefined} className={cn(display, 'm-0 text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-.02em] text-white')}>
                 {s.lines ? s.lines.map((l, i) => (
                   <Fragment key={l}>
                     {i > 0 && ' '}
@@ -407,26 +518,32 @@ function SolutionView({ s }) {
                   </Fragment>
                 )) : <Words text={s.title} />}
               </h1>
-              <p data-in className="mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{s.intro}</p>
+              <p data-in data-fill="tracking" className="mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] hyphens-none" style={{ color: PALE }}>{s.intro}</p>
+              </div>
               <div data-in className="mt-8 flex flex-wrap gap-3"><ConnectLink /><OfferingsLink /></div>
             </div>
-            {/* The whole photo at its own shape (nothing cropped), no taller than 520px */}
-            <div className="flex items-center justify-center self-center">
-              {/* Beside a set-lines headline the photo fills its wider column (it stays under 520 px tall there) */}
-              {s.photos ? <Slides photos={s.photos} /> : <Hud className={cn('max-w-full', s.lines && 'w-full')}>
-                <Img p={s.photo} priority sizes={s.lines ? '(max-width: 1023px) 100vw, 64vw' : undefined} className={cn('block h-auto max-h-[520px] max-w-full', s.lines ? 'w-full object-contain' : 'w-auto', s.photo.contain && 'bg-white p-[6%]')} />
-              </Hud>}
-            </div>
+            {/* 12 Dec 2026, on request ("a lot of white space" under the buttons, once the words took a narrower column and
+                the photo a wider, taller one): on laptops and up the photo is as tall as the words (Slides fill) */}
+            {/* beside (12 Dec 2026, DC Short Battery Backup: "the image looks inappropriate", its small, nearly square photo
+                blown up and cropped to a strip across a frame 3.6 times as wide as tall): the photo whole, at its own shape
+                and as tall as the words, and the four facts beside it in two rows, filling the rest of the row. Later ("make
+                the size of the image bigger"): on laptops and up the photo and facts reach 44 px into the margin above and
+                below the words (xl:-my-11), so the photo is about a third bigger and still no bigger than the photo itself
+                (548 px) on wide screens; the words and the opening's height stay as they were */}
+            {s.beside ? (
+              <div className="flex items-center gap-[clamp(32px,4vw,56px)] xl:-my-11 xl:self-stretch xl:items-stretch max-sm:flex-col max-sm:items-stretch">
+                <Hud className="flex-none max-xl:w-[50%] max-sm:w-full" style={{ aspectRatio: `${s.photo.w} / ${s.photo.h}` }} innerClass="size-full" innerStyle={{ background: DEEP }}>
+                  <Img p={s.photo} priority sizes="(max-width: 639px) 100vw, 40vw" className="absolute inset-0 size-full object-cover" />
+                </Hud>
+                <Facts s={s} beside />
+              </div>
+            ) : (
+              <div className="relative flex items-center justify-center self-center lg:self-stretch">
+                <Slides fill photos={s.photos || [{ ...s.photo, fit: s.photo.contain ? 'contain' : undefined }]} sizes="(max-width: 1023px) 100vw, 64vw" />
+              </div>
+            )}
           </div>
-          <ul className="m-0 grid list-none grid-cols-4 border-t border-white/25 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
-            {s.facts.map(([title, text], i) => (
-              <li key={title} data-in className={cn('px-[clamp(16px,2vw,28px)] py-6', i && 'border-l border-white/25 max-lg:[&:nth-child(3)]:border-l-0 max-sm:border-l-0 max-sm:border-t')}>
-                <span className="mb-2 block font-mono text-[11px] tracking-[.16em]" style={{ color: ACCENT }}>{String(i + 1).padStart(2, '0')}</span>
-                <b className={cn(display, 'block text-[clamp(1.25rem,1.8vw,1.6rem)] leading-[1.1] text-white')}>{title}</b>
-                <span className="mt-2 block text-[14px] leading-[1.5]" style={{ color: PALE }}>{text}</span>
-              </li>
-            ))}
-          </ul>
+          {!s.beside && <Facts s={s} />}
         </Wrap>
       </section>
 
@@ -436,13 +553,21 @@ function SolutionView({ s }) {
           <Card>
             <Eyebrow>The problem</Eyebrow>
             <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={s.problem.title} /></h2>
-            {s.problem.paras.map((t) => <p key={t} className="mt-4 mb-0 text-[15.5px] leading-[1.7] text-muted">{t}</p>)}
+            {/* 12 Dec 2026, on request (every line ending on the same edge): the two paragraphs flow as one (same
+                words), as on Home: as two, sharing one width, both last lines could not come out full */}
+            {/* 12 Dec 2026, later: it may narrow by 20 % at most (it came down to 350 of 790 px on Cold Starting: "a lot of
+                white space"); the rest of a line is spread between its letters ("text") */}
+            <div data-even="text">
+              <p data-fill="lines" className="mt-4 mb-0 text-[15.5px] leading-[1.7] text-muted hyphens-none [text-justify:inter-character]">{s.problem.paras.join(' ')}</p>
+              {/* 12 Dec 2026, on request ("a lot of white space"): the note moved here from Why it matters (the same
+                  words), as a quote under the problem text, inside its box so both share one right edge */}
+              {s.stakes.note && <Quote text={s.stakes.note} />}
+            </div>
           </Card>
           <Card>
             <Eyebrow>What’s at stake</Eyebrow>
             <h2 className={cn(h2, 'mt-3 mb-5')} style={{ color: INK }}><Words text="Why it matters" /></h2>
             <Bullets items={s.stakes.items} />
-            {s.stakes.note && <Note>{s.stakes.note}</Note>}
           </Card>
         </div>
       </Band>
@@ -483,8 +608,13 @@ function SolutionView({ s }) {
         <Band tint={tint()}>
           <Eyebrow>{s.proven.eyebrow}</Eyebrow>
           <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text={s.proven.title} /></h2>
-          <p data-c className="mt-4 mb-0 text-[15.5px] leading-[1.7] text-muted">{s.proven.text}</p>
-          <SmallCards items={s.proven.steps} />
+          {/* 12 Dec 2026 ("make this the proper alignment"): the paragraph is one line, too short to reach the cards' right
+              edge, so the paragraph and the cards are one block as wide as that line (w-fit; the cards' row has
+              contain: inline-size, so it takes the block's width, not its own), both ending on one right edge */}
+          <div className="w-fit max-w-full">
+            <div data-c data-even="gaps" className="mt-4"><p data-fill="tracking" className="m-0 text-[15.5px] leading-[1.7] text-muted hyphens-none">{s.proven.text}</p></div>
+            <SmallCards items={s.proven.steps} />
+          </div>
         </Band>
       )}
 
@@ -493,17 +623,22 @@ function SolutionView({ s }) {
         <Eyebrow>Where it serves</Eyebrow>
         <h2 className={cn(h2, 'mt-3')} style={{ color: INK }}><Words text="Who we solve it for" /></h2>
         <div className="mt-7 grid grid-cols-2 gap-6 max-lg:grid-cols-1">
-          <Card className="border border-t-[3px]"><Bullets items={s.serves.items} /></Card>
+          <Card className="border border-t-[3px]"><Bullets items={s.serves.items} two={!!s.serves.text && !s.serves.aside} /></Card>
           <Card className="border border-t-[3px]">
-            {s.serves.text && <p className="m-0 text-[15.5px] leading-[1.7]" style={{ color: INK }}>{s.serves.text}</p>}
-            {s.serves.aside && <Note><strong className="font-semibold">{s.serves.aside[0]}</strong> {s.serves.aside[1]}</Note>}
+            {/* 12 Dec 2026, later ("a lot of space, remove it"; then "the font looks different" of larger type): the text and
+                the note under it are one block with one right edge, at the page's own type size, and the card takes the
+                width they fill evenly (lib/evenLines.js, fillCard); the bullets card beside it takes the rest */}
+            <div data-even={s.serves.text || s.serves.aside ? 'card' : undefined}>
+              {s.serves.text && <p data-fill="tracking" className="m-0 text-[15.5px] leading-[1.7] hyphens-none" style={{ color: INK }}>{s.serves.text}</p>}
+              {s.serves.aside && <Note own={false}><strong className="font-semibold">{s.serves.aside[0]}</strong> {s.serves.aside[1]}</Note>}
+            </div>
             {s.serves.cards && (
               <ul className="m-0 grid list-none gap-4 p-0">
                 {s.serves.cards.map(([small, title, text]) => (
                   <li key={title} className="def-tile border border-t-[3px] p-5" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
                     <Eyebrow>{small}</Eyebrow>
                     <h3 className="mt-2 mb-0 text-[17px] font-semibold" style={{ color: INK }}>{title}</h3>
-                    <p className="mt-2 mb-0 text-[14.5px] leading-[1.6] text-muted">{text}</p>
+                    <div data-even="cardtext"><p data-fill="tracking" className={smallText}>{text}</p></div>
                   </li>
                 ))}
               </ul>
@@ -531,13 +666,14 @@ function StandardsAndConfidential({ tint = true }) {
         <Wrap data-rev>
           <Eyebrow light>{confidential.eyebrow}</Eyebrow>
           <h2 className={cn(h2, 'mt-3 max-w-[820px] text-white')}><Words text={confidential.title} /></h2>
-          <p data-c className="mt-4 mb-0 max-w-[820px] text-[15.5px] leading-[1.7]" style={{ color: PALE }}>{confidential.text}</p>
+          <div data-c data-even="gaps" className="mt-4 max-w-[820px]"><p data-fill="tracking" className="m-0 text-[15.5px] leading-[1.7] hyphens-none" style={{ color: PALE }}>{confidential.text}</p></div>
           <div className="mt-8 grid grid-cols-2 gap-5 max-lg:grid-cols-1">
             {[confidential.connect, confidential.signin].map(([small, title, text], i) => (
-              <div key={title} data-c className="flex flex-col items-start border border-white/20 p-[clamp(20px,2.4vw,32px)]" style={{ background: OLIVE }}>
+              <div key={title} data-c data-pair className="flex flex-col items-start border border-white/20 p-[clamp(20px,2.4vw,32px)]" style={{ background: OLIVE }}>
                 <Eyebrow light>{small}</Eyebrow>
-                <h3 className={cn(display, 'mt-3 mb-0 text-[clamp(1.3rem,1.9vw,1.6rem)] leading-[1.2]')}>{title}</h3>
-                <p className="mt-3 mb-6 text-[15px] leading-[1.65]" style={{ color: PALE }}>{text}</p>
+                {/* 12 Dec 2026: title and text one width (fitPairs), the text in two balanced lines */}
+                <h3 data-pair-a className={cn(display, 'mt-3 mb-0 text-[clamp(1.3rem,1.9vw,1.6rem)] leading-[1.2]')}>{title}</h3>
+                <p data-pair-b className="mt-3 mb-6 text-[15px] leading-[1.65] hyphens-none" style={{ color: PALE }}>{text}</p>
                 <div className="mt-auto max-sm:w-full">{i ? <SignInSoon /> : <ConnectLink />}</div>
               </div>
             ))}
@@ -613,7 +749,8 @@ function OfferingsView() {
         <Tactical mark="Offerings" />
         <Wrap className="py-[clamp(56px,7vw,104px)]">
           <h1 className={cn(display, 'm-0 max-w-[900px] text-[clamp(2.2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-.02em] text-white')}><Words text={offerings.title} /></h1>
-          <p data-in className="mt-6 mb-0 max-w-[780px] text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7]" style={{ color: PALE }}>{offerings.lead}</p>
+          {/* 12 Dec 2026 ("make the alignment proper": a short last line): both edges even, the last line too (data-even) */}
+          <div data-in data-even="gaps" className="mt-6 max-w-[780px]"><p data-fill="tracking" className="m-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] hyphens-none" style={{ color: PALE }}>{offerings.lead}</p></div>
           <div data-in className="mt-8 flex flex-wrap gap-3"><ConnectLink /></div>
         </Wrap>
       </section>
@@ -631,8 +768,10 @@ function OfferingsView() {
                   <Eyebrow>{o.tag}</Eyebrow>
                   <h3 className={cn(display, 'mt-2 mb-0 text-[clamp(1.15rem,1.5vw,1.35rem)] leading-[1.15]')} style={{ color: INK }}>{o.name}</h3>
                   {/* 11 Dec 2026, on request (even edges on the whole Defence page): justified like every other paragraph
-                      here (def-even, with hyphens for the narrow cards); it was forced left until then */}
-                  <p className="mt-3 mb-5 text-[14.5px] leading-[1.6] text-muted">{o.text}</p>
+                      here (def-even, with hyphens for the narrow cards); it was forced left until then.
+                      12 Dec 2026 ("make the alignment proper": "engi-neered", "bat-tery" and short last lines): whole words,
+                      every line even, the last one too; the box may narrow by up to 50 % (more lines are fine: "if needed increase the number of lines") and never takes word gaps over 0.8 em (data-even="offer"); hyphenated words stay whole (Whole) */}
+                  <div data-even="offer" className="mt-3 mb-5"><p data-fill="tracking" className="m-0 text-[14.5px] leading-[1.6] text-muted hyphens-none"><Whole text={o.text} /></p></div>
                   <Link to={`${BASE}/solutions/${o.slug}`} className="mt-auto inline-flex items-center gap-2 font-mono text-[12px] font-medium tracking-[.14em] uppercase hover:underline" style={{ color: OLIVE }}>See the solution <span aria-hidden="true">→</span></Link>
                 </div>
               </li>
@@ -695,11 +834,33 @@ export default function DefencePage() {
     const el = root.current;
     if (!el) return undefined;
     let t;
-    const run = () => { fitHeadings(el); fitLines(el); };
+    const run = () => { fitHeadings(el); fitLines(el); fitPairs(el); };
     const onResize = () => { clearTimeout(t); t = setTimeout(run, 150); };
     (document.fonts?.ready || Promise.resolve()).then(() => requestAnimationFrame(run));
     window.addEventListener('resize', onResize);
-    return () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
+    // 12 Dec 2026: a set-lines headline also refits when its own width changes without a resize (Home: the even-lines
+    // fill narrows the column once its search is done). Only a change of width counts: fitting changes the height
+    const widths = new WeakMap();
+    const ro = 'ResizeObserver' in window ? new ResizeObserver((entries) => {
+      const changed = entries.filter((e) => widths.has(e.target) && widths.get(e.target) !== e.contentRect.width);
+      entries.forEach((e) => widths.set(e.target, e.contentRect.width));
+      if (changed.length) fitLines(el);
+    }) : null;
+    el.querySelectorAll('[data-lines]').forEach((h) => ro?.observe(h));
+    return () => { clearTimeout(t); window.removeEventListener('resize', onResize); ro?.disconnect(); };
+  }, [key]);
+
+  // 12 Dec 2026, on request (every line of every text block ending on the same edge, the last ones too): each
+  // [data-even] box fills its paragraphs' lines (lib/evenLines.js). "gaps": the width with the narrowest word gaps;
+  // "box": a small card's text, as the Industries value boxes (the rest of a line spread between its letters);
+  // "text": as "box", narrowing by up to 20 % (the problem text); "note": as "box", the bordered note itself
+  // narrowing round its text by up to 55 % (a short note needs a much narrower measure); "card": the card takes the
+  // width its text fills (fillCard; tablets: as "wide")
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return undefined;
+    const stops = Array.from(el.querySelectorAll('[data-even]'), (box) => fillAll(box, EVEN[box.dataset.even] || EVEN.gaps, box.dataset.even === 'card' ? fillCard : undefined));
+    return () => stops.forEach((stop) => stop());
   }, [key]);
 
   if (!view) return <Navigate to={BASE} replace />;
@@ -895,6 +1056,83 @@ function fitHeadings(root) {
   });
 }
 
+/* A title and its line as one block, both one width (12 Dec 2026, on request: "title and line same width"; the
+   solution cards on Home, the four facts under each solution's photo, the two options under Confidential).
+   [data-pair] holds [data-pair-a] (the title) and [data-pair-b] (its line). They meet in the middle: each is resized
+   to the geometric mean of their widths, by no more than PAIR_LO–PAIR_HI of its own size. Where they are too far
+   apart for that ("Instant" / "Takes over the moment supply drops"), the longer one first breaks into two balanced
+   lines. If they still can't meet, the longer shrinks and the shorter grows as far as they may, and the shorter's
+   letters take up what is left. Measured twice, as glyphs don't scale quite linearly. Phones (not justified) keep
+   them as they are. */
+// hero (12 Dec 2026, the solution openings): letter spacing within ±0.012 em only (wider read as another font), and
+// the block may narrow to 72 % or grow to 112 % of its 430 px (DC Power Supply's paragraph only ends evenly in two lines,
+// at about 465 px), each 10 % away from it costing 0.05 em of word gap
+const EVEN = { gaps: { gaps: true }, cardtext: { gaps: true, narrow: 0.6, pull: 0.8, spread: 10 }, offer: { gaps: true, narrow: 0.5, pull: 0.6, spread: 10, maxGap: 0.8 }, hero: { gaps: true, track: 0.012, narrow: 0.72, widen: 1.12, weigh: 0.5 }, wide: { gaps: true, narrow: 0.45 }, card: { gaps: true, narrow: 0.45 }, text: { min: 0.86, linesMin: 0.8, narrow: 0.8 }, fill: { min: 0.86, linesMin: 0.8, narrow: 0.8, zoom: true }, note: { min: 0.86, linesMin: 0.8, narrow: 0.45 }, box: { min: 0.86, linesMin: 0.8 } };
+
+const PAIR_LO = 0.75;
+const PAIR_HI = 1.33;
+const PAIR_PROPS = ['fontSize', 'width', 'whiteSpace', 'textWrap', 'textAlignLast', 'textJustify'];
+
+/** The widest line of el as it is laid out now, px. */
+function widestLine(el) {
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  const rects = Array.from(r.getClientRects()).filter((x) => x.width > 0);
+  const rows = [];
+  rects.forEach((x) => {
+    let row = rows.find((y) => Math.abs(y.top - x.top) < x.height / 2);
+    if (!row) { row = { top: x.top, l: x.left, r: x.right }; rows.push(row); }
+    row.l = Math.min(row.l, x.left);
+    row.r = Math.max(row.r, x.right);
+  });
+  return Math.max(0, ...rows.map((x) => x.r - x.l));
+}
+
+function fitPairs(root) {
+  root.querySelectorAll('[data-pair]').forEach((box) => {
+    const a = box.querySelector('[data-pair-a]');
+    const b = box.querySelector('[data-pair-b]');
+    if (!a || !b) return;
+    [a, b].forEach((x) => PAIR_PROPS.forEach((p) => { x.style[p] = ''; }));
+    if (getComputedStyle(b).textAlign !== 'justify') return;
+    const pcs = getComputedStyle(a.parentElement);
+    const avail = a.parentElement.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+    // One line each, at its own size
+    // (text-wrap first: clearing it after white-space would clear the nowrap too, as both set text-wrap-mode)
+    const oneLine = (x) => { x.style.textWrap = ''; x.style.whiteSpace = 'nowrap'; x.style.width = 'max-content'; return x.getBoundingClientRect().width; };
+    const parts = [a, b].map((x) => ({ x, f: parseFloat(getComputedStyle(x).fontSize), w: oneLine(x), two: false }));
+    const meets = () => Math.max(parts[0].w, parts[1].w) * PAIR_LO <= Math.min(parts[0].w, parts[1].w) * PAIR_HI;
+    if (!meets()) {
+      const long = parts[0].w > parts[1].w ? parts[0] : parts[1];
+      if (/\s/.test(long.x.textContent.trim())) {
+        long.x.style.whiteSpace = '';
+        long.x.style.textWrap = 'balance';
+        long.x.style.width = `${(long.w * 0.58).toFixed(1)}px`;
+        long.w = widestLine(long.x);
+        long.two = true;
+      }
+    }
+    const [wa, wb] = [parts[0].w, parts[1].w];
+    const lo = Math.max(wa, wb) * PAIR_LO;
+    const hi = Math.min(wa, wb) * PAIR_HI;
+    const target = Math.min(lo <= hi ? Math.min(Math.max(Math.sqrt(wa * wb), lo), hi) : lo, avail);
+    parts.forEach((p) => {
+      const k = Math.min(Math.max(target / p.w, PAIR_LO), PAIR_HI);
+      p.x.style.fontSize = `${(p.f * k).toFixed(2)}px`;
+      if (!p.two) {
+        // the second measure: the exact size for the width
+        const k2 = Math.min(Math.max(k * (target / oneLine(p.x)), PAIR_LO), PAIR_HI);
+        p.x.style.fontSize = `${(p.f * k2).toFixed(2)}px`;
+      }
+      p.x.style.textWrap = p.two ? 'balance' : '';
+      if (!p.two) p.x.style.whiteSpace = 'nowrap';
+      p.x.style.width = `${target.toFixed(2)}px`;
+      p.x.style.textAlignLast = 'justify';
+      p.x.style.textJustify = 'inter-character';
+    });
+  });
+}
+
 /* A headline set in fixed lines (data-lines, 9 Dec 2026: "When the / cold wins, the / mission waits", asked for in three
    lines with both edges equal). No split of its words gives three lines of one width at one size, and stretching the
    gaps opened holes, so each line is sized instead, until it runs exactly as wide as the heading (whose width the page
@@ -906,6 +1144,8 @@ function fitLines(root) {
     const lines = Array.from(h.querySelectorAll(':scope > [data-line]'));
     if (!lines.length) return;
     lines.forEach((l) => { l.style.fontSize = ''; l.style.width = ''; });
+    // A quote (the problem's, 12 Dec 2026) is set in lines only where text is justified: phones read it as a paragraph
+    if (h.dataset.lines === 'quote' && getComputedStyle(h).textAlign !== 'justify') return;
     const base = parseFloat(getComputedStyle(h).fontSize);
     const widths = lines.map((l) => l.getBoundingClientRect().width);
     const target = h.clientWidth;
