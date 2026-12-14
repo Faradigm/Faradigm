@@ -3,11 +3,13 @@ import { useRef, useState } from 'react';
 // A range's opening video (C&I, 9 Dec 2026), streamed from Cloudinary's CDN, so it puts no load on the site's own
 // servers. Until the visitor presses play only one poster frame loads (40–92 KB on phones and laptops, no more than the
 // photo it replaced weighed); the <video> asks for nothing (preload="none", and its address is set only on play). Then a copy
-// made for the web streams as it plays: H.264 at most 1280 px wide (960 px on phones), about 7 MB instead of the 72 MB
-// original. Cloudinary builds each copy on its first request and keeps it.
+// made for the web streams as it plays. Cloudinary builds each copy on its first request and keeps it.
+// 14 Dec 2026, on request ("make the face sharper"): 1600 px at q_auto:good on laptops and up (16 MB for the 39.8 s
+// video; 1280 px at q_auto:eco, 8.6 MB, was visibly soft in her face and the leaves), 960 px at q_auto:good on phones
+// (9 MB). 1920 px is refused by Cloudinary (500, "General Error"), so 1600 is the sharpest it serves.
 
 const cld = (url, t, ext) => url.replace('/video/upload/', `/video/upload/${t}/`).replace(/\.\w+$/, ext);
-const VIDEO_T = { wide: 'c_limit,w_1280,q_auto:eco,vc_h264,ac_aac', narrow: 'c_limit,w_960,q_auto:eco,vc_h264,ac_aac' };
+const VIDEO_T = { wide: 'c_limit,w_1600,q_auto:good,vc_h264,ac_aac', narrow: 'c_limit,w_960,q_auto:good,vc_h264,ac_aac' };
 // The poster is a JPEG at quality 45 (9 Dec 2026): the garden's leaves made WebP and AVIF no smaller, and q_auto:eco
 // came to 130 KB at 960 px against 92 KB here, with no visible difference behind the play button. 800 px suits most
 // laptops (the video is 46 % of the screen wide), so they get 63 KB, less than the photo this replaced (51–88 KB)

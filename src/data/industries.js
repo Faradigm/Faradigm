@@ -30,11 +30,13 @@ export const INDUSTRY_RANGES = [
       text: 'One integrated storage system for factories, warehouses, hospitals, campuses and commercial buildings. Surprise power bills. Sudden outages. Both end here.',
       primary: { label: 'Get a savings estimate', to: `/contact?product=${encodeURIComponent('C&I savings estimate')}` },
       secondary: { label: 'Talk to a DC Specialist', to: '/contact' },
-      // 9 Dec 2026, on request: the team's 47-second BESS video in place of the photo (the factory at dusk, which stays
-      // in the Home hero). On Cloudinary; components/industries/OpeningVideo.jsx loads it only on play. `at`: the
-      // poster frame, a moment between two captions. `start` (10 Dec 2026, on request): playback begins 1 s in, so it
-      // skips most of the silent opening (she stands still until "We all know" at 1.3 s); Cloudinary trims it (so_)
-      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1796811433/FaraDigm-CI-BESS-video.mp4', at: 12.5, start: 1, w: 1920, h: 1080, title: 'FaraDigm BESS for C&I sites' },
+      // 9 Dec 2026, on request: the team's BESS video in place of the photo (the factory at dusk, which stays in the
+      // Home hero). On Cloudinary; components/industries/OpeningVideo.jsx loads it only on play.
+      // 14 Dec 2026, on request: the new take (white sweater), 39.8 s, uploaded over the same name, so the version in
+      // the address is new (v1797244183, the upload time): Cloudinary's CDN builds fresh copies instead of serving the
+      // old video's. Its silent opening is cut out in the edit itself, so no `start` (the old one began 1 s in).
+      // `at`: the poster frame, the close shot with the "BESS" name strap ("or BESS, comes in.").
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797244183/FaraDigm-CI-BESS-video.mp4', at: 14.4, w: 1920, h: 1080, title: 'FaraDigm BESS for C&I sites' },
     },
     // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points; icon: components/industries/LineIcon.jsx
     features: {
