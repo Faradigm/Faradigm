@@ -297,7 +297,7 @@ export const INDUSTRY_RANGES = [
         ],
       },
       why: {
-        title: 'Why OXTO Flywheel.',
+        title: 'Why OXTO Flywheel?',
         text: 'Quick to install, easy to grow, and ready for tough conditions.',
         points: [
           { title: 'Deploy fast', text: 'Quick installation in varied environments.' },

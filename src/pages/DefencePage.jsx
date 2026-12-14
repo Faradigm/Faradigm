@@ -7,7 +7,7 @@ import logoImg from '../assets/logo-small.webp';
 import { footerColumns } from '../data/content.js';
 import { BASE, confidential, contactTo, defenceFooter, defenceHome, defenceTabs, engineer, offerings, offeringsTo, solutions, standards } from '../data/defence.js';
 import useSeo from '../lib/seo.js';
-import { fillAll, fillCard } from '../lib/evenLines.js';
+import { breaksHold, fillAll, fillBreaks, fillCard, fillRow } from '../lib/evenLines.js';
 import { gsap, ScrollTrigger, useGSAP, MOTION, FINE, marquee, playInView } from '../lib/motion.js';
 import { cn } from '../lib/env.js';
 
@@ -691,6 +691,24 @@ function EngineerView() {
   const p = 'mt-4 mb-0 text-[clamp(1rem,1.2vw,1.0625rem)] leading-[1.7]';
   // "simply" is never split across two lines (2 Dec 2026)
   const whole = (t) => t.split(/(simply)/).map((x, i) => (x === 'simply' ? <span key={i} className="whitespace-nowrap [hyphens:none]">simply</span> : x));
+  // 14 Dec 2026, on request ("make this text even", option C of the test renders): every line of the story ends on the
+  // same edge, the last ones too. Each section's paragraphs are drawn as one (same words, same order), the column takes
+  // the width that fits them best and each paragraph's line breaks are chosen (lib/evenLines.js fillBreaks); each line is
+  // drawn followed by a <br>. Until then, on phones, or if a line ever wraps on its own (breaksHold), the plain text.
+  const story = useRef(null);
+  const [fit, setFit] = useState(null);
+  useEffect(() => { const el = story.current; return el ? fillAll(el, { onFit: setFit }, fillBreaks) : undefined; }, []);
+  useEffect(() => { if (fit && story.current && !breaksHold(story.current)) setFit(null); }, [fit]);
+  let n = 0;
+  const even = (text, base = { color: PALE }, wrap = (x) => x) => {
+    const f = fit?.paras[n++];
+    return {
+      'data-fill': 'breaks',
+      'data-text': text,
+      style: f ? { ...base, letterSpacing: f.ls, textAlignLast: 'justify' } : base,
+      children: f ? f.lines.map((l, k) => <Fragment key={k}>{k ? <br /> : null}{wrap(l)}</Fragment>) : wrap(text),
+    };
+  };
   return (
     <>
     <section data-theme="dark" data-hero className="def-tac relative isolate text-white">
@@ -701,17 +719,17 @@ function EngineerView() {
         {/* Later the same day it was set flush left for a while; the user asked again for the left and right edges to
             end equal, so the story is justified (.def-even, 640 px and up), with words kept whole and plain wrapping
             (no "pretty" balancing, which shortens lines on purpose and so stretches their gaps) */}
-        <div className="max-w-[780px] [&_:is(p,li)]:hyphens-none">
+        <div ref={story} className="max-w-[780px] [&_:is(p,li)]:hyphens-none" style={fit ? { width: fit.w } : undefined}>
           <h1 className={cn(display, 'm-0 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1.06] tracking-[-.02em]')}><Words text={engineer.title} /></h1>
           <h2 className={cn(display, 'mt-5 mb-0 text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.15]')} style={{ color: ACCENT }}><Words text={engineer.subtitle} /></h2>
-          <p data-in className="mt-5 mb-0 text-[clamp(1.1rem,1.5vw,1.25rem)] leading-[1.6] font-medium">{engineer.lead}</p>
-          {engineer.intro.map((t) => <p key={t} data-in className={p} style={{ color: PALE }}>{whole(t)}</p>)}
+          <p data-in className="mt-5 mb-0 text-[clamp(1.1rem,1.5vw,1.25rem)] leading-[1.6] font-medium" {...even(engineer.lead, {})} />
+          <p data-in className={p} {...even(engineer.intro.join(' '), undefined, whole)} />
           {engineer.sections.map((sec) => (
             <div key={sec.title} data-rev>
               <h3 className={h3}><Words text={sec.title} /></h3>
-              {sec.paras.map((t) => <p key={t} data-c className={p} style={{ color: PALE }}>{t}</p>)}
+              <p data-c className={p} {...even(sec.paras.join(' '))} />
               {sec.list && <div className="mt-5"><Bullets items={sec.list} onOlive /></div>}
-              {sec.after?.map((t) => <p key={t} data-c className={p} style={{ color: PALE }}>{t}</p>)}
+              {sec.after?.map((t) => <p key={t} data-c className={p} {...even(t)} />)}
             </div>
           ))}
         </div>
@@ -757,11 +775,15 @@ function OfferingsView() {
       <section className="bg-white py-[clamp(48px,6vw,88px)]">
         <Wrap data-rev>
           <h2 data-scr className={eyebrow} style={{ color: OLIVE }}>Equipment for every solution</h2>
-          <ul className="m-0 mt-6 grid list-none grid-cols-4 gap-[clamp(14px,1.4vw,22px)] p-0 max-[1240px]:grid-cols-2 max-md:grid-cols-1">
+          {/* 14 Dec 2026, on request ("make the defence offerings cards text even"): each card takes the width its text
+              ends evenly at, and the row's width is shared out between them (data-even-row, lib/evenLines.js fillRow).
+              A wrapping flex row, not a grid, so the two lines of cards on tablets get widths of their own; equal shares
+              until the widths are in. The photo frames keep an even share's 16 : 10 height, so the row stays level. */}
+          <ul data-even-row="offer" className="@container m-0 mt-6 flex list-none flex-wrap gap-[var(--g)] p-0 [--g:clamp(14px,1.4vw,22px)]">
             {offerings.items.map((o, i) => (
-              <li key={o.slug} data-c className="def-tile flex flex-col border border-t-[3px] bg-white" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
+              <li key={o.slug} data-c className="def-tile flex min-w-0 flex-[1_1_100%] flex-col border border-t-[3px] bg-white md:flex-[1_1_calc((100%_-_var(--g))_/_2_-_1px)] xl:flex-[1_1_calc((100%_-_3_*_var(--g))_/_4_-_1px)]" style={{ borderColor: EDGE, borderTopColor: OLIVE }}>
                 <div className="relative" style={{ background: BAND }}>
-                  <Img p={o.photo} sizes="(max-width: 767px) 100vw, 50vw" className={cn('block aspect-[16/10] w-full', o.photo.contain ? 'object-contain p-[4%]' : 'object-cover')} />
+                  <Img p={o.photo} sizes="(max-width: 767px) 100vw, 50vw" className={cn('block aspect-[16/10] w-full md:aspect-auto md:h-[calc((100cqw_-_var(--g))_/_2_*_0.625)] xl:h-[calc((100cqw_-_3_*_var(--g))_/_4_*_0.625)]', o.photo.contain ? 'object-contain p-[4%]' : 'object-cover')} />
                   <span className="absolute top-3 left-3 bg-white px-2.5 py-1 font-mono text-[11px] tracking-[.14em]" style={{ color: OLIVE }}>{String(i + 1).padStart(2, '0')}</span>
                 </div>
                 <div className="flex flex-1 flex-col p-[clamp(16px,1.6vw,22px)]">
@@ -770,7 +792,9 @@ function OfferingsView() {
                   {/* 11 Dec 2026, on request (even edges on the whole Defence page): justified like every other paragraph
                       here (def-even, with hyphens for the narrow cards); it was forced left until then.
                       12 Dec 2026 ("make the alignment proper": "engi-neered", "bat-tery" and short last lines): whole words,
-                      every line even, the last one too; the box may narrow by up to 50 % (more lines are fine: "if needed increase the number of lines") and never takes word gaps over 0.8 em (data-even="offer"); hyphenated words stay whole (Whole) */}
+                      every line even, the last one too; the box may narrow by up to 50 % (more lines are fine: "if needed increase the number of lines") and never takes word gaps over 0.8 em (data-even="offer"); hyphenated words stay whole (Whole).
+                      14 Dec 2026: the card takes the width its text needs instead (the row above); the narrowing box is
+                      only for one card to a line (phones and small tablets) */}
                   <div data-even="offer" className="mt-3 mb-5"><p data-fill="tracking" className="m-0 text-[14.5px] leading-[1.6] text-muted hyphens-none"><Whole text={o.text} /></p></div>
                   <Link to={`${BASE}/solutions/${o.slug}`} className="mt-auto inline-flex items-center gap-2 font-mono text-[12px] font-medium tracking-[.14em] uppercase hover:underline" style={{ color: OLIVE }}>See the solution <span aria-hidden="true">→</span></Link>
                 </div>
@@ -855,11 +879,15 @@ export default function DefencePage() {
   // "box": a small card's text, as the Industries value boxes (the rest of a line spread between its letters);
   // "text": as "box", narrowing by up to 20 % (the problem text); "note": as "box", the bordered note itself
   // narrowing round its text by up to 55 % (a short note needs a much narrower measure); "card": the card takes the
-  // width its text fills (fillCard; tablets: as "wide")
+  // width its text fills (fillCard; tablets: as "wide"). A [data-even-row] row of cards (Offerings, 14 Dec 2026): each
+  // card takes the width its text fills (fillRow); its boxes are left to it
   useEffect(() => {
     const el = root.current;
     if (!el) return undefined;
-    const stops = Array.from(el.querySelectorAll('[data-even]'), (box) => fillAll(box, EVEN[box.dataset.even] || EVEN.gaps, box.dataset.even === 'card' ? fillCard : undefined));
+    const stops = [
+      ...Array.from(el.querySelectorAll('[data-even-row]'), (row) => fillAll(row, EVEN[row.dataset.evenRow] || EVEN.gaps, fillRow)),
+      ...Array.from(el.querySelectorAll('[data-even]'), (box) => (box.closest('[data-even-row]') ? null : fillAll(box, EVEN[box.dataset.even] || EVEN.gaps, box.dataset.even === 'card' ? fillCard : undefined))).filter(Boolean),
+    ];
     return () => stops.forEach((stop) => stop());
   }, [key]);
 
