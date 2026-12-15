@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Button from '../ui/Button.jsx';
 import { cn } from '../../lib/env.js';
 import { clearFill, fillAll } from '../../lib/evenLines.js';
@@ -53,6 +53,42 @@ export function Opening({ open, Heading = 'h2' }) {
     clearFill(box);
     return fillAll(box);
   }, [open.headline, open.text]);
+  // 15 Dec 2026, on request (Data Centers, "a lot of white space"): a video with `fit` takes the text's height on wide
+  // screens (its width follows at 16:9) and the text gets the rest of the row, so neither leaves a blank band beside or
+  // under the other. Re-measured when the text re-wraps; kept within 38–58 % of the row; a few px of change is ignored
+  // so the text and the video can't keep resizing each other.
+  const row = useRef(null);
+  const [mediaW, setMediaW] = useState(null);
+  const fit = Boolean(open.video?.fit);
+  useEffect(() => {
+    const text = words.current;
+    const grid = row.current;
+    if (!fit || !text || !grid) return undefined;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    let raf = 0;
+    const measure = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!wide.matches) { setMediaW(null); return; }
+        // All the room beside the text as lib/evenLines.js narrowed it (that width is a settled point: at it the lines
+        // already come out even, so it isn't narrowed again), but never so wide that the video towers over the text
+        const total = grid.clientWidth;
+        const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+        // 15 Dec (Mobility, "remove the white space"): the words' real right edge, not their box's (it can be wider)
+        const left = text.getBoundingClientRect().left;
+        const right = Math.max(...Array.from(text.querySelectorAll('p, h1, h2, a, button'), (el) => el.getBoundingClientRect().right)) - left;
+        const room = total - gap - right;
+        const w = Math.round(Math.max(total * 0.3, Math.min(total * 0.62, room, (text.offsetHeight * 1.25 * 16) / 9)));
+        setMediaW((old) => (old != null && Math.abs(old - w) < 6 ? old : w));
+      });
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(text);
+    ro.observe(grid);
+    wide.addEventListener('change', measure);
+    measure();
+    return () => { ro.disconnect(); wide.removeEventListener('change', measure); cancelAnimationFrame(raf); };
+  }, [fit]);
   const p = open.photo;
   const fill = 'lg:absolute lg:inset-0';
   let media;
@@ -86,10 +122,10 @@ export function Opening({ open, Heading = 'h2' }) {
     );
   }
   return (
-    <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(28px,4vw,56px)] max-lg:grid-cols-1">
+    <div ref={row} style={mediaW ? { gridTemplateColumns: `minmax(0,1fr) ${mediaW}px` } : undefined} className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-stretch gap-[clamp(28px,4vw,56px)] max-lg:grid-cols-1">
       {/* At most 640px wide on tablets (one column there): at full width the headline ran to two long lines that
           could never come out even */}
-      <div ref={words} className="max-lg:max-w-[640px]">
+      <div ref={words} className={cn("max-lg:max-w-[640px]", fit && "lg:self-center")}>
         <p className={eyebrow}>{open.eyebrow}</p>
         {/* Justified (30 Nov 2026), so its lines end on the same edge as the paragraph under it; left on phones */}
         <Heading data-fill="lines" className="text-justify max-sm:text-left mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic hyphens-none [text-justify:inter-character]">{open.headline}</Heading>

@@ -108,9 +108,14 @@ export const INDUSTRY_RANGES = [
       text: 'FaraDigm Power Converters are compact, highly efficient modules that drop straight into your EV solutions, with the protection, flexibility and support to take you from first design to full range.',
       primary: { label: 'Request a datasheet', to: `/contact?product=${encodeURIComponent('Power Converter datasheet')}` },
       secondary: { label: 'Talk to a specialist', to: '/contact' },
-      // The wireframe asks for a Power Converter module (ideally inside a charger): the module's product photo until
-      // the team has one in a charger. `product`: shown whole on a light panel, not cropped
-      photo: { src: '/products/card/mxr150060b-850.webp', w: 640, h: 343, product: true, alt: 'FaraDigm MXR150060B-850 Power Converter module, 60 kW, 1500 V' },
+      // 15 Dec 2026, on request: the team's EV video in place of the module photo, the same way as Data Centers and
+      // Mobility (components/industries/OpeningVideo.jsx: one poster frame until play, then a web copy streamed from
+      // Cloudinary; `fit`: on wide screens it takes the text's height). 39.6 s, gaps cut; the module itself is on its
+      // product slide. `at`: the poster frame, her with the "Power Converters" name strap. The photo was:
+      //   // The wireframe asks for a Power Converter module (ideally inside a charger): the module's product photo until
+      //   // the team has one in a charger. `product`: shown whole on a light panel, not cropped
+      //   photo: { src: '/products/card/mxr150060b-850.webp', w: 640, h: 343, product: true, alt: 'FaraDigm MXR150060B-850 Power Converter module, 60 kW, 1500 V' },
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797316620/FaraDigm-EV-video.mp4', at: 15.6, w: 1920, h: 1080, title: 'FaraDigm Power Converters for EV makers', fit: true },
     },
     features: {
       title: 'The power stage your design was made for, not a compromise.',
@@ -195,8 +200,14 @@ export const INDUSTRY_RANGES = [
       text: 'GPU workloads draw power in sharp bursts. Absorb the spikes so your facility doesn’t have to be built, billed or maintained around them.',
       primary: { label: 'Get a spike assessment', to: `/contact?product=${encodeURIComponent('Data center spike assessment')}` },
       secondary: { label: 'Talk to a specialist', to: '/contact' },
-      // The chart beside the opening (components/industries/LoadProfileChart.jsx)
-      chart: 'Illustrative load profile over one billing peak: the load without ultracapacitors spikes well above the grid draw with ultracapacitors, whose peak stays lower; the spike energy is supplied by the ultracapacitors',
+      // 15 Dec 2026, on request: the team's Data Centers video in place of the load-profile chart, the same way as C&I's
+      // (components/industries/OpeningVideo.jsx: one poster frame until play, then a web copy streamed from Cloudinary).
+      // v2 of the edit (46.8 s; fillers and gaps cut), uploaded as its own name. `at`: the poster frame, the "Data
+      // Center" name strap with "It is a data center.". The chart was (components/industries/LoadProfileChart.jsx):
+      //   chart: 'Illustrative load profile over one billing peak: the load without ultracapacitors spikes well above
+      //   the grid draw with ultracapacitors, whose peak stays lower; the spike energy is supplied by the ultracapacitors',
+      // fit: on wide screens the video takes the text's height (its short text left blank bands beside and under it)
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797311399/FaraDigm-DC-video-v2.mp4', at: 10.6, w: 1920, h: 1080, title: 'FaraDigm for data centers', fit: true },
     },
     dc: {
       cost: {
@@ -270,7 +281,11 @@ export const INDUSTRY_RANGES = [
       text: 'OXTO Flywheels store energy as rotational momentum, giving renewable-heavy grids the rapid response, stability and endurance that batteries struggle to match.',
       primary: { label: 'Request the spec sheet', to: `/contact?product=${encodeURIComponent('OXTO Flywheel spec sheet')}` },
       secondary: { label: 'Talk to a specialist', to: '/contact' },
-      photo: { src: '/industries/mobility-flywheel-outdoor.webp', w: 400, h: 400, small: true, alt: 'An OXTO flywheel unit, a large blue drum on a steel stand, outdoors' },
+      // 15 Dec 2026, on request: the team's OXTO video in place of the flywheel photo, as C&I and Data Centers
+      // (components/industries/OpeningVideo.jsx; `fit`: on wide screens it takes the text's height). `at`: the poster
+      // frame, the close shot with the "OXTO Flywheel" name strap. The photo was:
+      //   photo: { src: '/industries/mobility-flywheel-outdoor.webp', w: 400, h: 400, small: true, alt: 'An OXTO flywheel unit, a large blue drum on a steel stand, outdoors' },
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/FaraDigm-Mobility-video.mp4', at: 8.0, w: 1920, h: 1080, title: 'OXTO Flywheel energy storage', fit: true },
     },
     mob: {
       figures: [['4 ms', 'Response time'], ['>90%', 'Round-trip efficiency'], ['100%', 'Depth of discharge'], ['Unlimited', 'Cycles']],
