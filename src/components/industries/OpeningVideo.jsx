@@ -19,7 +19,7 @@ const poster = (v, w) => cld(v.src, `so_${v.at},c_limit,w_${w},q_45`, '.jpg');
 // `start` (seconds, optional): the streamed copy begins that far in (Cloudinary's so_), so the uploaded file stays whole
 const videoUrl = (v, t) => cld(v.src, v.start ? `so_${v.start},${t}` : t, '.mp4');
 
-/** v: { src (the Cloudinary upload URL), at (poster frame, seconds), start (where playback begins), w, h, title } */
+/** v: { src (the Cloudinary upload URL), at (poster frame, seconds), start (where playback begins), rate (speed), w, h, title } */
 export default function OpeningVideo({ v }) {
   const ref = useRef(null);
   const [on, setOn] = useState(false);
@@ -28,6 +28,10 @@ export default function OpeningVideo({ v }) {
   const play = () => {
     const el = ref.current;
     if (!el) return;
+    // `rate` (optional, 15 Dec 2026): plays that much faster. The browser keeps the voice's pitch, and the copy that
+    // streams stays the same file. Set before the address, since loading resets the speed to the default one
+    el.defaultPlaybackRate = v.rate || 1;
+    el.playbackRate = v.rate || 1;
     el.src = videoUrl(v, window.matchMedia('(max-width: 767px)').matches ? VIDEO_T.narrow : VIDEO_T.wide);
     setOn(true);
     el.play().catch(() => {});

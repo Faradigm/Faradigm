@@ -207,7 +207,8 @@ export const INDUSTRY_RANGES = [
       //   chart: 'Illustrative load profile over one billing peak: the load without ultracapacitors spikes well above
       //   the grid draw with ultracapacitors, whose peak stays lower; the spike energy is supplied by the ultracapacitors',
       // fit: on wide screens the video takes the text's height (its short text left blank bands beside and under it)
-      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797311399/FaraDigm-DC-video-v2.mp4', at: 10.6, w: 1920, h: 1080, title: 'FaraDigm for data centers', fit: true },
+      // rate: 15 Dec 2026, on request ("increase the speed ... a little bit"): 10 % faster, 46.8 s -> 42.5 s
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797311399/FaraDigm-DC-video-v2.mp4', at: 10.6, w: 1920, h: 1080, title: 'FaraDigm for data centers', fit: true, rate: 1.1 },
     },
     dc: {
       cost: {
