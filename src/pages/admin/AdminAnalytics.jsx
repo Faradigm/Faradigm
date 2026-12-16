@@ -7,7 +7,8 @@ import { btn, btnDanger, btnGhost, inputClass, Notice, PageHead, useAdmin } from
 // they looked at and what they did. Data from the public pages' tracker (lib/track.js -> server routes/track.js).
 // A visitor's name and email appear only when they sent the contact form (they typed it themselves).
 
-const RANGES = [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days'], [180, '180 days']];
+// Records are kept 30 days (15 Dec 2026, server/src/models/Analytics.js), so longer ranges would show nothing more
+const RANGES = [[1, 'Today'], [7, '7 days'], [30, '30 days']];
 const ACTION_LABEL = {
   enquire: 'Enquire clicks', enquiry_sent: 'Enquiries sent', shortlist: 'Shortlisted', unshortlist: 'Removed from shortlist',
   pdf: 'Catalogue / PDF opened', video: 'Video played', whatsapp: 'WhatsApp clicks', call: 'Phone clicks', email: 'Email clicks',
@@ -263,7 +264,7 @@ export function AdminAnalytics() {
       <Notice note={error ? { kind: 'error', text: error } : null} onClear={() => setError('')} />
 
       <p className="mb-5 border border-l-4 border-l-brand-cyan bg-surface p-4 text-sm text-muted">
-        Location is worked out from the visitor's IP address (city level, approximate). A visitor's <b className="text-ink">name and email</b> appear only once they send the contact form; until then they are an anonymous visitor. Browsers set to “Do Not Track” are not recorded, and records are deleted automatically after 180 days.
+        Location is worked out from the visitor's IP address (city level, approximate). A visitor's <b className="text-ink">name and email</b> appear only once they send the contact form; until then they are an anonymous visitor. Browsers set to “Do Not Track” are not recorded, and records are deleted automatically after 30 days, one day at a time.
       </p>
 
       <div className="mb-6 grid grid-cols-6 gap-3 max-xl:grid-cols-3 max-sm:grid-cols-2">

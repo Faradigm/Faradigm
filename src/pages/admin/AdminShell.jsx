@@ -71,6 +71,8 @@ const NAV = [
   { to: '/analytics', label: 'Analytics', end: true, icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { to: '/team', label: 'Team', end: true, icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7M22 21a7 7 0 00-4.5-6.5' },
   { to: '/testimonials', label: 'Testimonials', end: true, icon: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5' },
+  // 15 Dec 2026: requests to open the Defence pages (AdminDefence.jsx); the badge counts the ones waiting
+  { to: '/defence-access', label: 'Defence access', end: true, icon: 'M12 3l8 3v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6zM9 12l2 2 4-4', badge: 'defence' },
   { to: '/account', label: 'Account', end: true, icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
 ];
 /**
@@ -111,6 +113,15 @@ function AdminFrame({ admin, signOut }) {
     }
   }
   useEffect(() => setOpen(false), [pathname]); // close the phone menu after navigating
+  // Defence access requests waiting for a decision: counted on each admin page and after every decision
+  const [waiting, setWaiting] = useState(0);
+  useEffect(() => {
+    let live = true;
+    const count = () => api.defenceAccess.counts().then((c) => live && setWaiting(c.pending || 0)).catch(() => {});
+    count();
+    window.addEventListener('faradigm:defence-access', count);
+    return () => { live = false; window.removeEventListener('faradigm:defence-access', count); };
+  }, [pathname]);
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
@@ -133,6 +144,9 @@ function AdminFrame({ admin, signOut }) {
         {NAV.map((n) => (
           <NavLink key={n.label} to={`${ADMIN_BASE}${n.to}`} end={n.end} className={link}>
             <Icon d={n.icon} />{n.label}
+            {n.badge === 'defence' && waiting > 0 && (
+              <span className="ml-auto rounded-full bg-brand-red px-2 py-px font-mono text-xs font-semibold text-white" aria-label={`${waiting} waiting`}>{waiting}</span>
+            )}
           </NavLink>
         ))}
         <a href="/" target="_blank" rel="noopener" className={link({ isActive: false })}>

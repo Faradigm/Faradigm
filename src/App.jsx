@@ -39,7 +39,9 @@ const ProductOEM = lazy(() => import('./pages/ProductOEM.jsx'));
 const work = () => import('./pages/WorkPages.jsx');
 // Industries: C&I (BESS) and EV (Power Converters), from the high-fidelity wireframe
 const IndustriesPage = lazy(() => import('./pages/IndustriesPage.jsx'));
-const DefencePage = lazy(() => import('./pages/DefencePage.jsx')); // Defence: a page of its own, content to come (25 Nov 2026)
+// Defence: a page of its own (25 Nov 2026). Since 15 Dec 2026 every Defence address first shows a request form; the
+// pages themselves (DefencePage.jsx) load only after the admin approves the request (DefenceGate.jsx)
+const DefenceGate = lazy(() => import('./pages/DefenceGate.jsx'));
 const CaseStudy = named(work, 'CaseStudy');
 const company = () => import('./pages/CompanyPages.jsx');
 const AboutPage = named(company, 'AboutPage');
@@ -64,6 +66,7 @@ const AdminDashboard = named(adminProducts, 'AdminDashboard');
 const AdminAnalytics = named(() => import('./pages/admin/AdminAnalytics.jsx'), 'AdminAnalytics');
 const AdminTeam = named(() => import('./pages/admin/AdminTeam.jsx'), 'AdminTeam');
 const AdminTestimonials = named(() => import('./pages/admin/AdminTestimonials.jsx'), 'AdminTestimonials');
+const AdminDefence = named(() => import('./pages/admin/AdminDefence.jsx'), 'AdminDefence');
 
 // While a page's code downloads: a skeleton shaped like that page (it also holds the space, so the footer
 // doesn't jump up and back down). The admin gets its own frame skeleton.
@@ -135,6 +138,7 @@ export default function App() {
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="team" element={<AdminTeam />} />
           <Route path="testimonials" element={<AdminTestimonials />} />
+          <Route path="defence-access" element={<AdminDefence />} />
           <Route path="account" element={<AdminAccount />} />
         </Route>
       </Route>
@@ -161,7 +165,7 @@ export default function App() {
         <Route path="industries" element={<IndustriesPage />} />
         {/* Each range's own page (17 Nov 2026): /industries/c-and-i, /industries/ev, /industries/data-centers, /industries/mobility */}
         {/* Defence and its own views: solutions, each solution, Our Engineer Sahab, contact (28 Nov 2026) */}
-        <Route path="industries/defence/*" element={<DefencePage />} />
+        <Route path="industries/defence/*" element={<DefenceGate />} />
         <Route path="industries/:range" element={<IndustriesPage />} />
         <Route path="about" element={<AboutPage />} />
         {/* Hidden pages; their content is folded into About (#name, #trusted, #testimonials)

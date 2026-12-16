@@ -31,6 +31,12 @@ const json = (method, body) => ({
 
 export const submitEnquiry = (payload) => request('/api/contact', json('POST', payload));
 
+// ---- Defence access: the request form in front of the Defence pages (pages/DefenceGate.jsx) ----------------------
+export const requestDefenceAccess = (payload) => request('/api/defence-access', json('POST', payload));
+export const defencePlace = (lat, lng) => request(`/api/defence-access/place?lat=${lat}&lng=${lng}`);
+export const defenceAccessStatus = (token) =>
+  request('/api/defence-access/status', { cache: 'no-store', headers: { 'X-Defence-Token': token } }).then((d) => d.status);
+
 // ---- public catalogue ----------------------------------------------------------------------
 export const fetchProducts = () => request('/api/products', { cache: 'no-store' }).then((d) => d.items);
 export const fetchTeam = () => request('/api/team', { cache: 'no-store' }).then((d) => d.items);
@@ -54,6 +60,12 @@ export const admin = {
       request(`/api/admin/analytics/visitors?${new URLSearchParams({ days, page, q, ...(identified ? { identified: '1' } : {}) })}`),
     visitor: (vid) => request(`/api/admin/analytics/visitors/${encodeURIComponent(vid)}`),
     removeVisitor: (vid) => request(`/api/admin/analytics/visitors/${encodeURIComponent(vid)}`, json('DELETE')),
+  },
+  defenceAccess: {
+    list: (status) => request(`/api/admin/defence-access${status ? `?status=${status}` : ''}`),
+    counts: () => request('/api/admin/defence-access/counts').then((d) => d.counts),
+    decide: (id, status) => request(`/api/admin/defence-access/${id}`, json('PATCH', { status })),
+    remove: (id) => request(`/api/admin/defence-access/${id}`, json('DELETE')),
   },
   team: {
     list: () => request('/api/admin/team').then((d) => d.items),

@@ -4,7 +4,7 @@ import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { filmScenes, site } from '../data/content.js';
 
 // Keep in step with what the site actually does: the contact form (server/src/routes/contact.js), the website
-// analytics (lib/track.js, server/src/routes/track.js, 180-day expiry in models/Analytics.js), the admin cookie,
+// analytics (lib/track.js, server/src/routes/track.js, 30-day expiry in models/Analytics.js), the admin cookie,
 // the catalogue cache in localStorage (lib/catalog.js) and the hosting providers.
 const UPDATED = '3 November 2026';
 const COMPANY = 'Faradigm® Ultracapacitors Pvt. Ltd.';
@@ -92,7 +92,8 @@ export function PrivacyPage() {
             <p>We may disclose personal data if the law requires it, for example to a court or a government authority with a lawful request.</p>
           </>],
           ['How long we keep it', <>
-            <p>Website analytics records are deleted automatically after 180 days.</p>
+            <p>Website analytics records are deleted automatically after 30 days.</p>
+            <p>The Defence access form asks for your name, location, email, mobile number and the purpose of your request and, only if you allow it, your device’s location. We use these only to decide on your request and keep them until we no longer need them; you can ask us to delete them sooner (see below).</p>
             <p>We keep an enquiry for as long as we need it to answer you and to keep records of any business that follows, or as long as the law requires. When we no longer need it, we delete it. You can ask us to delete it sooner (see below).</p>
           </>],
           ['How we protect it', <>
