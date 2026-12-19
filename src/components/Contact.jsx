@@ -340,7 +340,7 @@ import { ApiError, submitEnquiry } from '../lib/api.js';
 import { track, visitorId } from '../lib/track.js';
 import { cn } from '../lib/env.js';
 import { fillAll } from '../lib/evenLines.js';
-import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes } from '../lib/motion.js';
+import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes, blurIn } from '../lib/motion.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import Reveal from './ui/Reveal.jsx';
 // OfficeMap (./Footer.jsx): import it again with the map below
@@ -496,7 +496,7 @@ export default function Contact({ headless = false, animated = false }) {
       tl
         .from(q('[data-m=card]'), { clipPath: 'inset(0 0 100% 0)', y: 40, duration: 1.2, ease: 'power4.inOut' })
         .to(label, { scrambleText: { text: label.textContent, chars: '01+−DCAV', speed: 0.5, revealDelay: 0.2 }, duration: 1 }, 0.5)
-        .from(q('[data-m=lede]'), { y: 20, opacity: 0, filter: 'blur(8px)', duration: 0.9, clearProps: 'filter' }, 0.6)
+        .from(q('[data-m=lede]'), { y: 20, opacity: 0, ...blurIn(8), duration: 0.9 }, 0.6)
         .from(q('[data-m=line]'), { x: -30, opacity: 0, stagger: 0.1, duration: 0.9 }, 0.7)
         .fromTo(strokes(q('aside')[0]), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: 0.08, duration: 1.2, ease: 'power2.inOut' }, 0.8)
         .from(q('form h2'), { y: 24, opacity: 0, duration: 0.8 }, 0.6)

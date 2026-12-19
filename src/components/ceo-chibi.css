@@ -1,8 +1,18 @@
 /* The CEO mini character (CeoChibi.jsx). Where he stands is set inline (the corner routine); this is his look. */
 .ceo-chibi.is-away { opacity: 0; pointer-events: none; }
+/* Out of sight (between visits, or while the chat is closed or open in his place): nothing moves. His shadow below is
+   redrawn for every movement, so moving while nobody can see him slowed the whole page down (17 Dec 2026) */
+.ceo-chibi:is(.is-away, .is-idle) * { animation-play-state: paused !important; }
 
 /* A soft ground shadow and a faint light edge, so the navy suit reads on the navy sections too */
 .ceo-chibi .cc-figure { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .55)) drop-shadow(0 8px 8px rgba(3, 2, 47, .32)); }
+/* Phones and tablets (17 Dec 2026, lag): a shadow round a moving figure is drawn again for every movement inside it, which
+   over the Home photo took half of a phone's time. There the light edge goes on the two parts that don't move by
+   themselves, and the soft shadow behind him is left out (the one under his feet stays). */
+@media (max-width: 920px) {
+  .ceo-chibi .cc-figure { filter: none; }
+  .ceo-chibi :is(.cc-head img, .cc-torso) { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .55)); }
+}
 
 /* Peeking: a gentle bob and a slow head tilt */
 .ceo-chibi .cc-figure { animation: cc-bob 1.2s ease-in-out infinite alternate; }
@@ -18,7 +28,7 @@
 .ceo-chibi.is-walking .cc-arm-r { animation: cc-swing .3s ease-in-out -.3s infinite alternate; }
 
 /* Waving: the arm on the screen side swings from the shoulder (left corner: near arm; right corner: far arm). The
-   shoulder points are set inline in CeoChibi.jsx: they are SVG grid units, which the px-to-rem build step must not touch */
+   shoulder points are set inline in CeoChibi.jsx, as a share of the body's grid */
 .ceo-chibi.is-side-left.is-waving .cc-arm-r { animation: cc-wave-r .45s ease-in-out infinite alternate; }
 .ceo-chibi.is-side-right.is-waving .cc-arm-l { animation: cc-wave-l .45s ease-in-out infinite alternate; }
 .ceo-chibi.is-waving .cc-head { animation-duration: 1.2s; }
@@ -46,6 +56,7 @@
    Phones: he stays away while the Home enquiry bar holds the bottom edge */
 @media (max-width: 639px) {
   body:has([data-sticky-enquiry][aria-hidden="false"]) .ceo-chibi:not(.cc-chat) { opacity: 0; visibility: hidden; pointer-events: none; }
+  body:has([data-sticky-enquiry][aria-hidden="false"]) .ceo-chibi:not(.cc-chat) * { animation-play-state: paused !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

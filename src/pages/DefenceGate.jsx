@@ -229,12 +229,15 @@ function RequestForm({ onSent }) {
 
 /** Everything a visitor sees until their request is approved: the form, then "waiting" or "not approved". */
 function GateScreen({ access, onSent, onCheck, checking, checked }) {
-  // The Defence pages' own title and description (DefencePage.jsx SEO.home), so search results read as before
+  // The Defence pages' own title and description (DefencePage.jsx SEO.home), so search results read as before. Every
+  // Defence address shows this same form until approval, so all of them name /industries/defence as the one page to
+  // index (19 Dec 2026; their views are left out of the sitemap too, server/src/routes/sitemap.js)
   useSeo({
     title: 'Defence: Power for Defence Applications',
     description: 'Keeping those who defend the nation, always one step ahead of ready. Rugged FaraDigm power equipment that starts in freezing cold and never loses supply.',
     crumb: 'Defence',
     image: '/og/defence.jpg',
+    canonical: '/industries/defence',
   });
   const status = access?.status;
   return (

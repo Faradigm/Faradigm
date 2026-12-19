@@ -75,35 +75,43 @@ export default function SpecialistCards({ team }) {
     if (!loop) return undefined;
     const vp = viewport.current;
     const el = track.current;
-    let x = 0;
-    let last = performance.now();
-    let raf = 0;
+    // 17 Dec 2026 (lag on phones): the glide is one browser animation of the track (0 to one set's width to the left, for
+    // ever) that runs without any script; the drag and ‹ › just move its clock. It was redrawn by script on every frame.
+    let glide = null;
+    let raf = 0; // the ‹ › step, while it runs
+    let onScreen = !hasIntersectionObserver;
     let hover = false;
     let drag = null; // { id, startX, startOffset, moved }
     // One set's width, measured when it changes: reading it on every frame made the browser redo the layout each time
     let span = 0;
-    const ro = new ResizeObserver(() => { span = first.current.scrollWidth + GAP * uiScale(); });
-    ro.observe(first.current);
-    span = first.current.scrollWidth + GAP * uiScale();
     const wrap = (v) => ((v % span) - span) % span;
-    const paint = () => { el.style.transform = `translate3d(${x}px,0,0)`; };
-    const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (!drag && !hover) { x = wrap(x - SPEED * dt); paint(); }
-      raf = requestAnimationFrame(tick);
+    // The offset (px, 0 to -span) is the glide's clock: SPEED px for every second of it
+    const getX = () => (glide ? wrap((-(glide.currentTime || 0) / 1000) * SPEED) : 0);
+    const setX = (v) => { glide.currentTime = (-wrap(v) / SPEED) * 1000; };
+    // The glide runs only while the row is on screen, not under the mouse, in a drag or during a ‹ › step
+    const sync = () => { if (onScreen && !hover && !drag && !raf && !prefersReducedMotion) glide.play(); else glide.pause(); };
+    const measure = () => {
+      const now = first.current.scrollWidth + GAP * uiScale();
+      if (glide && Math.abs(now - span) < 0.5) return;
+      const x = getX();
+      span = now;
+      glide?.cancel();
+      glide = el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-span}px,0,0)` }], { duration: (span / SPEED) * 1000, iterations: Infinity });
+      setX(x);
+      sync();
     };
-    // The glide runs only while the row is on screen
-    const run = (on) => {
-      if (on && !raf && !prefersReducedMotion) { last = performance.now(); raf = requestAnimationFrame(tick); }
-      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
-    };
-    const io = hasIntersectionObserver ? new IntersectionObserver(([e]) => run(e.isIntersecting), { rootMargin: '100px 0px' }) : null;
-    if (io) io.observe(vp); else run(true);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(first.current);
+    const io = hasIntersectionObserver ? new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }, { rootMargin: '100px 0px' }) : null;
+    io?.observe(vp);
 
     const down = (e) => {
       if (e.button !== undefined && e.button !== 0) return;
-      drag = { id: e.pointerId, startX: e.clientX, startOffset: x, moved: false };
+      cancelAnimationFrame(raf);
+      raf = 0;
+      drag = { id: e.pointerId, startX: e.clientX, startOffset: getX(), moved: false };
+      sync();
       vp.setPointerCapture?.(e.pointerId);
       vp.dataset.dragging = '';
     };
@@ -111,24 +119,32 @@ export default function SpecialistCards({ team }) {
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.startX;
       if (Math.abs(dx) > 4) drag.moved = true;
-      x = wrap(drag.startOffset + dx);
-      paint();
+      setX(drag.startOffset + dx);
     };
     const up = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       vp.releasePointerCapture?.(e.pointerId);
       delete vp.dataset.dragging;
       drag = null;
+      sync();
     };
-    const enter = (e) => { if (e.pointerType === 'mouse') hover = true; };
-    const leave = () => { hover = false; };
+    const enter = (e) => { if (e.pointerType === 'mouse') { hover = true; sync(); } };
+    const leave = () => { hover = false; sync(); };
     const nudge = (e) => {
       const dir = Number(e.detail);
       const step = first.current.firstElementChild.getBoundingClientRect().width + GAP * uiScale();
-      el.style.transition = 'transform .5s cubic-bezier(.2,.7,.2,1)';
-      x = wrap(x - dir * step);
-      paint();
-      setTimeout(() => { el.style.transition = ''; }, 520);
+      // One card over, in half a second, easing out (a press during a step carries on from where the row is)
+      cancelAnimationFrame(raf);
+      const from = getX();
+      const t0 = performance.now();
+      const slide = (now) => {
+        const p = prefersReducedMotion ? 1 : Math.min(1, Math.max(0, now - t0) / 500);
+        setX(from - dir * step * (1 - (1 - p) ** 3));
+        raf = p < 1 ? requestAnimationFrame(slide) : 0;
+        if (!raf) sync();
+      };
+      raf = requestAnimationFrame(slide);
+      sync();
     };
     vp.addEventListener('pointerdown', down);
     vp.addEventListener('pointermove', move);
@@ -148,7 +164,7 @@ export default function SpecialistCards({ team }) {
       vp.removeEventListener('pointerenter', enter);
       vp.removeEventListener('pointerleave', leave);
       vp.removeEventListener('specialists-nudge', nudge);
-      el.style.transform = '';
+      glide?.cancel();
     };
   }, [loop, team.length]);
 

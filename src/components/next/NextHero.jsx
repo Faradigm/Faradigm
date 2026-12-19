@@ -94,12 +94,21 @@ export default function NextHero() {
     else return onIntroOut(() => setRunning(true));
     return undefined;
   }, []);
+  // Only while the hero is on screen (17 Dec 2026): it kept changing, loading and scaling full-screen photos every 3 s
+  // behind a visitor who was reading further down
+  const [inSight, setInSight] = useState(true);
   useEffect(() => {
-    if (!running || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => setInSight(e.isIntersecting));
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!running || !inSight || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const t = setTimeout(() => step(1), RANGE_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [at, tick, running]);
+  }, [at, tick, running, inSight]);
 
   // Entrance, depth on the mouse, and the scroll-away
   useGSAP(() => {
@@ -223,7 +232,7 @@ export default function NextHero() {
             <Button to="/products" arrow lean className="max-sm:flex-auto">Offerings</Button>
             <Button to="/contact" variant="secondary" arrow lean className="max-sm:flex-auto">Contact Us</Button>
           </div>
-          <RangeStrip at={at} tick={tick} running={running} onStep={step} />
+          <RangeStrip at={at} tick={tick} running={running && inSight} onStep={step} />
         </div>
       </Wrap>
     </section>

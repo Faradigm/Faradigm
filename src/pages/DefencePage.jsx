@@ -990,7 +990,10 @@ function reveals(root) {
 /** The loops and the parallax, each paused while off screen. */
 function loops(root) {
   root.querySelectorAll('[data-scan]').forEach((el) => {
-    playInView(gsap.fromTo(el, { top: '-4%' }, { top: '104%', duration: 2.6, ease: 'none', repeat: -1, repeatDelay: 1.4 }), el.parentElement);
+    // Moved with a transform, not top (17 Dec 2026: top lays the page out again on every frame); the height it crosses
+    // is read afresh at each pass
+    gsap.set(el, { top: '-4%' });
+    playInView(gsap.fromTo(el, { y: 0 }, { y: () => el.parentElement.offsetHeight * 1.08, duration: 2.6, ease: 'none', repeat: -1, repeatDelay: 1.4, repeatRefresh: true }), el.parentElement);
   });
   root.querySelectorAll('[data-sweep]').forEach((el) => {
     if (!el.closest('[data-open]')) playInView(gsap.to(el, { rotation: 360, duration: 5, ease: 'none', repeat: -1 }), el.parentElement);

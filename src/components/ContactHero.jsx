@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import useSeo from '../lib/seo.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
-import { gsap, useGSAP, MOTION, FINE, playInView } from '../lib/motion.js';
+import { gsap, useGSAP, MOTION, FINE, currentPulse, blurIn } from '../lib/motion.js';
 import Rail from './ui/Rail.jsx';
 import { Wrap } from './ui/Layout.jsx';
 
@@ -46,25 +46,22 @@ export default function ContactHero() {
     const mm = gsap.matchMedia();
 
     mm.add(MOTION, () => {
+      const pulses = [];
       q('[data-m=rail]').forEach((rail, i) => {
         const x = rail.dataset.dir === 'x';
         gsap.from(rail, { [x ? 'scaleX' : 'scaleY']: 0, transformOrigin: x ? '0 50%' : '50% 0', duration: 1.8, delay: 0.2 + i * 0.2, ease: 'power3.inOut' });
-        const pulse = rail.firstElementChild;
-        playInView(gsap.timeline({ repeat: -1, repeatDelay: gsap.utils.random(0.6, 2.4), delay: 1.6 + i * 0.6 })
-          .fromTo(pulse, { [x ? 'left' : 'top']: '0%' }, { [x ? 'left' : 'top']: '100%', duration: gsap.utils.random(3, 5), ease: 'power1.inOut' }, 0)
-          .fromTo(pulse, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0)
-          .to(pulse, { opacity: 0, duration: 0.4 }, '>-0.4'), root.current);
+        pulses.push(currentPulse(rail.firstElementChild, root.current, { axis: rail.dataset.dir, run: gsap.utils.random(3, 5), rest: gsap.utils.random(0.6, 2.4), delay: 1.6 + i * 0.6 }));
       });
 
       const label = q('[data-m=scr]')[0];
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
       tl.to(label, { scrambleText: { text: label.textContent, chars: '01+−DCAV', speed: 0.5, revealDelay: 0.25 }, duration: 1.1 }, 0.1)
         .from(q('[data-m=ch]'), {
-          yPercent: 140, rotateX: -110, rotateZ: () => gsap.utils.random(-25, 25), opacity: 0, filter: 'blur(12px)',
-          transformOrigin: '50% 100%', transformPerspective: 600, stagger: 0.03, duration: 1.3, clearProps: 'filter',
+          yPercent: 140, rotateX: -110, rotateZ: () => gsap.utils.random(-25, 25), opacity: 0, ...blurIn(12),
+          transformOrigin: '50% 100%', transformPerspective: 600, stagger: 0.03, duration: 1.3,
         }, 0.1)
         .fromTo(q('h1 .text-accent'), { textShadow: '0 0 0 rgba(255,92,97,0)' }, { textShadow: '0 0 34px rgba(255,92,97,1)', duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 1)
-        .from(q('[data-m=copy]'), { y: 40, opacity: 0, filter: 'blur(10px)', stagger: 0.14, duration: 1.1, clearProps: 'filter' }, 0.6);
+        .from(q('[data-m=copy]'), { y: 40, opacity: 0, ...blurIn(10), stagger: 0.14, duration: 1.1 }, 0.6);
 
       let off;
       if (introOut()) tl.play();
@@ -72,7 +69,7 @@ export default function ContactHero() {
 
       // The current lines drift a little slower than the page
       gsap.to(q('[data-m=rails]'), { yPercent: 14, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } });
-      return () => off?.();
+      return () => { off?.(); pulses.forEach((stop) => stop()); };
     });
 
     mm.add(`${MOTION} and ${FINE}`, () => {
@@ -109,7 +106,10 @@ export default function ContactHero() {
             className={r.dir === 'x' ? 'absolute inset-x-0 h-px bg-[linear-gradient(90deg,transparent,rgba(92,196,244,.22)_15%,rgba(92,196,244,.22)_85%,transparent)]' : 'absolute inset-y-0 w-px bg-[linear-gradient(180deg,transparent,rgba(92,196,244,.18)_15%,rgba(92,196,244,.18)_85%,transparent)]'}
             style={r.dir === 'x' ? { top: `${r.at}%` } : { left: `${r.at}%` }}
           >
-            <i className={`absolute rounded-full bg-[radial-gradient(closest-side,#E6F6FF,#0098DE_45%,transparent)] opacity-0 ${r.dir === 'x' ? 'top-1/2 h-1.5 w-28 -translate-x-1/2 -translate-y-1/2' : 'left-1/2 h-28 w-1.5 -translate-x-1/2 -translate-y-1/2'}`} />
+            {/* The carrier, as long as the line: moved along it by currentPulse (lib/motion.js) */}
+            <span className="absolute inset-0 opacity-0">
+              <i className={`absolute rounded-full bg-[radial-gradient(closest-side,#E6F6FF,#0098DE_45%,transparent)] ${r.dir === 'x' ? 'top-1/2 left-0 h-1.5 w-28 -translate-x-1/2 -translate-y-1/2' : 'top-0 left-1/2 h-28 w-1.5 -translate-x-1/2 -translate-y-1/2'}`} />
+            </span>
           </span>
         ))}
       </div>

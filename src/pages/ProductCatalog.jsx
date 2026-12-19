@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import Technology from '../components/Technology.jsx';
@@ -13,6 +13,7 @@ import LazyVideo from '../components/ui/LazyVideo.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
 import { areas, site } from '../data/content.js';
 import { cn } from '../lib/env.js';
+import { fillAll, fillCard, fillFlow } from '../lib/evenLines.js';
 import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
 import { collectionFamily, powerConversionBySlug } from '../data/powerConversion.js';
 import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, powerTag, quickFacts, useCatalog, useCatalogStatus } from '../lib/catalog.js';
@@ -333,6 +334,19 @@ export function ProductDetail() {
   const { productBySlug, familyOf, groupOf, modelsOf } = useCatalog();
   const status = useCatalogStatus();
   const p = productBySlug(slug);
+  // 18 Dec 2026 ("make the alignment even properly"): every line of the description and the advantage cards ends on
+  // the right edge, the last ones too (lib/evenLines.js). The description's column takes the width its words fill
+  // (fillCard, weighed around its own width; the photo takes the rest); the cards each take the width their words
+  // fill, a few to a line (fillFlow). Phones keep text left-aligned. (The feature points were set the same way the
+  // same day, 1 to 4 to a line, and put back in two columns on request: "undo this".)
+  const top = useRef(null);
+  const adv = useRef(null);
+  useEffect(() => {
+    const stops = [];
+    if (top.current) stops.push(fillAll(top.current, { gaps: true, narrow: 1, around: 'own' }, fillCard));
+    if (adv.current) stops.push(fillAll(adv.current, {}, fillFlow));
+    return () => stops.forEach((stop) => stop());
+  }, [slug, Boolean(p)]);
   if (!p) return status === 'loading' || status === 'cached' ? <ProductDetailSkel /> : <Navigate to="/products" replace />;
   const family = familyOf(p);
   const group = groupOf(p);
@@ -365,7 +379,11 @@ export function ProductDetail() {
                 </div>
               ))}
             </dl>
-            {p.description && p.sub && <p className="mt-6 mb-0 text-justify whitespace-pre-line text-muted hyphens-none max-sm:text-left">{p.description}</p>}
+            {p.description && p.sub && (
+              <div ref={top} data-even="card">
+                <p data-fill="tracking" className="mt-6 mb-0 text-justify whitespace-pre-line text-muted hyphens-none max-sm:text-left">{p.description}</p>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap gap-4">
               <Button to={`/contact?product=${encodeURIComponent(p.model)}`} arrow>Request a quote</Button>
               {/* This model's own datasheet when the admin added one; otherwise the full product catalogue */}
@@ -382,11 +400,17 @@ export function ProductDetail() {
         <Section className="pb-0">
           <Wrap>
             <Reveal><h2 className="mb-8 text-[clamp(1.5rem,2.8vw,2rem)]">Excellent advantages</h2></Reveal>
-            <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
+            {/* Two to a line as laid out (each half less half the gap and a hair, so rounding never pushes the second down); fillFlow
+                (above) sets each card's width and how many share a line */}
+            <div ref={adv} data-even-flow="3" className="flex flex-wrap gap-6">
               {p.advantages.map((a, i) => (
-                <Reveal key={a.title} delay={i % 2} className="border border-l-4 border-l-brand-cyan bg-surface-raised p-6">
+                <Reveal key={a.title} delay={i % 2} className="min-w-0 basis-[calc(50%-var(--spacing)*3-0.5px)] border border-l-4 border-l-brand-cyan bg-surface-raised p-6 max-md:basis-full">
                   <h3 className="text-[1.15rem]">{a.title}</h3>
-                  {a.text && <p className="mt-2 mb-0 text-justify text-[15px] text-muted hyphens-none max-sm:text-left">{a.text}</p>}
+                  {a.text && (
+                    <div data-even>
+                      <p data-fill="tracking" className="mt-2 mb-0 text-justify text-[15px] text-muted hyphens-none max-sm:text-left">{a.text}</p>
+                    </div>
+                  )}
                 </Reveal>
               ))}
             </div>

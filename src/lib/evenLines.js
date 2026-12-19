@@ -520,11 +520,14 @@ export function fillCard(box, opts = {}) {
   grid.style.gridTemplateColumns = '';
   const gs = getComputedStyle(grid);
   const cols = gs.gridTemplateColumns.split(' ').length;
+  // opts.around 'own' (18 Dec 2026, the product page's photo and facts): widths are tried, and weighed, around the
+  // card's width as the page's CSS lays it out (there 0.85 of 2 parts), rather than around an even split
+  const ownW = card.getBoundingClientRect().width;
   grid.style.gridTemplateColumns = inline;
   if (cols !== 2) { fallback(); return () => stop(); }
   const cs = getComputedStyle(card);
   const extra = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((s, k) => s + (parseFloat(cs[k]) || 0), 0);
-  const H = (grid.clientWidth - parseFloat(gs.paddingLeft) - parseFloat(gs.paddingRight) - (parseFloat(gs.columnGap) || 0)) / 2 - extra;
+  const H = opts.around === 'own' ? ownW - extra : (grid.clientWidth - parseFloat(gs.paddingLeft) - parseFloat(gs.paddingRight) - (parseFloat(gs.columnGap) || 0)) / 2 - extra;
   let nb = 0;
   let pad0 = 0;
   if (note) {
@@ -731,6 +734,177 @@ export function fillRow(row, opts = {}) {
   return stop;
 }
 
+// ── A list whose items take the widths their words fill, a few to a line (18 Dec 2026, the product pages: "make the
+// alignment even properly") ──
+// The product pages' advantage cards and feature points are short (40–170 characters), so in two equal columns most
+// ended with a short last line (8–45 % full at 1536 px). As fillRow does for the Defence Offerings, every item takes
+// the width its words fill and a line's items share out its whole width; here how many go on each line (1 to `most`,
+// in order) is chosen too: the two columns that suit a 114- and a 164-character text (most products) can't end five
+// 80-character texts evenly, three to a line can. A text may also come out as a single line, if that line is (nearly)
+// full. Each text at the page's own type size, letter spacing within ±0.012 em, its last line at least FLOW_MIN full,
+// no word gap over FLOW_GAP em, other lines in the item (a title) that fit on one line as laid out still on one line.
+// Kept: the lines whose widest word gap is narrowest, plus a little for each item away from an even share and for a
+// line holding a different number than the page's columns. No answer (or phones, which keep text left-aligned): as the
+// CSS lays them out.
+// The row: [data-even-flow="<most>"], a wrapping flex row whose children are the items (equal shares by its own CSS),
+// each with one [data-even] box holding one paragraph [data-fill]. At most one more to a line than the CSS shows.
+const FLOW_MIN = 0.88; // how full a last line must be (as ROW_MIN)
+const FLOW_GAP = 0.75; // the widest word gap a width may open, em (as ROW_GAP)
+const FLOW_OFF = 0.04; // em of score for a line holding a different number than the page's columns
+const FLOW_LO = 0.4; // an item's narrowest text width, x the page's own share
+
+/**
+ * As widthTable, but only at the widths where el could end in n full lines (bands around its one-line width / n), and
+ * one line too when one (nearly) fills the width. Map width → { ls, gap, lines }.
+ */
+function* bandTable(el, beside, lo, hi, min = FLOW_MIN, maxGap = FLOW_GAP) {
+  const { c, list } = holder(el, beside);
+  const out = new Map();
+  try {
+    // Its one-line width at each letter spacing
+    c.style.width = '100000px';
+    const nats = list.map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().width; });
+    const ws = new Set();
+    for (const nat of nats) {
+      for (let n = 1; nat / n >= lo - 3; n++) {
+        // n lines, the last at least min full: the others are full to within a word (taken as 15 % at most)
+        const a = Math.max(lo, Math.floor(nat / n) - 3);
+        const b = Math.min(hi, Math.ceil(nat / ((n - 1) * 0.85 + min)) + 3);
+        for (let w = a; w <= b; w++) ws.add(w);
+      }
+    }
+    yield;
+    for (const w of Array.from(ws).sort((x, y) => x - y)) {
+      c.style.width = `${w}px`;
+      let best = null;
+      for (const x of list) {
+        const m = lastLine(x);
+        if (m.fill < min || m.fill > 1.001) continue;
+        x.style.textAlignLast = 'justify';
+        const g = widestGap(x);
+        x.style.textAlignLast = '';
+        if (g > maxGap) continue;
+        if (!best || g < best.gap - 0.005) best = { ls: x.style.letterSpacing, gap: g, lines: m.lines };
+      }
+      if (best) out.set(w, best);
+      yield;
+    }
+    return out;
+  } finally {
+    c.remove();
+  }
+}
+
+/**
+ * The lines: how many items on each (1 to most, in order) and every item's width. tabs[i]: item i's widths (Map),
+ * extras[i]: what its card adds to them, geo: the row's width and gap, cols: the page's own columns. { ws, ls, lines,
+ * grow } or null.
+ */
+function* flowSearch(tabs, extras, geo, most, cols) {
+  const n = tabs.length;
+  const arr = tabs.map((t) => Array.from(t, ([w, v]) => [w, v.gap]).sort((a, b) => a[0] - b[0]));
+  // best[i]: the best way to set the first i items, { s (its score), sum, lines: [[first, count, ws]] }
+  const best = new Array(n + 1).fill(null);
+  best[0] = { s: 0, sum: 0, lines: [] };
+  for (let i = 1; i <= n; i++) {
+    for (let k = 1; k <= Math.min(most, i); k++) {
+      const j = i - k;
+      if (!best[j]) continue;
+      let ex = 0;
+      for (let t = j; t < i; t++) ex += extras[t];
+      const S = geo.width - geo.gap * (k - 1) - ex - 0.05;
+      const r = yield* rowSolve(arr.slice(j, i), S / k, S);
+      if (!r) continue;
+      const ls = r.s + (k === cols ? 0 : FLOW_OFF);
+      // The worst line counts; the others' sum (a little) settles ties
+      const s = Math.max(best[j].s, ls);
+      const sum = best[j].sum + ls;
+      if (!best[i] || s < best[i].s - 1e-6 || (s < best[i].s + 1e-6 && sum < best[i].sum)) best[i] = { s, sum, lines: [...best[j].lines, [j, k, r.ws]] };
+    }
+  }
+  const done = best[n];
+  if (!done) return null;
+  const ws = new Array(n).fill(0);
+  const ls = new Array(n).fill('');
+  const lines = new Array(n).fill(0);
+  const grow = new Array(n).fill(false);
+  for (const [j, k, w] of done.lines) {
+    w.forEach((x, d) => { const v = tabs[j + d].get(x); ws[j + d] = x; ls[j + d] = v.ls; lines[j + d] = v.lines; });
+    // The rest of the line (under 1.1 px) to one item whose text wraps the same up to 2 px wider (as rowSearch)
+    const g = w.findIndex((x, d) => [1, 2].every((e) => { const v = tabs[j + d].get(x + e); return v && v.ls === ls[j + d] && v.lines === lines[j + d]; }));
+    if (g >= 0) grow[j + g] = true;
+  }
+  return { ws, ls, lines, grow };
+}
+
+/** Fills a list's lines by giving each item the width its text needs and choosing how many go on a line (see above). */
+export function fillFlow(row) {
+  const items = Array.from(row.children).map((card) => {
+    const box = card.querySelector('[data-even]');
+    return { card, box, para: box && box.querySelector('[data-fill]') };
+  });
+  // Every item needs its paragraph (a title-only card can't follow its words)
+  if (!items.length || items.some((x) => !x.para)) return () => {};
+  const plain = ({ card, para }) => { card.style.flexBasis = ''; card.style.flexGrow = ''; card.style.flexShrink = ''; reset(para); };
+  items.forEach(plain);
+  // Phones keep text left-aligned: nothing to do
+  if (getComputedStyle(items[0].para).textAlign !== 'justify') return () => {};
+  // The row as its own CSS lays it out (equal shares)
+  const rs = getComputedStyle(row);
+  const geo = { width: row.getBoundingClientRect().width - ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((s, k) => s + (parseFloat(rs[k]) || 0), 0), gap: parseFloat(rs.columnGap) || 0 };
+  // offsetTop: the items' entrance (a slide up) doesn't move it
+  const cols = items.filter((x) => Math.abs(x.card.offsetTop - items[0].card.offsetTop) < 2).length;
+  const most = Math.min(parseInt(row.dataset.evenFlow, 10) || 3, cols + 1);
+  if (most < 2) return () => {};
+  items.forEach((x) => {
+    const pw = x.para.getBoundingClientRect().width;
+    x.extra = x.card.getBoundingClientRect().width - pw;
+    x.own = pw;
+    // A title that fits on one line as laid out stays on one line
+    x.minW = Math.max(0, ...Array.from(x.card.querySelectorAll('h1, h2, h3, h4, p, a')).filter((e) => !x.box.contains(e) && !e.closest('[aria-hidden="true"]')).map(oneLine).filter((w) => w <= pw + 0.5)) + 1;
+  });
+  const sizes = items.map((x) => getComputedStyle(x.para).fontSize).join(',');
+  const key = `flow|${hash(row.textContent)}|${geo.width.toFixed(1)}|${geo.gap.toFixed(1)}|${cols}|${most}|${items.map((x) => `${x.extra.toFixed(1)}/${Math.ceil(x.minW)}`).join(',')}|${sizes}`;
+  const show = (res) => {
+    items.forEach((x, i) => {
+      plain(x);
+      x.card.style.flexBasis = `${(res.ws[i] + x.extra).toFixed(3)}px`;
+      x.card.style.flexGrow = res.grow[i] ? '1' : '0';
+      x.card.style.flexShrink = '0';
+      x.para.style.letterSpacing = res.ls[i];
+      x.para.style.textAlignLast = 'justify';
+    });
+  };
+  // Still holds: every text in as many lines as found, its last line (measured before it is justified) full enough
+  const holds = (res) => items.every((x, i) => {
+    x.para.style.textAlignLast = '';
+    const m = lastLine(x.para);
+    x.para.style.textAlignLast = 'justify';
+    return m.lines === res.lines[i] && m.fill >= FLOW_MIN - 0.005 && m.fill <= 1.001;
+  });
+  const known = memo.has(key) ? memo.get(key) : store()[key];
+  if (known) {
+    if (known.none) return () => {};
+    show(known);
+    if (holds(known)) { memo.set(key, known); return () => {}; }
+    items.forEach(plain);
+  }
+  const share = items[0].own;
+  const lo = Math.ceil(share * FLOW_LO);
+  const onScreen = () => { const r = row.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; };
+  const search = function* () {
+    const tabs = [];
+    for (const x of items) tabs.push(yield* bandTable(x.para, x.box, Math.max(lo, Math.ceil(x.minW)), Math.floor(geo.width - x.extra)));
+    return yield* flowSearch(tabs, items.map((x) => x.extra), geo, most, cols);
+  };
+  return slices(search(), (res) => {
+    remember(key, res || { none: true });
+    if (!res) return;
+    show(res);
+    if (!holds(res)) items.forEach(plain);
+  }, onScreen);
+}
+
 // ── A story whose line breaks are chosen (14 Dec 2026, Defence "Our Engineer Sahab": "make this text even") ──
 // Thirteen paragraphs in one column, several too short for any width to end them evenly ("Ask around, and you will hear
 // the same name every time." is one line about half the column wide). The user chose, from test renders: each section's
@@ -854,7 +1028,11 @@ export function fillAll(root, opts, fill = fillGroup) {
   const start = () => { if (started) return; started = true; (document.fonts?.ready || Promise.resolve()).then(run); };
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => { if (e.isIntersecting) { start(); io.disconnect(); } }, { rootMargin: '300% 0px' }) : null;
   if (io) io.observe(root); else start();
-  const onResize = () => { if (!started) return; clearTimeout(t); t = setTimeout(run, 150); };
+  const refit = () => { if (!started) return; clearTimeout(t); t = setTimeout(run, 150); };
+  // Only when the width changes (17 Dec 2026): on phones the address bar showing and hiding changes the window's height
+  // at every turn of the scroll, and each time every paragraph was measured again in the middle of it
+  let vw = window.innerWidth;
+  const onResize = () => { if (window.innerWidth === vw) return; vw = window.innerWidth; refit(); };
   window.addEventListener('resize', onResize);
   // 12 Dec 2026: also when the space it sits in changes width without a resize (the Defence "Proven" cards narrow once
   // the paragraph above them has been filled), so it never keeps a width measured too early
@@ -865,7 +1043,7 @@ export function fillAll(root, opts, fill = fillGroup) {
     const w = Math.round(e.contentRect.width);
     const now = performance.now();
     refits = refits.filter((x) => now - x < 3000);
-    if (lastW !== null && w !== lastW && refits.length < 3) { refits.push(now); onResize(); }
+    if (lastW !== null && w !== lastW && refits.length < 3) { refits.push(now); refit(); }
     lastW = w;
   }) : null;
   ro?.observe(root.parentElement);

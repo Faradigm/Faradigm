@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { cn, prefersReducedMotion } from '../lib/env.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
 import { pastFold } from './ScrollWidgets.jsx';
@@ -60,8 +60,23 @@ const WAVE = 2200; // ms of waving, with his line
 const HOLD = 2800; // ms more standing there (a gentle bob), the line still up
 const AWAY = 4000; // ms out of sight between visits (give or take half a second)
 
-// Pivots on the body's grid: an arm turns about its shoulder (x, 9), a leg about its hip (x, 43)
-const pivot = (x, y) => ({ transformBox: 'view-box', transformOrigin: `${x}px ${y}px` });
+/**
+ * One layer of the body, all on the same 64 × 72 grid and stacked in order. `at`: the point a moving part turns about (an
+ * arm its shoulder, a leg its hip). Each is a drawing of its own (17 Dec 2026, lag on phones): as parts of one drawing,
+ * every step and wave made the browser draw the whole of him, and lay him out, again on every frame; a separate layer
+ * is just moved by the graphics chip.
+ */
+function Part({ name, at, children }) {
+  return (
+    <svg
+      viewBox="0 0 64 72"
+      className={cn(name, 'absolute inset-0 block size-full max-w-none overflow-visible')}
+      style={at && { transformOrigin: `${(at[0] / 64) * 100}% ${(at[1] / 72) * 100}%` }}
+    >
+      {children}
+    </svg>
+  );
+}
 
 /**
  * One arm: a tapered sleeve hanging a little away from the body (the inner rotate), the navy shirt cuff, and a round
@@ -72,7 +87,7 @@ function Arm({ side }) {
   const sx = near ? 50 : 14; // the shoulder
   const flip = near ? -1 : 1;
   return (
-    <g className={`cc-arm-${side}`} style={pivot(sx, 9)}>
+    <Part name={`cc-arm-${side}`} at={[sx, 9]}>
       <g transform={`rotate(${8 * flip} ${sx} 9)`}>
         <path d={`M${sx - 4.6} 8.5c0-3 2-4.6 4.6-4.6s4.6 1.6 4.6 4.6l-.8 24.6h-7.6z`} fill="url(#cc-sleeve)" />
         <rect x={sx - 4} y="31" width="8" height="3.2" rx="1.4" fill="url(#cc-shirt)" />
@@ -80,7 +95,7 @@ function Arm({ side }) {
         <ellipse cx={sx + 3.6 * flip} cy="35.6" rx="1.8" ry="2.5" fill="url(#cc-skin)" />
         <circle cx={sx - 1.6} cy="36" r="1.5" fill="#fff" opacity=".45" />
       </g>
-    </g>
+    </Part>
   );
 }
 
@@ -91,7 +106,8 @@ function Arm({ side }) {
  */
 function Body() {
   return (
-    <svg viewBox="0 0 64 72" width="64" height="72" aria-hidden="true" className="relative z-0 -mt-2.5 block h-[72px] w-[64px] overflow-visible">
+    <span aria-hidden="true" className="relative z-0 -mt-2.5 block h-[72px] w-[64px]">
+      <Part>
       <defs>
         {/* His own outfit, as in the 3D head render: a charcoal-grey blazer over a navy shirt */}
         <radialGradient id="cc-suit" cx=".32" cy=".2" r=".95"><stop offset="0" stopColor="#9EA2AC" /><stop offset=".35" stopColor="#6A6E78" /><stop offset=".75" stopColor="#44474F" /><stop offset="1" stopColor="#2A2C32" /></radialGradient>
@@ -106,22 +122,24 @@ function Body() {
 
       {/* Contact shadow on the ground */}
       <ellipse cx="32" cy="69.6" rx="23" ry="3.2" fill="url(#cc-ground)" />
+      </Part>
 
       {/* Legs and big rounded shoes: each leg steps on its own as he walks */}
-      <g className="cc-leg-l" style={pivot(26.25, 43)}>
+      <Part name="cc-leg-l" at={[26.25, 43]}>
         <rect x="21.5" y="43" width="9.5" height="21" rx="4.2" fill="url(#cc-pant)" />
         <ellipse cx="25" cy="65.4" rx="8" ry="4.4" fill="url(#cc-shoe)" />
         <ellipse cx="22.6" cy="63.6" rx="2.8" ry="1" fill="#fff" opacity=".4" />
-      </g>
-      <g className="cc-leg-r" style={pivot(37.75, 43)}>
+      </Part>
+      <Part name="cc-leg-r" at={[37.75, 43]}>
         <rect x="33" y="43" width="9.5" height="21" rx="4.2" fill="url(#cc-pant)" />
         <ellipse cx="39" cy="65.4" rx="8" ry="4.4" fill="url(#cc-shoe)" />
         <ellipse cx="36.6" cy="63.6" rx="2.8" ry="1" fill="#fff" opacity=".4" />
-      </g>
+      </Part>
 
       {/* Far arm (waves at the right edge) */}
       <Arm side="l" />
 
+      <Part name="cc-torso">
       {/* Neck with the shade under his chin */}
       <rect x="27.5" y="-3" width="9" height="8" rx="3" fill="url(#cc-skin)" />
       <ellipse cx="32" cy="3.2" rx="7.5" ry="2.4" fill="#2A1508" opacity=".3" />
@@ -145,14 +163,17 @@ function Body() {
       {/* A small lightning pin on his lapel: the DC specialist */}
       <path d="M44 12.6 41.6 17h2.1l-.7 3.2 2.9-4.6h-2.1z" fill="#FFD23F" stroke="#B88600" strokeWidth=".35" strokeLinejoin="round" />
 
+      </Part>
+
       {/* Near arm (waves at the left edge) */}
       <Arm side="r" />
-    </svg>
+    </span>
   );
 }
 
-/** Him, head on body: the part that bobs, waddles and waves (ceo-chibi.css). */
-function Figure() {
+/** Him, head on body: the part that bobs, waddles and waves (ceo-chibi.css). memo: the same drawing every time, so it
+ * isn't built again each time he changes what he is doing (17 Dec 2026). */
+const Figure = memo(function Figure() {
   return (
     <span className="cc-figure flex w-[72px] origin-bottom flex-col items-center">
       {/* His face as a 3D animated-film character (3 Dec 2026: made with Canva's AI image tool from his photo,
@@ -164,7 +185,7 @@ function Figure() {
       <Body />
     </span>
   );
-}
+});
 
 /**
  * He stands beside the open chat (4 Dec 2026, on request): ChatBot.jsx places this against the panel's left side

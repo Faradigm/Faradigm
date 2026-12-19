@@ -10,6 +10,8 @@ if (typeof window !== 'undefined') {
   window.addEventListener('resize', measure);
 }
 const scrollPercent = () => {
+  // The meter only shows on desktop (max-xl:hidden); below that it isn't redrawn at every percent either (17 Dec 2026)
+  if (window.innerWidth <= 1240) return 0;
   const max = pageMax;
   return max > 0 ? Math.round(Math.min(1, Math.max(0, window.scrollY / max)) * 100) : 0;
 };

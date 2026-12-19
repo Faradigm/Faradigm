@@ -58,7 +58,8 @@ const parentsOf = (pathname) => {
 function graphFor({ name, description, url, image, schema }, pathname) {
   const graph = [];
   if (pathname !== '/') {
-    const trail = [{ name: 'Home', path: '/' }, ...parentsOf(pathname), { name, path: null }];
+    // A parent that is the canonical page itself is left out (a Defence view names /industries/defence as canonical)
+    const trail = [{ name: 'Home', path: '/' }, ...parentsOf(pathname).filter((c) => `${ORIGIN}${c.path}` !== url), { name, path: null }];
     graph.push({
       '@type': 'BreadcrumbList',
       '@id': `${url}#breadcrumb`,

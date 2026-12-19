@@ -20,7 +20,7 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [EV](%SITE_URL%/industries/ev): compact, efficient Power Converter modules for EV chargers, customizable
 - [Data Centers](%SITE_URL%/industries/data-centers): modular ultracapacitors at rack, PDU or UPS level that absorb data center power spikes and cut peak demand charges; includes a 1 MW ROI example
 - [Mobility](%SITE_URL%/industries/mobility): OXTO Flywheels that store energy as rotational momentum for renewable-heavy grids: 4 ms response, >90% round-trip efficiency, unlimited cycles, 65 kW to multi-MW clusters, -45°C to +65°C
-- [Defence](%SITE_URL%/industries/defence): rugged power for defence applications: cold starting, DC power supply, onboard DC power and DC short battery backup, type tested to JSS 55555
+- [Defence](%SITE_URL%/industries/defence): rugged power for defence applications: cold starting, DC power supply, onboard DC power and DC short battery backup, type tested to JSS 55555. The Defence pages (this one and the two below) open once an access request is approved; until then each shows the request form
 - [Defence Offerings](%SITE_URL%/industries/defence/offerings): the equipment behind the four defence solutions: Jump Start Device, KranKing UltraCap Module, onboard DC power and UltraCap Backup Unit
 - [Our Engineer Sahab](%SITE_URL%/industries/defence/our-engineer-sahab): Sanjeev Kumar, twenty years beside the Armed Forces' equipment
 - [MIL Grade Ultracapacitors (KranKing)](%SITE_URL%/work/mil-grade-ultracapacitors): qualified by the Indian Army as a jump-start device for Class A vehicles
@@ -34,7 +34,7 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 - [News](%SITE_URL%/news)
 -->
 - [Contact](%SITE_URL%/contact): enquiry form; email info@faradigm.com, phone +91 98930 21884
-- [Privacy Policy](%SITE_URL%/privacy-policy): what the site collects (the contact form and its own first-party analytics, kept 180 days; no advertising or tracking cookies) and how to have it deleted
+- [Privacy Policy](%SITE_URL%/privacy-policy): what the site collects (the contact form and its own first-party analytics, kept 30 days; no advertising or tracking cookies) and how to have it deleted
 - [Terms of Service](%SITE_URL%/terms-of-service)
 - Address: Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India
 - Registered office: Ashirwad, E-2/57, Arera Colony, Bhopal, Madhya Pradesh 462016, India
