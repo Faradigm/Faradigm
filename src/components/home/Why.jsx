@@ -7,7 +7,7 @@ import Eyebrow from '../ui/Eyebrow.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import { Section, Wrap } from '../ui/Layout.jsx';
 import { uiScale } from '../../lib/uiScale.js';
-import { fillAll } from '../../lib/evenLines.js';
+import { evenProps, useEvenWords, usePhone } from '../../hooks/useEvenWords.jsx';
 
 /** One picture card in the moving rows. A shimmering skeleton holds its place until the photo has loaded. */
 function AppCard({ app: a }) {
@@ -41,6 +41,7 @@ function AppCard({ app: a }) {
 }
 
 // CONTENT 12, the paragraphs under the line (updated 20 Nov 2026 with the team's new wording)
+const LEAD = 'Because the best solutions are built with you, not just for you.';
 const WHY_TEXT = [
   'Faradigm is where deep expertise meets real-world manufacturing. Direct current is at the core of everything we do, and it is the reason we exist. As Direct Current Specialists, we bring focus, depth and precision to every solution, so when your idea runs on DC, you already have someone who understands it. That sharp focus is how our specialists turn complex requirements into solutions that simply work.',
   'Every solution we create is shaped by leading specialists and built on proven manufacturing expertise, making it innovative by design and dependable in practice. We don’t hand you something off the shelf and walk away. We listen, customise to your exact needs, and take it all the way from idea to reality, until you can look at what you’ve built and feel proud of it.',
@@ -136,9 +137,12 @@ export default function Why({ rows = true }) {
   const [inBrowser, setInBrowser] = useState(false);
   useEffect(() => setInBrowser(true), []);
   const [nudge, setNudge] = useState(null); // the last ‹ › press (a new object each time, so repeats count)
-  // Every line of the lead and the paragraphs runs edge to edge, the last ones too (9 Dec 2026, lib/evenLines.js)
-  const words = useRef(null);
-  useEffect(() => (words.current ? fillAll(words.current) : undefined), []);
+  // Every line of the lead and the paragraphs runs edge to edge, the last ones too (9 Dec 2026, lib/evenLines.js).
+  // 19 Dec 2026, from the user's phone screenshots ("make the text alignment even also properly"): on phones too, with
+  // chosen line breaks (hooks/useEvenWords.jsx). 21 Dec 2026 (the user's 320 px screenshot): the lead is fitted by its
+  // type size instead (data-phone-size, components/PhoneEven.jsx), two even lines across the paragraphs' full width
+  const phone = usePhone();
+  const [words, fit] = useEvenWords(phone);
   return (
     <div ref={live}>
       <Section id="why" data-theme="dark" className="relative isolate overflow-hidden bg-brand-navy-deep text-white">
@@ -186,16 +190,15 @@ export default function Why({ rows = true }) {
           {/* One column (5 Nov 2026): the line and the paragraphs share one width, the line broken after "with you,"
               and the paragraphs justified, so both edges run straight */}
           {/* 9 Dec 2026: the lead's hand-made break after "with you," is gone; the lead and every paragraph fill their
-              lines edge to edge, the last line included (data-fill, lib/evenLines.js). Phones stay left-aligned */}
+              lines edge to edge, the last line included (data-fill, lib/evenLines.js). Phones: see useEvenWords above; the
+              box (eyebrow included, so all keep one left edge) is centred when it narrows */}
           <Reveal className="max-w-[880px]">
-            <div ref={words}>
+            <div ref={words} className="max-sm:mx-auto" style={fit ? { width: fit.w } : undefined}>
               <Eyebrow type className="text-[clamp(1.05rem,1.3vw,1.25rem)] leading-snug font-semibold">Why Faradigm?</Eyebrow>
               <h2 className="sr-only">Why Faradigm?</h2>
-              <p data-fill="size" className="m-0 text-justify hyphens-none text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white max-sm:text-left">
-                Because the best solutions are built with you, not just for you.
-              </p>
+              <p className="m-0 text-justify hyphens-none text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white max-sm:text-left" {...evenProps(phone, LEAD, fit?.paras[0], 'size', true)} data-phone-even={undefined} data-phone-size={phone ? '' : undefined} />
               <div className="mt-8 grid gap-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/78 max-md:mt-6">
-                {WHY_TEXT.map((t) => <p key={t.slice(0, 24)} data-fill="tracking" className="m-0 text-justify hyphens-none max-sm:text-left">{t}</p>)}
+                {WHY_TEXT.map((t, i) => <p key={t.slice(0, 24)} className="m-0 text-justify hyphens-none max-sm:text-left" {...evenProps(phone, t, fit?.paras[i], 'tracking')} />)}
               </div>
             </div>
           </Reveal>

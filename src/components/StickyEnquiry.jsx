@@ -27,6 +27,12 @@ export default function StickyEnquiry() {
   }, []);
 
   const shown = pastHero && !formInView;
+  // The mascot steps aside while the bar is up (ceo-chibi.css, html.enquiry-bar). A class on <html> instead of a
+  // body:has() rule, which restyled the whole page whenever anything was added to it (19 Dec 2026)
+  useEffect(() => {
+    document.documentElement.classList.toggle('enquiry-bar', shown);
+    return () => document.documentElement.classList.remove('enquiry-bar');
+  }, [shown]);
   const toForm = (e) => {
     e.preventDefault();
     const form = document.getElementById('contact');

@@ -1,27 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/env.js';
-import { fillAll } from '../../lib/evenLines.js';
+import { evenProps, useEvenWords, usePhone } from '../../hooks/useEvenWords.jsx';
 import DcMascot from './DcMascot.jsx';
 
-// Phones (18 Dec 2026, "in responsive also make the text alignment even properly"): the site keeps text left-aligned
-// below 640 px (index.css, .even-lines), so these two cards' words ran ragged there. Now their paragraph is justified on
-// phones too, and the bold closing line joins the fill: both end edge to edge, the last lines too, in a box narrowed
-// (and centred) to the width with the narrowest word gaps. Set after the page is up, as the pre-rendered HTML can't know
-// the screen; the fill runs again when it changes.
-const PHONE = '(max-width: 639px)';
-function usePhone() {
-  const [phone, setPhone] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia(PHONE);
-    const on = () => setPhone(m.matches);
-    on();
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return phone;
-}
 // The closing line: left-aligned from 640 px (as before), justified and filled on phones
-const closeAlign = 'max-[639px]:text-justify! max-[639px]:hyphens-none min-[640px]:text-left!';
+const closeAlign = 'text-left! hyphens-none'; // phones: fitted line by line (PhoneEven), left until then
+
 import Eyebrow from '../ui/Eyebrow.jsx';
 import Rail from '../ui/Rail.jsx';
 import Reveal from '../ui/Reveal.jsx';
@@ -71,9 +54,8 @@ const tagline = 'm-0 mt-1.5 font-mono text-[12px] tracking-[.14em] text-brand-cy
  * DC in the brand cyan's. The box sits inside the Reveal, so its hover doesn't upset the reveal's own motion. */
 function Column({ c }) {
   // Every line of the paragraph edge to edge, the last one too, centred so both margins match (lib/evenLines.js)
-  const words = useRef(null);
   const phone = usePhone();
-  useEffect(() => (words.current ? fillAll(words.current, phone ? { gaps: true } : undefined) : undefined), [phone]);
+  const [words, fit] = useEvenWords(phone);
   return (
     <Reveal className="h-full">
       <div className={`hl-box even-lines flex h-full flex-col rounded-md border border-l-[3px] ${c.edge} p-[clamp(20px,2.4vw,32px)]`}>
@@ -83,14 +65,15 @@ function Column({ c }) {
           {c.mascot && <DcMascot className="-mt-[clamp(8px,1vw,14px)] w-[clamp(54px,4.6vw,68px)] shrink-0" />}
           <div className="min-w-0">
             <h3 className={subhead}>{c.title}</h3>
-            <p className={`${tagline} text-left!`}>{c.tag}</p>
+            {/* Phones (21 Dec 2026): its lines edge to edge, in a width of their own ("THE OLD REASON / FOR AC IS GONE.") */}
+            <p data-phone-even={c.tag} className={`${tagline} text-left!`}>{c.tag}</p>
           </div>
         </div>
         {/* 10 Dec 2026, on request: the closing line sits in the paragraph's (narrowed, centred) box, so it starts at
             the paragraph's left edge; still at the box's foot (md:mt-auto), level with the other column's */}
-        <div ref={words} className="mx-auto flex w-full flex-1 flex-col">
-          <p data-fill="tracking" className={`${para} text-justify hyphens-none`}>{c.text}</p>
-          <p data-fill={phone ? 'tracking' : undefined} className={`${strong} ${closeAlign}`}>{c.close}</p>
+        <div ref={words} className="mx-auto flex w-full flex-1 flex-col" style={fit ? { width: fit.w } : undefined}>
+          <p className={`${para} text-justify hyphens-none`} {...evenProps(phone, c.text, fit?.paras[0], 'tracking')} />
+          <p className={`${strong} ${closeAlign}`} {...evenProps(phone, c.close, fit?.paras[1], undefined, true)} />
         </div>
       </div>
     </Reveal>
@@ -145,9 +128,8 @@ function Side({ s, right }) {
  */
 function Duel({ c }) {
   // Every line of the paragraph edge to edge, the last one too, centred so both margins match (lib/evenLines.js)
-  const words = useRef(null);
   const phone = usePhone();
-  useEffect(() => (words.current ? fillAll(words.current, phone ? { gaps: true } : undefined) : undefined), [phone]);
+  const [words, fit] = useEvenWords(phone);
   return (
     <Reveal className="h-full">
       <article className="relative isolate flex h-full flex-col overflow-hidden rounded-md bg-brand-navy-deep text-white">
@@ -170,9 +152,9 @@ function Duel({ c }) {
         </div>
         <div className="relative z-10 flex flex-1 flex-col px-[clamp(20px,2.4vw,32px)] pb-[clamp(20px,2.4vw,32px)]">
           {/* The closing line in the paragraph's box too, so it starts at the paragraph's left edge (10 Dec 2026) */}
-          <div ref={words} className="mx-auto flex w-full flex-1 flex-col">
-            <p data-fill="tracking" className="even-lines m-0 mt-4 text-justify text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/80 hyphens-none md:mt-1">{c.text}</p>
-            <p data-fill={phone ? 'tracking' : undefined} className={`m-0 pt-4 ${closeAlign} text-[clamp(1.05rem,1.4vw,1.2rem)] leading-snug font-semibold text-white md:mt-auto`}>{c.close}</p>
+          <div ref={words} className="mx-auto flex w-full flex-1 flex-col" style={fit ? { width: fit.w } : undefined}>
+            <p className="even-lines m-0 mt-4 text-justify text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/80 hyphens-none md:mt-1" {...evenProps(phone, c.text, fit?.paras[0], 'tracking')} />
+            <p className={`m-0 pt-4 ${closeAlign} text-[clamp(1.05rem,1.4vw,1.2rem)] leading-snug font-semibold text-white md:mt-auto`} {...evenProps(phone, c.close, fit?.paras[1], undefined, true)} />
           </div>
         </div>
       </article>
@@ -199,7 +181,9 @@ export default function WhyDc() {
         </div>
 
         <Reveal className="mt-[clamp(32px,4vw,52px)] flex flex-col items-center text-center">
-          <p className="m-0 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-snug font-extrabold text-heading italic">
+          {/* Phones (21 Dec 2026, from the user's 320 px screenshot): one sentence a line, the two long ones edge to
+              edge at one width, "One domain." centred above them (PhoneEven, data-phone-phrases) */}
+          <p data-phone-phrases="" className="m-0 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-snug font-extrabold text-heading italic">
             One domain. End-to-End expertise. Limitless possibilities.
           </p>
           <Rail short className="mx-auto" />

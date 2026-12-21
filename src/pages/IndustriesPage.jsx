@@ -241,7 +241,8 @@ export default function IndustriesPage() {
           {slug ? <p className={cn(titleClass, 'm-0 font-display text-white')}>INDUSTRIES</p> : <h1 className={cn(titleClass, 'text-white')}>INDUSTRIES</h1>}
           <Rail short />
           {/* The same line as under OFFERINGS (4 Dec 2026, on request), set the same way */}
-          <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-End expertise. Limitless possibilities.</p>
+          {/* Phones (21 Dec 2026): one sentence a line, the two long ones edge to edge (PhoneEven, data-phone-phrases) */}
+          <p data-phone-phrases="" className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-End expertise. Limitless possibilities.</p>
         </Wrap>
       </section>
 
@@ -314,8 +315,9 @@ export default function IndustriesPage() {
           <Wrap>
             <div data-theme="dark" className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5 bg-brand-navy-deep px-[clamp(20px,3.5vw,44px)] py-[clamp(26px,3.5vw,38px)] text-white">
               <div>
-                <h2 className="m-0 font-display text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-extrabold italic">{range.band.title}</h2>
-                <p className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80">{range.band.text}</p>
+                {/* Phones (21 Dec 2026): the slogan one sentence a line, edge to edge; its line on one full line, by size (PhoneEven) */}
+                <h2 data-phone-phrases="" className="m-0 font-display text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-extrabold italic">{range.band.title}</h2>
+                <p data-phone-size="0.85,1" className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80">{range.band.text}</p>
               </div>
               <Button to={range.band.button.to} variant="primary" arrow className="shrink-0 max-sm:w-full">{range.band.button.label}</Button>
             </div>

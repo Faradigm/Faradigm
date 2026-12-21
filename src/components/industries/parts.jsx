@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../ui/Button.jsx';
 import { cn } from '../../lib/env.js';
 import { clearFill, fillAll } from '../../lib/evenLines.js';
+import { usePhone } from '../../hooks/useEvenWords.jsx';
 import { IconDot } from './LineIcon.jsx';
 import LoadProfileChart from './LoadProfileChart.jsx';
 import OpeningVideo from './OpeningVideo.jsx';
@@ -53,6 +54,11 @@ export function Opening({ open, Heading = 'h2' }) {
     clearFill(box);
     return fillAll(box);
   }, [open.headline, open.text]);
+  // 21 Dec 2026 (the user's 320 px screenshots): on phones the headline and paragraph are fitted there instead
+  // (components/PhoneEven.jsx, data-phone-box on each): each in a width of its own at the left edge, narrowed a little,
+  // at a size of its own (headline 0.88–1.05, paragraph 0.94–1), every line edge to edge (no one width suits both: the
+  // headline's 30 px words want ~80 %, the paragraph's ~96 %); the small line above on one line
+  const phone = usePhone();
   // 15 Dec 2026, on request (Data Centers, "a lot of white space"): a video with `fit` takes the text's height on wide
   // screens (its width follows at 16:9) and the text gets the rest of the row, so neither leaves a blank band beside or
   // under the other. Re-measured when the text re-wraps; kept within 38–58 % of the row; a few px of change is ignored
@@ -126,10 +132,10 @@ export function Opening({ open, Heading = 'h2' }) {
       {/* At most 640px wide on tablets (one column there): at full width the headline ran to two long lines that
           could never come out even */}
       <div ref={words} className={cn("max-lg:max-w-[640px]", fit && "lg:self-center")}>
-        <p className={eyebrow}>{open.eyebrow}</p>
+        <p data-phone-size="0.85,1" className={eyebrow}>{open.eyebrow}</p>
         {/* Justified (30 Nov 2026), so its lines end on the same edge as the paragraph under it; left on phones */}
-        <Heading data-fill="lines" className="text-justify max-sm:text-left mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic hyphens-none [text-justify:inter-character]">{open.headline}</Heading>
-        <p data-fill="tracking" className="even-lines mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted hyphens-none">{open.text}</p>
+        <Heading data-fill={phone ? undefined : 'lines'} data-phone-box={phone ? '0.75' : undefined} data-phone-fit={phone ? '0.88,1.05' : undefined} className="text-justify max-sm:text-left mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic hyphens-none [text-justify:inter-character]">{open.headline}</Heading>
+        <p data-fill={phone ? undefined : 'tracking'} data-phone-box={phone ? '0.8' : undefined} data-phone-fit={phone ? '0.94,1' : undefined} className="even-lines mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted hyphens-none">{open.text}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button to={open.primary.to} variant="primary" arrow className="max-sm:w-full">{open.primary.label}</Button>
           <Button to={open.secondary.to} variant="secondary" className="max-sm:w-full">{open.secondary.label}</Button>
@@ -144,8 +150,21 @@ export function Opening({ open, Heading = 'h2' }) {
 export function Features({ f, id }) {
   return (
     <section aria-labelledby={id} className={part}>
-      <h2 id={id} className={cn(h2, 'max-w-[860px]')}>{f.title}</h2>
-      {f.text && <p className={cn(note, 'mt-2.5')}>{f.text}</p>}
+      {/* Phones (21 Dec 2026): a title of several sentences one sentence a line; a one-sentence title ("The power stage
+          your design was made for, not a compromise.") and its note each edge to edge in a width of their own, at a
+          size of their own (PhoneEven) */}
+      {/[.!?]\s+\S/.test(f.title) ? (
+        <>
+          <h2 id={id} data-phone-phrases="" className={cn(h2, 'max-w-[860px]')}>{f.title}</h2>
+          {f.text && <p data-phone-box="0.7" data-phone-fit="0.9,1" className={cn(note, 'mt-2.5')}>{f.text}</p>}
+        </>
+      ) : (
+        // One width for both (at the left edge), so their right edges meet too
+        <div data-phone-box="0.7 left">
+          <h2 id={id} data-phone-fit="0.88,1.05" className={cn(h2, 'max-w-[860px]')}>{f.title}</h2>
+          {f.text && <p data-phone-fit="0.9,1" className={cn(note, 'mt-2.5')}>{f.text}</p>}
+        </div>
+      )}
       <ul className="mt-7 mb-0 grid list-none grid-cols-4 gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
         {f.items.map((pt) => <ValueBox key={pt.title} pt={pt} />)}
       </ul>
@@ -168,13 +187,16 @@ export function ValueBox({ pt }) {
     clearFill(box);
     return fillAll(box, { min: 0.86, linesMin: 0.8 });
   }, [pt.text]);
+  // 21 Dec 2026 (the user's phone screenshots: a lone "in your favour.", lines spaced unevenly): on phones the box is
+  // fitted by components/PhoneEven.jsx instead (data-phone-box: narrowed a little and centred, every line edge to edge)
+  const phone = usePhone();
   return (
     // A light cyan tint with a cyan edge, so the boxes stand out from the white page (21 Nov 2026)
     <li className="hl-box flex flex-col rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)]">
-      <div ref={words} className="mx-auto flex w-full flex-col gap-3">
+      <div ref={words} data-phone-box={phone ? '0.8' : undefined} className="mx-auto flex w-full flex-col gap-3">
         <IconDot name={pt.icon} className="bg-white" />
         <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading">{pt.title}</h3>
-        <p data-fill="lines" className="even-lines m-0 text-[15px] leading-[1.65] text-muted hyphens-none [text-justify:inter-character]">{pt.text}</p>
+        <p data-fill={phone ? undefined : 'lines'} data-phone-fit={phone ? '0.94,1' : undefined} className="even-lines m-0 text-[15px] leading-[1.65] text-muted hyphens-none [text-justify:inter-character]">{pt.text}</p>
       </div>
     </li>
   );

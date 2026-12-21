@@ -53,10 +53,13 @@
 @keyframes cc-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 
 /* He shows on the first screen (the hero) too, unlike the chat button, which waits until it is scrolled past.
-   Phones: he stays away while the Home enquiry bar holds the bottom edge */
+   Phones: he stays away while the Home enquiry bar holds the bottom edge. 19 Dec 2026 (lag on phones): the bar marks
+   <html> with .enquiry-bar (StickyEnquiry.jsx). This was body:has([data-sticky-enquiry]…), and with a :has() on body
+   the browser restyled the whole page (about 740 elements, ~40 ms on a slow phone) each time anything was added to it:
+   every hero photo change, every speech bubble. */
 @media (max-width: 639px) {
-  body:has([data-sticky-enquiry][aria-hidden="false"]) .ceo-chibi:not(.cc-chat) { opacity: 0; visibility: hidden; pointer-events: none; }
-  body:has([data-sticky-enquiry][aria-hidden="false"]) .ceo-chibi:not(.cc-chat) * { animation-play-state: paused !important; }
+  html.enquiry-bar .ceo-chibi:not(.cc-chat) { opacity: 0; visibility: hidden; pointer-events: none; }
+  html.enquiry-bar .ceo-chibi:not(.cc-chat) * { animation-play-state: paused !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

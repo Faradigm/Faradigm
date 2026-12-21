@@ -37,11 +37,14 @@ function RangeStrip({ at, tick, running, onStep }) {
               <Link
                 to={r.to || rangePath(r)}
                 aria-current={on ? 'true' : undefined}
-                className={`relative -mt-px block pt-[18px] pr-2 pb-1.5 no-underline transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] ${on ? 'text-white' : 'text-white/45 hover:text-white/85'}`}
+                className="group/range relative -mt-px block pt-[18px] pr-2 pb-1.5 text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4]"
               >
                 {/* The timer line: restarts with each new highlight (the key), and fills over the 3 s */}
                 {on && running && <i key={tick} aria-hidden="true" className="absolute top-0 right-2 left-0 h-[3px] origin-left bg-[#5CC4F4] motion-safe:animate-[hero-tm_3s_linear_forwards] motion-reduce:hidden" />}
-                <b className="block font-display text-[clamp(1.05rem,1.6vw,1.32rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic">{r.name}</b>
+                {/* 19 Dec 2026 (lag on phones): the name dims by its opacity (45 %, 85 % on hover), not by a fading text
+                    colour (was text-white/45, transition-colors), which the browser repainted frame by frame at every
+                    change; an opacity fade runs off the main thread and looks the same on the navy */}
+                <b className={`block font-display text-[clamp(1.05rem,1.6vw,1.32rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic transition-opacity duration-300 ${on ? 'opacity-100' : 'opacity-45 group-hover/range:opacity-85'}`}>{r.name}</b>
               </Link>
             </li>
           );

@@ -1003,11 +1003,303 @@ export function fillBreaks(box, { onFit = () => {} } = {}) {
 }
 
 /** Whether every paragraph drawn with chosen breaks came out in exactly those lines (no line wrapped on its own). */
-export function breaksHold(box) {
-  return Array.from(box.querySelectorAll('[data-fill="breaks"]')).every((p) => {
+export function breaksHold(box, sel = '[data-fill="breaks"]') {
+  return Array.from(box.querySelectorAll(sel)).every((p) => {
     const n = p.querySelectorAll('br').length;
     return !n || lastLine(p).lines === n + 1;
   });
+}
+
+// ── Phones: chosen line breaks, each line with a spacing of its own (19 Dec 2026, Home "Why we chose DC") ──
+// The user's screenshot (a phone about 400 px wide): the browser fills each line as far as it goes, and in a column
+// only ~38 characters wide that opened word gaps up to 1.7 em ("conventional    transformers.    Solar") and left the
+// last line short. Here every way of breaking a paragraph is weighed (word widths measured on a canvas in its own font,
+// as in fillBreaks) and each line gets its own spacing: what it lacks to reach the edge is shared between its word gaps
+// (up to SPREAD_GAP em more each) and its letters (up to SPREAD_LS em more), in step, capped at SPREAD_LS_MAX for the
+// letters; a line a hair too long closes up a little instead (letters by up to SPREAD_TIGHT em, word gaps by up to
+// SPREAD_SHRINK of a space). Of all the ways to break it, the one whose lines stretch least overall (the sum of each
+// line's stretch cubed, as in book typesetting) is kept, the last line included, so it too runs edge to edge. One width
+// for the box (the paragraph and its closing line share both edges), down to SPREAD_NARROW of its own and centred, a
+// little cost for each px narrower. Measured at 320–600 px: widest word gap 0.4–0.7 em (the browser's: 0.8–2.3).
+// [data-fill="spread"]: its words in data-text. With data-optional (a short closing line) it is filled only where it
+// can be with no line stretched past SPREAD_OPT; elsewhere it keeps its plain wrapping (a short last line) rather than
+// holes. The answer goes to onFit (null: as they are): { w, paras: [{ lines: [{ text, ls, ws }] } or null] }; the page
+// draws each line in a span with its letter spacing (ls) and word spacing (ws), followed by a <br>.
+const SPREAD_LS = 0.025; // letters: em more at a stretch of 1
+const SPREAD_LS_MAX = 0.03; // letters never spread more than this (the site's ±0.03 em); past it the rest goes to the word gaps
+const SPREAD_GAP = 0.3; // word gaps: em more at a stretch of 1 (about two spaces wide in all)
+const SPREAD_TIGHT = 0.012; // letters may close up by this much, em (at 0.015 a squeezed line looked denser than its neighbours)
+const SPREAD_SHRINK = 0.15; // word gaps may close up by this share of a space
+const SPREAD_NARROW = 0.9; // the narrowest box, x its own width
+const SPREAD_PULL = 0.2; // what narrowing all the way costs, in stretch
+const SPREAD_OPT = 1.1; // an optional block is filled only if no line of it stretches more than this
+const SPREAD_MISS = 0.35; // what leaving an optional block unfilled costs, in stretch
+const SPREAD_MAX = 2.5; // past this nothing is changed
+
+/** One line's spacing at width W: { s (its stretch), ls (em), ws (em, word spacing) }, or null if it can't fit. */
+function spreadLine(p, i, j, W) {
+  // p.lsMax, p.tight: limits of its own (boxLines: closer, so neighbouring lines' letters look alike)
+  const LS_MAX = p.lsMax ?? SPREAD_LS_MAX;
+  const TIGHT = p.tight ?? SPREAD_TIGHT;
+  let nat = -p.sp;
+  let C = -1; // characters, spaces included: letter spacing is added after each
+  for (let k = i; k < j; k++) { nat += p.ws[k] + p.sp; C += p.cs[k] + 1; }
+  const n = j - 1 - i;
+  const d = W - BREAK_MARGIN - nat;
+  if (d < 0) {
+    const room = TIGHT * p.fs * C + SPREAD_SHRINK * p.sp * n;
+    if (-d > room) return null;
+    const r = -d / room;
+    return { s: 0.5 * r, ls: -r * TIGHT, ws: n ? (-r * SPREAD_SHRINK * p.sp) / p.fs : 0 };
+  }
+  const s = d / (p.fs * (SPREAD_LS * C + SPREAD_GAP * n));
+  if (s * SPREAD_LS <= LS_MAX || !n) return { s, ls: s * SPREAD_LS, ws: 0 };
+  return { s: (d - LS_MAX * p.fs * C) / (SPREAD_GAP * p.fs * n), ls: LS_MAX, ws: 0 };
+}
+
+/** The best breaks of one paragraph at width W: { worst (the most any line stretches), from }. free: the last line is
+ * left as it falls (costs nothing if it fits), as in a book. */
+function spreadAt(p, W, free = false) {
+  const m = p.ws.length;
+  const cost = new Array(m + 1).fill(Infinity);
+  const worst = new Array(m + 1).fill(Infinity);
+  const from = new Array(m + 1).fill(-1);
+  cost[0] = 0;
+  worst[0] = 0;
+  for (let j = 1; j <= m; j++) {
+    for (let i = j - 1; i >= 0; i--) {
+      let l = spreadLine(p, i, j, W);
+      if (!l) break; // longer still with more words
+      // A book's last line costs little, but a very short one (a lone "you.") costs more the shorter it is
+      if (free && j === m && l.ls >= 0) l = { s: Math.min(l.s * 0.35, 1.5) };
+      if (cost[i] === Infinity) continue;
+      const v = cost[i] + l.s ** 3;
+      if (v < cost[j]) { cost[j] = v; worst[j] = Math.max(worst[i], l.s); from[j] = i; }
+    }
+  }
+  return { worst: worst[m], from };
+}
+
+function* spreadSearch(paras, W0) {
+  const ctx = document.createElement('canvas').getContext('2d');
+  const prep = paras.map(({ el, text, optional }) => {
+    const cs = getComputedStyle(el);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const words = text.trim().split(/\s+/);
+    return { words, optional, fs: parseFloat(cs.fontSize), sp: ctx.measureText(' ').width, ws: words.map((x) => ctx.measureText(x).width), cs: words.map((x) => [...x].length) };
+  });
+  yield;
+  let best = null;
+  for (let W = Math.floor(W0); W >= W0 * SPREAD_NARROW; W--) {
+    const rs = prep.map((p) => spreadAt(p, W));
+    let s = 0;
+    let miss = 0;
+    rs.forEach((r, i) => {
+      if (prep[i].optional && !(r.worst <= SPREAD_OPT)) { miss += SPREAD_MISS; r.skip = true; } else s = Math.max(s, r.worst);
+    });
+    const score = s + miss + (SPREAD_PULL * (W0 - W)) / (W0 * (1 - SPREAD_NARROW));
+    if (s <= SPREAD_MAX && (!best || score < best.score)) best = { score, W, rs };
+    yield;
+  }
+  if (!best) return null;
+  return {
+    w: best.W,
+    paras: prep.map((p, k) => {
+      const r = best.rs[k];
+      if (r.skip) return null;
+      const lines = [];
+      for (let j = p.words.length; j > 0; j = r.from[j]) {
+        const i = r.from[j];
+        const l = spreadLine(p, i, j, best.W);
+        lines.unshift({ text: p.words.slice(i, j).join(' '), ls: `${l.ls.toFixed(4)}em`, ws: l.ws ? `${l.ws.toFixed(4)}em` : undefined });
+      }
+      return { lines };
+    }),
+  };
+}
+
+/**
+ * One paragraph at its own width W, for every other paragraph on phones (19 Dec 2026, "apply the even text on all phone
+ * pages too"; components/PhoneEven.jsx). Its width can't change (its edges are its column's), so: every line edge to
+ * edge, the last one too, if no line then stretches past SPREAD_FULL; otherwise justified with the last line left as it
+ * falls (as in a book), if no line stretches past SPREAD_BOOK; otherwise null (it stays as it is).
+ * Returns { lines: [{ text, ls, ws }], full } or null.
+ */
+const SPREAD_FULL = 1.2;
+const SPREAD_BOOK = 2.2;
+export function spreadLines(el, text, W, fullOnly = false) {
+  const p = measured(el, text);
+  const { words } = p;
+  const draw = (r, free) => {
+    const lines = [];
+    for (let j = words.length; j > 0; j = r.from[j]) {
+      const i = r.from[j];
+      const l0 = spreadLine(p, i, j, W);
+      const l = free && j === words.length && l0.ls >= 0 ? { ls: 0, ws: 0 } : l0;
+      lines.unshift({ text: words.slice(i, j).join(' '), ls: l.ls ? `${l.ls.toFixed(4)}em` : undefined, ws: l.ws ? `${l.ws.toFixed(4)}em` : undefined });
+    }
+    return lines;
+  };
+  const full = spreadAt(p, W);
+  if (full.worst <= (typeof fullOnly === 'number' ? fullOnly : SPREAD_FULL)) return { lines: draw(full, false), full: true, worst: full.worst };
+  if (fullOnly) return null; // fullOnly: every line edge to edge or nothing (a group searching for its width)
+  const book = spreadAt(p, W, true);
+  if (book.worst <= SPREAD_BOOK) return { lines: draw(book, true), full: false, worst: book.worst };
+  return null;
+}
+
+/**
+ * A text's words measured on a canvas in el's font, at font size fs (px; el's own if left out), for spreadLine. Its own
+ * letter spacing is measured in (21 Dec 2026: the spaced-out mono taglines, .14 em, measured without it, came out ~20 %
+ * too narrow), scaled with the size as the site's spacing is set in em. A no-break space stays inside its word.
+ */
+function measured(el, text, fs) {
+  const cs = getComputedStyle(el);
+  const own = parseFloat(cs.fontSize);
+  const size = fs || own;
+  const ctx = (spreadLines.ctx ||= document.createElement('canvas').getContext('2d'));
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+  const t = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
+  ctx.letterSpacing = `${(t * size) / own}px`;
+  const words = text.trim().split(/[ \t\n\r]+/);
+  return { words, fs: size, sp: ctx.measureText(' ').width, ws: words.map((x) => ctx.measureText(x).width), cs: words.map((x) => [...x].length) };
+}
+
+const em = (v) => (v ? `${v.toFixed(4)}em` : undefined);
+
+/**
+ * A short lead on phones, fitted by its type size (21 Dec 2026, Home "Why Faradigm?" lead, from the user's 320 px
+ * screenshot: "make this text alignment properly in even way"). Its words can't make three even lines at its own size,
+ * but they split into two lines of almost the same length, so, like the lead's desktop fill (data-fill="size"), its
+ * type size is chosen within lo–hi of its own (fs0, px) so that every line, the last one too, runs edge to edge at width
+ * W: the size nearest its own, unless one a little further off stretches the lines clearly less.
+ * Returns { k (x its own size), lines: [{ text, ls, ws }], full: true } or null.
+ */
+const SIZE_FULL = 0.6; // the most any line may stretch (as spreadLine counts it)
+const SIZE_COST = 4; // what a size away from its own costs, in stretch, per unit of |ln k|
+/** The best size k (lo–hi, in steps of step) for measured words p0 at width W, every line full: { k, p, r, worst, kc
+ * (what the size costs) } or null if no line set stretches at most `most`. */
+function sizeAt(p0, W, lo, hi, most, step = 0.005, free = false) {
+  let best = null;
+  for (let k = lo; k <= hi + 1e-9; k += step) {
+    const p = k === 1 ? p0 : { ...p0, fs: p0.fs * k, sp: p0.sp * k, ws: p0.ws.map((w) => w * k) };
+    const r = spreadAt(p, W, free);
+    if (!(r.worst <= most)) continue;
+    if (free) { // a book's last line, but never a short one (the user's "in your favour." alone on its line)
+      const m = p.words.length;
+      const i = r.from[m];
+      let nat = -p.sp;
+      for (let q = i; q < m; q++) nat += p.ws[q] + p.sp;
+      if (nat < BOOK_LAST * W) continue;
+    }
+    const kc = SIZE_COST * Math.abs(Math.log(k));
+    if (!best || r.worst + kc < best.worst + best.kc) best = { k, p, r, worst: r.worst, kc, free };
+  }
+  return best;
+}
+
+/** The lines (text and spacing) of a sizeAt answer at width W; with free, the last line as it falls (a book's). */
+function linesOf({ p, r, free }, W) {
+  const lines = [];
+  for (let j = p.words.length; j > 0; j = r.from[j]) {
+    const i = r.from[j];
+    const l0 = spreadLine(p, i, j, W);
+    const l = free && j === p.words.length && l0.ls >= 0 ? { ls: 0, ws: 0 } : l0;
+    lines.unshift({ text: p.words.slice(i, j).join(' '), ls: em(l.ls), ws: em(l.ws) });
+  }
+  return lines;
+}
+
+export function sizeLines(el, text, W, fs0, lo = 0.8, hi = 1.2, most = SIZE_FULL) {
+  const best = sizeAt(measured(el, text, fs0), W, lo, hi, most);
+  return best && { k: best.k, lines: linesOf(best, W), full: true, worst: best.worst };
+}
+
+/**
+ * Texts that share one box (21 Dec 2026, phones, from the user's Industries screenshots: the opening's headline and
+ * paragraph, each value box's line; components/PhoneEven.jsx data-phone-box). At the box's full width the long words
+ * of a ~250 px column ("warehouses,", "peak-tariff") leave gaps that no line breaks can close (stretch 3–8 with every
+ * line full), but a few % narrower, or the type a hair smaller, they pack: so one width is chosen, down to `narrow` of
+ * W0, at which every text, each at a size of its own within its lo–hi (x its own), has every line edge to edge, the
+ * last one too, with the least stretch; each % narrower and each step off its own size costs a little.
+ * items: [{ el, text, fs0, lo, hi }]. Returns { w, res: [{ k, lines, full }] } or null.
+ */
+const BOX_MOST = 1.5; // the most any line may stretch (word gaps about twice a space)
+const BOX_PULL = 0.25; // what narrowing by 10 % costs, in stretch
+const BOOK_LAST = 0.6; // a last line left as it falls is at least this full
+const BOX_BOOK = 1; // what a last line left as it falls costs (only where no full one is possible: "peak-tariff",
+// "Time-of-Use" and 30 px headline words leave no width at which every line, the last too, fills without holes)
+export function boxLines(items, W0, narrow = 0.8) {
+  // Letters within −0.01…+0.02 em (21 Dec 2026: at the usual −0.012…+0.03 em a tight line over a loose one showed in
+  // a 250 px column, "warehouses" spaced out under a squeezed first line); the rest goes between the words
+  const preps = items.map((it) => ({ ...measured(it.el, it.text, it.fs0), lsMax: 0.02, tight: 0.01 }));
+  let best = null;
+  for (let x = Math.floor(W0); x >= W0 * narrow; x -= 2) {
+    const got = [];
+    for (let i = 0; i < items.length; i++) {
+      const r = sizeAt(preps[i], x, items[i].lo, items[i].hi, BOX_MOST, 0.01) || sizeAt(preps[i], x, items[i].lo, items[i].hi, BOX_MOST, 0.01, true);
+      if (!r) break;
+      got.push(r);
+    }
+    if (got.length < items.length) continue;
+    const score = Math.max(...got.map((r) => r.worst)) + got.reduce((a, r) => a + r.kc + (r.free ? BOX_BOOK : 0), 0) + (BOX_PULL * (W0 - x)) / (W0 * 0.1);
+    if (!best || score < best.score) best = { score, x, got };
+  }
+  if (!best) return null;
+  return { w: best.x, res: best.got.map((r) => ({ k: r.k, lines: linesOf(r, best.x), full: !r.free })) };
+}
+
+/**
+ * A centred tagline on phones, one sentence a line (21 Dec 2026, Home "One domain. End-to-End expertise. Limitless
+ * possibilities."). No way of breaking its words gives lines of one length (the best two-line split: 218 and 296 px),
+ * so it breaks where it reads, after each sentence. The lines nearly as long as the longest (at least PHRASE_NEAR of
+ * it) run edge to edge at one width; a shorter one ("One domain.") is set as the text is aligned (centred, or at the
+ * left), as stretching it would open wide gaps. Also the Industries heading's line and short slogans ("Spend less.
+ * Waste less. Never stop.", 21 Dec 2026). Returns { w (the block's width, px), lines: [{ text, ls, ws, short }],
+ * full: true }, or null if the longest sentence doesn't fit in W.
+ */
+const PHRASE_NEAR = 0.9;
+export function phraseLines(el, text, W) {
+  const parts = text.trim().split(/(?<=[.!?])\s+/);
+  if (parts.length < 2) return null;
+  const ps = parts.map((t) => measured(el, t));
+  const nat = ps.map((p) => p.ws.reduce((a, b) => a + b, 0) + p.sp * (p.ws.length - 1));
+  const max = Math.max(...nat);
+  const w = Math.ceil(max + BREAK_MARGIN + 0.5);
+  if (w > W) return null;
+  const lines = parts.map((t, k) => {
+    if (nat[k] < PHRASE_NEAR * max) return { text: t, short: true };
+    // The few px a line lacks go to its letters while that stays within SPREAD_LS_MAX: with only one word gap
+    // ("End-to-End expertise."), sharing them with the gap left it visibly wider than the next line's
+    const C = ps[k].cs.reduce((a, b) => a + b, 0) + ps[k].words.length - 2;
+    const ls = (w - BREAK_MARGIN - nat[k]) / (ps[k].fs * C);
+    if (ls >= 0 && ls <= SPREAD_LS_MAX) return { text: t, ls: em(ls) };
+    const l = spreadLine(ps[k], 0, ps[k].words.length, w);
+    return l ? { text: t, ls: em(l.ls), ws: em(l.ws) } : { text: t, short: true };
+  });
+  return { w, lines, full: true };
+}
+
+/**
+ * Chooses box's width and its [data-fill="spread"] paragraphs' lines (see above); returns a cancel function.
+ * always: fill them even while they are set left-aligned (the page justifies them once the answer is in, so until then
+ * they read as plain left-aligned text, not justified text with wide gaps); otherwise only justified ones.
+ */
+export function fillSpread(box, { onFit = () => {}, always = false } = {}) {
+  const paras = Array.from(box.querySelectorAll('[data-fill="spread"]'), (el) => ({ el, text: el.dataset.text || el.textContent, optional: el.hasAttribute('data-optional') }));
+  const lead = paras.find((p) => !p.optional);
+  if (!lead) return () => {};
+  if (!always && getComputedStyle(lead.el).textAlign !== 'justify') { onFit(null); return () => {}; }
+  // The box's own width, without the one an earlier answer set
+  const keep = box.style.width;
+  box.style.width = '';
+  const W0 = box.getBoundingClientRect().width;
+  box.style.width = keep;
+  const sizes = paras.map((p) => getComputedStyle(p.el).fontSize).join(',');
+  const key = `spread|${hash(paras.map((p) => p.text).join('|'))}|${W0.toFixed(1)}|${sizes}`;
+  if (memo.has(key)) { onFit(memo.get(key)); return () => {}; }
+  const onScreen = () => { const r = box.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; };
+  return slices(spreadSearch(paras, W0), (res) => { memo.set(key, res); onFit(res); }, onScreen);
 }
 
 /** Takes back everything a fill set on box (its width, letter spacing, sizes), e.g. before new words go in. */

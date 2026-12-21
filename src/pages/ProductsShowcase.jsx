@@ -498,7 +498,7 @@ function Catalogue() {
               {/* Just the title: the "Our products" eyebrow and the "BESS · Power converters" line are off (team review, 4 Nov 2026) */}
               <h1 className={cn(titleClass, 'text-white')}>OFFERINGS</h1>
               <Rail short />
-              <p className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-End expertise. Limitless possibilities.</p>
+              <p data-phone-phrases="" className="mt-5 mb-0 max-w-[620px] text-[clamp(1.05rem,1.5vw,1.25rem)] leading-[1.6] text-white/80">One domain. End-to-End expertise. Limitless possibilities.</p>
             </div>
             {/* The products count and peak efficiency figures are off (team review, 4 Nov 2026) */}
           </div>

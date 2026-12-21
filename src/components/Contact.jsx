@@ -436,7 +436,10 @@ function DirectLines({ headless, animated }) {
       {!headless && (
         <h2 className="mt-2 mb-2.5 font-barlow text-[clamp(2rem,3.4vw,2.8rem)] leading-[1.08] font-bold text-white">Let’s talk about your requirement.</h2>
       )}
-      <p data-m="lede" className={cn('mb-5 leading-[1.6] text-white/70', headless && 'mt-3')}>Storage devices, applications and power converters, engineered in Narmadapuram.</p>
+      {/* Phones (21 Dec 2026, the user's 320 px screenshot ended on a lone "Narmadapuram."): two lines edge to edge across
+          the card, by type size (PhoneEven, data-phone-size); the heading above keeps its own lines (justified, "Let’s
+          talk about" opened gaps three spaces wide) */}
+      <p data-m="lede" data-phone-even="contact-lede" data-phone-size="0.85,1.35" className={cn('mb-5 leading-[1.6] text-white/70', headless && 'mt-3')}>Storage devices, applications and power converters, engineered in Narmadapuram.</p>
       <ul className="m-0 list-none p-0">
         {lines.map((l) => (
           <li key={l.key} data-m="line" className="border-t border-white/12">
@@ -453,7 +456,7 @@ function DirectLines({ headless, animated }) {
                 <small className="mb-0.5 block text-[12.5px] text-white/55">{l.label}</small>
                 {l.key === 'registered' ? (
                   <div ref={address} className="even-lines">
-                    <p data-fill="tracking" className="m-0 leading-[1.5] hyphens-none [text-justify:inter-character] group-hover:underline group-hover:underline-offset-[3px]">{l.text}</p>
+                    <p data-fill="tracking" data-phone-even={l.key === 'registered' ? 'contact-address' : undefined} className="m-0 leading-[1.5] hyphens-none [text-justify:inter-character] group-hover:underline group-hover:underline-offset-[3px]">{l.text}</p>
                   </div>
                 ) : (
                   <span className="block leading-[1.5] [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-[3px]">{l.text}</span>
