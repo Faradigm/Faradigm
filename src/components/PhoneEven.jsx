@@ -29,7 +29,7 @@ function restore(p) {
   delete p.dataset.evenSrc;
   delete p.dataset.evenW;
   if (p.dataset.phoneEven || p.hasAttribute('data-phone-phrases')) p.style.width = '';
-  if (p.hasAttribute('data-phone-size') || p.hasAttribute('data-phone-fit')) p.style.fontSize = '';
+  if (p.hasAttribute('data-phone-size') || p.hasAttribute('data-phone-fit') || p.hasAttribute('data-phone-phrases')) p.style.fontSize = '';
 }
 
 /** A data-phone-box back to its own width (and its texts to their own size and wrapping). */
@@ -55,6 +55,9 @@ function draw(p, text, res, key, cs) {
     const align = l.short ? own : last && !res.full ? (centred ? 'center' : 'auto') : 'justify';
     const ls = l.ls && base ? `calc(${base}px + ${l.ls})` : l.ls || '';
     Object.assign(s.style, { display: 'block', textAlign: l.short ? own : 'justify', textAlignLast: align, letterSpacing: ls, wordSpacing: l.ws || '' });
+    // What a line still lacks goes between its words, never its letters (22 Dec 2026: the value boxes justify
+    // inter-character on desktop, which spread the "Store low-cost / green energy" lines out letter by letter)
+    s.style.setProperty('text-justify', 'inter-word');
     s.textContent = last ? l.text : `${l.text} `; // the spaces kept, so the paragraph's text reads (and copies) the same
     return s;
   });
@@ -120,6 +123,9 @@ function fitSize(p) {
   }
   restore(p);
   if (p.dataset.phoneEven) fitGroup([p]);
+  // 22 Dec 2026 (Mobility band, "Tell us about your grid…"): a line too long for one size-fitted pair of lines is
+  // fitted as a box of its own instead (narrower, at the left, every line edge to edge)
+  else if (p.hasAttribute('data-phone-fit')) fitBox(p);
 }
 
 /**
@@ -132,19 +138,28 @@ function fitPhrases(p) {
   const box = p.parentElement;
   const bs = getComputedStyle(box);
   const W = box.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight);
-  const cs = getComputedStyle(p);
-  const key = `ph${Math.round(W * 10)}|${cs.fontSize}`;
-  if ((fitted(p) && p.dataset.evenW === key) || p.dataset.evenFail === key) return;
-  const res = phraseLines(p, text, W);
-  if (!res) { restore(p); return; }
+  const keep = p.style.fontSize;
+  p.style.fontSize = '';
+  const fs0 = parseFloat(getComputedStyle(p).fontSize);
+  const key = `ph${Math.round(W * 10)}|${fs0}`;
+  if ((fitted(p) && p.dataset.evenW === key) || p.dataset.evenFail === key) { p.style.fontSize = keep; return; }
+  // 22 Dec 2026 (Mobility band, "Respond in milliseconds."): a sentence longer than the column sets the line a
+  // little smaller (down to 80 %) so each still gets a line of its own
+  let res = null;
+  for (let q = 100; q >= 80 && !res; q -= 2) {
+    p.style.fontSize = q === 100 ? '' : `${((fs0 * q) / 100).toFixed(2)}px`;
+    res = phraseLines(p, text, W);
+  }
+  if (!res) { restore(p); p.dataset.evenFail = key; return; }
   p.style.width = `${res.w}px`;
-  if (!draw(p, text, res, key, cs)) p.style.width = '';
+  if (!draw(p, text, res, key, getComputedStyle(p))) { p.style.width = ''; p.style.fontSize = ''; }
 }
 
 /**
  * data-phone-box (21 Dec 2026, from the user's Industries screenshots: the opening, each value box): the texts in it
- * marked data-phone-fit="lo,hi" share one width, each at a size of its own within lo–hi (x its own), every line edge
- * to edge, the last one too (lib/evenLines.js boxLines). The box narrows to that width (down to its value, default 0.8,
+ * marked data-phone-fit="lo,hi" share one width, each at a size of its own within lo–hi (x its own) and a letter
+ * spacing of its own (since 22 Dec 2026), every line edge to edge, the last one too where that keeps word gaps within
+ * about three spaces (lib/evenLines.js boxLines). The box narrows to that width (down to its value, default 0.8,
  * of its own) and is centred, so everything in it keeps one pair of edges; a text marked both fits by itself and stays
  * at the left. Where no width does it, all stay as they are.
  */
@@ -174,7 +189,7 @@ function fitBox(box) {
   els.forEach((el) => { if (fitted(el)) restore(el); });
   const items = els.map((el, i) => {
     const [lo, hi] = (el.dataset.phoneFit || '1,1').split(',').map(Number);
-    return { el, text: texts[i], fs0: fs[i], lo, hi: hi || lo };
+    return { el, text: texts[i], fs0: fs[i], lo, hi: hi || lo, letters: /^H[1-6]$/.test(el.tagName) };
   });
   const res = W0 >= 160 && boxLines(items, W0, parseFloat(box.dataset.phoneBox) || 0.8);
   if (!res) { box.dataset.evenBoxFail = key; return; }

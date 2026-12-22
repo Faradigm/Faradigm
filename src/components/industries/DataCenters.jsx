@@ -1,5 +1,6 @@
 import { cn } from '../../lib/env.js';
-import { Even, bleed, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
+import { usePhone } from '../../hooks/useEvenWords.jsx';
+import { Even, bleed, evenFit, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
 
 // Industries · Data Centers, from the new wireframe (21 Nov 2026; data/industries.js → dc). The opening with the
 // load-profile chart and the closing band are drawn by the page (pages/IndustriesPage.jsx); in between:
@@ -8,22 +9,26 @@ import { Even, bleed, eyebrow, h2, h3item, note, part, small } from './parts.jsx
 //   · Ultracapacitor technology: six points, three across
 //   · One team (grey band): its line and the three capabilities as white boxes
 // Headings: h2 per part, h3 per item.
+// Phones (22 Dec 2026, the user's screenshots, "do for all this also"): even as the C&I page (components/PhoneEven.jsx):
+// a two-sentence heading one sentence a line, a one-sentence heading (with its note) edge to edge at a size of its own,
+// every box's line edge to edge, the last one too (evenFit), and the path's four steps two to a row across the column.
 
 /** A small tag such as "UPS LEVEL". */
 const tag = 'justify-self-start bg-cyan-100 px-2.5 py-1 font-mono text-[11px] font-medium tracking-[.14em] text-brand-navy uppercase';
 
 export default function DataCenters({ dc }) {
   const { cost, levels, tech, team } = dc;
+  const phone = usePhone();
   return (
     <>
       <section aria-labelledby="dc-cost" className={part}>
-        <h2 id="dc-cost" className={h2}>{cost.title}</h2>
+        <h2 id="dc-cost" data-phone-phrases="" className={h2}>{cost.title}</h2>
         <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-x-[clamp(20px,3vw,40px)] gap-y-6 p-0 max-lg:grid-cols-1">
           {cost.items.map((it) => (
             <li key={it.title} className="hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
               <Even k={it.text}>
                 <h3 className={h3item}>{it.title}</h3>
-                <p data-fill="lines" className={small}>{it.text}</p>
+                <p {...evenFit(phone)} className={small}>{it.text}</p>
               </Even>
             </li>
           ))}
@@ -34,14 +39,14 @@ export default function DataCenters({ dc }) {
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
             <p className={eyebrow}>{levels.eyebrow}</p>
-            <h2 id="dc-levels" className={cn(h2, 'mt-2.5')}>{levels.title}</h2>
+            <h2 id="dc-levels" data-phone-box="0.75" data-phone-fit="0.88,1.05" className={cn(h2, 'mt-2.5')}>{levels.title}</h2>
           </div>
           {/* Where it can sit, from the grid down to the rack */}
-          <ol aria-label="From the grid to the rack" className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+          <ol aria-label="From the grid to the rack" className="m-0 flex list-none flex-wrap items-center gap-2 p-0 max-sm:w-full">
             {levels.path.map((step, i) => (
-              <li key={step} className="flex items-center gap-2">
+              <li key={step} className="flex items-center gap-2 max-sm:flex-[1_1_calc(50%-4px)]">
                 {i > 0 && <span aria-hidden="true" className="text-heading">→</span>}
-                <span className="cursor-default border border-brand-navy bg-surface-raised px-3.5 py-2 text-[13.5px] font-semibold text-heading transition-colors duration-200 hover:bg-brand-navy hover:text-white">{step}</span>
+                <span className="cursor-default border border-brand-navy bg-surface-raised px-3.5 py-2 max-sm:flex-1 max-sm:text-center text-[13.5px] font-semibold text-heading transition-colors duration-200 hover:bg-brand-navy hover:text-white">{step}</span>
               </li>
             ))}
           </ol>
@@ -53,7 +58,7 @@ export default function DataCenters({ dc }) {
               <div>
                 <Even k={l.text}>
                   <h3 className={h3item}>{l.title}</h3>
-                  <p data-fill="lines" className={small}>{l.text}</p>
+                  <p {...evenFit(phone)} className={small}>{l.text}</p>
                 </Even>
               </div>
             </li>
@@ -63,13 +68,13 @@ export default function DataCenters({ dc }) {
 
       <section aria-labelledby="dc-tech" className={part}>
         <p className={eyebrow}>{tech.eyebrow}</p>
-        <h2 id="dc-tech" className={cn(h2, 'mt-2.5')}>{tech.title}</h2>
+        <h2 id="dc-tech" data-phone-box="0.75" data-phone-fit="0.88,1.05" className={cn(h2, 'mt-2.5')}>{tech.title}</h2>
         <ul className="mt-5 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
           {tech.points.map((pt) => (
             <li key={pt.title} className="hl-box rounded-md border p-[clamp(16px,1.8vw,22px)]">
               <Even k={pt.text}>
                 <h3 className={h3item}>{pt.title}</h3>
-                <p data-fill="lines" className={small}>{pt.text}</p>
+                <p {...evenFit(phone)} className={small}>{pt.text}</p>
               </Even>
             </li>
           ))}
@@ -77,14 +82,15 @@ export default function DataCenters({ dc }) {
       </section>
 
       <section aria-labelledby="dc-team" className={cn(part, bleed)}>
-        <h2 id="dc-team" className={h2}>{team.title}</h2>
-        <p className={cn(note, 'mt-2.5 max-w-[760px]')}>{team.text}</p>
+        {/* Each in a width of its own (as the C&I opening): at the heading's width the note's lines spread out */}
+        <h2 id="dc-team" data-phone-box="0.75" data-phone-fit="0.88,1.05" className={h2}>{team.title}</h2>
+        <p data-phone-box="0.72" data-phone-fit="0.94,1" className={cn(note, 'mt-2.5 max-w-[760px]')}>{team.text}</p>
         <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-1">
           {team.caps.map((c) => (
             <li key={c.title} className="hl-box rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)]">
               <Even k={c.text}>
                 <h3 className={h3item}>{c.title}</h3>
-                <p data-fill="lines" className={small}>{c.text}</p>
+                <p {...evenFit(phone)} className={small}>{c.text}</p>
               </Even>
             </li>
           ))}

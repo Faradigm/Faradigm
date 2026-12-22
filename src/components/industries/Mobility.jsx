@@ -1,5 +1,6 @@
 import { cn } from '../../lib/env.js';
-import { Even, ValueBox, bleed, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
+import { usePhone } from '../../hooks/useEvenWords.jsx';
+import { Even, ValueBox, bleed, evenFit, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
 
 // Industries · Mobility, from the new wireframe (21 Nov 2026; data/industries.js → mob). The opening with the outdoor
 // photo and the closing band are drawn by the page (pages/IndustriesPage.jsx); in between:
@@ -18,6 +19,8 @@ function Photo({ p, className }) {
 
 export default function Mobility({ mob }) {
   const { figures, needs, specs, why } = mob;
+  // Phones (22 Dec 2026, the user's screenshots): "Why OXTO Flywheel?" note and points even, as Data Centers
+  const phone = usePhone();
   return (
     <>
       <dl className="mt-[clamp(32px,4vw,48px)] mb-0 grid grid-cols-4 border-y max-md:grid-cols-2">
@@ -67,7 +70,7 @@ export default function Mobility({ mob }) {
       {/* 23 Nov 2026: the headline and its line, then the three points in one row under them */}
       <section aria-labelledby="mob-why" className={part}>
         <h2 id="mob-why" className={h2}>{why.title}</h2>
-        <p className={cn(note, 'mt-2.5')}>{why.text}</p>
+        <p data-phone-box="0.72" data-phone-fit="0.94,1" className={cn(note, 'mt-2.5')}>{why.text}</p>
         <ol className="m-0 mt-6 grid list-none grid-cols-3 gap-x-[clamp(20px,3vw,40px)] gap-y-5 p-0 max-md:grid-cols-1">
           {why.points.map((pt, i) => (
             <li key={pt.title} className="grid grid-cols-[48px_minmax(0,1fr)] items-baseline hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
@@ -75,7 +78,7 @@ export default function Mobility({ mob }) {
               <div>
                 <Even k={pt.text}>
                   <h3 className={h3item}>{pt.title}</h3>
-                  <p data-fill="lines" className={small}>{pt.text}</p>
+                  <p {...evenFit(phone)} className={small}>{pt.text}</p>
                 </Even>
               </div>
             </li>

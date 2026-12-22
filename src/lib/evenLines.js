@@ -1216,37 +1216,189 @@ export function sizeLines(el, text, W, fs0, lo = 0.8, hi = 1.2, most = SIZE_FULL
 }
 
 /**
- * Texts that share one box (21 Dec 2026, phones, from the user's Industries screenshots: the opening's headline and
- * paragraph, each value box's line; components/PhoneEven.jsx data-phone-box). At the box's full width the long words
- * of a ~250 px column ("warehouses,", "peak-tariff") leave gaps that no line breaks can close (stretch 3–8 with every
- * line full), but a few % narrower, or the type a hair smaller, they pack: so one width is chosen, down to `narrow` of
- * W0, at which every text, each at a size of its own within its lo–hi (x its own), has every line edge to edge, the
- * last one too, with the least stretch; each % narrower and each step off its own size costs a little.
- * items: [{ el, text, fs0, lo, hi }]. Returns { w, res: [{ k, lines, full }] } or null.
+ * Texts that share one box (phones, components/PhoneEven.jsx data-phone-box: the Industries opening's headline and
+ * paragraph, each value box's line, the Features note). One width for the box, down to `narrow` of W0, and for each text
+ * a size of its own within its lo–hi (x its own) and a letter spacing of its own, at which every line, the last one
+ * too, runs edge to edge.
+ * 21 Dec 2026 this was a stretch fit (spreadLine) with letters held within −0.01…+0.02 em: in a ~250 px column the long
+ * words ("warehouses,", "peak-tariff", "Time-of-Use") left no width where that filled every line, so last lines were
+ * left 70–76 % full, and what a stretched line still lacked went between its letters (the value boxes justify
+ * inter-character), which showed as spaced-out lines. 22 Dec 2026 (the user's 320 px screenshots of the C&I opening and
+ * "Store low-cost / green energy": "make this text even in alignment properly"), so now:
+ * - each text gets one letter spacing for all its lines (BOX_BASE, on top of its own CSS): a hair tighter or looser
+ *   moves where its lines break, and at 320–600 px some spacing in that range lets every line fill;
+ * - each line takes what it lacks (or has too much) in its letters first, within ±BOX_T of that spacing, then in its
+ *   word gaps (closing them by at most BOX_SHRINK of a space); PhoneEven justifies the lines inter-word;
+ * - of all the ways to break a text, the one whose widest word gap is narrowest is kept (then the one whose gaps and
+ *   letters stay nearest their own);
+ * - the box's answer is the width, sizes and spacings whose widest gap, plus a little for each % narrower and each
+ *   step off its own size and spacing, is least; a gap wider than BOX_GAP beyond a space is never chosen. Where every
+ *   line full can't be had, the last line may be left as it falls (at least BOOK_LAST full), at a cost (BOX_BOOK).
+ * A headline (items[i].letters) puts what a line lacks in its letters only, as before.
+ * items: [{ el, text, fs0, lo, hi, letters }]. Returns { w, res: [{ k, lines, full }] } or null.
  */
-const BOX_MOST = 1.5; // the most any line may stretch (word gaps about twice a space)
-const BOX_PULL = 0.25; // what narrowing by 10 % costs, in stretch
 const BOOK_LAST = 0.6; // a last line left as it falls is at least this full
-const BOX_BOOK = 1; // what a last line left as it falls costs (only where no full one is possible: "peak-tariff",
-// "Time-of-Use" and 30 px headline words leave no width at which every line, the last too, fills without holes)
+const BOX_T = 0.025; // a line's letters within ± this of its text's own spacing, em
+const BOX_BASE = [0, -0.005, 0.005, -0.01, 0.01, 0.015, 0.02]; // a text's own letter spacing on phones, em
+const BOX_LS = [-0.02, 0.035]; // no line's letters past these, em (tighter showed as a dense line, looser as spaced out)
+const BOX_HEAD_LS = 0.05; // a headline line's letters at most this much looser than its own spacing, em
+const BOX_SHRINK = 0.15; // word gaps close up by at most this share of a space
+const BOX_LETTER = 5; // a line's letters 0.01 em off its text's own spacing look as far off as its gaps 0.05 em
+const BOX_GAP = 0.62; // the furthest any line may be from its text's own texture with every line full (as boxAt counts
+// it: em of gap opened or closed, plus BOX_LETTER x em of letters; a space is ~0.24 em)
+const BOX_BOOK_GAP = 0.3; // ... and with the last line left as it falls
+const BOX_BOOK = 0.5; // what a last line left as it falls costs, em of gap (BOX_GAP: every line full always wins)
+const BOX_PULL = 0.04; // what narrowing by 10 % costs, em of gap
+const BOX_SIZE = 2; // what a size off its own costs, em of gap per unit of |ln k|
+const BOX_TRACK = 1; // what a letter spacing off its own costs, em of gap per em
+
+/** Line i..j of measured words p (with prefix sums pw, pc) at width W, size k (x its own), letter spacing b (em):
+ * { gap (em beyond a space), ls (em), ws (em, only to close gaps) }, null if it's too long (and so are longer ones),
+ * false if it can't be filled (one word) or, as a last line left as it falls (free), is too short. */
+function boxLine(p, i, j, W, k, b, free) {
+  const fs = p.fs * k;
+  const sp = p.sp * k;
+  const n = j - 1 - i;
+  const C = p.pc[j] - p.pc[i] + n; // characters, spaces included: letter spacing is added after each
+  const d = W - BREAK_MARGIN - (k * (p.pw[j] - p.pw[i]) + n * sp + b * fs * C);
+  if (free && d >= 0) return W - d >= BOOK_LAST * W ? { gap: 0, ls: b, ws: 0 } : false;
+  if (d >= 0) {
+    // A headline (p.letters) takes it in its letters, up to BOX_HEAD_LS: in its big type two gaps opened wide ("when
+    // it  fails.") showed far more than letters a little looser, as it was set before
+    const ls = Math.min(d / (fs * C), p.letters ? BOX_HEAD_LS : Math.min(BOX_T, BOX_LS[1] - b));
+    const rest = d - ls * fs * C;
+    if (!n) return rest > 0.5 ? false : { gap: 0, ls: b + ls, ws: 0 };
+    return { gap: rest / n / fs, ls: b + ls, ws: 0 };
+  }
+  const ls = Math.max(d / (fs * C), -BOX_T, BOX_LS[0] - b);
+  const rest = -d + ls * fs * C; // px still to close
+  if (rest <= 0.01) return { gap: 0, ls: b + ls, ws: 0 };
+  if (!n || rest > BOX_SHRINK * sp * n) return null;
+  return { gap: -rest / n / fs, ls: b + ls, ws: -rest / n / fs };
+}
+
+/** How far line i..j is from its text's own texture (boxLine's |gap| + BOX_LETTER x |letters off|), without making an
+ * object (boxAt asks this some 10⁵ times a box): -1 if it's too long (and so are longer ones), Infinity if it can't be. */
+function boxBad(p, i, j, W, k, b, free) {
+  const fs = p.fs * k;
+  const sp = p.sp * k;
+  const n = j - 1 - i;
+  const C = p.pc[j] - p.pc[i] + n;
+  const d = W - BREAK_MARGIN - (k * (p.pw[j] - p.pw[i]) + n * sp + b * fs * C);
+  if (free && d >= 0) return W - d >= BOOK_LAST * W ? 0 : Infinity;
+  if (d >= 0) {
+    const ls = Math.min(d / (fs * C), p.letters ? BOX_HEAD_LS : Math.min(BOX_T, BOX_LS[1] - b));
+    const rest = d - ls * fs * C;
+    if (!n) return rest > 0.5 ? Infinity : BOX_LETTER * ls;
+    return rest / n / fs + BOX_LETTER * ls;
+  }
+  const ls = Math.max(d / (fs * C), -BOX_T, BOX_LS[0] - b);
+  const rest = -d + ls * fs * C;
+  if (rest <= 0.01) return -BOX_LETTER * ls;
+  if (!n || rest > BOX_SHRINK * sp * n) return -1;
+  return rest / n / fs - BOX_LETTER * ls;
+}
+
+/** The best breaks of measured words p at width W, size k, letter spacing b: { worst (as boxBad counts it: the line
+ * furthest from its text's own texture), from } or null. free: the last line as it falls. Lines further off than
+ * `limit` are never used (they couldn't beat an answer already found). */
+function boxAt(p, W, k, b, free, limit) {
+  const m = p.ws.length;
+  const worst = (p.dpW ||= new Float64Array(m + 1));
+  const sum = (p.dpS ||= new Float64Array(m + 1));
+  const from = (p.dpF ||= new Int16Array(m + 1));
+  worst.fill(Infinity);
+  sum.fill(Infinity);
+  worst[0] = 0;
+  sum[0] = 0;
+  for (let j = 1; j <= m; j++) {
+    for (let i = j - 1; i >= 0; i--) {
+      const bad = boxBad(p, i, j, W, k, b, free && j === m);
+      if (bad === -1) break;
+      if (worst[i] === Infinity || bad > limit) continue;
+      const wv = Math.max(worst[i], bad);
+      const sv = sum[i] + bad * bad;
+      if (wv < worst[j] - 1e-9 || (wv < worst[j] + 1e-9 && sv < sum[j])) { worst[j] = wv; sum[j] = sv; from[j] = i; }
+    }
+  }
+  return worst[m] < Infinity ? { worst: worst[m], from: Array.from(from) } : null;
+}
+
 export function boxLines(items, W0, narrow = 0.8) {
-  // Letters within −0.01…+0.02 em (21 Dec 2026: at the usual −0.012…+0.03 em a tight line over a loose one showed in
-  // a 250 px column, "warehouses" spaced out under a squeezed first line); the rest goes between the words
-  const preps = items.map((it) => ({ ...measured(it.el, it.text, it.fs0), lsMax: 0.02, tight: 0.01 }));
+  const preps = items.map((it) => {
+    const p = measured(it.el, it.text, it.fs0);
+    const pw = [0];
+    const pc = [0];
+    p.ws.forEach((w, q) => { pw.push(pw[q] + w); pc.push(pc[q] + p.cs[q]); });
+    // Its sizes nearest its own first, so a good answer comes early and the rest can be cut short
+    const ks = [];
+    for (let q = Math.round(it.lo * 100); q <= Math.round(it.hi * 100); q++) ks.push(q / 100);
+    ks.sort((a, c) => Math.abs(Math.log(a)) - Math.abs(Math.log(c)));
+    return { ...p, pw, pc, ks, letters: Boolean(it.letters) };
+  });
+  // One text's best at width x: { score (how far its furthest line is, plus its costs), worst, k, b, r, free } or
+  // null; none scoring `cap` or more (it couldn't beat the box's answer so far)
+  const bestAt = (p, x, free, cap = Infinity, use = () => true) => {
+    let best = null;
+    let bound = cap;
+    for (const k of p.ks) {
+      if (!use(k)) continue;
+      const kc = BOX_SIZE * Math.abs(Math.log(k)) + (free ? BOX_BOOK : 0);
+      if (kc >= bound) break; // the sizes and spacings further on cost more still
+      for (const b of BOX_BASE) {
+        const c = kc + BOX_TRACK * Math.abs(b);
+        if (c >= bound) break;
+        const r = boxAt(p, x, k, b, free, Math.min(free ? BOX_BOOK_GAP : BOX_GAP, bound - c));
+        if (!r || r.worst + c >= bound) continue;
+        best = { score: r.worst + c, worst: r.worst, k, b, r, free };
+        bound = best.score;
+      }
+    }
+    return best;
+  };
+  // A text alone in its box breaks at size k and width x as it does at its own size and width x / k (everything in it
+  // scales with its size), and narrowing costs less than resizing: so it tries other sizes only at the box's widest
+  // (smaller type: room it can't get by widening) and narrowest width (larger type), and its own size in between.
+  // (22 Dec 2026: on a phone-speed CPU the full search took up to 300 ms a box, this ~10 ms.)
+  const xs = [];
+  for (let x = Math.floor(W0); x >= W0 * narrow; x -= 2) xs.push(x);
+  const solo = items.length === 1;
+  const own = preps[0].ks[0]; // the size nearest its own (ks is sorted that way)
   let best = null;
-  for (let x = Math.floor(W0); x >= W0 * narrow; x -= 2) {
+  for (let n = 0; n < xs.length; n++) {
+    const x = xs[n];
+    const pull = (BOX_PULL * (W0 - x)) / (W0 * 0.1);
+    if (best && pull >= best.score) break; // only grows from here
+    const cap = best ? best.score - pull : Infinity;
+    const first = n === 0;
+    const last = n === xs.length - 1;
+    const use = !solo || (first && last) ? undefined : first ? (k) => k <= own : last ? (k) => k >= own : (k) => k === own;
     const got = [];
     for (let i = 0; i < items.length; i++) {
-      const r = sizeAt(preps[i], x, items[i].lo, items[i].hi, BOX_MOST, 0.01) || sizeAt(preps[i], x, items[i].lo, items[i].hi, BOX_MOST, 0.01, true);
+      const full = bestAt(preps[i], x, false, cap, use);
+      const book = !full || full.score > BOX_BOOK ? bestAt(preps[i], x, true, Math.min(cap, full ? full.score : Infinity), use) : null;
+      const r = book || full;
       if (!r) break;
       got.push(r);
     }
     if (got.length < items.length) continue;
-    const score = Math.max(...got.map((r) => r.worst)) + got.reduce((a, r) => a + r.kc + (r.free ? BOX_BOOK : 0), 0) + (BOX_PULL * (W0 - x)) / (W0 * 0.1);
+    const score = Math.max(...got.map((r) => r.worst)) + got.reduce((a, r) => a + r.score - r.worst, 0) + pull;
     if (!best || score < best.score) best = { score, x, got };
   }
   if (!best) return null;
-  return { w: best.x, res: best.got.map((r) => ({ k: r.k, lines: linesOf(r, best.x), full: !r.free })) };
+  return {
+    w: best.x,
+    res: best.got.map((g, n) => {
+      const p = preps[n];
+      const lines = [];
+      for (let j = p.words.length; j > 0; j = g.r.from[j]) {
+        const i = g.r.from[j];
+        const l = boxLine(p, i, j, best.x, g.k, g.b, g.free && j === p.words.length) || { ls: g.b, ws: 0 };
+        lines.unshift({ text: p.words.slice(i, j).join(' '), ls: em(l.ls), ws: em(l.ws) });
+      }
+      return { k: g.k, lines, full: !g.free };
+    }),
+  };
 }
 
 /**

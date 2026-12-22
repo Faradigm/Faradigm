@@ -317,7 +317,7 @@ export default function IndustriesPage() {
               <div>
                 {/* Phones (21 Dec 2026): the slogan one sentence a line, edge to edge; its line on one full line, by size (PhoneEven) */}
                 <h2 data-phone-phrases="" className="m-0 font-display text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-extrabold italic">{range.band.title}</h2>
-                <p data-phone-size="0.85,1" className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80">{range.band.text}</p>
+                <p data-phone-size="0.85,1" data-phone-fit="0.9,1" className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80">{range.band.text}</p>
               </div>
               <Button to={range.band.button.to} variant="primary" arrow className="shrink-0 max-sm:w-full">{range.band.button.label}</Button>
             </div>

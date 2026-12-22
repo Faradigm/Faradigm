@@ -23,14 +23,24 @@ export const note = 'even-lines m-0 text-[15px] leading-relaxed text-muted';
  */
 export function Even({ k, className, children }) {
   const ref = useRef(null);
+  // Phones (22 Dec 2026, the user's Data Centers screenshots): its lines marked by evenFit are fitted by
+  // components/PhoneEven.jsx instead; refilled when that changes
+  const phone = usePhone();
   useEffect(() => {
     const box = ref.current;
     if (!box) return undefined;
     clearFill(box);
     return fillAll(box, { min: 0.86, linesMin: 0.8 });
-  }, [k]);
+  }, [k, phone]);
   return <div ref={ref} className={cn('mx-auto w-full', className)}>{children}</div>;
 }
+
+/**
+ * A line in <Even>: edge to edge by the desktop fill, or on phones by PhoneEven, every line, the last one too, in a
+ * width of its own at the box's left edge (down to 60 %: a two-line text fills its last line only near half its
+ * one-line length). Only the line narrows, so the title above keeps its width and the tag ("UPS LEVEL") its edge.
+ */
+export const evenFit = (phone) => (phone ? { 'data-phone-box': '0.6', 'data-phone-fit': '0.94,1' } : { 'data-fill': 'lines' });
 
 /** The space between two parts of a range. */
 export const part = 'mt-[clamp(32px,4vw,52px)]'; // 23 Nov 2026: tighter (was 48–80 px)
@@ -135,7 +145,7 @@ export function Opening({ open, Heading = 'h2' }) {
         <p data-phone-size="0.85,1" className={eyebrow}>{open.eyebrow}</p>
         {/* Justified (30 Nov 2026), so its lines end on the same edge as the paragraph under it; left on phones */}
         <Heading data-fill={phone ? undefined : 'lines'} data-phone-box={phone ? '0.75' : undefined} data-phone-fit={phone ? '0.88,1.05' : undefined} className="text-justify max-sm:text-left mt-3 mb-0 font-display text-[clamp(2rem,3.9vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic hyphens-none [text-justify:inter-character]">{open.headline}</Heading>
-        <p data-fill={phone ? undefined : 'tracking'} data-phone-box={phone ? '0.8' : undefined} data-phone-fit={phone ? '0.94,1' : undefined} className="even-lines mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted hyphens-none">{open.text}</p>
+        <p data-fill={phone ? undefined : 'tracking'} data-phone-box={phone ? '0.72' : undefined} data-phone-fit={phone ? '0.94,1' : undefined} className="even-lines mt-5 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] text-muted hyphens-none">{open.text}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button to={open.primary.to} variant="primary" arrow className="max-sm:w-full">{open.primary.label}</Button>
           <Button to={open.secondary.to} variant="secondary" className="max-sm:w-full">{open.secondary.label}</Button>
@@ -193,7 +203,8 @@ export function ValueBox({ pt }) {
   return (
     // A light cyan tint with a cyan edge, so the boxes stand out from the white page (21 Nov 2026)
     <li className="hl-box flex flex-col rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)]">
-      <div ref={words} data-phone-box={phone ? '0.8' : undefined} className="mx-auto flex w-full flex-col gap-3">
+      {/* 22 Dec 2026: down to 72 % (was 80 %), so "Store low-cost / green energy" also ends on a full line at 320 px */}
+      <div ref={words} data-phone-box={phone ? '0.72' : undefined} className="mx-auto flex w-full flex-col gap-3">
         <IconDot name={pt.icon} className="bg-white" />
         <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading">{pt.title}</h3>
         <p data-fill={phone ? undefined : 'lines'} data-phone-fit={phone ? '0.94,1' : undefined} className="even-lines m-0 text-[15px] leading-[1.65] text-muted hyphens-none [text-justify:inter-character]">{pt.text}</p>
