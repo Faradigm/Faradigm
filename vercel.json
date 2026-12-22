@@ -4,15 +4,15 @@
   "cleanUrls": true,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/:path(.*)",
       "has": [{ "type": "host", "value": "faradigm.vercel.app" }],
-      "destination": "https://faradigm.com/:path*",
+      "destination": "https://faradigm.com/:path",
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/:path(.*)",
       "has": [{ "type": "host", "value": "faradigm-pearl.vercel.app" }],
-      "destination": "https://faradigm.com/:path*",
+      "destination": "https://faradigm.com/:path",
       "permanent": true
     },
     {
