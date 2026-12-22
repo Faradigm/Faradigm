@@ -142,7 +142,19 @@
       "destination": "/favicon.png"
     },
     {
-      "source": "/((?!api/|uploads/|assets/|\\.well-known/|markdown/)(?!.*\\.(?:md|json|txt|xml|ya?ml)$).*)",
+      "source": "/products/:path+",
+      "destination": "/spa"
+    },
+    {
+      "source": "/industries/defence/:path+",
+      "destination": "/spa"
+    },
+    {
+      "source": "/admin",
+      "destination": "/spa"
+    },
+    {
+      "source": "/admin/:path*",
       "destination": "/spa"
     }
   ],
@@ -244,6 +256,14 @@
       "source": "/llms.txt",
       "headers": [
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/llms-full.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     },
     {

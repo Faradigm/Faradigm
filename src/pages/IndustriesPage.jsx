@@ -9,6 +9,7 @@ import { Even, Features, Opening, bleed, h2, h3item, note, part, small } from '.
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES, rangePath } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
+import { videoLd } from '../lib/openingVideo.js';
 import { cn } from '../lib/env.js';
 import { CARD_W, photoUrl, useCatalog } from '../lib/catalog.js';
 import { uiScale } from '../lib/uiScale.js';
@@ -19,6 +20,8 @@ import { uiScale } from '../lib/uiScale.js';
 // Each range has its own page (17 Nov 2026, so search engines index all three): /industries/c-and-i, /industries/ev
 // and /industries/data-centers (and /industries/mobility, 20 Nov 2026), each with its own title, description and H1 (the range's name). /industries shows
 // C&I and names /industries/c-and-i as its canonical; the old ?type=bess|pcs|dc links move to the range's page.
+
+const SITE_URL = import.meta.env.VITE_SITE_URL || '';
 
 /** A product card: the photo on a light panel, the model, one line, and where it goes. */
 function Card({ c }) {
@@ -179,8 +182,11 @@ export default function IndustriesPage() {
   // An old ?type= link (shared before 17 Nov 2026) is moved to its range's own page below
   const legacy = !slug ? INDUSTRY_RANGES.find((r) => r.id === params.get('type')) : null;
   const range = INDUSTRY_RANGES.find((r) => r.slug === slug) || legacy || INDUSTRY_RANGES[0];
+  // The opening video for search engines (22 Dec 2026, SEO audit: the <video> gets its address only on play, so without
+  // this a crawler sees no video): a VideoObject, described in the page's own words
+  const video = range.open?.video && videoLd({ ...range.open.video, desc: range.seo.description }, `${SITE_URL}${rangePath(range)}`);
   useSeo(slug
-    ? { title: range.seo.title, description: range.seo.description, crumb: range.name, image: '/og/industries.jpg', schema: { pageType: 'CollectionPage' } }
+    ? { title: range.seo.title, description: range.seo.description, crumb: range.name, image: '/og/industries.jpg', schema: { pageType: 'CollectionPage', items: video ? [video] : [] } }
     : {
       title: 'Industries: C&I, EV, Data Centers, Mobility & Defence', // ≤ 60 characters with the site name
       description: 'FaraDigm for C&I, EV and data centers: battery energy storage that shaves peak charges, compact Power Converters for EV charging, ultracapacitors that absorb data center power spikes, and OXTO Flywheels for grid stability.',

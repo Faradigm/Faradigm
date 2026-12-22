@@ -4,13 +4,16 @@
 
 Key figures: incorporated 2017; registered office in Arera Colony, Bhopal; energy storage applications up to 5 MW; power converters up to 1500 V and 100 kW (AC-DC and DC-DC).
 
-Every page below is served as pre-rendered HTML, so it can be read without running JavaScript. Every public URL, including each product model, is listed in /sitemap.xml. Ask for any page with the header `Accept: text/markdown` to get it as markdown instead.
+Every page below is served as pre-rendered HTML, so it can be read without running JavaScript. Every public URL, including each product model, is listed in /sitemap.xml. Ask for any page with the header `Accept: text/markdown` to get it as markdown instead. The text of every page in one file: [llms-full.txt](%SITE_URL%/llms-full.txt).
 
 ## Products
 
-- [Offerings](%SITE_URL%/products): C&I battery energy storage (BESS), EV Power Converters and ultracapacitor modules, with filters and a shortlist; every model has its own page at /products/<model-slug>
-- [Ultracapacitor modules](%SITE_URL%/products/category/ultracapacitors): rack-mount ultracapacitor modules, e.g. the 102 V, 88 F module with an integrated management system and CAN bus
+- [Offerings](%SITE_URL%/products): C&I battery energy storage (BESS), EV Power Converters, ultracapacitors, flywheels and the EV Trolley, with filters and a shortlist; every model has its own page at /products/<model-slug>
+- [C&I Energy Storage](%SITE_URL%/products/category/c-and-i-energy-storage): battery energy storage systems for commercial and industrial sites, e.g. [Power-Bank 50K/100HB](%SITE_URL%/products/power-bank-50k-100hb) (50 kW / 100.48 kWh) and [Power-Source 125K/261L](%SITE_URL%/products/power-source-125k-261l) (125 kW / 261 kWh)
+- EV Power Converters: [EV Charger Module AC-DC](%SITE_URL%/products/category/ev-charger-module-ac-dc), [EV Charger Module DC-DC](%SITE_URL%/products/category/ev-charger-module-dc-dc), [Liquid Cooling Module](%SITE_URL%/products/category/liquid-cooling-module) and [Energy Storage Module](%SITE_URL%/products/category/energy-storage-module) (bidirectional), each model with its full specifications
+- Ultracapacitors, each with its own page: [Faradigm 24PP-20 Ultra-Capacitor Box](%SITE_URL%/products/ultracapacitors/faradigm-24pp-20) (24 V DC · 70 F · IP67), [Faradigm 28PP-9.8-P Ultra-Capacitor Box](%SITE_URL%/products/ultracapacitors/faradigm-28pp-9-8-p) (28 V DC · 22.5 F), [Faradigm 100PP-75 Ultra-Capacitor Bank Assembly](%SITE_URL%/products/ultracapacitors/faradigm-100pp-75) (100 V DC · 15 F), [Faradigm 340PP-40 Ultra-Capacitor Bank Assembly](%SITE_URL%/products/ultracapacitors/faradigm-340pp-40) (340 V DC · 0.71 F), [KranKing 24DG72 Ultra-Capacitor Module](%SITE_URL%/products/ultracapacitors/kranking-24dg72) (24 V DC · 250 F, IC engine cranking) and [KranKing LE-64 Ultra-Capacitor Unit](%SITE_URL%/products/ultracapacitors/kranking-le-64) (72 V DC · 213 F, locomotive engine starting)
 - [Faradigm® Ultracapacitors](%SITE_URL%/products/faradigm-ultracapacitors): low cost, prismatic, aqueous electrolyte ultracapacitors with one of the lowest ESR in the industry
+- [Electric Utility Trolley V3.0](%SITE_URL%/products/electric-utility-trolley-v3): a foldable flat-bed electric trolley with 250 kg load capacity, 48 V / 30 Ah lithium-ion battery and 10–15 km per charge
 - [Other Ultracapacitor OEMs](%SITE_URL%/products/oem-ultracapacitors): OEM ultracapacitors integrated case by case
 
 ## Industries and case studies

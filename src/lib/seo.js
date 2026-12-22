@@ -41,6 +41,24 @@ const ORIGIN = import.meta.env.VITE_SITE_URL || '';
 export const ORG = { '@id': `${ORIGIN}/#organization` };
 const absolute = (src) => (src && src.startsWith('/') ? `${ORIGIN}${src}` : src);
 
+/**
+ * A product page's Product (schema.org), for pages whose product isn't in the admin's database (22 Dec 2026, SEO
+ * audit: the six ultracapacitors and the EV Trolley had a page type only, while the database products carry a
+ * Product). Only what the page itself shows: its name, description, photo and key figures, sold under the
+ * FaraDigm® brand, as pages/ProductCatalog.jsx productSchema does. No price, maker or country: the page has none.
+ */
+export const productLd = ({ path, name, category, description, image, facts = [] }) => ({
+  '@type': 'Product',
+  '@id': `${ORIGIN}${path}#product`,
+  name,
+  category,
+  description: description.replace(/\s+/g, ' ').trim(),
+  ...(image ? { image: absolute(image) } : {}),
+  url: `${ORIGIN}${path}`,
+  brand: { '@type': 'Brand', name: 'Faradigm®' },
+  additionalProperty: facts.map(([n, value]) => ({ '@type': 'PropertyValue', name: n, value: String(value) })),
+});
+
 // The breadcrumb parent of a page: product, category and case study pages sit under the Offerings page, and each
 // industry range (/industries/ev) under Industries, and Defence's own views (/industries/defence/offerings) under
 // Industries, then Defence. Returns the trail between Home and the page.

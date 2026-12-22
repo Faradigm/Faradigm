@@ -74,6 +74,8 @@ async function loadCatalog() {
 }
 
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+/** The shell without its canonical link and og:url, both of which name the home page. */
+const withoutAddress = (html) => html.replace(/\s*<link rel="canonical" href="[^"]*">/, '').replace(/\s*<meta property="og:url" content="[^"]*">/, '');
 const text = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** Puts the page's head values and its HTML into the built index.html. */
@@ -99,6 +101,8 @@ function fill(shell, { html, head }, route) {
   meta('og:url', head.url);
   meta('robots', head.robots);
   out = out.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${attr(head.url)}$2`);
+  // A page kept out of search (the 404 page) names no canonical address of its own (22 Dec 2026)
+  if (/noindex/.test(head.robots)) out = withoutAddress(out);
   // The page's own share image (a product's photo), else index.html's
   if (head.image) {
     meta('og:image', head.image);
@@ -196,11 +200,16 @@ turndown.addRule('image', {
 
 const yaml = (s) => JSON.stringify(String(s)); // a JSON string is a valid YAML double-quoted string
 
-function toMarkdown(page) {
+/** The page's <main> as markdown. */
+function markdownBody(page) {
   pageOrigin = page.head?.url ? new URL(page.head.url).origin : 'https://faradigm.vercel.app';
   const html = inlineBoundaries(page.html);
   const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? html;
-  const body = turndown.turndown(main).replace(/\n{3,}/g, '\n\n').trim();
+  return turndown.turndown(main).replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function toMarkdown(page) {
+  const body = markdownBody(page);
   const front = ['---'];
   if (page.head?.title) front.push(`title: ${yaml(page.head.title)}`);
   if (page.head?.description) front.push(`description: ${yaml(page.head.description)}`);
@@ -210,8 +219,10 @@ function toMarkdown(page) {
 }
 
 const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
-// The empty app shell, for any address that has no page of its own (new products, the admin, 404s)
-fs.writeFileSync(path.join(dist, 'spa.html'), shell);
+// The empty app shell, for an address under /products, /industries/defence or the admin that has no page of its own (a
+// product published since the last build, a Defence view; vercel.json). Without index.html's canonical and og:url, which
+// name the home page (22 Dec 2026, SEO audit): the app sets the page's own as it starts (lib/seo.js).
+fs.writeFileSync(path.join(dist, 'spa.html'), withoutAddress(shell));
 
 const { catalog, live } = await loadCatalog();
 const families = [...new Set(catalog.list.map((p) => p.familySlug).filter(Boolean))];
@@ -222,6 +233,13 @@ const routes = [
 ];
 
 let written = 0;
+// llms-full.txt (22 Dec 2026, SEO audit): every page that search engines index, as markdown, in one file, for AI
+// assistants and answer engines that read a site whole (llms.txt points to it). A page that names another as its
+// canonical (/industries, the Defence views) or is kept out of search is left out.
+const full = [];
+let origin = 'https://faradigm.vercel.app';
+// A page that gives no description of its own (the home page) keeps index.html's
+const shellDescription = (shell.match(/<meta name="description" content="([^"]*)"/)?.[1] || '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
 for (const route of routes) {
   const page = await render(route, catalog);
   for (const msg of new Set(page.errors)) console.warn(`[prerender] ${route}: ${msg} (this part is rendered in the browser only)`);
@@ -232,7 +250,24 @@ for (const route of routes) {
   const md = path.join(dist, 'markdown', route === '/' ? 'index.md' : `${route.slice(1)}.md`);
   fs.mkdirSync(path.dirname(md), { recursive: true });
   fs.writeFileSync(md, toMarkdown(page));
+  const { head } = page;
+  if (head && !/noindex/.test(head.robots) && new URL(head.url).pathname === route) {
+    origin = new URL(head.url).origin;
+    full.push(`# ${head.title}\n\nURL: ${head.url}\n\n> ${head.description || shellDescription}\n\n${markdownBody(page).replace(/^(#{1,5}) /gm, '#$1 ')}`);
+  }
   written += 1;
 }
+
+// The 404 page (22 Dec 2026, SEO audit): an address with no page used to get the app shell with status 200, the home
+// page's title and a canonical link to the home page, so search engines saw it as a copy of the home page (a "soft
+// 404"). Vercel now answers such an address with this file and status 404 (vercel.json sends only /products,
+// /industries/defence and the admin to the app shell). It is the site's own Not Found page, kept out of search.
+const missing = await render('/404', catalog);
+fs.writeFileSync(path.join(dist, '404.html'), fill(shell, missing, '/404'));
+
+if (full.length) {
+  const intro = `# Faradigm® Ultracapacitors: every page in full\n\n> The text of every page of ${origin} that search engines index, as markdown, one page after another. The site guide with links is ${origin}/llms.txt; each page alone is also served as markdown when asked for with \`Accept: text/markdown\`.\n`;
+  fs.writeFileSync(path.join(dist, 'llms-full.txt'), `${[intro, ...full].join('\n\n---\n\n')}\n`);
+}
 fs.rmSync(ssrDir, { recursive: true, force: true });
-console.log(`[prerender] ${written} pages written to dist/ (and their markdown copies to dist/markdown/)`);
+console.log(`[prerender] ${written} pages written to dist/ (and their markdown copies to dist/markdown/), 404.html, llms-full.txt (${full.length} pages)`);

@@ -7,7 +7,7 @@ import { IconDot } from '../components/industries/LineIcon.jsx';
 import { bleed, eyebrow, h2 } from '../components/industries/parts.jsx';
 import { UC_BASE, UC_CUSTOM, ucBySlug, ucPhoto } from '../data/ultracaps.js';
 import { site } from '../data/content.js';
-import useSeo from '../lib/seo.js';
+import useSeo, { productLd } from '../lib/seo.js';
 import { cn } from '../lib/env.js';
 
 // /products/ultracapacitors/<slug> (21 Nov 2026): one ultracapacitor product, as on the team's ultracapacitor product
@@ -55,7 +55,11 @@ export default function ProductUltracap() {
     description: `${p.model}: ${p.sub}. ${p.description.split('. ')[0]}.`,
     crumb: p.model,
     image: ucPhoto(p) || undefined,
-    schema: { pageType: 'ItemPage' },
+    // The Product itself, from the figures beside its photo (22 Dec 2026)
+    schema: {
+      pageType: 'ItemPage',
+      items: [productLd({ path: `${UC_BASE}/${p.slug}`, name: p.model, category: `Ultracapacitor ${p.type.toLowerCase()}`, description: p.description, image: ucPhoto(p) || undefined, facts: p.figures })],
+    },
   } : { title: 'Ultracapacitors', noindex: true });
   if (!p) return <Navigate to="/products?type=uc" replace />;
 

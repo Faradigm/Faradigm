@@ -24,6 +24,8 @@ export const INDUSTRY_RANGES = [
     //   open  · the opening: small line, headline (the page's H1), text, two buttons and a picture beside them
     //   band  · the navy closing band: its line, a short note and one button
     // and in between each range's own sections. C&I: the four value points as four boxes in a row, then "Built for C&I".
+    // `date`, `dur` (22 Dec 2026, for the page's VideoObject, lib/openingVideo.js videoLd): the upload time Cloudinary
+    // gives (Last-Modified) and the length in seconds (ffprobe). Change both when a new take is uploaded.
     open: {
       eyebrow: 'FaraDigm for Commercial & Industrial',
       headline: 'Take control of what you pay for power, and what happens when it fails.',
@@ -36,7 +38,7 @@ export const INDUSTRY_RANGES = [
       // the address is new (v1797244183, the upload time): Cloudinary's CDN builds fresh copies instead of serving the
       // old video's. Its silent opening is cut out in the edit itself, so no `start` (the old one began 1 s in).
       // `at`: the poster frame, the close shot with the "BESS" name strap ("or BESS, comes in.").
-      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797244183/FaraDigm-CI-BESS-video.mp4', at: 14.4, w: 1920, h: 1080, title: 'FaraDigm BESS for C&I sites' },
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797244183/FaraDigm-CI-BESS-video.mp4', at: 14.4, w: 1920, h: 1080, title: 'FaraDigm BESS for C&I sites', date: '2026-12-14T10:29:43+00:00', dur: 39.8 },
     },
     // CONTENT 4 (16 Nov 2026, after the MOM of 13 Nov): the four BESS value points; icon: components/industries/LineIcon.jsx
     features: {
@@ -115,7 +117,7 @@ export const INDUSTRY_RANGES = [
       //   // The wireframe asks for a Power Converter module (ideally inside a charger): the module's product photo until
       //   // the team has one in a charger. `product`: shown whole on a light panel, not cropped
       //   photo: { src: '/products/card/mxr150060b-850.webp', w: 640, h: 343, product: true, alt: 'FaraDigm MXR150060B-850 Power Converter module, 60 kW, 1500 V' },
-      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797316620/FaraDigm-EV-video.mp4', at: 15.6, w: 1920, h: 1080, title: 'FaraDigm Power Converters for EV makers', fit: true },
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797316620/FaraDigm-EV-video.mp4', at: 15.6, w: 1920, h: 1080, title: 'FaraDigm Power Converters for EV makers', fit: true, date: '2026-12-15T06:37:04+00:00', dur: 39.6 },
     },
     features: {
       title: 'The power stage your design was made for, not a compromise.',
@@ -208,7 +210,7 @@ export const INDUSTRY_RANGES = [
       //   the grid draw with ultracapacitors, whose peak stays lower; the spike energy is supplied by the ultracapacitors',
       // fit: on wide screens the video takes the text's height (its short text left blank bands beside and under it)
       // rate: 15 Dec 2026, on request ("increase the speed ... a little bit"): 10 % faster, 46.8 s -> 42.5 s
-      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797311399/FaraDigm-DC-video-v2.mp4', at: 10.6, w: 1920, h: 1080, title: 'FaraDigm for data centers', fit: true, rate: 1.1 },
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/v1797311399/FaraDigm-DC-video-v2.mp4', at: 10.6, w: 1920, h: 1080, title: 'FaraDigm for data centers', fit: true, rate: 1.1, date: '2026-12-15T05:10:03+00:00', dur: 46.8 },
     },
     dc: {
       cost: {
@@ -286,7 +288,7 @@ export const INDUSTRY_RANGES = [
       // (components/industries/OpeningVideo.jsx; `fit`: on wide screens it takes the text's height). `at`: the poster
       // frame, the close shot with the "OXTO Flywheel" name strap. The photo was:
       //   photo: { src: '/industries/mobility-flywheel-outdoor.webp', w: 400, h: 400, small: true, alt: 'An OXTO flywheel unit, a large blue drum on a steel stand, outdoors' },
-      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/FaraDigm-Mobility-video.mp4', at: 8.0, w: 1920, h: 1080, title: 'OXTO Flywheel energy storage', fit: true },
+      video: { src: 'https://res.cloudinary.com/ds1a0ivx/video/upload/FaraDigm-Mobility-video.mp4', at: 8.0, w: 1920, h: 1080, title: 'OXTO Flywheel energy storage', fit: true, date: '2026-12-15T05:55:05+00:00', dur: 23.4 },
     },
     mob: {
       figures: [['4 ms', 'Response time'], ['>90%', 'Round-trip efficiency'], ['100%', 'Depth of discharge'], ['Unlimited', 'Cycles']],

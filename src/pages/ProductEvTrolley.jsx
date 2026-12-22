@@ -7,8 +7,8 @@ import { ZOOM_IMG } from '../lib/hoverZoom.js';
 import { Wrap } from '../components/ui/Layout.jsx';
 import LineIcon from '../components/industries/LineIcon.jsx';
 import { bleed, eyebrow, h2 } from '../components/industries/parts.jsx';
-import { EVT } from '../data/evTrolley.js';
-import useSeo from '../lib/seo.js';
+import { EVT, EVT_PATH } from '../data/evTrolley.js';
+import useSeo, { productLd } from '../lib/seo.js';
 import { cn } from '../lib/env.js';
 
 // /products/electric-utility-trolley-v3 (21 Nov 2026): the Electric Utility Trolley V3.0, from its wireframe and the
@@ -77,7 +77,11 @@ export default function ProductEvTrolley() {
     description: 'FaraDigm® Electric Utility Trolley V3.0: a foldable flat-bed electric trolley with 250 kg load capacity, 48 V / 30 Ah lithium-ion battery, 10–15 km per charge and 16-inch off-road wheels.',
     crumb: EVT.model,
     image: EVT.photos[0].src,
-    schema: { pageType: 'ItemPage' },
+    // The Product itself, from the figures beside its photo (22 Dec 2026)
+    schema: {
+      pageType: 'ItemPage',
+      items: [productLd({ path: EVT_PATH, name: EVT.model, category: 'Electric utility trolley', description: EVT.description, image: EVT.photos[0].src, facts: EVT.figures })],
+    },
   });
   const half = Math.ceil(EVT.specs.length / 2);
 
