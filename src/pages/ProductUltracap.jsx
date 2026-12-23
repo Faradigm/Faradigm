@@ -6,7 +6,6 @@ import { ZOOM_IMG } from '../lib/hoverZoom.js';
 import { IconDot } from '../components/industries/LineIcon.jsx';
 import { bleed, eyebrow, h2 } from '../components/industries/parts.jsx';
 import { UC_BASE, UC_CUSTOM, ucBySlug, ucPhoto } from '../data/ultracaps.js';
-import { site } from '../data/content.js';
 import useSeo, { productLd } from '../lib/seo.js';
 import { cn } from '../lib/env.js';
 
@@ -107,7 +106,7 @@ export default function ProductUltracap() {
             <p className="even-lines mt-6 mb-0 text-[15.5px] leading-[1.7] text-muted">{p.description}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button to={`/contact?product=${encodeURIComponent(p.model)}`} arrow>Request a quote</Button>
-              <Button href={site.catalogUrl} target="_blank" rel="noopener" variant="secondary">Catalogue (PDF) ↗</Button>
+              {/* Off for now (23 Dec 2026; needs the site import from data/content.js): <Button href={site.catalogUrl} target="_blank" rel="noopener" variant="secondary">Catalogue (PDF) ↗</Button> */}
             </div>
             <Link to="/products?type=uc" className="mt-5 inline-block text-sm text-link underline underline-offset-[3px]">← Back to all ultracapacitors</Link>
           </div>

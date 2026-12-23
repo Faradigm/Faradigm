@@ -386,8 +386,8 @@ export function ProductDetail() {
             )}
             <div className="mt-6 flex flex-wrap gap-4">
               <Button to={`/contact?product=${encodeURIComponent(p.model)}`} arrow>Request a quote</Button>
-              {/* This model's own datasheet when the admin added one; otherwise the full product catalogue */}
-              <Button href={p.catalog || site.catalogUrl} target="_blank" rel="noopener" variant="secondary">{p.catalog ? 'Datasheet (PDF) ↗' : 'Catalogue (PDF) ↗'}</Button>
+              {/* Only when the admin has added this model's own PDF (23 Dec 2026: the full-catalogue button is off product pages) */}
+              {p.catalog && <Button href={p.catalog} target="_blank" rel="noopener" variant="secondary">Datasheet (PDF) ↗</Button>}
             </div>
             <p className="mt-5 mb-0 text-sm text-muted">
               {group.title} · <Link to={`/products/category/${family.slug}`} className="text-link underline underline-offset-[3px]">{family.title}</Link>

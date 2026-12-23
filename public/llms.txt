@@ -32,10 +32,6 @@ Every page below is served as pre-rendered HTML, so it can be read without runni
 ## Company
 
 - [About](%SITE_URL%/about)
-<!-- Hidden pages:
-- [Service support](%SITE_URL%/support)
-- [News](%SITE_URL%/news)
--->
 - [Contact](%SITE_URL%/contact): enquiry form; email info@faradigm.com, phone +91 98930 21884
 - [Privacy Policy](%SITE_URL%/privacy-policy): what the site collects (the contact form and its own first-party analytics, kept 30 days; no advertising or tracking cookies) and how to have it deleted
 - [Terms of Service](%SITE_URL%/terms-of-service)

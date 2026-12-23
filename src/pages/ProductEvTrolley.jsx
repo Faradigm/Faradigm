@@ -117,7 +117,7 @@ export default function ProductEvTrolley() {
               <p className="even-lines mt-6 mb-0 text-[15.5px] leading-[1.7] text-muted">{EVT.description}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button to={EVT.quote} arrow>Request a quote</Button>
-                <Button href={EVT.catalogue} target="_blank" rel="noopener" variant="secondary">Catalogue (PDF) ↓</Button>
+                {/* Off for now (23 Dec 2026): <Button href={EVT.catalogue} target="_blank" rel="noopener" variant="secondary">Catalogue (PDF) ↓</Button> */}
               </div>
               <p className="mt-5 mb-0 text-sm text-muted">
                 {EVT.tags[0]} · <Link to="/products?type=evt" className="text-link underline underline-offset-[3px]">{EVT.tags[1]}</Link>

@@ -768,7 +768,7 @@ export function AdminProductForm() {
             <VideoField value={form.video} onChange={(video) => set({ video })} error={errors.video} onError={(m) => setErrors((x) => ({ ...x, video: m }))} />
           </Card>
 
-          <Card id="catalog" title="Catalogue PDF" sub="Optional. The product page's datasheet button opens this file; without one it opens the full product catalogue.">
+          <Card id="catalog" title="Catalogue PDF" sub="Optional. The product page's datasheet button opens this file; without one the button is not shown.">
             <PdfField value={form.catalog} onChange={(catalog) => set({ catalog })} error={errors.catalog} onError={(m) => setErrors((x) => ({ ...x, catalog: m }))} />
           </Card>
 
