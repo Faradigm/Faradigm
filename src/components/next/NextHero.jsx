@@ -44,7 +44,7 @@ function RangeStrip({ at, tick, running, onStep }) {
                 {/* 19 Dec 2026 (lag on phones): the name dims by its opacity (45 %, 85 % on hover), not by a fading text
                     colour (was text-white/45, transition-colors), which the browser repainted frame by frame at every
                     change; an opacity fade runs off the main thread and looks the same on the navy */}
-                <b className={`block font-display text-[clamp(1.05rem,1.6vw,1.32rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic transition-opacity duration-300 ${on ? 'opacity-100' : 'opacity-45 group-hover/range:opacity-85'}`}>{r.name}</b>
+                <b className={`block font-display text-[clamp(1.05rem,1.6vw,1.32rem)] leading-tight font-extrabold tracking-[-.01em] whitespace-nowrap uppercase italic max-sm:text-[15px] transition-opacity duration-300 ${on ? 'opacity-100' : 'opacity-45 group-hover/range:opacity-85'}`}>{r.name}</b>
               </Link>
             </li>
           );
@@ -157,8 +157,9 @@ export default function NextHero() {
   }, { scope: root });
 
   return (
-    // Phones and tablets (24 Dec 2026): as tall as its words, not the whole screen, which left a wide empty band on top
-    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I, EV, Data Centers, Mobility and R&D" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-lg:min-h-0 max-sm:pt-[100px]">
+    // Full screen everywhere. Phones and tablets (24 Dec 2026): the words sit in the middle of the space under the header
+    // (they were at the bottom, under a wide empty band), and the headline follows the phone's width
+    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I, EV, Data Centers, Mobility and R&D" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-lg:justify-center max-lg:pb-4 max-sm:pt-[90px]">
       {/* One photo per range, stacked; the highlighted range's photo shows and the other fades out */}
       {/* From the very top, under the fixed header (5 Dec 2026): it began at 76px, the header's old height, and once
           the header was made shorter (27 Nov) a navy strip showed between the header and the photo */}
@@ -202,7 +203,7 @@ export default function NextHero() {
       <Wrap className="relative pb-[clamp(56px,7vw,96px)]">
         <div data-m="words" className="max-w-[700px] will-change-transform md:ml-[clamp(24px,5vw,88px)]">
           {/* Shown in capitals; the text itself is sentence case for search engines and screen readers */}
-          <h1 aria-label="Direct current specialists" className="mb-6 font-hero text-[clamp(2.3rem,5.6vw,5.1rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-xs:text-[2.05rem]">
+          <h1 aria-label="Direct current specialists" className="mb-6 font-hero text-[clamp(2.3rem,5.6vw,5.1rem)] leading-[.95] tracking-[-.015em] text-white uppercase [perspective:700px] max-sm:text-[clamp(1.75rem,9.4vw,3.8rem)]">
             <span aria-hidden="true" className="block whitespace-nowrap">
               <span className="text-brand-red">{letters('D')}</span>{letters('irect')}{' '}
               <span className="text-brand-red">{letters('C')}</span>{letters('urrent')}
@@ -221,12 +222,12 @@ export default function NextHero() {
             <span className="grid size-[18px] flex-none place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">−</span>
             <span className="h-1 flex-1 bg-brand-cyan" />
           </div>
-          <p data-m="rise" className="mb-8 max-w-[560px] will-change-transform text-[clamp(1rem,1.3vw,1.18rem)] leading-[1.55] text-[#E4E1F0]">
+          <p data-m="rise" className="mb-8 max-w-[560px] will-change-transform text-[clamp(1rem,1.3vw,1.18rem)] leading-[1.55] text-[#E4E1F0] max-sm:mb-7 max-sm:text-[14.5px]">
             One domain. End-to-End expertise. Limitless possibilities.
           </p>
-          <div data-m="rise" className="flex flex-wrap gap-4 will-change-transform">
-            <Button to="/products" arrow lean className="max-sm:flex-auto">Offerings</Button>
-            <Button to="/contact" variant="secondary" arrow lean className="max-sm:flex-auto">Contact Us</Button>
+          <div data-m="rise" className="flex flex-wrap gap-4 will-change-transform max-sm:gap-3">
+            <Button to="/products" arrow lean className="max-sm:min-h-11 max-sm:flex-auto max-sm:px-3 max-sm:text-sm">Offerings</Button>
+            <Button to="/contact" variant="secondary" arrow lean className="max-sm:min-h-11 max-sm:flex-auto max-sm:px-3 max-sm:text-sm">Contact Us</Button>
           </div>
           <RangeStrip at={at} tick={tick} running={running && inSight} onStep={step} />
         </div>
