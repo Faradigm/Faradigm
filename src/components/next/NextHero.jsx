@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { introOut, onIntroOut, shownEarly } from '../../lib/intro.js';
+import { Link } from 'react-router-dom';
+import { introOut, onIntroOut } from '../../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE } from '../../lib/motion.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
@@ -55,7 +55,7 @@ function RangeStrip({ at, tick, running, onStep }) {
   );
 }
 
-// One span per letter, so the headline can be built and pulled apart letter by letter. (The red letters' glow flash
+// One span per letter, so the headline can be built letter by letter as the page opens. (The red letters' glow flash
 // as the intro lifted was removed on 20 Nov 2026, at the user's request: the letters stay plain.)
 const letters = (text) => [...text].map((c, i) => (
   <span key={i} data-m="ch" className="inline-block will-change-transform">{c}</span>
@@ -65,14 +65,11 @@ const letters = (text) => [...text].map((c, i) => (
  * The home hero (Home wireframe): "Direct Current Specialists.", the line, Offering + Contact, and the C&I / EV strip.
  * The highlighted range's photo fills the hero behind the navy shade and fades across when the range changes (every
  * 3 s, or ‹ ›). As the opening intro uncovers the page the headline letters spin up one by one (no glow), then the
- * rest rises in; with a mouse the photo and the words drift apart in depth; scrolling away pulls the
- * headline apart and sinks the photo. The text is in the page from the start (search engines, reduced motion).
+ * rest rises in; with a mouse the photo and the words drift apart in depth; scrolling away sinks
+ * the photo only; the words stay whole (24 Dec 2026: the headline used to be pulled apart letter by letter). The text is in the page from the start (search engines, reduced motion).
  */
 export default function NextHero() {
   const root = useRef(null);
-  // Only on the page load itself (react-router's first location has the key "default"), not when coming back to Home
-  const { key } = useLocation();
-  const [early] = useState(() => shownEarly && key === 'default');
   const [[at, tick, round], setAt] = useState([0, 0, 0]);
   const [running, setRunning] = useState(false);
   const n = INDUSTRY_RANGES.length;
@@ -119,15 +116,13 @@ export default function NextHero() {
     const mm = gsap.matchMedia();
     mm.add(MOTION, () => {
       const chars = q('h1 [data-m=ch]');
-      let scatter;
+      let away;
       const tl = gsap.timeline({
         paused: true,
         defaults: { ease: 'expo.out' },
-        // The scroll-away is built only once the letters are in place, so it starts from their resting state
+        // The scroll-away (the photo only, never the words) is built once the entrance is over, so it starts from rest
         onComplete: () => {
-          scatter = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6 } })
-            .to(chars, { y: () => gsap.utils.random(-260, -60), x: () => gsap.utils.random(-140, 140), rotate: () => gsap.utils.random(-50, 50), opacity: 0, stagger: { each: 0.02, from: 'random' }, ease: 'power1.in' }, 0)
-            .to(q('[data-m=rise]'), { y: -80, opacity: 0, stagger: 0.05, ease: 'power1.in' }, 0)
+          away = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6 } })
             .to(q('[data-m=stage]'), { scale: 1.12, yPercent: 12, ease: 'none' }, 0)
             .to(q('[data-m=sink]'), { opacity: 0.6, ease: 'none' }, 0);
         },
@@ -141,12 +136,9 @@ export default function NextHero() {
         .from(q('[data-m=rise]'), { y: 46, opacity: 0, stagger: 0.12, duration: 1.1 }, 0.7)
         .from(q('[data-m=rail]'), { scaleX: 0, transformOrigin: '0 50%', duration: 1.4 }, 0.8);
       let off;
-      // Already on screen before the app started (phones, lib/intro.js): jump to the end instead of hiding the words
-      // and bringing them back in. The scroll-away is still built (onComplete).
-      if (early) tl.progress(1);
-      else if (introOut()) tl.play();
+      if (introOut()) tl.play();
       else off = onIntroOut(() => tl.play());
-      return () => { off?.(); scatter?.scrollTrigger?.kill(); scatter?.kill(); };
+      return () => { off?.(); away?.scrollTrigger?.kill(); away?.kill(); };
     });
     mm.add(`${MOTION} and ${FINE}`, () => {
       const el = root.current;
@@ -165,7 +157,8 @@ export default function NextHero() {
   }, { scope: root });
 
   return (
-    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I, EV, Data Centers, Mobility and R&D" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-sm:pt-[100px]">
+    // Phones and tablets (24 Dec 2026): as tall as its words, not the whole screen, which left a wide empty band on top
+    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I, EV, Data Centers, Mobility and R&D" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-lg:min-h-0 max-sm:pt-[100px]">
       {/* One photo per range, stacked; the highlighted range's photo shows and the other fades out */}
       {/* From the very top, under the fixed header (5 Dec 2026): it began at 76px, the header's old height, and once
           the header was made shorter (27 Nov) a navy strip showed between the header and the photo */}

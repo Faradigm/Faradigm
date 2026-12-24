@@ -6,13 +6,11 @@ const PLAY_MS = 3900; // the shutter and the logo (see .intro-* in index.css)
 const OUT_MS = 800; // the dissolve that uncovers the page
 
 // Plays every time the site is opened or refreshed (the layout mounts once per page load, so moving between
-// pages inside the site never replays it). Skipped for visitors who ask their device for reduced motion, and on
-// phones (19 Nov 2026): there it held the page back by almost 5 s and was most of the mobile PageSpeed loss.
-// Keep PHONE in step with the intro logo preloads' media in index.html.
+// pages inside the site never replays it). Skipped for visitors who ask their device for reduced motion.
+// Phones play it too again since 24 Dec 2026, at the user's request (it was off there from 19 Nov 2026, for PageSpeed).
 // Never part of the pre-rendered HTML (no window at build time): it only plays once the app is running.
-const PHONE = '(max-width: 767px)';
 // Not on the Defence page (28 Nov 2026): it has its own opening (pages/DefencePage.jsx)
-const shouldPlay = () => typeof window !== 'undefined' && !prefersReducedMotion && !window.matchMedia(PHONE).matches
+const shouldPlay = () => typeof window !== 'undefined' && !prefersReducedMotion
   && !window.location.pathname.startsWith('/industries/defence');
 
 /**
