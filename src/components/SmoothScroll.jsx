@@ -22,8 +22,28 @@ export default function SmoothScroll() {
     const l = new Lenis({ lerp: 0.18, wheelMultiplier: 1, touchMultiplier: 1 });
     lenis.current = l;
     l.on('scroll', ScrollTrigger.update);
-    const tick = (time) => l.raf(time * 1000);
-    gsap.ticker.add(tick);
+    // 29 Dec 2026 (lag on laptops): it runs only while a wheel is moving the page. It used to ask for a frame all the
+    // time, so on a page nobody touched the browser worked out every small animation again up to 120 times a second.
+    // A wheel turn wakes it; about ten still frames later it sleeps again, and GSAP's clock with it
+    let awake = false;
+    let fresh = false;
+    let still = 0;
+    const tick = (time) => {
+      const now = time * 1000;
+      if (fresh) { fresh = false; l.time = now - 16; } // not the time it slept, or the glide would jump to its end
+      l.raf(now);
+      still = l.isScrolling === 'smooth' ? 0 : still + 1;
+      if (still > 10) { awake = false; gsap.ticker.remove(tick); }
+    };
+    l.on('virtual-scroll', () => {
+      still = 0;
+      if (awake) return;
+      awake = true;
+      fresh = true;
+      // first in the frame (true): the page is moved and read before the animations change it, so the browser lays it
+      // out once a frame, not twice
+      gsap.ticker.add(tick, false, true);
+    });
     gsap.ticker.lagSmoothing(0);
     // The intro locks the page; Lenis waits for it, so wheel turns during the intro don't build up a jump
     let off;

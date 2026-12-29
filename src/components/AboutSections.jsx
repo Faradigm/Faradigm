@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useFillEffect } from '../hooks/useEvenWords.jsx';
 import { fillAll } from '../lib/evenLines.js';
 import { partners } from '../data/content.js';
 import useSeo from '../lib/seo.js';
@@ -65,7 +66,7 @@ export function AboutHero() {
   // promise panel its first line fills the panel (lib/evenLines.js). Lines too short to fill stay centred.
   const opening = useRef(null);
   const promise = useRef(null);
-  useEffect(() => {
+  useFillEffect(() => {
     const stops = [opening.current, promise.current].filter(Boolean).map((el) => fillAll(el));
     return () => stops.forEach((f) => f());
   }, []);

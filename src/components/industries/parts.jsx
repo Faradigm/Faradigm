@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../ui/Button.jsx';
 import { cn } from '../../lib/env.js';
 import { clearFill, fillAll } from '../../lib/evenLines.js';
-import { usePhone } from '../../hooks/useEvenWords.jsx';
+import { useFillEffect, usePhone } from '../../hooks/useEvenWords.jsx';
 import { IconDot } from './LineIcon.jsx';
 import LoadProfileChart from './LoadProfileChart.jsx';
 import OpeningVideo from './OpeningVideo.jsx';
@@ -26,7 +26,7 @@ export function Even({ k, className, children }) {
   // Phones (22 Dec 2026, the user's Data Centers screenshots): its lines marked by evenFit are fitted by
   // components/PhoneEven.jsx instead; refilled when that changes
   const phone = usePhone();
-  useEffect(() => {
+  useFillEffect(() => {
     const box = ref.current;
     if (!box) return undefined;
     clearFill(box);
@@ -58,7 +58,7 @@ export function Opening({ open, Heading = 'h2' }) {
   // line nearly full (data-fill="lines"), the rest spread between its letters, not into holes between its few words;
   // the column may narrow for it. Run again for another range's words (the tabs swap them in place).
   const words = useRef(null);
-  useEffect(() => {
+  useFillEffect(() => {
     const box = words.current;
     if (!box) return undefined;
     clearFill(box);
@@ -175,7 +175,8 @@ export function Features({ f, id }) {
           {f.text && <p data-phone-fit="0.9,1" className={cn(note, 'mt-2.5')}>{f.text}</p>}
         </div>
       )}
-      <ul className="mt-7 mb-0 grid list-none grid-cols-4 gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
+      {/* Phones (29 Dec 2026): the boxes fitted as one list, so their words share one pair of edges (PhoneEven) */}
+      <ul data-phone-cards="" className="mt-7 mb-0 grid list-none grid-cols-4 gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
         {f.items.map((pt) => <ValueBox key={pt.title} pt={pt} />)}
       </ul>
     </section>
@@ -191,22 +192,23 @@ export function Features({ f, id }) {
  */
 export function ValueBox({ pt }) {
   const words = useRef(null);
-  useEffect(() => {
-    const box = words.current;
-    if (!box) return undefined;
-    clearFill(box);
-    return fillAll(box, { min: 0.86, linesMin: 0.8 });
-  }, [pt.text]);
   // 21 Dec 2026 (the user's phone screenshots: a lone "in your favour.", lines spaced unevenly): on phones the box is
   // fitted by components/PhoneEven.jsx instead (data-phone-box: narrowed a little and centred, every line edge to edge)
   const phone = usePhone();
+  useFillEffect(() => {
+    const box = words.current;
+    // Run again when the screen crosses 640 px (29 Dec 2026), so neither fit starts from what the other left behind
+    if (!box || phone) return undefined;
+    clearFill(box);
+    return fillAll(box, { min: 0.86, linesMin: 0.8 });
+  }, [pt.text, phone]);
   return (
     // A light cyan tint with a cyan edge, so the boxes stand out from the white page (21 Nov 2026)
-    <li className="hl-box flex flex-col rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)]">
+    <li className="hl-box flex flex-col rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)] shadow-[0_12px_26px_-22px_rgba(0,90,140,.55)] max-sm:px-2.5">
       {/* 22 Dec 2026: down to 72 % (was 80 %), so "Store low-cost / green energy" also ends on a full line at 320 px */}
       <div ref={words} data-phone-box={phone ? '0.72' : undefined} className="mx-auto flex w-full flex-col gap-3">
         <IconDot name={pt.icon} className="bg-white" />
-        <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading">{pt.title}</h3>
+        <h3 className="m-0 font-display text-[1.1rem] leading-snug font-extrabold text-heading max-sm:text-balance">{pt.title}</h3>
         <p data-fill={phone ? undefined : 'lines'} data-phone-fit={phone ? '0.94,1' : undefined} className="even-lines m-0 text-[15px] leading-[1.65] text-muted hyphens-none [text-justify:inter-character]">{pt.text}</p>
       </div>
     </li>

@@ -22,6 +22,7 @@ export const INDUSTRY_RANGES = [
     ],
     // The new wireframes (21 Nov 2026) give every range the same frame (pages/IndustriesPage.jsx):
     //   open  · the opening: small line, headline (the page's H1), text, two buttons and a picture beside them
+    //     (29 Dec 2026, on request: the second button opens the range's Offerings tab; both used to open Contact)
     //   band  · the navy closing band: its line, a short note and one button
     // and in between each range's own sections. C&I: the four value points as four boxes in a row, then "Built for C&I".
     // `date`, `dur` (22 Dec 2026, for the page's VideoObject, lib/openingVideo.js videoLd): the upload time Cloudinary
@@ -31,7 +32,7 @@ export const INDUSTRY_RANGES = [
       headline: 'Take control of what you pay for power, and what happens when it fails.',
       text: 'One integrated storage system for factories, warehouses, hospitals, campuses and commercial buildings. Surprise power bills. Sudden outages. Both end here.',
       primary: { label: 'Get a savings estimate', to: `/contact?product=${encodeURIComponent('C&I savings estimate')}` },
-      secondary: { label: 'Talk to a DC Specialist', to: '/contact' },
+      secondary: { label: 'View our offerings', to: '/products?type=bess' },
       // 9 Dec 2026, on request: the team's BESS video in place of the photo (the factory at dusk, which stays in the
       // Home hero). On Cloudinary; components/industries/OpeningVideo.jsx loads it only on play.
       // 14 Dec 2026, on request: the new take (white sweater), 39.8 s, uploaded over the same name, so the version in
@@ -109,7 +110,7 @@ export const INDUSTRY_RANGES = [
       headline: 'Building the next big EV solution? Start with a power platform that’s ready when you are.',
       text: 'FaraDigm Power Converters are compact, highly efficient modules that drop straight into your EV solutions, with the protection, flexibility and support to take you from first design to full range.',
       primary: { label: 'Request a datasheet', to: `/contact?product=${encodeURIComponent('Power Converter datasheet')}` },
-      secondary: { label: 'Talk to a specialist', to: '/contact' },
+      secondary: { label: 'View our offerings', to: '/products?type=pcs' },
       // 15 Dec 2026, on request: the team's EV video in place of the module photo, the same way as Data Centers and
       // Mobility (components/industries/OpeningVideo.jsx: one poster frame until play, then a web copy streamed from
       // Cloudinary; `fit`: on wide screens it takes the text's height). 39.6 s, gaps cut; the module itself is on its
@@ -201,7 +202,7 @@ export const INDUSTRY_RANGES = [
       headline: 'Shave off the spikes. Keep the savings.',
       text: 'GPU workloads draw power in sharp bursts. Absorb the spikes so your facility doesn’t have to be built, billed or maintained around them.',
       primary: { label: 'Get a spike assessment', to: `/contact?product=${encodeURIComponent('Data center spike assessment')}` },
-      secondary: { label: 'Talk to a specialist', to: '/contact' },
+      secondary: { label: 'View our offerings', to: '/products?type=uc' },
       // 15 Dec 2026, on request: the team's Data Centers video in place of the load-profile chart, the same way as C&I's
       // (components/industries/OpeningVideo.jsx: one poster frame until play, then a web copy streamed from Cloudinary).
       // v2 of the edit (46.8 s; fillers and gaps cut), uploaded as its own name. `at`: the poster frame, the "Data
@@ -283,7 +284,7 @@ export const INDUSTRY_RANGES = [
       headline: 'Stability stored in motion.',
       text: 'OXTO Flywheels store energy as rotational momentum, giving renewable-heavy grids the rapid response, stability and endurance that batteries struggle to match.',
       primary: { label: 'Request the spec sheet', to: `/contact?product=${encodeURIComponent('OXTO Flywheel spec sheet')}` },
-      secondary: { label: 'Talk to a specialist', to: '/contact' },
+      secondary: { label: 'View our offerings', to: '/products?type=fw' },
       // 15 Dec 2026, on request: the team's OXTO video in place of the flywheel photo, as C&I and Data Centers
       // (components/industries/OpeningVideo.jsx; `fit`: on wide screens it takes the text's height). `at`: the poster
       // frame, the close shot with the "OXTO Flywheel" name strap. The photo was:
@@ -333,17 +334,10 @@ export const INDUSTRY_RANGES = [
 // The Home hero rotates the ranges that have photos (C&I, EV, Data Centers and Mobility since 20 Nov 2026).
 export const HERO_RANGES = INDUSTRY_RANGES.filter((r) => r.hero);
 
-// The Home hero's strip: the ranges, then R&D (20 Nov 2026). R&D has no page of its own yet, so it opens About on
-// Our DC Specialists; its photo is the FaraDigm range showcase until the team sends the R&D background.
-export const HERO_ITEMS = [
-  ...HERO_RANGES,
-  {
-    id: 'rnd',
-    name: 'R&D',
-    to: '/about#leadership',
-    hero: [{ src: '/range/scene-showcase.webp', srcSet: '/range/scene-showcase-1024.webp 1024w, /range/scene-showcase.webp 1536w', w: 1536, h: 1024, focus: '50% 60%', alt: 'FaraDigm energy storage and DC power equipment at a site' }],
-  },
-];
+// The Home hero's strip: the ranges. R&D (20 Nov 2026) is off for now (29 Dec 2026, on request); it had no page of its
+// own, so it opened About on Our DC Specialists. To bring it back, add after the ranges:
+//   { id: 'rnd', name: 'R&D', to: '/about#leadership', hero: [{ src: '/range/scene-showcase.webp', srcSet: '/range/scene-showcase-1024.webp 1024w, /range/scene-showcase.webp 1536w', w: 1536, h: 1024, focus: '50% 60%', alt: 'FaraDigm energy storage and DC power equipment at a site' }] },
+export const HERO_ITEMS = HERO_RANGES;
 
 /** A range's own page, e.g. /industries/ev (the old ?type=bess|pcs|dc links still open it). */
 export const rangePath = (r) => `/industries/${r.slug}`;

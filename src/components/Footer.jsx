@@ -44,7 +44,8 @@ export default function Footer() {
   const addresses = useRef(null);
   useEffect(() => (addresses.current ? fillAll(addresses.current, { min: 0.86 }) : undefined), []);
   return (
-    <footer data-theme="dark" className="bg-surface pt-12 pb-6 text-[15px] text-muted max-sm:pt-10">
+    <footer data-theme="dark" className="bg-surface pt-12 pb-6 text-[15px] text-muted max-sm:pt-10 max-sm:pb-[136px]">
+      {/* Phones (29 Dec 2026): room under the last line for the CEO character and Back to top, which stand there */}
       {/* The full-screen column, as the header */}
       <WideWrap>
         {/* On wide screens each column is as wide as its text, the spare width shared between them, and the address

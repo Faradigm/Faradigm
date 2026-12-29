@@ -4,17 +4,18 @@ import { introOut, onIntroOut } from '../../lib/intro.js';
 import { gsap, useGSAP, MOTION, FINE } from '../../lib/motion.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
-import { HERO_ITEMS as INDUSTRY_RANGES, rangePath } from '../../data/industries.js'; // C&I, EV, Data Centers, Mobility, R&D
+import { HERO_ITEMS as INDUSTRY_RANGES, rangePath } from '../../data/industries.js'; // C&I, EV, Data Centers, Mobility
 
 const RANGE_MS = 3000; // the highlighted range (and its photo) moves on every 3 s (was 5 s; quickened 4 Nov 2026)
 
 /**
- * The strip under the hero buttons (Home wireframe): C&I, EV, Data Centers, Mobility and R&D (20 Nov 2026); each name
- * opens its Industries page (R&D: About, Our DC Specialists). Each name takes its own width; when they do not all fit
+ * The strip under the hero buttons (Home wireframe): C&I, EV, Data Centers and Mobility (R&D off, 29 Dec 2026); each name
+ * opens its Industries page. Each name takes its own width; when they do not all fit
  * (phones) the row scrolls sideways and keeps the highlighted one in view.
  * The highlighted one is white, with a cyan timer line along its top; ‹ › step it by hand. Just the names (the
  * "BESS offerings" / "Power Converter offerings" lines under them were taken off, 4 Nov 2026). `at` and `tick` live in
- * the hero, because the highlighted range also sets the photo behind it.
+ * the hero, because the highlighted range also sets the photo behind it. The strip is as wide as its names (29 Dec
+ * 2026, on request: with R&D off there was an empty stretch between Mobility and ›).
  */
 function RangeStrip({ at, tick, running, onStep }) {
   const list = useRef(null);
@@ -27,7 +28,7 @@ function RangeStrip({ at, tick, running, onStep }) {
   }, [at]);
   const btn = 'grid size-[42px] flex-none cursor-pointer place-items-center self-center rounded-full border border-white/35 bg-[rgba(3,2,47,.5)] text-xl leading-none text-white transition-colors duration-200 hover:border-brand-cyan hover:bg-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC4F4] max-sm:size-[34px] max-sm:text-[17px]';
   return (
-    <nav data-m="rise" aria-label="Industries" className="mt-9 flex max-w-[700px] items-stretch border-t border-white/25 will-change-transform max-sm:mt-8">
+    <nav data-m="rise" aria-label="Industries" className="mt-9 flex w-fit max-w-full items-stretch border-t border-white/25 will-change-transform max-sm:mt-8">
       <button type="button" aria-label="Previous range" onClick={() => onStep(-1)} className={`${btn} mt-2.5 mr-[18px] max-sm:mr-2`}>‹</button>
       <ol ref={list} className="m-0 flex min-w-0 flex-1 list-none gap-x-[clamp(14px,2.2vw,30px)] overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {INDUSTRY_RANGES.map((r, i) => {
@@ -159,7 +160,7 @@ export default function NextHero() {
   return (
     // Full screen everywhere. Phones and tablets (24 Dec 2026): the words sit in the middle of the space under the header
     // (they were at the bottom, under a wide empty band), and the headline follows the phone's width
-    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I, EV, Data Centers, Mobility and R&D" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-lg:justify-center max-lg:pb-4 max-sm:pt-[90px]">
+    <section ref={root} id="home" data-theme="dark" aria-label="FaraDigm: C&I, EV, Data Centers and Mobility" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-brand-navy-deep pt-[120px] text-white max-lg:justify-center max-lg:pb-4 max-sm:pt-[90px]">
       {/* One photo per range, stacked; the highlighted range's photo shows and the other fades out */}
       {/* From the very top, under the fixed header (5 Dec 2026): it began at 76px, the header's old height, and once
           the header was made shorter (27 Nov) a navy strip showed between the header and the photo */}
@@ -215,7 +216,8 @@ export default function NextHero() {
           </h1>
           {/* The brand rail, as the logo draws it (components/ui/Rail.jsx): line, + node, the logo's open gap with a
               charge crossing it from + to − (index.css, .rail-gap), − node, line */}
-          <div data-m="rail" aria-hidden="true" className="mb-6 flex w-[clamp(220px,32vw,440px)] items-center will-change-transform">
+          {/* Phones (29 Dec 2026): as wide as the headline's first line (its 9.4vw type sets it 74.6vw wide), so both end together */}
+          <div data-m="rail" aria-hidden="true" className="mb-6 flex w-[clamp(220px,32vw,440px)] items-center will-change-transform max-sm:w-[74.6vw]">
             <span className="h-1 flex-1 bg-brand-cyan" />
             <span className="grid size-[18px] flex-none place-items-center rounded-full bg-brand-cyan font-sans text-[13px] leading-none font-semibold text-white">+</span>
             <span className="rail-gap is-live" />
@@ -223,7 +225,10 @@ export default function NextHero() {
             <span className="h-1 flex-1 bg-brand-cyan" />
           </div>
           <p data-m="rise" className="mb-8 max-w-[560px] will-change-transform text-[clamp(1rem,1.3vw,1.18rem)] leading-[1.55] text-[#E4E1F0] max-sm:mb-7 max-sm:text-[14.5px]">
-            One domain. End-to-End expertise. Limitless possibilities.
+            {/* Phones (29 Dec 2026): one sentence a line, as on the Home tagline, not broken mid-way with a short second line */}
+            <span className="max-sm:block">One domain.</span>{' '}
+            <span className="max-sm:block">End-to-End expertise.</span>{' '}
+            <span className="max-sm:block">Limitless possibilities.</span>
           </p>
           <div data-m="rise" className="flex flex-wrap gap-4 will-change-transform max-sm:gap-3">
             <Button to="/products" arrow lean className="max-sm:min-h-11 max-sm:flex-auto max-sm:px-3 max-sm:text-sm">Offerings</Button>

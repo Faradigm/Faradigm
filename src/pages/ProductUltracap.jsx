@@ -16,16 +16,18 @@ import { cn } from '../lib/env.js';
 
 const part = 'mt-[clamp(48px,6vw,80px)]';
 
-/** One group of the specifications: its name on navy, then Parameter · Value rows. */
+/** One group of the specifications: its name on navy, then Parameter · Value rows. Phones (29 Dec 2026): the value under
+ * its parameter at the full width; in a column of its own (about 150 px) it ran to nine short uneven lines. The roles keep
+ * it a table for screen readers there. */
 function SpecGroup({ title, rows }) {
   return (
-    <table className="w-full border-collapse border-l-[3px] border-l-brand-cyan bg-surface-raised text-left">
+    <table role="table" className="w-full border-collapse border-l-[3px] border-l-brand-cyan bg-surface-raised text-left">
       <caption className="bg-brand-navy px-4 py-2.5 text-left font-mono text-[11px] font-medium tracking-[.14em] text-white uppercase">{title}</caption>
-      <tbody>
+      <tbody role="rowgroup">
         {rows.map(([k, v], i) => (
-          <tr key={k} className={cn(i % 2 && 'bg-surface-alt')}>
-            <th scope="row" className="w-[42%] px-4 py-2.5 align-top text-[14px] font-semibold text-heading">{k}</th>
-            <td className="px-4 py-2.5 text-[14px] leading-relaxed text-muted">{v}</td>
+          <tr key={k} role="row" className={cn('max-sm:block max-sm:px-4 max-sm:py-2.5', i % 2 && 'bg-surface-alt')}>
+            <th scope="row" role="rowheader" data-phone-full="" className="w-[42%] px-4 py-2.5 align-top max-sm:block max-sm:w-full max-sm:p-0 text-[14px] font-semibold text-heading">{k}</th>
+            <td role="cell" data-phone-full="" className="px-4 py-2.5 align-top text-[14px] leading-relaxed text-muted max-sm:mt-0.5 max-sm:block max-sm:p-0">{v}</td>
           </tr>
         ))}
       </tbody>
@@ -93,17 +95,17 @@ export default function ProductUltracap() {
           )}
           <div className="min-w-0">
             <p className={eyebrow}>Ultracapacitors · {kind}</p>
-            <h1 className="mt-2.5 mb-0 font-display text-[clamp(1.9rem,3.4vw,2.7rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic">{p.model}</h1>
-            <p className="mt-2 mb-0 text-[15px] text-muted">{p.sub}</p>
+            <h1 data-phone-full="" className="mt-2.5 mb-0 font-display text-[clamp(1.9rem,3.4vw,2.7rem)] leading-[1.08] font-extrabold tracking-[-.02em] text-heading italic">{p.model}</h1>
+            <p data-phone-full="" className="mt-2 mb-0 text-[15px] text-muted">{p.sub}</p>
             <dl className="mt-6 mb-0 grid grid-cols-3 gap-px border bg-line max-sm:grid-cols-2">
               {p.figures.map(([k, v]) => (
                 <div key={k} className="bg-surface-raised px-4 py-3.5">
                   <dt className="font-mono text-[10.5px] tracking-[.14em] text-muted uppercase">{k}</dt>
-                  <dd className="m-0 mt-1 text-[15px] font-semibold text-heading">{v}</dd>
+                  <dd data-phone-full="" className="m-0 mt-1 text-[15px] font-semibold text-heading">{v}</dd>
                 </div>
               ))}
             </dl>
-            <p className="even-lines mt-6 mb-0 text-[15.5px] leading-[1.7] text-muted">{p.description}</p>
+            <p data-phone-full="" className="even-lines mt-6 mb-0 text-[15.5px] leading-[1.7] text-muted">{p.description}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button to={`/contact?product=${encodeURIComponent(p.model)}`} arrow>Request a quote</Button>
               {/* Off for now (23 Dec 2026; needs the site import from data/content.js): <Button href={site.catalogUrl} target="_blank" rel="noopener" variant="secondary">Catalogue (PDF) ↗</Button> */}
@@ -114,13 +116,13 @@ export default function ProductUltracap() {
 
         {/* 02 · Features */}
         <section aria-labelledby="uc-features" className={part}>
-          <h2 id="uc-features" className={h2}>{p.featuresTitle}</h2>
+          <h2 id="uc-features" data-phone-full="" className={h2}>{p.featuresTitle}</h2>
           <ul className={cn('mt-6 mb-0 grid list-none gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1', p.features.length === 3 ? 'grid-cols-3' : 'grid-cols-4')}>
             {p.features.map((f) => (
               <li key={f.title} className="hl-box flex flex-col gap-3 rounded-md border border-[#BFE3F5] border-t-[3px] border-t-brand-cyan p-[clamp(18px,2vw,24px)]">
                 <IconDot name={f.icon} className="bg-white" />
                 <h3 className="m-0 font-display text-[1.05rem] leading-snug font-extrabold text-heading">{f.title}</h3>
-                <p className="even-box m-0 text-[14.5px] leading-[1.65] text-muted">{f.text}</p>
+                <p data-phone-full="" className="even-box m-0 text-[14.5px] leading-[1.65] text-muted">{f.text}</p>
               </li>
             ))}
           </ul>
@@ -129,7 +131,7 @@ export default function ProductUltracap() {
             {p.stats.map(([b, s], i) => (
               <div key={s} className={cn('px-[clamp(14px,2vw,24px)] py-4', i > 0 && 'border-l', 'max-md:[&:nth-child(3)]:border-l-0 max-md:[&:nth-child(n+3)]:border-t')}>
                 <dt className="font-display text-[clamp(1.3rem,2.2vw,1.75rem)] leading-tight font-extrabold text-heading italic">{b}</dt>
-                <dd className="m-0 mt-1.5 text-[13.5px] text-muted">{s}</dd>
+                <dd data-phone-full="" className="m-0 mt-1.5 text-[13.5px] text-muted">{s}</dd>
               </div>
             ))}
           </dl>
@@ -150,7 +152,7 @@ export default function ProductUltracap() {
 
         {/* 04 · Other ultracapacitor products */}
         <section aria-labelledby="uc-more" className={part}>
-          <h2 id="uc-more" className={h2}>Other ultracapacitor products.</h2>
+          <h2 id="uc-more" data-phone-full="" className={h2}>Other ultracapacitor products.</h2>
           <ul className="mt-6 mb-0 grid list-none grid-cols-3 gap-4 p-0 max-lg:grid-cols-1">
             {related.map((r) => (
               <li key={r.slug}>
@@ -172,11 +174,11 @@ export default function ProductUltracap() {
         <section data-theme="dark" className={cn(part, 'mb-[clamp(48px,6vw,80px)] flex flex-wrap items-center justify-between gap-x-10 gap-y-5 bg-brand-navy-deep px-[clamp(20px,3.5vw,44px)] py-[clamp(26px,3.5vw,38px)] text-white')}>
           <div className="min-w-0 flex-1 basis-[420px]">
             <p className="m-0 font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</p>
-            <h2 className="mt-2 mb-0 font-display text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-extrabold italic">Have a unique requirement? Let’s customize it for you.</h2>
-            <p className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80">Tell us your voltage, energy and discharge profile. We’ll recommend the perfect configuration.</p>
+            <h2 data-phone-phrases="0.8" className="mt-2 mb-0 font-display text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-extrabold italic">Have a unique requirement? Let’s customize it for you.</h2>
+            <p data-phone-full="" className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80 max-sm:text-[13.5px]">Tell us your voltage, energy and discharge profile. We’ll recommend the perfect configuration.</p>
           </div>
           <div className="shrink-0 max-sm:w-full">
-            <Button to={UC_CUSTOM} variant="accent" arrow className="max-sm:w-full">Request a Custom Quote</Button>
+            <Button to={UC_CUSTOM} variant="accent" arrow className="whitespace-nowrap max-sm:w-full max-sm:px-3">Request a Custom Quote</Button>
             <p className="mt-2.5 mb-0 font-mono text-[11px] tracking-[.08em] text-white/60">No obligation</p>
           </div>
         </section>

@@ -3,11 +3,13 @@ import { cn } from '../lib/env.js';
 
 /**
  * Phones only (Home wireframe): a bar fixed to the bottom of the screen once the hero has scrolled away, with one
- * button to the enquiry form. It hides again while the form itself is on screen, so it never covers it.
+ * button to the enquiry form. It hides again while the form itself is on screen, so it never covers it, and once the
+ * footer comes in (29 Dec 2026: it lay over the footer's last lines, "Privacy Policy" and the © line).
  */
 export default function StickyEnquiry() {
   const [pastHero, setPastHero] = useState(false);
   const [formInView, setFormInView] = useState(false);
+  const [footerInView, setFooterInView] = useState(false);
 
   useEffect(() => {
     const hero = document.getElementById('home');
@@ -23,11 +25,17 @@ export default function StickyEnquiry() {
       o.observe(form);
       observers.push(o);
     }
+    const footer = document.querySelector('footer');
+    if (footer) {
+      const o = new IntersectionObserver(([e]) => setFooterInView(e.isIntersecting));
+      o.observe(footer);
+      observers.push(o);
+    }
     return () => observers.forEach((o) => o.disconnect());
   }, []);
 
-  const shown = pastHero && !formInView;
-  // The mascot steps aside while the bar is up (ceo-chibi.css, html.enquiry-bar). A class on <html> instead of a
+  const shown = pastHero && !formInView && !footerInView;
+  // The mascot and Back to top stand above the bar while it is up (ceo-chibi.css, html.enquiry-bar; h-16 below = its 64px). A class on <html> instead of a
   // body:has() rule, which restyled the whole page whenever anything was added to it (19 Dec 2026)
   useEffect(() => {
     document.documentElement.classList.toggle('enquiry-bar', shown);
@@ -45,7 +53,7 @@ export default function StickyEnquiry() {
       data-sticky-enquiry
       aria-hidden={!shown}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 hidden items-center gap-3 border-t bg-surface-raised px-4 py-3 shadow-[0_-8px_20px_rgba(6,4,72,.1)] transition-[translate,visibility] duration-300 max-sm:flex',
+        'fixed inset-x-0 bottom-0 z-40 hidden h-16 items-center gap-3 border-t bg-surface-raised px-4 shadow-[0_-8px_20px_rgba(6,4,72,.1)] transition-[translate,visibility] duration-300 max-sm:flex',
         shown ? 'visible translate-y-0' : 'invisible translate-y-full',
       )}
     >

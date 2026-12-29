@@ -5,7 +5,8 @@ import Rail from '../components/ui/Rail.jsx';
 import DataCenters from '../components/industries/DataCenters.jsx';
 import Mobility from '../components/industries/Mobility.jsx';
 import LineIcon from '../components/industries/LineIcon.jsx';
-import { Even, Features, Opening, bleed, h2, h3item, note, part, small } from '../components/industries/parts.jsx';
+import { usePhone } from '../hooks/useEvenWords.jsx';
+import { Even, Features, Opening, bleed, evenFit, h2, h3item, note, part, small } from '../components/industries/parts.jsx';
 import { WidePage, Wrap, titleClass } from '../components/ui/Layout.jsx';
 import { INDUSTRY_RANGES, rangePath } from '../data/industries.js';
 import useSeo from '../lib/seo.js';
@@ -108,10 +109,19 @@ function Industry({ id, name, hidden }) {
  * With reduced motion it stands still as a row you can swipe.
  */
 function BuiltRow({ built }) {
+  // It glides only while on screen (29 Dec 2026, lag): it used to run on, unseen, under the rest of the page
+  const row = useRef(null);
+  useEffect(() => {
+    const el = row.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute('data-off', !e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
     // tabIndex: with reduced motion this row scrolls sideways, so keyboard users can reach it (and focus pauses the glide)
-    <div tabIndex={0} role="region" aria-label="Industries it is built for" className="group/row relative mt-9 overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)] motion-reduce:overflow-x-auto max-sm:[mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
-      <ul aria-label="Industries" className="m-0 flex w-max list-none p-0 motion-safe:animate-[ind-marquee_100s_linear_infinite] group-hover/row:[animation-play-state:paused] group-focus-within/row:[animation-play-state:paused]">
+    <div ref={row} tabIndex={0} role="region" aria-label="Industries it is built for" className="group/row relative mt-9 overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)] motion-reduce:overflow-x-auto max-sm:[mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+      <ul aria-label="Industries" className="m-0 flex w-max list-none p-0 motion-safe:animate-[ind-marquee_100s_linear_infinite] group-hover/row:[animation-play-state:paused] group-data-off/row:[animation-play-state:paused] group-focus-within/row:[animation-play-state:paused]">
         {/* 23 Nov 2026: each half holds the list three times, so a half is always wider than the screen and the line never
             runs out (the glide moves one half). Only the first set is read out; the rest are there for the loop */}
         {[0, 1, 2, 3, 4, 5].flatMap((k) => built.map(([id, name]) => <Industry key={`${id}-${k}`} id={id} name={name} hidden={k > 0} />))}
@@ -122,19 +132,21 @@ function BuiltRow({ built }) {
 
 /** EV · "This is more than a module": the headline and its line on the left, the four points with a line over each. */
 function EvMore({ more }) {
+  const phone = usePhone();
   return (
     <section aria-labelledby="ev-more" className={cn(part, bleed, 'grid grid-cols-[minmax(0,.9fr)_minmax(0,2fr)] items-start gap-[clamp(24px,4vw,56px)] max-lg:grid-cols-1')}>
       <div>
         <h2 id="ev-more" className={h2}>{more.title}</h2>
         {/* Its line edge to edge, the last one too (10 Dec 2026); kept at the headline's left edge, not centred */}
-        <Even k={more.text} className="mx-0"><p data-fill="tracking" className={cn(note, 'mt-2.5 hyphens-none')}>{more.text}</p></Even>
+        <Even k={more.text} className="mx-0"><p {...(phone ? { 'data-phone-box': '0.72', 'data-phone-fit': '0.94,1' } : { 'data-fill': 'tracking' })} className={cn(note, 'mt-2.5 hyphens-none')}>{more.text}</p></Even>
       </div>
       <ul className="m-0 grid list-none grid-cols-4 gap-x-[clamp(16px,2vw,28px)] gap-y-6 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
         {more.items.map((it) => (
           <li key={it.title} className="hl-box rounded-md border border-t-[3px] border-t-brand-cyan p-[clamp(16px,1.8vw,22px)]">
             <Even k={it.text}>
               <h3 className={h3item}>{it.title}</h3>
-              <p data-fill="lines" className={small}>{it.text}</p>
+              {/* Phones (29 Dec 2026): one full line, or two lines of one length (PhoneEven), as on Data Centers */}
+              <p {...evenFit(phone)} className={cn(small, 'max-sm:text-balance!')}>{it.text}</p>
             </Even>
           </li>
         ))}

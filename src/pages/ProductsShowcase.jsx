@@ -114,7 +114,7 @@ function Card({ c, saved, onSave, list, hl, from }) {
         <div className="min-w-0">
           {/* Left-aligned: the card inherits the site's justified text, which stretched two-line names ("Faradigm
               24PP-20 Ultra-...") into wide gaps; headings are never stretched (index.css) */}
-          <h3 className="m-0 min-w-0 text-left text-[1rem] [overflow-wrap:anywhere]">{c.model}</h3>
+          <h3 data-phone-full="" className="m-0 min-w-0 text-left text-[1rem] [overflow-wrap:anywhere]">{c.model}</h3>
           {c.rating && <b className="mt-1.5 block font-display text-[1.25rem] leading-tight font-extrabold text-heading italic">{c.rating}</b>}
           <p className="mt-1 mb-0 text-[13px] leading-[19px] text-muted">{c.line}</p>
           {c.bar && (
@@ -189,7 +189,7 @@ function FeatureCard({ c, saved, onSave, hl, from, wide, filtered }) {
         <div className="min-w-0">
           <div className="pr-10">
             {filtered && <span className="mb-1 block font-mono text-[10.5px] tracking-[.14em] text-link uppercase">Matches your filters</span>}
-            <h3 className="m-0 min-w-0 text-left text-[1.05rem] leading-snug [overflow-wrap:anywhere]">{c.model}</h3>
+            <h3 data-phone-full="" className="m-0 min-w-0 text-left text-[1.05rem] leading-snug [overflow-wrap:anywhere]">{c.model}</h3>
           </div>
           {c.rating && <b className="mt-1 block font-display text-[clamp(1.4rem,1.8vw,1.75rem)] leading-tight font-extrabold text-heading italic">{c.rating}</b>}
           {specs.length > 0
@@ -239,16 +239,19 @@ function FeatureCard({ c, saved, onSave, hl, from, wide, filtered }) {
  * (It used to be the navy card, widened to fill the rest of the last row: beside one 50 kW product it took three
  * columns and drew the eye away from the product.)
  */
+/** One string, so the phone text fit (PhoneEven.jsx) can set its lines. */
+const customNote = (tab) => `${tab === 'uc' ? 'Tell us your voltage, energy and discharge profile.' : 'Tell us about your operations.'} We’ll recommend the perfect configuration.`;
+
 function CustomStrip({ tab }) {
   return (
     <li data-m="card" className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-8 gap-y-4 border border-l-4 border-l-brand-cyan bg-surface-alt px-[clamp(18px,2.2vw,28px)] py-5">
       <div className="min-w-0">
         <span className="font-mono text-[11px] tracking-[.14em] text-link uppercase">Built to your requirement</span>
-        <h3 className="mt-1.5 mb-0 text-[1.05rem] leading-snug italic">Have a unique requirement? Let’s customize it for you.</h3>
-        <p className="mt-1 mb-0 text-[13.5px] leading-normal text-muted">{tab === 'uc' ? 'Tell us your voltage, energy and discharge profile.' : 'Tell us about your operations.'} We’ll recommend the perfect configuration.</p>
+        <h3 data-phone-phrases="0.8" className="mt-1.5 mb-0 text-[1.05rem] leading-snug italic">Have a unique requirement? Let’s customize it for you.</h3>
+        <p data-phone-full="" className="mt-1 mb-0 text-[13.5px] leading-normal text-muted">{customNote(tab)}</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:w-full">
-        <Button to={tab === 'uc' ? UC_CUSTOM : enquire('Custom configuration')} variant="secondary" arrow className="max-sm:w-full">Request a Custom Quote</Button>
+        <Button to={tab === 'uc' ? UC_CUSTOM : enquire('Custom configuration')} variant="secondary" arrow className="whitespace-nowrap max-sm:w-full max-sm:px-3">Request a Custom Quote</Button>
         <span className="font-mono text-[11px] tracking-[.08em] text-muted">No obligation</span>
       </div>
     </li>
@@ -261,11 +264,11 @@ function CustomCard({ list, tab }) {
     <li data-m="card" data-theme="dark" className={cn('flex min-w-0 justify-between gap-4 bg-brand-navy p-5 text-white', list ? 'flex-row flex-wrap items-center max-sm:flex-col max-sm:items-start' : 'flex-col')}>
       <div>
         <span className="font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</span>
-        <h3 className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Have a unique requirement? Let’s customize it for you.</h3>
-        <p className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">{tab === 'uc' ? 'Tell us your voltage, energy and discharge profile.' : 'Tell us about your operations.'} We’ll recommend the perfect configuration.</p>
+        <h3 data-phone-phrases="0.8" className="mt-2 mb-0 text-[1.2rem] leading-tight text-white italic">Have a unique requirement? Let’s customize it for you.</h3>
+        <p data-phone-full="" className="mt-2 mb-0 text-[13.5px] leading-normal text-white/75">{customNote(tab)}</p>
       </div>
       <div className="self-start">
-        <Button to={tab === 'uc' ? UC_CUSTOM : enquire('Custom configuration')} variant="accent" arrow>Request a Custom Quote</Button>
+        <Button to={tab === 'uc' ? UC_CUSTOM : enquire('Custom configuration')} variant="accent" arrow className="whitespace-nowrap max-sm:px-5">Request a Custom Quote</Button>
         <p className="mt-2.5 mb-0 font-mono text-[11px] tracking-[.08em] text-white/60">No obligation</p>
       </div>
     </li>
@@ -661,7 +664,7 @@ function Catalogue() {
             <Pagination page={at} pages={pages} onPage={goTo} />
             {tab === 'uc' && (
               <div className="hl-box mt-8 flex flex-wrap items-center justify-between gap-4 border px-[clamp(18px,2.4vw,28px)] py-5">
-                <p className="m-0 font-display text-[clamp(1.1rem,1.7vw,1.35rem)] leading-snug font-extrabold text-heading italic">Not sure which ultracapacitor fits your system?</p>
+                <p data-phone-full="" className="m-0 font-display text-[clamp(1.1rem,1.7vw,1.35rem)] leading-snug font-extrabold text-heading italic">Not sure which ultracapacitor fits your system?</p>
                 <Button to="/contact" variant="secondary" arrow>Talk to a specialist</Button>
               </div>
             )}
@@ -687,12 +690,12 @@ function BuildWithUs() {
       <WideWrap className="flex flex-wrap items-center justify-between gap-8">
         <div>
           <span className="font-mono text-[11.5px] tracking-[.16em] text-[#5CC4F4] uppercase">Talk to an engineer</span>
-          <h2 className={cn(titleClass, 'mt-2 max-w-[800px] text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.1] text-white')}>Let’s Engineer Your Power Setup</h2>
-          <p className="mt-4 mb-0 max-w-[560px] text-[clamp(1rem,1.3vw,1.1rem)] leading-[1.6] text-white/75">Tell us your application and operating conditions. We’ll size the right storage and conversion system for it.</p>
+          <h2 data-phone-full="0.65" className={cn(titleClass, 'mt-2 max-w-[800px] text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.1] text-white')}>Let’s Engineer Your Power Setup</h2>
+          <p data-phone-full="" className="mt-4 mb-0 max-w-[560px] text-[clamp(1rem,1.3vw,1.1rem)] leading-[1.6] text-white/75 max-sm:text-[14px]">Tell us your application and operating conditions. We’ll size the right storage and conversion system for it.</p>
         </div>
         <div className="flex flex-wrap gap-4">
           <Button to="/contact" variant="accent" arrow lean>Contact us</Button>
-          <Button variant="secondary" href={site.catalogUrl} download="FaraDigm-Product-Catalogue.pdf">Download Catalogue (PDF)</Button>
+          {/* The "Download Catalogue (PDF)" button is off (29 Dec 2026, on request); the PDF stays in the Offerings menu */}
         </div>
         {/* 62: the phone and email, as on the Contact page */}
         <p className="m-0 basis-full border-t border-white/12 pt-5 text-[14px] text-white/65">

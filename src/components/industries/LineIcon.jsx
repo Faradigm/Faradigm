@@ -24,6 +24,11 @@ const PATHS = {
   warehouse: <><path d="M2 9 12 4l10 5v12H2z" /><path d="M6 21v-8h12v8M6 16h12M6 19h12" /></>,
   wrench: <path d="M14.5 3.5a5 5 0 0 0-5.8 6.6L3 15.8 5.2 18l2.2 2.2 5.7-5.7a5 5 0 0 0 6.6-5.8l-3 3-2.9-.6-.6-2.9z" />,
   gear: <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" /><circle cx="12" cy="12" r="6.6" /></>,
+  // Data Centers: the path from the grid to the rack (29 Dec 2026)
+  pylon: <><path d="M12 3 7 21M12 3l5 18M5 8h14M7 12.5h10M9.6 12.5l5.6 5M14.4 12.5l-5.6 5" /></>,
+  ups: <><rect x="3" y="7" width="16" height="10" rx="1.5" /><path d="M19 10.5h2v3h-2M12 9l-2.5 3.5h3L10 16" /></>,
+  pdu: <><rect x="8" y="3" width="8" height="18" rx="1.5" /><path d="M11 7h2M11 11h2M11 15h2M12 18.2v.1" /></>,
+  rack: <><rect x="5" y="3" width="14" height="18" rx="1.5" /><path d="M5 9h14M5 15h14M8.5 6h.1M8.5 12h.1M8.5 18h.1M12 6h4M12 12h4M12 18h4" /></>,
   // Mobility value boxes
   wave: <><path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-2" /><path d="M2 18h20" strokeDasharray="2 3" /></>,
   plug: <><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0z" /><path d="M12 17v4" /></>,

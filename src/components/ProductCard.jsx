@@ -32,10 +32,10 @@ export default function ProductCard({ product: p, delay = 0, eager = false }) {
         </span>
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="min-w-0 text-[1.15rem] [overflow-wrap:anywhere]">{p.model}</h3>
+            <h3 data-phone-full="" className="min-w-0 text-[1.15rem] [overflow-wrap:anywhere]">{p.model}</h3>
             {powerTag(p) && <span className="shrink-0 font-mono text-xs tracking-[.04em] text-brand-cyan">{powerTag(p)}</span>}
           </div>
-          <p className="mt-2 mb-4 text-sm leading-[21px] text-muted">{(p.sub || '').replace(/^\d+(\.\d+)?\s?KW(@[\w/]+)?\s*/i, '') || p.sub || p.description.slice(0, 110)}</p>
+          <p data-phone-full="" className="mt-2 mb-4 text-sm leading-[21px] text-muted">{(p.sub || '').replace(/^\d+(\.\d+)?\s?KW(@[\w/]+)?\s*/i, '') || p.sub || p.description.slice(0, 110)}</p>
           <span className="mt-auto font-semibold text-link">
             View details <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span>
           </span>

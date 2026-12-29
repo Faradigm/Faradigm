@@ -316,6 +316,43 @@ function applyKept(box, res, min, linesMin) {
 }
 const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
+// ── No plain-then-even jump on a page change (29 Dec 2026, "when I go from C&I to EV the text is out of order and in
+// seconds it becomes correct") ──
+// Moving to another page drew its text plain, and the fitted lines came in 0.3–1.5 s later, in view. Now a block that is
+// on screen when its page opens is filled before the page is first drawn if its answer is known; else it is kept unseen
+// (data-even-wait, index.css), its room held, until its search is done, WAIT_MS at most. (For part of that day the
+// search also began before the first draw, up to 110 ms: the first measurement lays out the whole new page, which held
+// a tap on a menu link still for up to 300 ms on a slow laptop.) Only on a page change inside the site: the first page comes ready-drawn from the server, so hiding its text
+// would make it blink (there the intro covers the fitting).
+const WAIT_MS = 1400; // 700 until 29 Dec 2026: on a slow laptop it ran out just before the answer, and the text moved in view
+const WAIT_SLICE = 16;
+let moved = 0; // when the page last changed (0: still the first page)
+/** Told by components/PhoneEven.jsx on every page change after the first. */
+export function pageMoved() { moved = performance.now(); }
+/** Whether the page has just changed (or, with ever, has changed at all since the visit began). */
+export const justMoved = (ever = false) => moved > 0 && (ever || performance.now() - moved < 4000);
+const waiting = new Map(); // block → its searches still running
+let filling = null; // the block fillAll is filling now
+const timers = new WeakMap(); // block → its WAIT_MS timer (one each: from product to product the block is the same
+// element, and the last product's timer showed the next one's text before it was filled)
+/** Keeps a block unseen until show(), or WAIT_MS at most. */
+export function hide(el) {
+  clearTimeout(timers.get(el));
+  timers.set(el, setTimeout(() => show(el), WAIT_MS));
+  el.setAttribute('data-even-wait', '');
+}
+export function show(el) {
+  clearTimeout(timers.get(el));
+  el.removeAttribute('data-even-wait');
+}
+/** On or near the first screen: where the reader is now, or the top of the page just opened (it is about to scroll there). */
+export function inSight(el) {
+  const r = el.getBoundingClientRect();
+  if (r.bottom > -40 && r.top < window.innerHeight * 1.2) return true;
+  const top = document.getElementById('main')?.getBoundingClientRect().top ?? 0;
+  return r.top - top < window.innerHeight * 1.3;
+}
+
 /**
  * Runs `gen` in slices while the browser is idle, then done(result). Returns a cancel function.
  * 10 Dec 2026: on a busy page (the hero film, the walking CEO) a slower laptop is rarely idle, and with a slice forced
@@ -323,22 +360,36 @@ const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h <
  * 120 ms without an idle moment, or 32 ms while the text is on screen (urgent()), so what the visitor is looking at
  * comes out even first; 8 ms long: under half a frame, so animations still don't stutter.
  */
-function slices(gen, done, urgent = () => false) {
+function slices(gen, done0, urgent = () => false) {
   let stopped = false;
   let id;
+  // The block this search is for (fillAll below): it is shown again once its last search is done
+  const owner = filling;
+  if (owner) waiting.set(owner, (waiting.get(owner) || 0) + 1);
+  const over = () => {
+    if (!owner) return;
+    waiting.set(owner, waiting.get(owner) - 1);
+    if (!waiting.get(owner)) show(owner);
+  };
+  const done = (res) => { const was = filling; filling = owner; try { done0(res); } finally { filling = was; over(); } };
   const idle = typeof window.requestIdleCallback === 'function';
-  const next = () => { id = idle ? window.requestIdleCallback(run, { timeout: urgent() ? 32 : 120 }) : setTimeout(run, 16); };
+  // 29 Dec 2026: while its block is kept unseen on a page just opened, the search hurries (WAIT_SLICE at a time, hardly a
+  // pause between): at 8 ms every 32 ms a product's description needed more than WAIT_MS, so it showed plain, then moved
+  const unseen = () => Boolean(owner?.hasAttribute('data-even-wait'));
+  const next = () => { id = idle ? window.requestIdleCallback(run, { timeout: unseen() ? 4 : urgent() ? 32 : 120 }) : setTimeout(run, 16); };
   function run(deadline) {
     if (stopped) return;
     // The idle moment's own length (up to 50 ms when nothing else is going on); 8 ms when it had to be forced
-    const until = performance.now() + (deadline && !deadline.didTimeout ? Math.max(1, deadline.timeRemaining() - 1) : 8);
+    const least = unseen() ? WAIT_SLICE : 0;
+    const until = performance.now() + Math.max(least, deadline && !deadline.didTimeout ? Math.max(1, deadline.timeRemaining() - 1) : 8);
     let r;
     do r = gen.next(); while (!r.done && performance.now() < until);
-    if (r.done) done(r.value);
-    else next();
+    if (r.done) { gone = true; done(r.value); } else next();
   }
+  let gone = false;
   next();
   return () => {
+    if (!stopped && !gone) over();
     stopped = true;
     if (idle) window.cancelIdleCallback(id); else clearTimeout(id);
     gen.return(); // removes the hidden copies
@@ -1265,12 +1316,12 @@ function boxLine(p, i, j, W, k, b, free) {
   if (d >= 0) {
     // A headline (p.letters) takes it in its letters, up to BOX_HEAD_LS: in its big type two gaps opened wide ("when
     // it  fails.") showed far more than letters a little looser, as it was set before
-    const ls = Math.min(d / (fs * C), p.letters ? BOX_HEAD_LS : Math.min(BOX_T, BOX_LS[1] - b));
+    const ls = Math.min(d / (fs * C), p.letters ? BOX_HEAD_LS : Math.min(BOX_T, (p.lsHi ?? BOX_LS[1]) - b));
     const rest = d - ls * fs * C;
     if (!n) return rest > 0.5 ? false : { gap: 0, ls: b + ls, ws: 0 };
     return { gap: rest / n / fs, ls: b + ls, ws: 0 };
   }
-  const ls = Math.max(d / (fs * C), -BOX_T, BOX_LS[0] - b);
+  const ls = Math.max(d / (fs * C), -BOX_T, (p.lsLo ?? BOX_LS[0]) - b);
   const rest = -d + ls * fs * C; // px still to close
   if (rest <= 0.01) return { gap: 0, ls: b + ls, ws: 0 };
   if (!n || rest > BOX_SHRINK * sp * n) return null;
@@ -1287,12 +1338,12 @@ function boxBad(p, i, j, W, k, b, free) {
   const d = W - BREAK_MARGIN - (k * (p.pw[j] - p.pw[i]) + n * sp + b * fs * C);
   if (free && d >= 0) return W - d >= BOOK_LAST * W ? 0 : Infinity;
   if (d >= 0) {
-    const ls = Math.min(d / (fs * C), p.letters ? BOX_HEAD_LS : Math.min(BOX_T, BOX_LS[1] - b));
+    const ls = Math.min(d / (fs * C), p.letters ? BOX_HEAD_LS : Math.min(BOX_T, (p.lsHi ?? BOX_LS[1]) - b));
     const rest = d - ls * fs * C;
     if (!n) return rest > 0.5 ? Infinity : BOX_LETTER * ls;
     return rest / n / fs + BOX_LETTER * ls;
   }
-  const ls = Math.max(d / (fs * C), -BOX_T, BOX_LS[0] - b);
+  const ls = Math.max(d / (fs * C), -BOX_T, (p.lsLo ?? BOX_LS[0]) - b);
   const rest = -d + ls * fs * C;
   if (rest <= 0.01) return -BOX_LETTER * ls;
   if (!n || rest > BOX_SHRINK * sp * n) return -1;
@@ -1324,7 +1375,17 @@ function boxAt(p, W, k, b, free, limit) {
   return worst[m] < Infinity ? { worst: worst[m], from: Array.from(from) } : null;
 }
 
+// Phone answers, by words, type and width, for this visit (29 Dec 2026): a page opened again is set at once
+const fits = new Map();
+const fitKey = (items, ...rest) => `${items.map((it) => { const cs = getComputedStyle(it.el); return `${it.text}|${it.fs0}|${it.lo}|${it.hi}|${cs.fontWeight}${cs.fontStyle}${cs.letterSpacing}${cs.fontFamily}`; }).join('||')}|${rest.join()}`;
+
 export function boxLines(items, W0, narrow = 0.8) {
+  const key = fitKey(items, 'box', W0, narrow);
+  if (!fits.has(key)) fits.set(key, boxSearch(items, W0, narrow));
+  return fits.get(key);
+}
+
+function boxSearch(items, W0, narrow) {
   const preps = items.map((it) => {
     const p = measured(it.el, it.text, it.fs0);
     const pw = [0];
@@ -1402,6 +1463,105 @@ export function boxLines(items, W0, narrow = 0.8) {
 }
 
 /**
+ * A list of cards on phones (29 Dec 2026, the Industries value boxes, from the user's screenshots: "make the text look
+ * even properly"). Fitted one by one (boxLines), each card came out at a width of its own, so their words started
+ * 43–66 px in at 320 px, and the narrowest had word gaps of 0.7 em beside lines at 0.26. Here all the cards' texts share
+ * one width (W0 down to `narrow` of it), each at a size (lo–hi, x its own) and a letter spacing of its own, every line
+ * edge to edge, the last one too. The answer weighs the widest gap against how far the sizes are apart (CARD_SPREAD),
+ * how far off their own they are and how much narrower the width is. No one size for all fills every last line; the sizes
+ * come out within about 1 px of each other (13–15.6 px).
+ * items: [{ el, text, fs0 }]. A generator (it pauses after each text at each width, so a phone's scrolling never waits); its return
+ * value is { w, worst, res: [{ k, lines, full }] } or null.
+ */
+const CARD_GAP = 0.56; // the furthest any line may be from its text's own texture (as boxBad counts it)
+// A card's own letter spacing, em, and no line's letters past CARD_LS: a hair tighter than the single boxes allow
+// (BOX_BASE, BOX_LS), without which two lines at 320 px kept gaps of 0.7 em
+const CARD_BASE = [0, -0.005, 0.005, -0.01, 0.01, -0.015, 0.015, -0.02, 0.02, 0.03];
+const CARD_LS = [-0.035, 0.04];
+const CARD_SPREAD = 2; // what sizes apart cost, em of gap per unit of ln(largest / smallest)
+const CARD_SIZE = 0.4; // what sizes off their own cost, em of gap per unit of |ln k| (the middle of them)
+export function* cardLines(items, W0, opts = {}) {
+  const key = fitKey(items, 'cards', W0, opts.narrow);
+  if (!fits.has(key)) fits.set(key, yield* cardSearchAll(items, W0, opts));
+  return fits.get(key);
+}
+
+function* cardSearchAll(items, W0, { lo = 0.86, hi = 1.04, narrow = 0.8 } = {}) {
+  const preps = items.map((it) => {
+    const p = measured(it.el, it.text, it.fs0);
+    const pw = [0];
+    const pc = [0];
+    p.ws.forEach((w, q) => { pw.push(pw[q] + w); pc.push(pc[q] + p.cs[q]); });
+    return { ...p, pw, pc, lsLo: CARD_LS[0], lsHi: CARD_LS[1], at: new Map() };
+  });
+  const ks = [];
+  for (let q = Math.round(lo * 100); q <= Math.round(hi * 100); q++) ks.push(q / 100);
+  let best = null;
+  for (let x = Math.floor(W0); x >= W0 * narrow; x -= 2) {
+    const pull = (BOX_PULL * (W0 - x)) / (W0 * 0.1);
+    if (best && pull >= best.score) break; // only grows from here
+    // Each text's best letter spacing at each size
+    const table = [];
+    for (const p of preps) {
+      const row = ks.map((k) => {
+        // At size k and width x a text breaks as at its own size and width x / k, so each such width (to half a px) is
+        // searched once for all the sizes and widths that share it (29 Dec 2026: about a third of the work)
+        const eff = Math.floor((2 * x) / k) / 2;
+        if (p.at.has(eff)) { const o = p.at.get(eff); return o && { ...o, k }; }
+        let own = null;
+        for (const b of CARD_BASE) {
+          const cost = BOX_TRACK * Math.abs(b);
+          const cap = (own ? own.v : CARD_GAP) - cost;
+          if (cap <= 0) break;
+          const r = boxAt(p, eff, 1, b, false, cap);
+          if (r && (!own || r.worst + cost < own.v)) own = { v: r.worst + cost, worst: r.worst, k, b, r };
+        }
+        p.at.set(eff, own);
+        return own;
+      });
+      if (!row.some(Boolean)) break; // no size fills this text at this width
+      table.push(row);
+      yield;
+    }
+    if (table.length === preps.length) {
+      // Every range of sizes, smallest i to largest j: each text takes its best in it
+      for (let i = 0; i < ks.length; i++) {
+        for (let j = i; j < ks.length; j++) {
+          const base = pull + CARD_SPREAD * Math.log(ks[j] / ks[i]) + CARD_SIZE * Math.abs(Math.log(ks[i] * ks[j]) / 2);
+          if (best && base >= best.score) break;
+          const got = table.map((row) => row.slice(i, j + 1).reduce((a, g) => (g && (!a || g.v < a.v) ? g : a), null));
+          if (got.some((g) => !g)) continue;
+          const score = base + Math.max(...got.map((g) => g.v));
+          if (!best || score < best.score) best = { score, x, got };
+        }
+      }
+    }
+    yield;
+  }
+  if (!best) return null;
+  return {
+    w: best.x,
+    worst: Math.max(...best.got.map((g) => g.worst)),
+    res: best.got.map(({ k, b, r }, n) => {
+      const p = preps[n];
+      const lines = [];
+      for (let j = p.words.length; j > 0; j = r.from[j]) {
+        const i = r.from[j];
+        const l = boxLine(p, i, j, best.x, k, b, false) || { ls: b, ws: 0 };
+        lines.unshift({ text: p.words.slice(i, j).join(' '), ls: em(l.ls), ws: em(l.ws) });
+      }
+      return { k, lines, full: true };
+    }),
+  };
+}
+
+/** How wide a text is on one line at its own size, px. */
+export function lineWidth(el, text) {
+  const p = measured(el, text);
+  return p.ws.reduce((a, b) => a + b, 0) + p.sp * (p.ws.length - 1);
+}
+
+/**
  * A centred tagline on phones, one sentence a line (21 Dec 2026, Home "One domain. End-to-End expertise. Limitless
  * possibilities."). No way of breaking its words gives lines of one length (the best two-line split: 218 and 296 px),
  * so it breaks where it reads, after each sentence. The lines nearly as long as the longest (at least PHRASE_NEAR of
@@ -1411,7 +1571,8 @@ export function boxLines(items, W0, narrow = 0.8) {
  * full: true }, or null if the longest sentence doesn't fit in W.
  */
 const PHRASE_NEAR = 0.9;
-export function phraseLines(el, text, W) {
+const PHRASE_LS = 0.08; // em
+export function phraseLines(el, text, W, near = PHRASE_NEAR) {
   const parts = text.trim().split(/(?<=[.!?])\s+/);
   if (parts.length < 2) return null;
   const ps = parts.map((t) => measured(el, t));
@@ -1420,12 +1581,13 @@ export function phraseLines(el, text, W) {
   const w = Math.ceil(max + BREAK_MARGIN + 0.5);
   if (w > W) return null;
   const lines = parts.map((t, k) => {
-    if (nat[k] < PHRASE_NEAR * max) return { text: t, short: true };
+    if (nat[k] < near * max) return { text: t, short: true };
     // The few px a line lacks go to its letters while that stays within SPREAD_LS_MAX: with only one word gap
     // ("End-to-End expertise."), sharing them with the gap left it visibly wider than the next line's
     const C = ps[k].cs.reduce((a, b) => a + b, 0) + ps[k].words.length - 2;
     const ls = (w - BREAK_MARGIN - nat[k]) / (ps[k].fs * C);
-    if (ls >= 0 && ls <= SPREAD_LS_MAX) return { text: t, ls: em(ls) };
+    // near given (29 Dec 2026, a heading of two sentences): the letters may take it all, up to PHRASE_LS
+    if (ls >= 0 && ls <= (near < PHRASE_NEAR ? PHRASE_LS : SPREAD_LS_MAX)) return { text: t, ls: em(ls) };
     const l = spreadLine(ps[k], 0, ps[k].words.length, w);
     return l ? { text: t, ls: em(l.ls), ws: em(l.ws) } : { text: t, short: true };
   });
@@ -1468,10 +1630,24 @@ export function fillAll(root, opts, fill = fillGroup) {
   let started = false;
   let gone = false;
   let stop = () => {};
-  const run = () => { stop(); if (!gone) stop = fill(root, opts); };
+  const run = () => {
+    stop();
+    if (gone) return;
+    if (justMoved() && inSight(root)) hide(root);
+    const was = filling;
+    filling = root;
+    waiting.delete(root);
+    try { stop = fill(root, opts); } finally { filling = was; }
+    if (!waiting.get(root)) show(root); // filled at once (or nothing to fill)
+  };
   const start = () => { if (started) return; started = true; (document.fonts?.ready || Promise.resolve()).then(run); };
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => { if (e.isIntersecting) { start(); io.disconnect(); } }, { rootMargin: '300% 0px' }) : null;
-  if (io) io.observe(root); else start();
+  // On screen in a page just opened: now, before it is drawn (the callers run this in a layout effect)
+  const opening = justMoved() && inSight(root);
+  if (opening && document.fonts?.status !== 'loading') { started = true; io?.disconnect(); run(); }
+  else if (opening) { hide(root); io?.disconnect(); start(); } // its typeface is still on its way: unseen until it is in
+  else if (io) io.observe(root);
+  else start();
   const refit = () => { if (!started) return; clearTimeout(t); t = setTimeout(run, 150); };
   // Only when the width changes (17 Dec 2026): on phones the address bar showing and hiding changes the window's height
   // at every turn of the scroll, and each time every paragraph was measured again in the middle of it
@@ -1491,5 +1667,5 @@ export function fillAll(root, opts, fill = fillGroup) {
     lastW = w;
   }) : null;
   ro?.observe(root.parentElement);
-  return () => { gone = true; clearTimeout(t); stop(); io?.disconnect(); ro?.disconnect(); window.removeEventListener('resize', onResize); };
+  return () => { gone = true; clearTimeout(t); stop(); show(root); io?.disconnect(); ro?.disconnect(); window.removeEventListener('resize', onResize); };
 }

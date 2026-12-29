@@ -17,6 +17,8 @@ import './ceo-chibi.css';
  * its left.
  * Clicking him opens the chat (ChatBot.jsx, 'faradigm:open-chat'); he hides while it is open ('faradigm:chat-state'),
  * and ChatChibi (below) stands beside the open panel instead.
+ * Phones and tablets (24 Dec 2026, "visible and invisible in some cases"): he is the only way into the chat, so there he
+ * walks in once and stays, waving now and then, and stands on top of the Home enquiry bar instead of hiding from it.
  * With reduced motion he stands at the left and says hello once. Mascot.jsx / Mascot3D.jsx are kept, off.
  */
 
@@ -30,7 +32,10 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 // x is measured from the edge he is anchored to (left-0 or right-0), so the right edge stays right on any width.
 // Times uiScale(): above 1240px the whole layout (him included) grows with the screen. On phones he is scaled to .68
 // about that corner, which scales these offsets with him.
-const phone = () => window.innerWidth < 640;
+const phone = () => window.innerWidth <= 600; // max-sm, where he is scaled
+const stays = () => window.innerWidth <= 1080; // max-lg: he doesn't walk away
+// The Home enquiry bar's height while it is up (StickyEnquiry.jsx h-16; ceo-chibi.css lifts him by the same 64px)
+const barHeight = () => (phone() && document.documentElement.classList.contains('enquiry-bar') ? 64 : 0);
 const W = 72; // his width, px
 const hideX = (side) => (side === 'left' ? -1 : 1) * (W + 20) * uiScale(); // out of sight past that edge
 // Until 5 Dec 2026 he only peeked: 64 of his 72px on screen (his far shoulder past the edge; at the right, his arm
@@ -45,7 +50,7 @@ const standX = (side) => {
   return -(pastFold() ? (phone() ? 112 : 96) : IN) * uiScale();
 };
 const WALK = 1000; // ms: ChatChibi's walk out from behind the panel
-const scaleK = () => (phone() ? 0.68 : 1); // his phone scale: on-screen px = his own px × this
+const scaleK = () => (typeof window !== 'undefined' && phone() ? 0.68 : 1); // his phone scale: on-screen px = his own px × this (read while drawing him, so it must also work in the pre-render)
 const hdrBottom = () => document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
 // The highest he can be raised (screen px): his top and his bubble stay clear of the header
 const maxLift = (h) => Math.max(0, window.innerHeight - h - hdrBottom() - 44);
@@ -59,6 +64,7 @@ const walkMs = (from, to) => Math.round(Math.abs(to - from) / uiScale() / 0.12);
 const WAVE = 2200; // ms of waving, with his line
 const HOLD = 2800; // ms more standing there (a gentle bob), the line still up
 const AWAY = 4000; // ms out of sight between visits (give or take half a second)
+const REST = 9000; // phones and tablets: ms standing still between one wave and the next
 
 /**
  * One layer of the body, all on the same 64 × 72 grid and stacked in order. `at`: the point a moving part turns about (an
@@ -296,6 +302,15 @@ export default function CeoChibi() {
       return () => { alive = false; clearTimeout(t); };
     }
 
+    // Waves and says a line, then stands there with the line still up
+    const greet = async () => {
+      set({ mode: 'peek' });
+      await sleep(250);
+      set({ mode: 'waving', line: pickLine() });
+      await sleep(WAVE);
+      set({ mode: 'peek' });
+      await sleep(HOLD);
+    };
     (async () => {
       await sleep(300); // he comes in almost straight away (3 Dec 2026: "too late, make it faster")
       const back = resume.current; // just let go after a drag: already standing where he was left
@@ -317,12 +332,13 @@ export default function CeoChibi() {
         }
         // Stays about 6 s (WAVE + HOLD), standing upright: waves and says a line, then stands there with the line
         // still up (it was about 2.7 s until 5 Dec 2026)
-        set({ mode: 'peek' });
-        await sleep(250);
-        set({ mode: 'waving', line: pickLine() });
-        await sleep(WAVE);
-        set({ mode: 'peek' });
-        await sleep(HOLD);
+        await greet();
+        // Phones and tablets: he stays right there, still between waves (nothing to redraw)
+        while (alive && stays()) {
+          set({ line: '', mode: 'idle', y: liftNow() });
+          await sleep(REST);
+          if (alive && stays()) await greet();
+        }
         while (alive && held.current) await sleep(200); // not while someone is pointing at him
         set({ line: '' });
         await sleep(250);
@@ -372,9 +388,13 @@ export default function CeoChibi() {
     const k = scaleK();
     const r = wrap.current.getBoundingClientRect();
     const side = r.left + r.width / 2 < window.innerWidth / 2 ? 'left' : 'right';
-    const x = side === 'left' ? r.left / k : -(window.innerWidth - r.right) / k;
-    const y = Math.max(window.innerHeight - r.bottom, 0) / k;
-    setS((p) => ({ ...p, side, x, y, t: 'transform 0s', mode: 'peek' }));
+    let x = side === 'left' ? r.left / k : -(window.innerWidth - r.right) / k;
+    const up = Math.max(window.innerHeight - r.bottom, 0);
+    const y = up <= barHeight() + 2 ? 0 : up / k; // on the enquiry bar counts as the floor: he comes down with it
+    // Where he stays put, not in the corner Back to top shows up in, which would cover him
+    const clear = stays() && side === 'right' && up < 130;
+    if (clear) x = Math.min(x, -(phone() ? 112 : 96));
+    setS((p) => ({ ...p, side, x, y, t: clear ? 'transform .25s ease-out' : 'transform 0s', mode: 'peek' }));
     lift.current = y;
     resume.current = { side, x };
     setDragging(false);
@@ -393,7 +413,8 @@ export default function CeoChibi() {
         `is-${s.mode}`,
         (!ready || chatOpen) && 'is-away',
       )}
-      style={{ transform: `translate3d(${s.x}px,${-s.y}px,0)`, transition: `${s.t}, opacity .3s` }}
+      // --up: how high he already is on screen, so the enquiry bar lifts him only as far as he needs (ceo-chibi.css)
+      style={{ '--up': `${s.y * scaleK()}px`, transform: `translate3d(${s.x}px,${-s.y}px,0)`, transition: `${s.t}, opacity .3s${dragging ? '' : ', translate .3s'}` }}
     >
       {s.line && (
         // Above his head, on the screen side of him

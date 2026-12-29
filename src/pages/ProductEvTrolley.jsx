@@ -46,24 +46,25 @@ function Gallery() {
   );
 }
 
-/** One of the two specification tables: No. · Parameter · Specification. */
+/** One of the two specification tables: No. · Parameter · Specification. Phones (29 Dec 2026): the number, then the
+ * parameter with its specification under it, at the full width (three columns broke nearly every row unevenly). */
 function SpecTable({ rows, from, label }) {
   return (
-    <table className="w-full border-collapse border-l-[3px] border-l-brand-cyan bg-surface-raised text-left">
+    <table role="table" className="w-full border-collapse border-l-[3px] border-l-brand-cyan bg-surface-raised text-left">
       <caption className="sr-only">{label}</caption>
-      <thead>
+      <thead className="max-sm:sr-only">
         <tr className="bg-brand-navy text-white">
           {['No.', 'Parameter', 'Specification'].map((h) => (
             <th key={h} scope="col" className="px-3.5 py-2.5 font-mono text-[11px] font-medium tracking-[.14em] uppercase first:w-[52px]">{h}</th>
           ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {rows.map(([k, v], i) => (
-          <tr key={k} className={cn(i % 2 && 'bg-surface-alt')}>
-            <td className="px-3.5 py-2.5 font-mono text-[12.5px] font-semibold text-brand-red">{String(from + i + 1).padStart(2, '0')}</td>
-            <th scope="row" className="px-3.5 py-2.5 text-[14.5px] font-semibold text-heading">{k}</th>
-            <td className="px-3.5 py-2.5 text-[14.5px] text-muted">{v}</td>
+          <tr key={k} role="row" className={cn('max-sm:grid max-sm:grid-cols-[30px_minmax(0,1fr)] max-sm:px-3.5 max-sm:py-2.5', i % 2 && 'bg-surface-alt')}>
+            <td role="cell" className="px-3.5 py-2.5 font-mono text-[12.5px] max-sm:p-0 max-sm:leading-[1.75] font-semibold text-brand-red">{String(from + i + 1).padStart(2, '0')}</td>
+            <th scope="row" role="rowheader" data-phone-full="" className="px-3.5 py-2.5 max-sm:p-0 text-[14.5px] font-semibold text-heading">{k}</th>
+            <td role="cell" data-phone-full="" className="px-3.5 py-2.5 text-[14.5px] text-muted max-sm:col-start-2 max-sm:p-0">{v}</td>
           </tr>
         ))}
       </tbody>
@@ -101,20 +102,20 @@ export default function ProductEvTrolley() {
           <div className="mt-6 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-start gap-[clamp(28px,4vw,56px)] max-lg:grid-cols-1">
             <Gallery />
             <div className="min-w-0">
-              <p className={eyebrow}>{EVT.tags.join(' · ')}</p>
+              <p data-phone-full="" className={eyebrow}>{EVT.tags.join(' · ')}</p>
               <h1 className="mt-2.5 mb-0 font-display text-[clamp(2rem,3.6vw,2.9rem)] leading-[1.06] font-extrabold tracking-[-.02em] text-heading italic">{EVT.model}</h1>
-              <p className="mt-2 mb-0 text-[15px] text-muted">{EVT.sub}</p>
+              <p data-phone-full="" className="mt-2 mb-0 text-[15px] text-muted">{EVT.sub}</p>
 
               <dl className="mt-6 mb-0 grid grid-cols-3 gap-px border bg-line max-sm:grid-cols-2">
                 {EVT.figures.map(([k, v]) => (
                   <div key={k} className="bg-surface-raised px-4 py-3.5">
                     <dt className="font-mono text-[10.5px] tracking-[.14em] text-muted uppercase">{k}</dt>
-                    <dd className="m-0 mt-1 text-[15px] font-semibold text-heading">{v}</dd>
+                    <dd data-phone-full="" className="m-0 mt-1 text-[15px] font-semibold text-heading">{v}</dd>
                   </div>
                 ))}
               </dl>
 
-              <p className="even-lines mt-6 mb-0 text-[15.5px] leading-[1.7] text-muted">{EVT.description}</p>
+              <p data-phone-full="" className="even-lines mt-6 mb-0 text-[15.5px] leading-[1.7] text-muted">{EVT.description}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button to={EVT.quote} arrow>Request a quote</Button>
                 {/* Off for now (23 Dec 2026): <Button href={EVT.catalogue} target="_blank" rel="noopener" variant="secondary">Catalogue (PDF) ↓</Button> */}
@@ -132,7 +133,7 @@ export default function ProductEvTrolley() {
               {EVT.points.map((t, i) => (
                 <li key={t} className="hl-box rounded-md border px-5 py-4">
                   <span className="font-display text-[1.6rem] leading-none font-extrabold text-brand-cyan italic">{String(i + 1).padStart(2, '0')}</span>
-                  <p className="mt-2.5 mb-0 text-[15px] leading-snug font-semibold text-heading">{t}</p>
+                  <p data-phone-full="" className="mt-2.5 mb-0 text-[15px] leading-snug font-semibold text-heading">{t}</p>
                 </li>
               ))}
             </ol>
@@ -141,13 +142,13 @@ export default function ProductEvTrolley() {
           {/* 03 · Under the hood: the four systems, a grey band */}
           <section aria-labelledby="evt-hood" className={cn(part, bleed)}>
             <p className={eyebrow}>{EVT.hood.eyebrow}</p>
-            <h2 id="evt-hood" className={cn(h2, 'mt-2.5')}>{EVT.hood.title}</h2>
+            <h2 id="evt-hood" data-phone-full="" className={cn(h2, 'mt-2.5')}>{EVT.hood.title}</h2>
             <ul className="mt-6 mb-0 grid list-none grid-cols-4 gap-4 p-0 max-xl:grid-cols-2 max-sm:grid-cols-1">
               {EVT.hood.parts.map((pt) => (
                 <li key={pt.title} className="border-t-[3px] border-t-brand-cyan bg-surface-raised p-[clamp(16px,2vw,22px)] shadow-[0_10px_24px_-20px_rgba(3,2,47,.5)]">
                   <h3 className="m-0 text-[1.0625rem] font-semibold text-heading">{pt.title}</h3>
                   <ul className="even-box mt-2.5 mb-0 grid list-disc gap-1.5 pl-4.5 text-[14.5px] leading-relaxed text-muted marker:text-brand-cyan">
-                    {pt.lines.map((l) => <li key={l}>{l}</li>)}
+                    {pt.lines.map((l) => <li key={l} data-phone-full="">{l}</li>)}
                   </ul>
                 </li>
               ))}
@@ -157,7 +158,7 @@ export default function ProductEvTrolley() {
           {/* 04 · Technical specifications: the catalogue's 26 rows as two tables side by side */}
           <section aria-labelledby="evt-specs" className={part}>
             <p className={eyebrow}>Technical specifications</p>
-            <h2 id="evt-specs" className={cn(h2, 'mt-2.5')}>Product data and configuration.</h2>
+            <h2 id="evt-specs" data-phone-full="" className={cn(h2, 'mt-2.5')}>Product data and configuration.</h2>
             <div className="mt-6 grid grid-cols-2 items-start gap-5 max-lg:grid-cols-1">
               <SpecTable rows={EVT.specs.slice(0, half)} from={0} label="Technical specifications, 1 to 13" />
               <SpecTable rows={EVT.specs.slice(half)} from={half} label="Technical specifications, 14 to 26" />
@@ -166,7 +167,7 @@ export default function ProductEvTrolley() {
 
           {/* 05 · Built for the shop floor: a grey band, a drawing in a coloured ring for each */}
           <section aria-labelledby="evt-built" className={cn(part, bleed)}>
-            <h2 id="evt-built" className="m-0 text-center text-[clamp(1.5rem,2.6vw,1.9rem)] leading-tight text-heading uppercase italic">Built for the shop floor</h2>
+            <h2 id="evt-built" data-phone-full="" className="m-0 text-center text-[clamp(1.5rem,2.6vw,1.9rem)] leading-tight text-heading uppercase italic">Built for the shop floor</h2>
             <Rail short className="mx-auto mt-3" />
             <ul className="m-0 mt-8 grid list-none grid-cols-4 gap-x-4 gap-y-7 p-0 max-sm:grid-cols-2">
               {EVT.built.map((b) => (
@@ -185,11 +186,11 @@ export default function ProductEvTrolley() {
             {/* The words take the room left of the button, so the button stays on the right (stacked on phones) */}
             <div className="min-w-0 flex-1 basis-[420px]">
               <p className="m-0 font-mono text-[11px] tracking-[.14em] text-[#5CC4F4] uppercase">Built to your requirement</p>
-              <h2 className="mt-2 mb-0 font-display text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-extrabold italic">Have a unique requirement? Let’s customize it for you.</h2>
-              <p className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80">Tell us about your operations. We’ll recommend the perfect configuration.</p>
+              <h2 data-phone-phrases="0.8" className="mt-2 mb-0 font-display text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-extrabold italic">Have a unique requirement? Let’s customize it for you.</h2>
+              <p data-phone-full="" className="mt-2 mb-0 text-[clamp(1rem,1.3vw,1.0625rem)] text-white/80 max-sm:text-[13.5px]">Tell us about your operations. We’ll recommend the perfect configuration.</p>
             </div>
             <div className="shrink-0 max-sm:w-full">
-              <Button to={EVT.custom} variant="accent" arrow className="max-sm:w-full">Request a Custom Quote</Button>
+              <Button to={EVT.custom} variant="accent" arrow className="whitespace-nowrap max-sm:w-full max-sm:px-3">Request a Custom Quote</Button>
               <p className="mt-2.5 mb-0 font-mono text-[11px] tracking-[.08em] text-white/60">No obligation</p>
             </div>
           </section>

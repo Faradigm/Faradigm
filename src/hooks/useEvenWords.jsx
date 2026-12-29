@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { breaksHold, fillAll, fillSpread } from '../lib/evenLines.js';
 
 // Even text on phones too (Home Why DC, 18–19 Dec 2026; Why Faradigm, 19 Dec 2026, from the user's phone screenshots:
@@ -10,18 +10,17 @@ import { breaksHold, fillAll, fillSpread } from '../lib/evenLines.js';
 
 const PHONE = '(max-width: 639px)';
 
-/** Whether the screen is phone-sized (under 640 px); false while pre-rendering and on the first paint. */
-export function usePhone() {
-  const [phone, setPhone] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia(PHONE);
-    const on = () => setPhone(m.matches);
-    on();
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return phone;
-}
+/** An effect that runs before the page is drawn: text is filled there, so it is never seen plain first (29 Dec 2026). */
+export const useFillEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+const phoneNow = () => window.matchMedia(PHONE).matches;
+const onPhone = (fn) => { const m = window.matchMedia(PHONE); m.addEventListener('change', fn); return () => m.removeEventListener('change', fn); };
+/**
+ * Whether the screen is phone-sized (under 640 px); false while pre-rendering and while the first page takes over from
+ * its ready-drawn HTML. On every later page it is right from the first draw (29 Dec 2026: each part was drawn as on a
+ * laptop first and redrawn a moment later).
+ */
+export const usePhone = () => useSyncExternalStore(onPhone, phoneNow, () => false);
 
 /**
  * The fill for a box of paragraphs: returns [ref for the box, fit]. fit (phones only, else null): { w, paras } from
@@ -30,7 +29,7 @@ export function usePhone() {
 export function useEvenWords(phone) {
   const box = useRef(null);
   const [fit, setFit] = useState(null);
-  useEffect(() => {
+  useFillEffect(() => {
     const el = box.current;
     if (!el) return undefined;
     // Whatever the other kind of fill left behind (the screen crossed 640 px)
@@ -40,7 +39,7 @@ export function useEvenWords(phone) {
     if (!phone) { setFit(null); return fillAll(el); }
     return fillAll(el, { onFit: setFit, always: true }, fillSpread);
   }, [phone]);
-  useEffect(() => { if (phone && fit && box.current && !breaksHold(box.current, '[data-fill="spread"]')) setFit(null); }, [phone, fit]);
+  useFillEffect(() => { if (phone && fit && box.current && !breaksHold(box.current, '[data-fill="spread"]')) setFit(null); }, [phone, fit]);
   return [box, phone ? fit : null];
 }
 

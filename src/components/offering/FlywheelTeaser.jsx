@@ -114,9 +114,9 @@ export default function FlywheelTeaser() {
       <WideWrap className="grid grid-cols-[minmax(0,760px)_minmax(0,440px)] items-stretch gap-[clamp(32px,5vw,96px)] max-lg:grid-cols-1">
         <div>
           <span className="font-mono text-[11.5px] tracking-[.16em] text-[#0077B0] uppercase">Flywheel · Coming soon</span>
-          <h2 id="fw-title" className={cn(titleClass, 'mt-2 text-[clamp(2rem,4vw,3.4rem)] leading-[1.02]')}>Something big is spinning up.</h2>
+          <h2 id="fw-title" data-phone-full="0.65" className={cn(titleClass, 'mt-2 text-[clamp(2rem,4vw,3.4rem)] leading-[1.02]')}>Something big is spinning up.</h2>
           <Rail short />
-          <p className="mt-5 mb-0 max-w-[640px] text-[clamp(1.08rem,1.5vw,1.3rem)] leading-[1.55] font-semibold text-heading">
+          <p data-phone-full="" className="mt-5 mb-0 max-w-[640px] text-[clamp(1.08rem,1.5vw,1.3rem)] leading-[1.55] font-semibold text-heading">
             We’re building the OXTO offerings behind closed doors. Every great flywheel starts slowly, then it doesn’t stop.
           </p>
           <p className="mt-4 mb-0 max-w-[640px] text-[clamp(1rem,1.2vw,1.08rem)] leading-[1.65] text-ink">

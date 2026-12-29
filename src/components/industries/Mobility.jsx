@@ -36,7 +36,7 @@ export default function Mobility({ mob }) {
         <Photo p={needs.photo} className="max-lg:order-last max-lg:justify-self-center lg:aspect-auto lg:h-full" />
         <div>
           <h2 id="mob-needs" className={h2}>{needs.title}</h2>
-          <ul className="mt-5 mb-0 grid list-none grid-cols-2 gap-4 p-0 max-sm:grid-cols-1">
+          <ul data-phone-cards="" className="mt-5 mb-0 grid list-none grid-cols-2 gap-4 p-0 max-sm:grid-cols-1">
             {needs.points.map((pt) => <ValueBox key={pt.title} pt={pt} />)}
           </ul>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useFillEffect } from '../hooks/useEvenWords.jsx';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import Technology from '../components/Technology.jsx';
@@ -181,7 +182,7 @@ function SpecTable({ sections }) {
               {sec.rows.map(([k, v]) => (
                 <div key={k + v} className="grid grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] gap-4 border-b px-5 py-3 last:border-b-0 max-sm:grid-cols-1 max-sm:gap-1">
                   <dt className="text-[15px] text-muted">{k}</dt>
-                  <dd className="m-0 text-[15px] text-ink [overflow-wrap:anywhere]">{v}</dd>
+                  <dd data-phone-full="" className="m-0 text-[15px] text-ink [overflow-wrap:anywhere]">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -341,7 +342,7 @@ export function ProductDetail() {
   // same day, 1 to 4 to a line, and put back in two columns on request: "undo this".)
   const top = useRef(null);
   const adv = useRef(null);
-  useEffect(() => {
+  useFillEffect(() => {
     const stops = [];
     if (top.current) stops.push(fillAll(top.current, { gaps: true, narrow: 1, around: 'own' }, fillCard));
     if (adv.current) stops.push(fillAll(adv.current, {}, fillFlow));
@@ -381,7 +382,7 @@ export function ProductDetail() {
             </dl>
             {p.description && p.sub && (
               <div ref={top} data-even="card">
-                <p data-fill="tracking" className="mt-6 mb-0 text-justify whitespace-pre-line text-muted hyphens-none max-sm:text-left">{p.description}</p>
+                <p data-fill="tracking" data-phone-full="" className="mt-6 mb-0 text-justify whitespace-pre-line text-muted hyphens-none max-sm:text-left">{p.description}</p>
               </div>
             )}
             <div className="mt-6 flex flex-wrap gap-4">
@@ -405,10 +406,10 @@ export function ProductDetail() {
             <div ref={adv} data-even-flow="3" className="flex flex-wrap gap-6">
               {p.advantages.map((a, i) => (
                 <Reveal key={a.title} delay={i % 2} className="min-w-0 basis-[calc(50%-var(--spacing)*3-0.5px)] border border-l-4 border-l-brand-cyan bg-surface-raised p-6 max-md:basis-full">
-                  <h3 className="text-[1.15rem]">{a.title}</h3>
+                  <h3 data-phone-full="" className="text-[1.15rem]">{a.title}</h3>
                   {a.text && (
                     <div data-even>
-                      <p data-fill="tracking" className="mt-2 mb-0 text-justify text-[15px] text-muted hyphens-none max-sm:text-left">{a.text}</p>
+                      <p data-fill="tracking" data-phone-full="" className="mt-2 mb-0 text-justify text-[15px] text-muted hyphens-none max-sm:text-left">{a.text}</p>
                     </div>
                   )}
                 </Reveal>
@@ -424,7 +425,7 @@ export function ProductDetail() {
             <Reveal><h2 className="mb-6 text-[clamp(1.5rem,2.8vw,2rem)]">Main features</h2></Reveal>
             <ul className="even-lines grid grid-cols-2 gap-x-10 max-md:grid-cols-1">
               {p.features.map((f) => (
-                <li key={f} className="flex gap-3.5 border-b py-3.5 text-[15px] leading-normal text-ink before:mt-2 before:size-[9px] before:shrink-0 before:bg-brand-cyan">{f}</li>
+                <li key={f} className="flex gap-3.5 border-b py-3.5 text-[15px] leading-normal text-ink before:mt-2 before:size-[9px] before:shrink-0 before:bg-brand-cyan"><span data-phone-full="" className="min-w-0 flex-1">{f}</span></li>
               ))}
             </ul>
           </Wrap>

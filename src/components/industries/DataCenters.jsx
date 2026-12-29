@@ -1,5 +1,6 @@
 import { cn } from '../../lib/env.js';
 import { usePhone } from '../../hooks/useEvenWords.jsx';
+import LineIcon from './LineIcon.jsx';
 import { Even, bleed, evenFit, eyebrow, h2, h3item, note, part, small } from './parts.jsx';
 
 // Industries · Data Centers, from the new wireframe (21 Nov 2026; data/industries.js → dc). The opening with the
@@ -11,7 +12,10 @@ import { Even, bleed, evenFit, eyebrow, h2, h3item, note, part, small } from './
 // Headings: h2 per part, h3 per item.
 // Phones (22 Dec 2026, the user's screenshots, "do for all this also"): even as the C&I page (components/PhoneEven.jsx):
 // a two-sentence heading one sentence a line, a one-sentence heading (with its note) edge to edge at a size of its own,
-// every box's line edge to edge, the last one too (evenFit), and the path's four steps two to a row across the column.
+// every box's line edge to edge, the last one too (evenFit).
+
+/** The path's drawings, in its order: Grid, UPS level, PDU level, Rack level. */
+const PATH_ICONS = ['pylon', 'ups', 'pdu', 'rack'];
 
 /** A small tag such as "UPS LEVEL". */
 const tag = 'justify-self-start bg-cyan-100 px-2.5 py-1 font-mono text-[11px] font-medium tracking-[.14em] text-brand-navy uppercase';
@@ -42,11 +46,20 @@ export default function DataCenters({ dc }) {
             <h2 id="dc-levels" data-phone-box="0.75" data-phone-fit="0.88,1.05" className={cn(h2, 'mt-2.5')}>{levels.title}</h2>
           </div>
           {/* Where it can sit, from the grid down to the rack */}
-          <ol aria-label="From the grid to the rack" className="m-0 flex list-none flex-wrap items-center gap-2 p-0 max-sm:w-full">
+          {/* 29 Dec 2026, on request ("make it look more good and attractive"; it was four plain boxes with arrows, two to
+              a row on phones): one line of current from the grid to the rack, the four across at every size. The grid is
+              where the power comes from (solid navy); the three levels it can be added at are ringed in cyan */}
+          <ol aria-label="From the grid to the rack" className="m-0 grid w-[min(100%,480px)] list-none grid-cols-4 p-0 max-sm:mt-1 max-sm:w-full">
             {levels.path.map((step, i) => (
-              <li key={step} className="flex items-center gap-2 max-sm:flex-[1_1_calc(50%-4px)]">
-                {i > 0 && <span aria-hidden="true" className="text-heading">→</span>}
-                <span className="cursor-default border border-brand-navy bg-surface-raised px-3.5 py-2 max-sm:flex-1 max-sm:text-center text-[13.5px] font-semibold text-heading transition-colors duration-200 hover:bg-brand-navy hover:text-white">{step}</span>
+              <li key={step} className="relative grid justify-items-center gap-2.5 text-center">
+                {i > 0 && (
+                  // From the circle before to this one, with an arrowhead at its end
+                  <span aria-hidden="true" className="absolute top-[25px] right-[calc(50%+30px)] left-[calc(-50%+30px)] h-0.5 bg-brand-cyan after:absolute after:top-1/2 after:right-0 after:size-[7px] after:-translate-y-1/2 after:rotate-45 after:border-t-2 after:border-r-2 after:border-brand-cyan after:content-['']" />
+                )}
+                <span aria-hidden="true" className={cn('grid size-[52px] place-items-center rounded-full border-2', i ? 'border-brand-cyan bg-surface-raised text-brand-navy' : 'border-brand-navy bg-brand-navy text-white')}>
+                  <LineIcon name={PATH_ICONS[i]} size={26} />
+                </span>
+                <span className="text-[13.5px] leading-tight font-semibold whitespace-nowrap text-heading max-sm:text-[12.5px]">{step}</span>
               </li>
             ))}
           </ol>

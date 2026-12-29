@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { boxLines, phraseLines, sizeLines, spreadLines } from '../lib/evenLines.js';
+import { boxLines, cardLines, hide, inSight, justMoved, lineWidth, pageMoved, phraseLines, show, sizeLines, spreadLines } from '../lib/evenLines.js';
 
 // Even text on every phone page (19 Dec 2026, "apply the even text on all phone pages too"). Phones kept body text
 // left-aligned (index.css: their lines are too short for the browser's own justifying, which opened holes up to ~2 em
@@ -30,6 +30,7 @@ function restore(p) {
   delete p.dataset.evenW;
   if (p.dataset.phoneEven || p.hasAttribute('data-phone-phrases')) p.style.width = '';
   if (p.hasAttribute('data-phone-size') || p.hasAttribute('data-phone-fit') || p.hasAttribute('data-phone-phrases')) p.style.fontSize = '';
+  if (p.hasAttribute('data-phone-full')) { p.style.width = ''; p.style.fontSize = ''; p.style.textWrap = ''; delete p.dataset.evenFull; }
 }
 
 /** A data-phone-box back to its own width (and its texts to their own size and wrapping). */
@@ -130,7 +131,7 @@ function fitSize(p) {
 
 /**
  * data-phone-phrases (21 Dec 2026, the Home tagline): one sentence a line, centred; the lines nearly as long as the
- * longest run edge to edge at one width (lib/evenLines.js phraseLines).
+ * longest run edge to edge at one width (lib/evenLines.js phraseLines). Its value: how near (default 0.9).
  */
 function fitPhrases(p) {
   const text = fitted(p) ? p.dataset.evenSrc : p.textContent;
@@ -148,7 +149,7 @@ function fitPhrases(p) {
   let res = null;
   for (let q = 100; q >= 80 && !res; q -= 2) {
     p.style.fontSize = q === 100 ? '' : `${((fs0 * q) / 100).toFixed(2)}px`;
-    res = phraseLines(p, text, W);
+    res = phraseLines(p, text, W, Number(p.dataset.phonePhrases) || undefined);
   }
   if (!res) { restore(p); p.dataset.evenFail = key; return; }
   p.style.width = `${res.w}px`;
@@ -192,7 +193,11 @@ function fitBox(box) {
     return { el, text: texts[i], fs0: fs[i], lo, hi: hi || lo, letters: /^H[1-6]$/.test(el.tagName) };
   });
   const res = W0 >= 160 && boxLines(items, W0, parseFloat(box.dataset.phoneBox) || 0.8);
-  if (!res) { box.dataset.evenBoxFail = key; return; }
+  // Two lines that can't be made one length (29 Dec 2026, "Drop-in modules that shorten / your design cycle."): broken as
+  // near the middle as the words allow, rather than a long line over a short one
+  const uneven = self && res && !res.res[0].full && res.res[0].lines.length === 2;
+  if (self) box.style.textWrap = uneven || (!res && /^H[1-6]$/.test(box.tagName)) ? 'balance' : '';
+  if (!res || uneven) { box.dataset.evenBoxFail = key; return; }
   box.style.width = `${res.w + pad}px`;
   if (!self && !/left/.test(box.dataset.phoneBox)) { box.style.marginLeft = 'auto'; box.style.marginRight = 'auto'; } // "0.7 left": kept at the left edge
   const ok = els.every((el, i) => {
@@ -202,9 +207,96 @@ function fitBox(box) {
   if (!ok) { els.forEach(restore); unbox(box); box.dataset.evenBoxFail = key; }
 }
 
+/**
+ * data-phone-cards (29 Dec 2026, the Industries value boxes): the cards of a list fitted together (lib/evenLines.js
+ * cardLines), so they all keep one pair of edges: each card's data-phone-box takes the same width, centred, its text's
+ * lines all run edge to edge, and the titles are set at one size at which each stays on one line (down to CARD_TITLE of
+ * their own; past that they wrap, balanced). Where no width does it (Mobility at 320 px: "Works alongside other energy
+ * sources and storage." is too short for two full lines), the cards keep their full width, so their edges still agree:
+ * each text that can fills it, and the others keep plain lines of about one length.
+ * A generator: the search is done in steps (see run).
+ */
+const CARD_TITLE = 0.86;
+function* fitCards(list) {
+  const boxes = Array.from(list.querySelectorAll('[data-phone-box]'));
+  const els = boxes.map((b) => b.querySelector('[data-phone-fit]'));
+  if (!els.length || els.some((el) => !el)) return;
+  const read = () => els.map((el) => (fitted(el) ? el.dataset.evenSrc : el.textContent));
+  const texts = read();
+  const W0 = list.firstElementChild.clientWidth - ['paddingLeft', 'paddingRight'].reduce((a, k) => a + parseFloat(getComputedStyle(list.firstElementChild)[k]), 0);
+  const key = `cd${Math.round(W0 * 10)}|${texts.join('|')}`;
+  if (list.dataset.evenCards === key && els.every((el) => fitted(el) || el.style.textWrap)) return; // as they were fitted for this width
+  uncard(list);
+  els.forEach((el) => { el.style.letterSpacing = ''; el.style.textAlignLast = ''; }); // a wider screen's fill (lib/evenLines.js)
+  const own = (el) => { const keep = el.style.fontSize; el.style.fontSize = ''; const v = parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = keep; return v; };
+  const fs = els.map(own);
+  const res = W0 >= 160 ? yield* cardLines(els.map((el, i) => ({ el, text: texts[i], fs0: fs[i] })), W0) : null;
+  if (read().join('|') !== texts.join('|')) return; // other words came in meanwhile: the next run fits those
+  const w = res ? res.w : Math.floor(W0);
+  for (let i = 0; i < els.length; i++) {
+    const el = els[i];
+    const one = res ? res.res[i] : (yield* cardLines([{ el, text: texts[i], fs0: fs[i] }], w, { narrow: 1 }))?.res[0];
+    if (fitted(el)) restore(el);
+    boxes[i].style.width = `${w}px`;
+    el.style.fontSize = one ? `${(fs[i] * one.k).toFixed(2)}px` : '';
+    if (!one || !draw(el, texts[i], one, key, getComputedStyle(el))) { el.style.fontSize = ''; el.style.textWrap = 'balance'; }
+  }
+  list.dataset.evenCards = key;
+  const titles = boxes.map((b) => b.querySelector('h3')).filter(Boolean);
+  const k = Math.min(1, ...titles.map((h) => (w - 1) / lineWidth(h, h.textContent)));
+  if (k < 1 && k >= CARD_TITLE) titles.forEach((h) => { h.style.fontSize = `${(own(h) * k).toFixed(2)}px`; });
+}
+
+/** A data-phone-cards list's titles back to their own size (its boxes and texts: unbox, restore). */
+function uncard(list) {
+  list.querySelectorAll('h3').forEach((h) => { h.style.fontSize = ''; });
+  list.querySelectorAll('[data-phone-fit], [data-fill]').forEach((p) => { p.style.textWrap = ''; });
+  delete list.dataset.evenCards;
+}
+
+/**
+ * data-phone-full (29 Dec 2026, from the user's product page screenshots: the line under the title, the description, the
+ * feature boxes, the specifications): one text of any length at the full width of its column, its size (0.86 to 1.04 of
+ * its own) and spacing chosen so every line, the last one too, runs edge to edge (lib/evenLines.js cardLines). A text a
+ * little too long for one line is set on one line (down to FULL_ONE of its size, or the attribute's own value: the line
+ * under a page title goes down to 0.6, as "50kW / 100.48kWh C&I Battery Energy Storage System" has no even split). Where no size does it: the same in a
+ * column up to 20 % narrower, at the left; else plain lines of about one length. A generator (see run).
+ */
+const FULL_ONE = 0.84;
+function* fitFull(p) {
+  if (!fitted(p) && !Array.from(p.childNodes).every((n) => n.nodeType === 3)) return;
+  const read = () => (fitted(p) ? p.dataset.evenSrc : p.textContent);
+  const text = read();
+  if (!text?.trim()) return;
+  const keep = [p.style.width, p.style.fontSize];
+  p.style.width = '';
+  p.style.fontSize = '';
+  const cs = getComputedStyle(p);
+  const fs0 = parseFloat(cs.fontSize);
+  const W = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const key = `fl${Math.round(W * 10)}|${fs0}|${text}`;
+  if (p.dataset.evenFull === key) { [p.style.width, p.style.fontSize] = keep; return; } // as it was fitted for this width
+  if (W < 80) return;
+  if (fitted(p) || p.dataset.evenFull) restore(p);
+  p.dataset.evenFull = key;
+  const one = lineWidth(p, text);
+  if (one <= W) return; // on one line as it is
+  if ((W - 1) / one >= (Number(p.dataset.phoneFull) || FULL_ONE)) { p.style.fontSize = `${((fs0 * (W - 1)) / one - 0.01).toFixed(2)}px`; return; }
+  for (const narrow of [1, 0.8]) {
+    const fit1 = yield* cardLines([{ el: p, text, fs0 }], W, { narrow });
+    if (read() !== text) return; // other words came in meanwhile: the next run fits those
+    if (!fit1) continue;
+    if (fit1.w < Math.floor(W)) p.style.width = `${fit1.w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)}px`;
+    p.style.fontSize = `${(fs0 * fit1.res[0].k).toFixed(2)}px`;
+    if (draw(p, text, fit1.res[0], key, getComputedStyle(p))) { p.dataset.evenFull = key; return; }
+    p.dataset.evenFull = key;
+  }
+  p.style.textWrap = 'balance';
+}
+
 /** Fits one paragraph if it qualifies (or refits it at a new width). */
 function fit(p, alone = false) {
-  if (!alone && (p.hasAttribute('data-phone-size') || p.hasAttribute('data-phone-phrases') || p.hasAttribute('data-phone-fit'))) return; // fitted on their own (above)
+  if (!alone && (p.hasAttribute('data-phone-full') || p.hasAttribute('data-phone-size') || p.hasAttribute('data-phone-phrases') || p.hasAttribute('data-phone-fit'))) return; // fitted on their own (above)
   // data-phone-even: a short text asked for by name (the footer addresses), wherever it is and however few its words;
   // with a name, it is fitted with its group (fitGroup)
   const named = p.hasAttribute('data-phone-even');
@@ -227,8 +319,17 @@ function fit(p, alone = false) {
   draw(p, text, res, key, cs);
 }
 
+// What gets fitted, for telling new content from the rest
+const TEXTS = 'p, [data-phone-even], [data-phone-box], [data-phone-cards], [data-phone-size], [data-phone-phrases], [data-phone-full]';
+const NOW_MS = 60; // fitting before a new page is drawn: this long at most; what is left waits unseen (data-even-wait)
+const useBeforeDraw = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 export default function PhoneEven() {
   const { pathname } = useLocation();
+  // Tells every fill, phone and laptop, that the page has changed (lib/evenLines.js pageMoved), before the new page's
+  // own parts run theirs: this one stands before the page in App
+  const at = useRef(pathname);
+  useBeforeDraw(() => { if (at.current !== pathname) { at.current = pathname; pageMoved(); } }, [pathname]);
   useEffect(() => {
     const mq = window.matchMedia(PHONE);
     let timer;
@@ -240,40 +341,74 @@ export default function PhoneEven() {
       clearTimeout(timer);
       if (stopped) return;
       if (!mq.matches) {
-        document.querySelectorAll('[data-even-src]').forEach(restore);
+        document.querySelectorAll('[data-even-src], [data-even-full]').forEach(restore);
         document.querySelectorAll('[data-phone-box]').forEach(unbox);
+        document.querySelectorAll('[data-phone-cards]').forEach(uncard);
         return;
       }
-      // In this order, a few per idle moment: the boxes (they set the width the texts in them have), the taglines by
-      // sentence, the leads by size, then named groups (all at once: they share a width), then every paragraph
-      const groups = {};
-      document.querySelectorAll('[data-phone-even]:not([data-phone-even=""]):not([data-phone-size])').forEach((el) => { (groups[el.dataset.phoneEven] ||= []).push(el); });
-      const queue = [
-        ...Array.from(document.querySelectorAll('[data-phone-box]'), (b) => () => fitBox(b)),
-        ...Array.from(document.querySelectorAll('[data-phone-phrases]'), (p) => () => fitPhrases(p)),
-        ...Array.from(document.querySelectorAll('[data-phone-size]'), (p) => () => fitSize(p)),
-        ...Object.values(groups).map((g) => () => fitGroup(g)),
-        ...all().map((p) => () => fit(p)),
-      ];
+      // In this order, a few per idle moment: the lists of cards (each fitted as one), the boxes (they set the width the
+      // texts in them have), the taglines by sentence, the leads by size, then named groups (all at once: they share a width), then every paragraph
+      const queue = jobs();
       const step = (deadline) => {
         if (stopped) return;
         const until = performance.now() + (deadline && !deadline.didTimeout ? Math.max(2, deadline.timeRemaining() - 1) : 6);
-        while (queue.length && performance.now() < until) queue.shift()();
+        while (queue.length && performance.now() < until) {
+          const { el, job } = queue.shift();
+          const steps = job();
+          if (steps?.next && !steps.next().done) queue.unshift({ el, job: () => steps }); // one done in steps (fitCards): the rest next in line
+          else show(el);
+        }
         mo?.takeRecords(); // our own changes are not new content
         if (queue.length) idle = ric(step);
       };
-      idle = ric(step);
+      if (idle) cic(idle);
+      (document.fonts?.ready || Promise.resolve()).then(() => { if (!stopped) idle = ric(step); });
+    };
+    const jobs = () => {
+      const groups = {};
+      document.querySelectorAll('[data-phone-even]:not([data-phone-even=""]):not([data-phone-size])').forEach((el) => { (groups[el.dataset.phoneEven] ||= []).push(el); });
+      const each = (sel, job) => Array.from(document.querySelectorAll(sel), (el) => ({ el, job: () => job(el) }));
+      return [
+        ...each('[data-phone-cards]', fitCards),
+        ...each('[data-phone-box]', (b) => { if (!b.closest('[data-phone-cards]')?.dataset.evenCards) fitBox(b); }),
+        ...each('[data-phone-phrases]', fitPhrases),
+        ...each('[data-phone-size]', fitSize),
+        ...each('[data-phone-full]', fitFull),
+        ...Object.values(groups).map((g) => ({ el: g[0], job: () => fitGroup(g) })),
+        ...all().map((p) => ({ el: p, job: () => fit(p) })),
+      ];
+    };
+    // New content on a page change (29 Dec 2026): what is on screen is fitted here and now. An observer is called before
+    // the browser draws what changed, so the plain text is never seen. Content that comes in later goes to run().
+    const now = () => {
+      if (!mq.matches) return;
+      // A typeface still on its way: nothing can be measured yet, so all of it waits unseen
+      const until = performance.now() + (document.fonts?.status === 'loading' ? -1 : NOW_MS);
+      // Read first, then change: which are on screen, top of the page first
+      const list = jobs().filter((j) => inSight(j.el));
+      for (const { el, job } of list) {
+        if (performance.now() > until) { if (!fitted(el) && !el.closest(SKIP)) hide(el); continue; }
+        const steps = job();
+        if (!steps?.next) continue;
+        let r = { done: false };
+        while (!r.done && performance.now() < until) r = steps.next();
+        if (!r.done) hide(el);
+      }
+      mo?.takeRecords();
     };
     const later = (ms) => { clearTimeout(timer); timer = setTimeout(run, ms); };
     // New content (a lazy page, data from the server, a tab switched): fit it once things settle
     const main = document.querySelector('main') || document.body;
-    const mo = 'MutationObserver' in window ? new MutationObserver(() => later(250)) : null;
+    const fresh = (recs) => recs.some((r) => Array.from(r.addedNodes).some((n) => n.nodeType === 1 && !n.hasAttribute('data-even-line') && !n.hasAttribute('inert') && (n.matches(TEXTS) || n.querySelector(TEXTS))));
+    const mo = 'MutationObserver' in window ? new MutationObserver((recs) => {
+      if (justMoved() && fresh(recs)) { now(); later(30); } else later(250);
+    }) : null;
     mo?.observe(main, { childList: true, subtree: true, characterData: true });
     let vw = window.innerWidth;
     const onResize = () => { if (window.innerWidth !== vw) { vw = window.innerWidth; later(200); } };
     window.addEventListener('resize', onResize);
     mq.addEventListener('change', run);
-    (document.fonts?.ready || Promise.resolve()).then(() => later(300));
+    (document.fonts?.ready || Promise.resolve()).then(() => later(justMoved() ? 30 : 300));
     return () => {
       stopped = true;
       clearTimeout(timer);
@@ -282,6 +417,6 @@ export default function PhoneEven() {
       window.removeEventListener('resize', onResize);
       mq.removeEventListener('change', run);
     };
-  }, [pathname]);
+  }, []); // one observer for the whole visit: it sees every page change itself
   return null;
 }

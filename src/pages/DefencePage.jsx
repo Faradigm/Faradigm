@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { useFillEffect } from '../hooks/useEvenWords.jsx';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import Logo from '../components/ui/Logo.jsx';
 import { WidePage, Wrap, WideWrap } from '../components/ui/Layout.jsx';
@@ -306,7 +307,7 @@ function HomeView() {
   // gaps about three spaces wide or visibly spread letters, as they have to break at the same width.
   const words = useRef(null);
   // gaps: the width with the narrowest word gaps, not the first that works (that left a line nearly three spaces apart)
-  useEffect(() => (words.current ? fillAll(words.current, { gaps: true }) : undefined), []);
+  useFillEffect(() => (words.current ? fillAll(words.current, { gaps: true }) : undefined), []);
   const text ='text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.7] hyphens-none';
   return (
     <>
@@ -697,7 +698,7 @@ function EngineerView() {
   // drawn followed by a <br>. Until then, on phones, or if a line ever wraps on its own (breaksHold), the plain text.
   const story = useRef(null);
   const [fit, setFit] = useState(null);
-  useEffect(() => { const el = story.current; return el ? fillAll(el, { onFit: setFit }, fillBreaks) : undefined; }, []);
+  useFillEffect(() => { const el = story.current; return el ? fillAll(el, { onFit: setFit }, fillBreaks) : undefined; }, []);
   useEffect(() => { if (fit && story.current && !breaksHold(story.current)) setFit(null); }, [fit]);
   let n = 0;
   const even = (text, base = { color: PALE }, wrap = (x) => x) => {
@@ -881,7 +882,7 @@ export default function DefencePage() {
   // narrowing round its text by up to 55 % (a short note needs a much narrower measure); "card": the card takes the
   // width its text fills (fillCard; tablets: as "wide"). A [data-even-row] row of cards (Offerings, 14 Dec 2026): each
   // card takes the width its text fills (fillRow); its boxes are left to it
-  useEffect(() => {
+  useFillEffect(() => {
     const el = root.current;
     if (!el) return undefined;
     const stops = [

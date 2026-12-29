@@ -50,7 +50,7 @@ export default function PageHero({ eyebrow, title, bold, description, seoTitle, 
             <SplitWords text={title} /> {bold && <b className="font-extrabold text-accent"><SplitWords text={bold} start={String(title).split(' ').length} /></b>}
           </h1>
           <Rail short />
-          {children && <p className="mt-5 mb-0 max-w-[720px] text-xl leading-[30px] text-muted">{children}</p>}
+          {children && <p data-phone-full="0.6" className="mt-5 mb-0 max-w-[720px] text-xl leading-[30px] text-muted">{children}</p>}
         </Reveal>
       </Wrap>
     </section>

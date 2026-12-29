@@ -342,6 +342,7 @@ import { cn } from '../lib/env.js';
 import { fillAll } from '../lib/evenLines.js';
 import { gsap, useGSAP, ScrollTrigger, MOTION, FINE, strokes, blurIn } from '../lib/motion.js';
 import { introOut, onIntroOut } from '../lib/intro.js';
+import { useFillEffect, usePhone } from '../hooks/useEvenWords.jsx';
 import Reveal from './ui/Reveal.jsx';
 // OfficeMap (./Footer.jsx): import it again with the map below
 import { Section, Wrap } from './ui/Layout.jsx';
@@ -417,7 +418,7 @@ function DirectLines({ headless, animated }) {
   // 11 Dec 2026, on request: the Registered Address runs edge to edge, its last line too, as the footer's addresses
   // (lib/evenLines.js; same 86 % fill, spare room spread between the letters). Phones keep it left-aligned.
   const address = useRef(null);
-  useEffect(() => (address.current ? fillAll(address.current, { min: 0.86 }) : undefined), []);
+  useFillEffect(() => (address.current ? fillAll(address.current, { min: 0.86 }) : undefined), []);
   const lines = [
     { key: 'phone', label: 'Phone', text: site.phonePlain, href: site.phoneHref },
     { key: 'email', label: 'Email', text: site.email, href: `mailto:${site.email}` },
@@ -483,6 +484,7 @@ export default function Contact({ headless = false, animated = false }) {
   // Product pages link here with ?product=MODEL to start the message
   const product = useSearchParams()[0].get('product');
   const [values, setValues] = useState(() => (product ? { ...empty, message: `I would like a quote for ${product.slice(0, 60)}. ` } : empty));
+  const phone = usePhone();
   const [errors, setErrors] = useState({}); // field name -> message
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState(null); // { kind: 'ok' | 'error', text, link? }
@@ -630,7 +632,8 @@ export default function Contact({ headless = false, animated = false }) {
               label="Your requirement"
               textarea
               optional
-              placeholder="Application, operating conditions, back-up time needed"
+              // Phones (29 Dec 2026): one point a line; it wrapped to a lone "needed"
+              placeholder={phone ? 'Application,\noperating conditions,\nback-up time needed' : 'Application, operating conditions, back-up time needed'}
               value={values.message}
               invalid={!!errors.message}
               error={errors.message}
