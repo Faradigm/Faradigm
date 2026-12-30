@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { optimize } from '../lib/catalog.js';
 import { cn, hasIntersectionObserver, prefersReducedMotion } from '../lib/env.js';
 import { uiScale } from '../lib/uiScale.js';
+import { cardLines, slices } from '../lib/evenLines.js';
 
 // Our DC Specialists (About, 20 Nov 2026, after the team's reference). 27 Nov 2026: each person is their photo, whole
 // and clean in the shape the team's photos are taken in (landscape 3:2, see cardPhoto below), with the name, role and
@@ -22,7 +23,63 @@ const GAP = 36;
 const cardPhoto = (url) =>
   url && url.startsWith('https://res.cloudinary.com/') ? url.replace('/image/upload/', '/image/upload/f_auto,q_auto,c_fill,g_face,ar_3:2,w_840/') : optimize(url, 840);
 
-function Card({ p, copy }) {
+// 30 Dec 2026 ("make all the text alignment even of all team members"): on every screen each bio runs edge to edge, as wide
+// as its photo, the last line too. All the bios are fitted together (lib/evenLines.js cardLines), so their sizes stay as
+// near each other as their words allow; before, laptops showed them ragged, and phones fitted each one on its own.
+const BIO_SIZE = { lo: 0.9, hi: 1.12, narrow: 1 }; // x the bio's own size; never narrower than the photo
+
+// The bios come from the admin with line breaks typed into them, one in the middle of a word ("well-" / "engineered")
+const tidy = (bio) => (bio || '').replace(/(\S)-[ \t]*\r?\n\s*/g, '$1-').replace(/\s+/g, ' ').trim();
+
+/** All the bios at once; if one of them can't be filled (a very short one, say), each on its own, that one left plain. */
+function* fitBios(items, w) {
+  const all = yield* cardLines(items, w, BIO_SIZE);
+  if (all) return all.res;
+  const res = [];
+  for (const it of items) res.push((yield* cardLines([it], w, BIO_SIZE))?.res[0] || null);
+  return res;
+}
+
+/** The fit for every bio in list: { w, bios, by: Map(bio → { k, lines }) }, or null until it is in. */
+function useBioFit(list, bios) {
+  const [w, setW] = useState(0);
+  const [fit, setFit] = useState(null);
+  useLayoutEffect(() => {
+    const box = list.current?.querySelector('[data-bio]');
+    if (!box) return undefined;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [list, bios]);
+  useEffect(() => {
+    if (!w) return undefined;
+    let stop = () => {};
+    let gone = false;
+    (document.fonts?.ready || Promise.resolve()).then(() => {
+      if (gone) return;
+      const items = Array.from(list.current.querySelectorAll('[data-bio] > p'), (el, i) => ({ el, text: bios[i], fs0: parseFloat(getComputedStyle(el.parentElement).fontSize), lo: BIO_SIZE.lo, hi: BIO_SIZE.hi }));
+      stop = slices(fitBios(items, Math.floor(w)), (res) => setFit({ w, bios, by: new Map(bios.map((b, i) => [b, res[i]])) }), () => true);
+    });
+    return () => { gone = true; stop(); };
+  }, [list, bios, w]);
+  return fit && fit.w === w && fit.bios === bios ? fit : null;
+}
+
+const lineStyle = (l) => ({ display: 'block', textAlign: 'justify', textAlignLast: 'justify', textJustify: 'inter-word', letterSpacing: l.ls, wordSpacing: l.ws });
+
+/** A bio: its fitted lines, one line spacing (px) for all the bios whatever their size; unseen (its room held) for the moment they take; plain if it can't be filled. */
+function Bio({ text, fit }) {
+  const f = fit?.by.get(text);
+  return (
+    <div data-bio="" className="mt-3 text-[15.5px] leading-[1.65em]">
+      <p data-no-even="" data-even-wait={fit ? undefined : ''} style={f ? { fontSize: `${f.k}em` } : undefined} className="m-0 leading-[inherit] font-medium text-ink hyphens-none! text-left!">
+        {f ? f.lines.map((l, i) => <span key={i} data-even-line="" style={lineStyle(l)}>{l.text}{i < f.lines.length - 1 && ' '}</span>) : text}
+      </p>
+    </div>
+  );
+}
+
+function Card({ p, copy, fit }) {
   return (
     <li aria-hidden={copy || undefined} className="w-[clamp(280px,28vw,380px)] shrink-0">
       {/* The photo, whole and clean. 8 Dec 2026: a hairline border (the ring it had is a box-shadow, which the site turns
@@ -41,23 +98,26 @@ function Card({ p, copy }) {
       </div>
       {/* Under it, straight on the page (no box): a short cyan line, the name, the role and the bio, always on show.
           The bio is in the page's main ink colour, not the grey of side notes, so it reads clearly (27 Nov 2026) */}
-      <div className="pt-5 pr-2">
+      <div className="pt-5">
         <span aria-hidden="true" className="block h-[3px] w-10 bg-brand-cyan" />
         <h3 className="mt-3.5 mb-0 font-display text-[1.4rem] leading-tight font-extrabold tracking-[-.01em] text-heading not-italic">{p.name}</h3>
         {/* text-left!: the About page justifies its paragraphs. The cyan is set directly: .text-brand-cyan in
             index.css follows the theme instead */}
         {p.role && <p className="mt-1.5 mb-0 font-mono text-[11.5px] leading-[1.5] font-semibold tracking-[.14em] text-[#0073AE] uppercase text-left!">{p.role}</p>}
-        {p.bio && <p className="mt-3 mb-0 text-[15.5px] leading-[1.65] font-medium text-ink text-left!">{p.bio}</p>}
+        {p.bio && <Bio text={p.bio} fit={fit} />}
       </div>
     </li>
   );
 }
 
-export default function SpecialistCards({ team }) {
+export default function SpecialistCards({ team: people }) {
+  const team = useMemo(() => people.map((p) => ({ ...p, bio: tidy(p.bio) })), [people]);
+  const bios = useMemo(() => team.map((p) => p.bio).filter(Boolean), [team]);
   const viewport = useRef(null);
   const first = useRef(null);
   const track = useRef(null);
   const [loop, setLoop] = useState(false);
+  const fit = useBioFit(first, bios);
 
   // Loop only when one set of cards is wider than the room for it
   useLayoutEffect(() => {
@@ -182,17 +242,19 @@ export default function SpecialistCards({ team }) {
         aria-label="Our DC Specialists"
         className={cn(
           'overflow-hidden py-2',
-          loop && 'cursor-grab touch-pan-y select-none data-[dragging]:cursor-grabbing [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]',
+          // 30 Dec 2026: on phones the row runs to the screen's edges with no fade: the fade lay over the first letters of
+          // the card in view, even at rest
+          loop && 'max-sm:-mx-[18px] max-sm:[mask-image:none] cursor-grab touch-pan-y select-none data-[dragging]:cursor-grabbing [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]',
         )}
       >
-        <div ref={track} className={cn('flex w-max will-change-transform', !loop && 'mx-auto')} style={{ gap: `${GAP / 15}rem` }}>
+        <div ref={track} className={cn('flex w-max will-change-transform', loop ? 'max-sm:pl-[18px]' : 'mx-auto')} style={{ gap: `${GAP / 15}rem` }}>
           <ul ref={first} className="m-0 flex list-none p-0" style={{ gap: `${GAP / 15}rem` }}>
-            {team.map((p) => <Card key={p.id || p.name} p={p} />)}
+            {team.map((p) => <Card key={p.id || p.name} p={p} fit={fit} />)}
           </ul>
           {/* The second copy is only there for the loop */}
           {loop && (
             <ul aria-hidden="true" className="m-0 flex list-none p-0" style={{ gap: `${GAP / 15}rem` }}>
-              {team.map((p) => <Card key={`${p.id || p.name}-2`} p={p} copy />)}
+              {team.map((p) => <Card key={`${p.id || p.name}-2`} p={p} fit={fit} copy />)}
             </ul>
           )}
         </div>

@@ -24,8 +24,15 @@ const MIN_WIDTH = 220;
 
 const fitted = (p) => p.firstElementChild?.hasAttribute('data-even-line');
 
+// data-phone-words (30 Dec 2026, About's line under the name): a text whose words each have a span of their own, lit up
+// one by one. Its lines take those same spans, so the animation keeps hold of them, and restore puts them back.
+const wordsOf = new WeakMap();
+
 function restore(p) {
-  if (p.dataset.evenSrc != null && fitted(p)) p.textContent = p.dataset.evenSrc;
+  if (p.dataset.evenSrc != null && fitted(p)) {
+    if (wordsOf.has(p)) p.replaceChildren(...wordsOf.get(p));
+    else p.textContent = p.dataset.evenSrc;
+  }
   delete p.dataset.evenSrc;
   delete p.dataset.evenW;
   if (p.dataset.phoneEven || p.hasAttribute('data-phone-phrases')) p.style.width = '';
@@ -47,6 +54,9 @@ function draw(p, text, res, key, cs) {
   const centred = /center/.test(cs.textAlign);
   // Its own letter spacing (the spaced-out mono lines) stays under each line's own (21 Dec 2026)
   const base = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
+  if (p.hasAttribute('data-phone-words') && !fitted(p) && p.children.length) wordsOf.set(p, Array.from(p.children));
+  const words = wordsOf.get(p);
+  let at = 0;
   const spans = res.lines.map((l, k) => {
     const s = document.createElement('span');
     s.setAttribute('data-even-line', '');
@@ -59,7 +69,8 @@ function draw(p, text, res, key, cs) {
     // What a line still lacks goes between its words, never its letters (22 Dec 2026: the value boxes justify
     // inter-character on desktop, which spread the "Store low-cost / green energy" lines out letter by letter)
     s.style.setProperty('text-justify', 'inter-word');
-    s.textContent = last ? l.text : `${l.text} `; // the spaces kept, so the paragraph's text reads (and copies) the same
+    if (words) s.append(...words.slice(at, at += l.text.split(' ').length));
+    else s.textContent = last ? l.text : `${l.text} `; // the spaces kept, so the paragraph's text reads (and copies) the same
     return s;
   });
   p.replaceChildren(...spans);
@@ -264,7 +275,7 @@ function uncard(list) {
  */
 const FULL_ONE = 0.84;
 function* fitFull(p) {
-  if (!fitted(p) && !Array.from(p.childNodes).every((n) => n.nodeType === 3)) return;
+  if (!fitted(p) && !p.hasAttribute('data-phone-words') && !Array.from(p.childNodes).every((n) => n.nodeType === 3)) return;
   const read = () => (fitted(p) ? p.dataset.evenSrc : p.textContent);
   const text = read();
   if (!text?.trim()) return;
@@ -275,23 +286,30 @@ function* fitFull(p) {
   const fs0 = parseFloat(cs.fontSize);
   const W = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const key = `fl${Math.round(W * 10)}|${fs0}|${text}`;
-  if (p.dataset.evenFull === key) { [p.style.width, p.style.fontSize] = keep; return; } // as it was fitted for this width
+  // As it was fitted for this width. A mark on a text that is still plain, with nothing set on it, is left over from a fit
+  // that never finished (30 Dec 2026, About's "At Faradigm, we measure…"): that one is fitted now
+  if (p.dataset.evenFull === key && (fitted(p) || keep[1] || p.style.textWrap || lineWidth(p, text) <= W)) { [p.style.width, p.style.fontSize] = keep; return; }
   if (W < 80) return;
   if (fitted(p) || p.dataset.evenFull) restore(p);
   p.dataset.evenFull = key;
   const one = lineWidth(p, text);
   if (one <= W) return; // on one line as it is
   if ((W - 1) / one >= (Number(p.dataset.phoneFull) || FULL_ONE)) { p.style.fontSize = `${((fs0 * (W - 1)) / one - 0.01).toFixed(2)}px`; return; }
+  // data-phone-range="lo,hi" (30 Dec 2026, About's opening line): its own size range, x its own size
+  const [lo, hi] = (p.dataset.phoneRange || '0.86,1.04').split(',').map(Number);
+  // Marked as fitted only once it is (30 Dec 2026): new content (the team coming in) starts the queue again, and a text
+  // left half way with its mark on was taken for done and stayed uneven
+  delete p.dataset.evenFull;
   for (const narrow of [1, 0.8]) {
-    const fit1 = yield* cardLines([{ el: p, text, fs0 }], W, { narrow });
+    const fit1 = yield* cardLines([{ el: p, text, fs0, lo, hi }], W, { narrow, lo, hi });
     if (read() !== text) return; // other words came in meanwhile: the next run fits those
     if (!fit1) continue;
     if (fit1.w < Math.floor(W)) p.style.width = `${fit1.w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)}px`;
     p.style.fontSize = `${(fs0 * fit1.res[0].k).toFixed(2)}px`;
     if (draw(p, text, fit1.res[0], key, getComputedStyle(p))) { p.dataset.evenFull = key; return; }
-    p.dataset.evenFull = key;
   }
   p.style.textWrap = 'balance';
+  p.dataset.evenFull = key;
 }
 
 /** Fits one paragraph if it qualifies (or refits it at a new width). */

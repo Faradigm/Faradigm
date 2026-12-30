@@ -360,7 +360,7 @@ export function inSight(el) {
  * 120 ms without an idle moment, or 32 ms while the text is on screen (urgent()), so what the visitor is looking at
  * comes out even first; 8 ms long: under half a frame, so animations still don't stutter.
  */
-function slices(gen, done0, urgent = () => false) {
+export function slices(gen, done0, urgent = () => false) {
   let stopped = false;
   let id;
   // The block this search is for (fillAll below): it is shown again once its last search is done

@@ -131,7 +131,9 @@ export default function Equation() {
         </div>
         {/* The logo plate is taller than the word row it sits over, so the lines start a little lower to clear it.
             4 Dec 2026: widened from 760 to 1100 px, so the line runs fuller (two lines on a laptop, was three) */}
-        <p className="mx-auto mt-[clamp(52px,7vw,92px)] mb-0 max-w-[1100px] text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.45] font-bold text-white even-center">{words(LINE)}</p>
+        {/* data-phone-full (30 Dec 2026): on phones its lines all run edge to edge (components/PhoneEven.jsx), the words
+            keeping their own spans for the light-up */}
+        <p data-phone-full="" data-phone-words="" className="mx-auto mt-[clamp(52px,7vw,92px)] mb-0 max-w-[1100px] text-[clamp(1.2rem,1.7vw,1.45rem)] leading-[1.45] font-bold text-white even-center">{words(LINE)}</p>
         {/* The brand rail under the story (line, + node, the logo's gap with a charge crossing it, − node, line), the
             same one the other sections use (5 Nov 2026; it was a one-off bar that filled with cyan) */}
         <Rail short className="mx-auto mt-[clamp(32px,4vw,48px)]" />
