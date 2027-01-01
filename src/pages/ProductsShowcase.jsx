@@ -5,6 +5,7 @@ import Rail from '../components/ui/Rail.jsx';
 import { Section, WideWrap, titleClass } from '../components/ui/Layout.jsx';
 import { site } from '../data/content.js';
 import useSeo from '../lib/seo.js';
+import useOverlay from '../hooks/useOverlay.js';
 import { cn } from '../lib/env.js';
 import { CARD_W, photoUrl, useCatalog, useCatalogStatus } from '../lib/catalog.js';
 import { gsap, useGSAP, MOTION } from '../lib/motion.js';
@@ -294,6 +295,7 @@ function useShortlist() {
 
 /** The shortlist, sliding in from the right: each saved product with × to remove it, then one enquiry for them all. */
 function ShortlistDrawer({ open, onClose, cards, onRemove }) {
+  useOverlay(open);
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -695,7 +697,7 @@ function BuildWithUs() {
         </div>
         <div className="flex flex-wrap gap-4">
           <Button to="/contact" variant="accent" arrow lean>Contact us</Button>
-          {/* The "Download Catalogue (PDF)" button is off (29 Dec 2026, on request); the PDF stays in the Offerings menu */}
+          {/* The "Download Catalogue (PDF)" button is off (29 Dec 2026, on request) */}
         </div>
         {/* 62: the phone and email, as on the Contact page */}
         <p className="m-0 basis-full border-t border-white/12 pt-5 text-[14px] text-white/65">

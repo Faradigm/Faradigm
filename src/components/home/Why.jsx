@@ -194,7 +194,7 @@ export default function Why({ rows = true }) {
               box (eyebrow included, so all keep one left edge) is centred when it narrows */}
           <Reveal className="max-w-[880px]">
             <div ref={words} className="max-sm:mx-auto" style={fit ? { width: fit.w } : undefined}>
-              <Eyebrow type className="text-[clamp(1.05rem,1.3vw,1.25rem)] leading-snug font-semibold">Why Faradigm?</Eyebrow>
+              <Eyebrow type className="text-[clamp(1.05rem,1.3vw,1.25rem)] leading-snug font-semibold text-white">Why Faradigm?</Eyebrow>
               <h2 className="sr-only">Why Faradigm?</h2>
               <p className="m-0 text-justify hyphens-none text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.3] font-medium text-white max-sm:text-left" {...evenProps(phone, LEAD, fit?.paras[0], 'size', true)} data-phone-even={undefined} data-phone-size={phone ? '' : undefined} />
               <div className="mt-8 grid gap-4 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.75] text-white/78 max-md:mt-6">

@@ -163,6 +163,12 @@
   --color-action-hover: var(--action-hover);
 }
 
+/* While a menu or pop-up is open (hooks/useOverlay.js, 31 Dec 2026): nothing floats over it, and on phones and tablets the
+   page behind holds still */
+html.overlay-open :is(.to-top, .ceo-chibi:not(.cc-chat), [data-sticky-enquiry]) { visibility: hidden; opacity: 0; pointer-events: none; }
+html.overlay-open .ceo-chibi:not(.cc-chat) * { animation-play-state: paused !important; }
+@media (max-width: 1080px) { html.overlay-open { overflow: hidden; } }
+
 /* Animatable custom property for the card border current (kept outside the layers) */
 @property --arc { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @property --corner { syntax: '<length>'; inherits: false; initial-value: 0px; }

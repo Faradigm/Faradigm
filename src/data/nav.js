@@ -72,9 +72,8 @@ export const buildMenu = ({ categories }) => [
     label: 'Offerings', // was "Offering" (16 Nov 2026)
     to: '/products',
     // One column per type, laid out like the Industries menu (21 Nov 2026; was one "By type" list). Each thing a type
-    // covers has its own line (27 Nov 2026; was one comma-separated line). The "Product Catalogue (PDF)" link under the
-    // columns opens the PDF in a new tab (`newTab`).
-    footer: [{ label: 'Product Catalogue (PDF) ↗', href: site.catalogUrl, strong: true, newTab: true }],
+    // covers has its own line (27 Nov 2026; was one comma-separated line). The "Product Catalogue (PDF)" link
+    // under the columns is gone, and the PDF with it (31 Dec 2026, on request: off the whole site).
     columns: [
       { title: 'BESS', to: '/products?type=bess', links: [{ label: 'Battery energy storage', to: '/products?type=bess' }] },
       // 11 Dec 2026: each line opens its tab filtered to just those products (offeringFilters.js MENU_PICKS); the
@@ -204,7 +203,6 @@ export const buildSearchIndex = (menu, { categories, products }) => {
   };
   products.forEach((p) => add(p.model, `/products/${p.slug}`, 'Products', p.sub));
   categories.forEach((c) => add(c.title, `/products/category/${c.slug}`, 'Products'));
-  add('Product Catalogue', '/products', 'Products', 'catalog catalogue pdf download brochure');
   menu.forEach((m) => {
     add(m.label, m.to, 'Page');
     m.columns.forEach((c) => {

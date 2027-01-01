@@ -7,8 +7,6 @@ export const site = {
   phonePlain: '+91 98930 21884', // +91 back on (MOM 13 Nov 2026: all numbers in international format; was without it since 5 Nov)
   whatsappNumber: '919893021884',
   aartech: 'https://aartechsolonics.com',
-  // The product catalogue PDF, served by the site itself (client/public/catalogue), not Google Drive
-  catalogUrl: '/catalogue/faradigm-product-catalogue.pdf',
   // The registered office (Aartech Solonics Ltd., Arera Colony, Bhopal) in Google Maps
   registeredMapsHref: 'https://www.google.com/maps/search/?api=1&query=Ashirwad%2C+E-2%2F57%2C+Arera+Colony%2C+Bhopal+462016',
   addressLine: 'Plot No. P-15, Mohasa-Babai Industrial Area, Village Mohasa, Tehsil Makhan Nagar, District Narmadapuram, Madhya Pradesh, India',

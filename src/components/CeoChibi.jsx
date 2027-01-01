@@ -15,10 +15,12 @@ import './ceo-chibi.css';
  * round the edge, leaning out), stands upright, waves and says a line, stays a few seconds, then walks back out and
  * stays out of sight a few seconds. Left and right in turn; at the right, once Back to top shows, he stands clear to
  * its left.
- * Clicking him opens the chat (ChatBot.jsx, 'faradigm:open-chat'); he hides while it is open ('faradigm:chat-state'),
- * and ChatChibi (below) stands beside the open panel instead.
- * Phones and tablets (24 Dec 2026, "visible and invisible in some cases"): he is the only way into the chat, so there he
- * walks in once and stays, waving now and then, and stands on top of the Home enquiry bar instead of hiding from it.
+ * Clicking him opens the chat (ChatBot.jsx, 'faradigm:open-chat'): he walks off, and ChatChibi (below) steps out beside
+ * the open panel. When the chat closes ('faradigm:chat-state') he walks in again and carries on (31 Dec 2026, "the
+ * animation shouldn't stop when he is clicked"; he used to freeze and fade).
+ * Phones and tablets: he walks in and out there too (31 Dec 2026, on request; from 24 Dec he walked in once and stayed).
+ * He is the only way into the chat, so he keeps to one side and is out of sight for half a second only. He stands on top
+ * of the Home enquiry bar instead of hiding from it.
  * With reduced motion he stands at the left and says hello once. Mascot.jsx / Mascot3D.jsx are kept, off.
  */
 
@@ -33,7 +35,7 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 // Times uiScale(): above 1240px the whole layout (him included) grows with the screen. On phones he is scaled to .68
 // about that corner, which scales these offsets with him.
 const phone = () => window.innerWidth <= 600; // max-sm, where he is scaled
-const stays = () => window.innerWidth <= 1080; // max-lg: he doesn't walk away
+const stays = () => window.innerWidth <= 1080; // max-lg: he keeps to one side and is back at once
 // The Home enquiry bar's height while it is up (StickyEnquiry.jsx h-16; ceo-chibi.css lifts him by the same 64px)
 const barHeight = () => (phone() && document.documentElement.classList.contains('enquiry-bar') ? 64 : 0);
 const W = 72; // his width, px
@@ -64,7 +66,10 @@ const walkMs = (from, to) => Math.round(Math.abs(to - from) / uiScale() / 0.12);
 const WAVE = 2200; // ms of waving, with his line
 const HOLD = 2800; // ms more standing there (a gentle bob), the line still up
 const AWAY = 4000; // ms out of sight between visits (give or take half a second)
-const REST = 9000; // phones and tablets: ms standing still between one wave and the next
+const REST = 3000; // phones and tablets: ms more standing there, without the line
+const TURN = 500; // phones and tablets: ms out of sight before he is back
+const LEAVE = 600; // ms to walk off when he is clicked, as the chat opens
+const HELD = 4000; // the longest he waits for a pointer resting on him before he walks on
 
 /**
  * One layer of the body, all on the same 64 × 72 grid and stacked in order. `at`: the point a moving part turns about (an
@@ -217,7 +222,7 @@ export function ChatChibi({ open }) {
     (async () => {
       // Out from behind the panel, as the panel fades in
       set({ x: W + 28, r: 0, t: 'transform 0s', mode: 'walking' });
-      await sleep(120);
+      await sleep(LEAVE); // once he has walked off the page's edge, so there is one of him
       set({ x: 0, t: 'transform .7s linear' });
       await sleep(700);
       // Stands up straight beside it (4 Dec 2026: no lean here, it looked out of line next to the panel) and waves
@@ -272,6 +277,11 @@ export default function CeoChibi() {
   // again. resume: where he was let go ({ side, x }), for the routine to start from; lift: that height, his own px
   const resume = useRef(null);
   const lift = useRef(0);
+  // Where he last stood ({ side, x }): when the chat closes he walks in again at that side
+  const spot = useRef(null);
+  const wasOpen = useRef(false); // the chat was open until now
+  const leftAt = useRef(0); // when he will have walked off after a click
+  const [gone, setGone] = useState(false); // hidden while the chat is open, once he has walked off
   // His height for a walk in: the one he was left at, kept clear of the header if the window got shorter since
   const liftNow = () => {
     const h = wrap.current?.getBoundingClientRect().height ?? 0;
@@ -291,8 +301,35 @@ export default function CeoChibi() {
 
   useEffect(() => {
     if (!ready || dragging) return undefined; // not while he is being dragged
+    // Clicked, the chat is open: he walks off past his edge, and ChatChibi stands beside the panel in his place. Left far
+    // from an edge (dragged), or with reduced motion, he fades instead
+    if (chatOpen) {
+      wasOpen.current = true;
+      held.current = false;
+      const { side, x } = spot.current ?? { side: 'left', x: standX('left') };
+      const off = hideX(side);
+      if (prefersReducedMotion || Math.abs(off - x) > 260 * uiScale()) {
+        leftAt.current = 0;
+        setS((p) => ({ ...p, line: '' }));
+        setGone(true);
+        return undefined;
+      }
+      leftAt.current = Date.now() + LEAVE;
+      setS((p) => ({ ...p, side, x: off, t: `transform ${LEAVE}ms linear`, mode: 'walking', line: '' }));
+      const t = setTimeout(() => setGone(true), LEAVE);
+      return () => clearTimeout(t);
+    }
     let alive = true;
     const set = (v) => { if (alive) setS((p) => ({ ...p, ...v })); };
+
+    const reopened = wasOpen.current; // the chat has just closed
+    wasOpen.current = false;
+    if (reopened) {
+      setGone(false);
+      if (prefersReducedMotion) return () => { alive = false; }; // still where he stood
+      // Out of sight, ready to walk in (if the chat closed at once he is still walking off: let him)
+      if (Date.now() >= leftAt.current) set({ x: hideX(spot.current?.side ?? 'left'), t: 'transform 0s', mode: 'idle', line: '' });
+    }
 
     if (prefersReducedMotion) {
       // Left somewhere after a drag: he stays there (no walking with reduced motion)
@@ -312,11 +349,14 @@ export default function CeoChibi() {
       await sleep(HOLD);
     };
     (async () => {
-      await sleep(300); // he comes in almost straight away (3 Dec 2026: "too late, make it faster")
+      // he comes in almost straight away (3 Dec 2026: "too late, make it faster")
+      await sleep(Math.max(300, reopened ? leftAt.current - Date.now() : 0));
+      if (!alive) return;
       const back = resume.current; // just let go after a drag: already standing where he was left
       resume.current = null;
+      let side = back?.side ?? (reopened ? spot.current?.side : null) ?? 'left';
       for (let i = 0; alive; i += 1) {
-        const side = (i % 2 === 0) !== (back?.side === 'right') ? 'left' : 'right';
+        if (i && !stays()) side = side === 'left' ? 'right' : 'left'; // in turn; phones and tablets: the same side
         const dropped = i === 0 && back;
         // Out of sight past this edge, then he walks all the way on, to his spot a little in from the edge, at the
         // height he was last left at (the floor until he is dragged)
@@ -324,6 +364,7 @@ export default function CeoChibi() {
         const y = dropped ? null : liftNow();
         const to = dropped ? back.x : y > 0 ? parkX(side, y * scaleK()) : standX(side);
         const walk = walkMs(from, to);
+        if (alive) spot.current = { side, x: to };
         if (!dropped) {
           set({ side, x: from, y, r: 0, t: 'transform 0s', mode: 'walking', line: '' });
           await sleep(80);
@@ -333,24 +374,23 @@ export default function CeoChibi() {
         // Stays about 6 s (WAVE + HOLD), standing upright: waves and says a line, then stands there with the line
         // still up (it was about 2.7 s until 5 Dec 2026)
         await greet();
-        // Phones and tablets: he stays right there, still between waves (nothing to redraw)
-        while (alive && stays()) {
-          set({ line: '', mode: 'idle', y: liftNow() });
+        if (stays()) {
+          set({ line: '' });
           await sleep(REST);
-          if (alive && stays()) await greet();
         }
-        while (alive && held.current) await sleep(200); // not while someone is pointing at him
+        // Not while someone is pointing at him, but a pointer left lying there doesn't stop him for good
+        for (let w = 0; alive && held.current && w < HELD; w += 200) await sleep(200);
         set({ line: '' });
         await sleep(250);
         // Walks back out past the same edge, stays out of sight a few seconds, then comes in at the other one
         set({ mode: 'walking', x: from, t: `transform ${walk}ms linear` });
         await sleep(walk);
         set({ mode: 'idle' });
-        await sleep(AWAY - 500 + Math.random() * 1000);
+        await sleep(stays() ? TURN : AWAY - 500 + Math.random() * 1000);
       }
     })();
     return () => { alive = false; };
-  }, [ready, dragging]);
+  }, [ready, dragging, chatOpen]);
 
   const onPointerDown = (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -411,7 +451,8 @@ export default function CeoChibi() {
         right ? 'right-0 origin-bottom-right' : 'left-0 origin-bottom-left',
         `is-side-${s.side}`,
         `is-${s.mode}`,
-        (!ready || chatOpen) && 'is-away',
+        (!ready || gone) && 'is-away',
+        chatOpen && 'pointer-events-none',
       )}
       // --up: how high he already is on screen, so the enquiry bar lifts him only as far as he needs (ceo-chibi.css)
       style={{ '--up': `${s.y * scaleK()}px`, transform: `translate3d(${s.x}px,${-s.y}px,0)`, transition: `${s.t}, opacity .3s${dragging ? '' : ', translate .3s'}` }}
@@ -440,7 +481,9 @@ export default function CeoChibi() {
         onPointerCancel={onPointerUp}
         onPointerEnter={() => { held.current = true; }}
         onPointerLeave={() => { held.current = false; }}
-        onFocus={() => { held.current = true; }}
+        // Reached with the keyboard only. Not the focus the closing chat hands back to him (it comes while chatOpen is still
+        // true), nor a mouse click's: that focus stays on him, so he would never walk again
+        onFocus={(e) => { if (!chatOpen && e.currentTarget.matches(':focus-visible')) held.current = true; }}
         onBlur={() => { held.current = false; }}
         aria-label="Chat with FaraDigm"
         title="Click to chat"

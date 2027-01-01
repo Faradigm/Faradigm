@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { buildMenu } from '../data/nav.js';
 import { useCatalog } from '../lib/catalog.js';
+import useOverlay from '../hooks/useOverlay.js';
 import useScrollValue from '../hooks/useScrollValue.js';
 import { cn, prefersReducedMotion as reduce } from '../lib/env.js';
 import Logo from './ui/Logo.jsx';
@@ -13,7 +14,7 @@ const isScrolled = () => window.scrollY > 30;
 const canHover = () => window.matchMedia('(hover: hover)').matches;
 
 // A link inside a dropdown: a router link for pages, a plain anchor for mailto/tel/external. External links and
-// links marked `newTab` (the catalogue PDF) open in a new tab.
+// links marked `newTab` open in a new tab.
 function MenuLink({ link, className, children, ...rest }) {
   if (link.href) {
     const external = link.newTab || link.href.startsWith('http');
@@ -255,15 +256,14 @@ export default function Header() {
   };
   useEffect(closeAll, [pathname]);
 
-  // Lock page scroll behind the open drawer; Esc or widening the window closes things
+  useOverlay(drawer); // holds the page still behind it and hides what floats over the page
+  // Esc or widening the window closes things
   useEffect(() => {
-    document.body.style.overflow = drawer ? 'hidden' : '';
     const onKey = (e) => e.key === 'Escape' && closeAll();
     const onResize = () => window.innerWidth > 920 && setDrawer(false);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     return () => {
-      document.body.style.overflow = '';
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
     };
@@ -310,12 +310,14 @@ export default function Header() {
             id="navLinks"
             className={cn(
               'flex items-center gap-1',
-              'max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:w-[min(360px,88vw)] max-md:flex-col max-md:items-stretch max-md:gap-0 max-md:overflow-y-auto max-md:border-l max-md:bg-surface max-md:px-[22px] max-md:pt-24 max-md:pb-[30px] max-md:shadow-modal',
+              'max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:w-[min(360px,88vw)] max-md:flex-col max-md:items-stretch max-md:gap-0 max-md:overflow-y-auto max-md:border-l max-md:bg-surface max-md:px-[22px] max-md:pb-[30px] max-md:shadow-modal max-md:overscroll-contain',
               drawer
                 ? 'max-md:visible max-md:translate-x-0 max-md:[transition:transform_.4s_cubic-bezier(.2,.7,.2,1)]'
                 : 'max-md:invisible max-md:translate-x-full max-md:[transition:transform_.4s_cubic-bezier(.2,.7,.2,1),visibility_0s_linear_.4s]',
             )}
           >
+            {/* Phones: the strip the × sits on stays put, so the menu scrolls away under it, not behind the bare × */}
+            <div aria-hidden="true" className="hidden max-md:sticky max-md:top-0 max-md:z-10 max-md:order-first max-md:-mx-[22px] max-md:mb-3 max-md:block max-md:h-[76px] max-md:shrink-0 max-md:bg-surface" />
             <Search onNavigate={closeAll} className="max-md:order-first max-md:mb-4 md:order-last md:ml-3" />
             {menu.map((item, i) => (
               <div

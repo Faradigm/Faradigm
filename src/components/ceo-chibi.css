@@ -32,8 +32,6 @@
 .ceo-chibi.is-waving .cc-head { animation-duration: 1.2s; }
 .ceo-chibi .cc-bubble { animation: cc-pop .28s cubic-bezier(.2, .9, .3, 1.3) both; }
 
-.ceo-chibi:hover :is(.cc-figure, .cc-head) { animation-play-state: paused; }
-
 @keyframes cc-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
 @keyframes cc-waddle {
   0%, 100% { transform: rotate(-5deg) translateY(0); }

@@ -44,18 +44,19 @@ export default function Footer() {
   const addresses = useRef(null);
   useEffect(() => (addresses.current ? fillAll(addresses.current, { min: 0.86 }) : undefined), []);
   return (
-    <footer data-theme="dark" className="bg-surface pt-12 pb-6 text-[15px] text-muted max-sm:pt-10 max-sm:pb-[136px]">
-      {/* Phones (29 Dec 2026): room under the last line for the CEO character and Back to top, which stand there */}
+    <footer data-theme="dark" className="bg-surface pt-12 pb-6 text-[15px] text-muted max-sm:pt-10 max-sm:pb-7">
       {/* The full-screen column, as the header */}
       <WideWrap>
         {/* On wide screens each column is as wide as its text, the spare width shared between them, and the address
             column keeps one width, so the addresses wrap the same on every monitor. Where all five don't fit in a row,
-            the map and addresses drop to their own row instead of being squeezed. */}
-        <div className="grid grid-cols-3 gap-x-8 gap-y-10 lg:flex lg:flex-wrap lg:justify-between lg:gap-x-6 lg:pr-14 max-sm:grid-cols-2 max-sm:gap-8 *:min-w-0">
+            the map and addresses drop to their own row instead of being squeezed.
+            31 Dec 2026 ("remove the empty space"): tablets have the same row of four, the map row filling the width under
+            it; phones pair them two by two, the logos beside Contact, then Explore beside Company, so no cell is empty. */}
+        <div className="flex flex-wrap justify-between gap-x-6 gap-y-10 lg:pr-14 max-sm:grid max-sm:grid-cols-2 max-sm:gap-y-8 *:min-w-0">
           {/* Stacked and centred: the logo, "100 % subsidiary of" under it, then the Aartech logo (opens the Aartech website) */}
-          <div className="flex flex-col items-start self-start text-left max-lg:col-span-3 max-sm:col-span-2">
-            <Logo plate className="inline-flex" />
-            <p className="mt-4 mb-2 font-mono text-[11px] font-medium tracking-[.14em] uppercase">100 % subsidiary of</p>
+          <div className="flex flex-col items-start self-start text-left max-sm:-order-2">
+            <Logo plate className="inline-flex max-sm:w-full max-sm:max-w-[166px] max-sm:shrink max-sm:[&_img]:h-auto max-sm:[&_img]:w-full" />
+            <p className="mt-4 mb-2 font-mono text-[11px] font-medium tracking-[.14em] whitespace-nowrap uppercase max-sm:text-[10.5px] max-sm:tracking-[.06em]">100 % subsidiary of</p>
             {/* Aartech Solonics' own reversed logo (white and red, with SOLONICS), made for dark backgrounds */}
             <a href={site.aartech} target="_blank" rel="noopener" className="inline-flex transition-opacity hover:opacity-85">
               <img src="/brand/aartech-logo-reversed.webp" alt="Aartech Solonics Ltd." width="105" height="61" loading="lazy" decoding="async" className="block h-[52px] w-auto" />
@@ -65,11 +66,13 @@ export default function Footer() {
           {/* Explore, Contact (before About Us, 5 Nov 2026) and Company: each a label, then its items, spaced alike */}
           {footerColumns.map((col, i) => [
             i === 1 && (
-              <div key="contact">
+              <div key="contact" className="max-sm:-order-1">
                 <span className={label}>Contact</span>
                 <ul className="m-0 list-none p-0">
                   <li className={item}><a href={site.phoneHref} className={link}>{site.phonePlain}</a></li>
-                  <li className={item}><a href={`mailto:${site.email}`} className={`${link} [overflow-wrap:anywhere]`}>{site.email}</a></li>
+                  {/* Always one line (31 Dec 2026): the column is exactly as wide as this address, so on some screens and
+                      zoom levels a fraction of a pixel dropped its last letter to a second line */}
+                  <li className={item}><a href={`mailto:${site.email}`} className={`${link} whitespace-nowrap`}>{site.email}</a></li>
                   {/* Social links (5 Dec 2026, team review of the outlined icon under the logos: "not good, try something
                       else"): with the contact details, as B2B sites list them, each a text link like the two above it
                       with the network's own logo before its name (LinkedIn's blue "in" square). Opens in a new tab. */}
@@ -100,7 +103,7 @@ export default function Footer() {
           ])}
 
           {/* Where to find us: map, the two addresses and social links (Contact has its own column, before About Us) */}
-          <div className="grid grid-cols-[230px_1fr] gap-5 lg:grid-cols-[clamp(190px,16vw,230px)_280px] max-lg:col-span-3 max-sm:col-span-2 max-sm:grid-cols-1">
+          <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-5 lg:grid-cols-[clamp(190px,16vw,230px)_280px] max-lg:w-full max-sm:col-span-2 max-sm:grid-cols-1">
             <OfficeMap />
             {/* 10 Dec 2026, on request ("left and right equal"): both addresses run edge to edge, their last lines too,
                 as Home "Why Faradigm?" (lib/evenLines.js: the column may narrow a little and the letter spacing shifts
@@ -125,7 +128,9 @@ export default function Footer() {
         </div>
         {/* The © row: a hairline across the footer, then the legal links (left), the parent line and © (right). Both rows
             keep clear of the floating scroll gauge and chat button at the right edge (lg:pr-14) */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-sm lg:pr-14 max-sm:flex-col max-sm:items-start">
+        {/* Phones and tablets (31 Dec 2026): between the CEO character's spot at the left and Back to top at the right, so
+            neither lies over it and phones need no empty band under it */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-sm sm:max-lg:pr-14 sm:max-lg:pl-[92px] lg:pr-14 max-sm:flex-col max-sm:px-14 max-sm:text-center">
           {/* The legal links sit on the left and the © line on the right (5 Nov 2026), clear of the chat button */}
           {/* Privacy Policy and Cookie Policy are shown but not links for now (5 Nov 2026). The links were:
               <Link to="/privacy-policy" className={link}>Privacy Policy</Link>

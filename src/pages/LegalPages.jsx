@@ -88,7 +88,7 @@ export function PrivacyPage() {
               <li><strong>MongoDB Atlas</strong>: the database where enquiries (encrypted) and the website analytics are stored.</li>
               <li><strong>Cloudinary</strong>: stores and delivers product photos and videos. It holds no visitor data.</li>
             </ul>
-            <p>Some of these providers run servers outside India, so your data may be processed abroad, under their security and data-protection terms. Links to Google Drive (the product catalogue PDF), Google Maps and WhatsApp take you to those services, and their own privacy policies apply there.</p>
+            <p>Some of these providers run servers outside India, so your data may be processed abroad, under their security and data-protection terms. Links to Google Maps and WhatsApp take you to those services, and their own privacy policies apply there.</p>
             <p>We may disclose personal data if the law requires it, for example to a court or a government authority with a lawful request.</p>
           </>],
           ['How long we keep it', <>
@@ -149,7 +149,7 @@ export function TermsPage() {
             <p>Sending the contact form or asking for a quotation does not create a contract. Prices, supply, delivery, warranty and support are agreed separately, in writing, for each order.</p>
           </>],
           ['Using the website', <>
-            <p>You may browse the site, and download or print pages and the product catalogue for your own business use. You agree not to:</p>
+            <p>You may browse the site, and download or print pages for your own business use. You agree not to:</p>
             <ul>
               <li>use the site for anything unlawful, or send false, abusive or harmful content through the contact form;</li>
               <li>try to break into, overload, disrupt or test the security of the site, its server or the staff admin area without our written permission;</li>

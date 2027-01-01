@@ -12,7 +12,7 @@ import Button from '../components/ui/Button.jsx';
 import Rail from '../components/ui/Rail.jsx';
 import LazyVideo from '../components/ui/LazyVideo.jsx';
 import { Section, Wrap } from '../components/ui/Layout.jsx';
-import { areas, site } from '../data/content.js';
+import { areas } from '../data/content.js';
 import { cn } from '../lib/env.js';
 import { fillAll, fillCard, fillFlow } from '../lib/evenLines.js';
 import { CategorySkel, FamilySkel, ProductDetailSkel } from '../components/ui/Skeleton.jsx';
@@ -21,21 +21,6 @@ import { CARD_W, DETAIL_W, curvesUrl, isPlainSpec, isWarm, photoUrl, powerTag, q
 import { ZOOM_HINT, ZOOM_HINT_MOUSE, ZOOM_HINT_TOUCH, clickZoom } from '../lib/hoverZoom.js';
 
 const grid = 'grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-sm:grid-cols-1 *:min-w-0';
-
-function CatalogueBanner() {
-  return (
-    <Reveal
-      data-theme="dark"
-      className="relative flex flex-wrap items-center justify-between gap-6 overflow-hidden bg-surface-panel p-[clamp(28px,4vw,44px)] text-white *:relative"
-    >
-      <div className="max-w-[640px]">
-        <h2 className="text-[clamp(1.4rem,2.6vw,2rem)] text-white italic">Product catalogue</h2>
-        <p className="mt-2 mb-0 text-[#BDBDD3]">The full range with specifications, in one PDF.</p>
-      </div>
-      <Button href={site.catalogUrl} target="_blank" rel="noopener" arrow>Open the catalogue (PDF)</Button>
-    </Reveal>
-  );
-}
 
 /** The range beyond the catalogue: storage devices, storage systems and converters, each with its photo. */
 function Range() {
@@ -91,8 +76,7 @@ export function ProductsPage() {
       </PageHero>
       <Section className="pb-0">
         <Wrap>
-          <CatalogueBanner />
-          <nav aria-label="Product families" className="mt-8 flex flex-wrap gap-3" data-count={products.length}>
+          <nav aria-label="Product families" className="flex flex-wrap gap-3" data-count={products.length}>
             {categories.map((c) => (
               <Link key={c.slug} to={`/products/category/${c.slug}`} className="rounded-pill border px-4 py-2 font-mono text-xs tracking-[.08em] text-heading uppercase transition-colors hover:border-brand-cyan hover:bg-surface-highlight">
                 {c.title}
@@ -162,7 +146,6 @@ export function ProductCategory() {
           <h2 className="sr-only">{family.title} models</h2>
           <Groups family={family} eager />
           <Reveal className="mt-14 flex flex-wrap gap-4">
-            <Button href={site.catalogUrl} target="_blank" rel="noopener" arrow>Product catalogue (PDF)</Button>
             <Button to="/products" variant="secondary">All products</Button>
           </Reveal>
         </Wrap>

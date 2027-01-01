@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import useOverlay from '../../hooks/useOverlay.js';
 import Button from '../ui/Button.jsx';
 import { Wrap } from '../ui/Layout.jsx';
 import { cn, prefersReducedMotion } from '../../lib/env.js';
@@ -53,9 +55,15 @@ function Drawer({ i, m, at, out, onPick }) {
   );
 }
 
-/** The zoomed module: photo on white, its rating, four figures, and where to see it in full. */
+/**
+ * The zoomed module: photo on white, its rating, four figures, and where to see it in full. Drawn straight into <body>
+ * (31 Dec 2026): inside the section, which is a layer of its own, the header and the CEO character lay over it.
+ * On phones the photo keeps clear of the × and of the zoom hint, and where the screen is too short for all of it the
+ * card scrolls under the ×, which stays put.
+ */
 function Zoom({ m, n, onClose, cta }) {
   const close = useRef(null);
+  useOverlay(true);
   useEffect(() => {
     close.current?.focus({ preventScroll: true });
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -63,11 +71,12 @@ function Zoom({ m, n, onClose, cta }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className="mc-zoom fixed inset-0 z-[90] grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="mc-zoom-title">
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="mc-backdrop absolute inset-0 cursor-default border-0 bg-brand-navy-deep/80" />
-      <div className="mc-card relative grid w-full max-w-[920px] grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] overflow-hidden rounded-[6px] bg-brand-navy text-white shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ring-1 ring-white/10 max-md:max-h-[92vh] max-md:grid-cols-1 max-md:overflow-y-auto">
-        <div {...(m.img ? photoZoom : {})} className={cn('group/zoom relative grid place-items-center overflow-hidden bg-white p-[clamp(20px,3vw,36px)]', m.img && 'cursor-zoom-in data-[zooming]:cursor-zoom-out')}>
+      <div data-theme="dark" className="mc-card relative w-full max-w-[920px] overflow-hidden rounded-[6px] bg-brand-navy text-white shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] ring-1 ring-white/10">
+        <div className="grid max-h-[calc(100dvh-32px)] grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] overflow-y-auto overscroll-contain max-md:grid-cols-1">
+        <div {...(m.img ? photoZoom : {})} className={cn('group/zoom relative grid place-items-center overflow-hidden bg-white p-[clamp(20px,3vw,36px)] max-md:px-14 max-md:pt-5 max-md:pb-14', m.img && 'cursor-zoom-in data-[zooming]:cursor-zoom-out')}>
           {m.img
             ? <img src={m.img} alt={`FaraDigm ${m.name} Power Converter module`} width="640" height="360" loading="lazy" decoding="async" className={`w-full max-w-[460px] object-contain mix-blend-multiply ${ZOOM_IMG}`} />
             : <span className="font-mono text-[11px] tracking-[.12em] text-muted uppercase">Photo to come</span>}
@@ -79,9 +88,9 @@ function Zoom({ m, n, onClose, cta }) {
           {m.fupl && <p className="-mt-3 mb-0 font-mono text-sm tracking-[.06em] text-white/70">{m.fupl}</p>}
           <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-[4px] bg-white/10">
             {m.figures.map(([k, v]) => (
-              <div key={k} className="bg-brand-navy px-4 py-3">
-                <dt className="font-mono text-[10.5px] tracking-[.12em] text-white/60 uppercase">{k}</dt>
-                <dd className="m-0 mt-1 text-[17px] font-semibold">{v}</dd>
+              <div key={k} className="bg-brand-navy px-4 py-3 max-sm:px-3">
+                <dt className="font-mono text-[10.5px] tracking-[.12em] text-white/60 uppercase max-sm:tracking-[.04em]">{k}</dt>
+                <dd className="m-0 mt-1 text-[17px] font-semibold max-sm:text-[15px]">{v}</dd>
               </div>
             ))}
           </dl>
@@ -92,9 +101,11 @@ function Zoom({ m, n, onClose, cta }) {
             </button>
           </div>
         </div>
+        </div>
         <button type="button" aria-label="Close" onClick={onClose} className="absolute top-3 right-3 grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-brand-navy-deep/70 text-xl leading-none text-white hover:bg-brand-navy-deep">×</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -19,7 +19,11 @@ export default function SmoothScroll() {
     if (!window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return undefined;
     // lerp 0.18 (21 Nov 2026): the page follows the wheel within a few frames. It was duration 1.1 s, so every scroll
     // kept gliding for over a second after the wheel stopped, which felt laggy
-    const l = new Lenis({ lerp: 0.18, wheelMultiplier: 1, touchMultiplier: 1 });
+    const l = new Lenis({
+      lerp: 0.18, wheelMultiplier: 1, touchMultiplier: 1,
+      // An open menu or pop-up scrolls itself, not the page behind it (hooks/useOverlay.js)
+      prevent: () => document.documentElement.classList.contains('overlay-open'),
+    });
     lenis.current = l;
     l.on('scroll', ScrollTrigger.update);
     // 29 Dec 2026 (lag on laptops): it runs only while a wheel is moving the page. It used to ask for a frame all the
