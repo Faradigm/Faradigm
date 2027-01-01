@@ -58,17 +58,19 @@ export function Opening({ open, Heading = 'h2' }) {
   // line nearly full (data-fill="lines"), the rest spread between its letters, not into holes between its few words;
   // the column may narrow for it. Run again for another range's words (the tabs swap them in place).
   const words = useRef(null);
+  // phone: run again when it changes (1 Jan 2027), as <Even> does. Turning a phone upright left the width set for the
+  // wide screen on the column, so the page ran off the side
+  const phone = usePhone();
   useFillEffect(() => {
     const box = words.current;
     if (!box) return undefined;
     clearFill(box);
     return fillAll(box);
-  }, [open.headline, open.text]);
+  }, [open.headline, open.text, phone]);
   // 21 Dec 2026 (the user's 320 px screenshots): on phones the headline and paragraph are fitted there instead
   // (components/PhoneEven.jsx, data-phone-box on each): each in a width of its own at the left edge, narrowed a little,
   // at a size of its own (headline 0.88–1.05, paragraph 0.94–1), every line edge to edge (no one width suits both: the
   // headline's 30 px words want ~80 %, the paragraph's ~96 %); the small line above on one line
-  const phone = usePhone();
   // 15 Dec 2026, on request (Data Centers, "a lot of white space"): a video with `fit` takes the text's height on wide
   // screens (its width follows at 16:9) and the text gets the rest of the row, so neither leaves a blank band beside or
   // under the other. Re-measured when the text re-wraps; kept within 38–58 % of the row; a few px of change is ignored

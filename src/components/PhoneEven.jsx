@@ -198,6 +198,7 @@ function fitBox(box) {
     return;
   }
   box.dataset.evenBox = key;
+  els.forEach((el) => { el.style.letterSpacing = ''; el.style.textAlignLast = ''; }); // a wider screen's fill (lib/evenLines.js)
   els.forEach((el) => { if (fitted(el)) restore(el); });
   const items = els.map((el, i) => {
     const [lo, hi] = (el.dataset.phoneFit || '1,1').split(',').map(Number);
@@ -425,7 +426,10 @@ export default function PhoneEven() {
     let vw = window.innerWidth;
     const onResize = () => { if (window.innerWidth !== vw) { vw = window.innerWidth; later(200); } };
     window.addEventListener('resize', onResize);
-    mq.addEventListener('change', run);
+    // Turned upright (1 Jan 2027): at once, and again when the page has redrawn for a phone. Texts marked for phones only
+    // then (the Industries opening) were missed, and run() had just cancelled the resize's own later(200)
+    const onTurn = () => { run(); if (mq.matches) later(200); };
+    mq.addEventListener('change', onTurn);
     (document.fonts?.ready || Promise.resolve()).then(() => later(justMoved() ? 30 : 300));
     return () => {
       stopped = true;
@@ -433,7 +437,7 @@ export default function PhoneEven() {
       if (idle) cic(idle);
       mo?.disconnect();
       window.removeEventListener('resize', onResize);
-      mq.removeEventListener('change', run);
+      mq.removeEventListener('change', onTurn);
     };
   }, []); // one observer for the whole visit: it sees every page change itself
   return null;
